@@ -1,0 +1,41 @@
+// Engine test mp-claim-race. See README.md.
+enableDebugConsole = 2;
+respawn = 3;
+respawnDelay = 5;
+
+class CfgFunctions
+{
+    class AGHT
+    {
+        class Test
+        {
+            file = "fn";
+            class claim {};
+            class claimScheduled {};
+            class reply {};
+            class startRounds {};
+            class goRound {};
+        };
+    };
+};
+
+// Whitelist only the test functions, as a locked-down server would.
+class CfgRemoteExec
+{
+    class Functions
+    {
+        mode = 1;
+        jip = 0;
+        class AGHT_fnc_claim          { allowedTargets = 2; };
+        class AGHT_fnc_claimScheduled { allowedTargets = 2; };
+        class AGHT_fnc_startRounds    { allowedTargets = 2; };
+        class AGHT_fnc_reply          { allowedTargets = 1; };
+        class AGHT_fnc_goRound        { allowedTargets = 1; };
+    };
+    class Commands
+    {
+        mode = 1;
+        jip = 0;
+        class hint { allowedTargets = 1; };
+    };
+};

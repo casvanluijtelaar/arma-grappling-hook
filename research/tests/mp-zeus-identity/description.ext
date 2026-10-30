@@ -1,0 +1,24 @@
+// Engine test mp-zeus-identity. See README.md.
+enableDebugConsole = 2;
+
+class CfgFunctions
+{
+    class AGHT
+    {
+        class Test
+        {
+            file = "fn";
+            class zeusRequest {};
+        };
+    };
+};
+
+class CfgRemoteExec
+{
+    class Functions
+    {
+        mode = 1;
+        jip = 0;
+        class AGHT_fnc_zeusRequest { allowedTargets = 2; };
+    };
+};

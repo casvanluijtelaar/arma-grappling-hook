@@ -1,0 +1,4 @@
+// Engine test hook-projectile. See ../README.md.
+respawn = 3;
+respawnDelay = 5;
+enableDebugConsole = 2;

@@ -1,0 +1,27 @@
+// Engine test mp-disconnect. See README.md.
+enableDebugConsole = 2;
+disabledAI = 1;
+
+class CfgFunctions
+{
+    class AGHT
+    {
+        class Test
+        {
+            file = "fn";
+            class makeLocalThings {};
+            class claim {};
+            class report {};
+        };
+    };
+};
+
+class CfgRemoteExec
+{
+    class Functions
+    {
+        mode = 1;
+        jip = 0;
+        class AGHT_fnc_claim { allowedTargets = 2; };
+    };
+};

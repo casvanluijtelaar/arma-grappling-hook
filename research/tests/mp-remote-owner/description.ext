@@ -1,0 +1,23 @@
+// Engine test mp-remote-owner. See README.md.
+enableDebugConsole = 2;
+class CfgFunctions
+{
+    class AGHT
+    {
+        class Test
+        {
+            file = "fn";
+            class whoAmI {};
+        };
+    };
+};
+
+class CfgRemoteExec
+{
+    class Functions
+    {
+        mode = 1;
+        jip = 0;
+        class AGHT_fnc_whoAmI { allowedTargets = 2; };
+    };
+};

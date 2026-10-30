@@ -1,0 +1,19 @@
+// Engine test edge-probe. See README.md.
+enableDebugConsole = 2;
+
+class CfgFunctions
+{
+    class AGHT
+    {
+        class Edge
+        {
+            file = "fn";
+            class isEdgeHost {};
+            class findEdge {};
+            class findEdgeFromTop {};
+            class roomToClimb {};
+            class lodGrid {};
+            class runRow {};
+        };
+    };
+};

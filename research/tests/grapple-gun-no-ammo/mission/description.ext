@@ -1,0 +1,4 @@
+// Engine test grapple-gun-no-ammo. See ../README.md.
+respawn = 3;
+respawnDelay = 5;
+enableDebugConsole = 2;

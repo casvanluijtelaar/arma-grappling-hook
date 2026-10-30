@@ -1,0 +1,4 @@
+// Engine test hook-ground-item. See ../README.md.
+respawn = 3;
+respawnDelay = 5;
+enableDebugConsole = 2;

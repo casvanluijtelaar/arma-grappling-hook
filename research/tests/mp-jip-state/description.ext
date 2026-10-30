@@ -1,0 +1,28 @@
+// Engine test mp-jip-state. See README.md.
+enableDebugConsole = 2;
+
+class CfgFunctions
+{
+    class AGHT
+    {
+        class Test
+        {
+            file = "fn";
+            class ropeAdded {};
+            class connectPush {};
+            class mutate {};
+            class logPostInit { postInit = 1; };
+        };
+    };
+};
+
+class CfgRemoteExec
+{
+    class Functions
+    {
+        mode = 1;
+        jip = 1;
+        class AGHT_fnc_ropeAdded   { allowedTargets = 1; jip = 1; };
+        class AGHT_fnc_connectPush { allowedTargets = 1; jip = 0; };
+    };
+};
