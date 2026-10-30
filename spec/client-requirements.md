@@ -2,15 +2,14 @@
 type: Specification
 title: Client requirements
 description: "The product requirements for arma-grappling-hook: what the mod does, for whom, and the behaviour it must show, with an ID per requirement."
-status: draft
+status: stable
 generated: { by: "claude-code/writer", at: 2026-10-30T22:30:00+01:00 }
+verified: [{ by: "human:casvanluijtelaar", at: 2026-10-30T23:30:00+01:00 }]
 ---
 
 # Client requirements
 
 arma-grappling-hook is an Arma 3 multiplayer mod that lets players get onto and off rooftops, walls and cliffs with a grappling hook and a rope. It is a new build of Advanced Grappling (Steam Workshop item 3123207499), and keeps what that mod did well: a hook you throw, a hook you fire from a 40mm grenade launcher, and a rope you climb.
-
-This document says what the mod does and how it behaves. It does not say what the mod is built from or what it depends on. The research decides that, and `spec/07-tech-stack.md` records it.
 
 ## Who it is for
 
