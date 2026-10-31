@@ -98,7 +98,7 @@ Each gap names the ID, what the research found, and a recommendation.
 3. Under ACE advanced fatigue, climbing costs no ACE reserve in the first version. Draining it is a later ACE compatibility feature, to go in `plan/deferred/`[^user][^r09].
 4. CLB-03 and CLB-09 change: on a rope, a player can use their primary weapon or their sidearm, as Advanced Grappling allowed[^user][^r01]. No vanilla ladder state allows a weapon[^r05], so test `weapons-on-rope` decides whether vanilla states serve or new animations are needed.
 5. Animated Grenade Throwing is supported through its "External scripts for grenades" setting, which the docs tell server admins to fill in[^user][^r10].
-6. Dedicated servers are a supported target, and so is the Linux dedicated server (inference from the user's "dedicated servers yes for sure", to confirm in the spec). Enhanced Movement Rework is a compatibility target where it can be met[^user][^r03].
+6. Dedicated servers are a supported target, the Linux dedicated server included. Enhanced Movement Rework is a compatibility target where it can be met[^user][^r03].
 7. The edge and room numbers in section 1 are defaults a server admin can override (CFG-01)[^user][^r07].
 
 ## 4. Tests that most change the spec

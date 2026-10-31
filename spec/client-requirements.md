@@ -31,7 +31,7 @@ The players of Advanced Grappling reported these failures. Each one is a require
 
 ## General
 
-- **GEN-01** The mod works the same in singleplayer, on a player-hosted server and on a dedicated server.
+- **GEN-01** The mod works the same in singleplayer, on a player-hosted server and on a dedicated server, Windows or Linux.
 - **GEN-02** The mod is milsim first. Defaults favour realistic, tactical use over speed and spectacle.
 - **GEN-03** The mod is released under the GNU General Public License version 2. Its own files are licensed GPL-2.0-or-later.
 
