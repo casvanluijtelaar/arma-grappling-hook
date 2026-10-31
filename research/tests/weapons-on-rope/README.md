@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng05, resource: "research/05-engine-player-on-rope.md", read: 2026-10-31 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: weapons while held on a rope
@@ -20,14 +21,15 @@ Settles open claims in `research/05-engine-player-on-rope.md`[^eng05] for CLB-03
 
 ## Setup
 
-1. In Eden, VR map, one playable `B_Soldier_F` (rifle and P07 pistol), debug console enabled. Place a target 20 m ahead. Copy `weapons.sqf` into the mission folder.
+The test runs through `research/tests/run-test.ps1`[^r14] in singleplayer with a `B_Soldier_F` (MX rifle and P07 pistol); its `init.sqf` runs `weapons.sqf` at mission start and ends the run.
 
 ## Steps
 
-1. Run `[] execVM "weapons.sqf";`. The player is lifted 3 m and held. Hints name each step.
-2. At step 3 (15 s), aim and fire the pistol at the target. Note whether aiming works, whether the sights work, and whether shots go where aimed.
-3. Note at each step what is in the player's hands and on the back.
-4. Collect the `AGHT_WPN` lines next to this README as `result-<version>.txt`.
+```
+powershell -File research/tests/run-test.ps1 -Test weapons-on-rope -Setup sp -Mods @()
+```
+
+The player is lifted 3 m and held on a helper; the script logs the weapon state after each step. At step 3 it fires the pistol once with `forceWeaponFire`, in place of the player pulling the trigger, and logs the ammunition before and after. Whether aiming and the sights work, and what shows on the back, are the user's in-game checks: run the mission with the player, and at step 3 aim and fire at a target 20 m ahead.
 
 ## Expected
 
@@ -38,18 +40,17 @@ Settles open claims in `research/05-engine-player-on-rope.md`[^eng05] for CLB-03
 
 ## Result
 
-(blank until run)
-
 | Step | In hands | On back | Can aim / fire |
 |---|---|---|---|
-| 1 selectWeapon handgun | | | |
-| 2 LadderCivilStatic | | | |
-| 3 AmovPercMstpSrasWpstDnon attached | | | |
-| 4 SwitchWeapon 299 | | | |
-| 5 detach, selectWeapon rifle | | | |
+| 1 selectWeapon handgun | P07 (`currentWeapon hgun_P07_F`, standing pistol state) | rifle still carried (`primaryWeapon` set); how it shows is the user's check | not tried |
+| 2 LadderCivilStatic | P07 stays the current weapon | as step 1 | not tried |
+| 3 AmovPercMstpSrasWpstDnon attached | P07 | as step 1 | fires: one scripted shot took the magazine from 16 to 15 rounds while attached. Aiming and sights: user's check |
+| 4 SwitchWeapon 299 | nothing (`currentWeapon` empty, unarmed state) | rifle and pistol still carried | — |
+| 5 detach, selectWeapon rifle | MX rifle | — | not tried |
 
-Config flags: see result file.
+Config flags: the six ladder states (`LadderCivil*`, `LadderRifle*`) all have `disableWeapons` 1, `disableWeaponsLong` 1, `showHandGun` 0, `showWeaponAim` 1, `enableOptics` 0, `canPullTrigger` 1, empty `weaponIK` and `stamina` 1. `AmovPercMstpSrasWpstDnon` has `disableWeapons` 0, `showHandGun` 1, `enableOptics` 2, `canPullTrigger` 1. `AmovPercMstpSnonWnonDnon` has `disableWeaponsLong` 1, `enableOptics` -1, `canPullTrigger` 0.
 
-Game version: · Mods: · Date:
+Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31
 
 [^eng05]: research/05-engine-player-on-rope.md
+[^r14]: research/14-test-automation.md

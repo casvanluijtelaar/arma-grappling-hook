@@ -37,6 +37,7 @@ sources:
   - { id: ace-cut, resource: "https://github.com/acemod/ACE3/blob/v3.21.2/addons/fastroping/functions/fnc_cutRopes.sqf", read: 2026-10-30 }
   - { id: ace-vehicles, resource: "https://github.com/acemod/ACE3/blob/v3.21.2/addons/fastroping/CfgVehicles.hpp", read: 2026-10-30 }
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }
+  - { id: t-break, resource: "research/tests/rope-break/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
 ---
 
 # Engine: ropes and physics
@@ -96,15 +97,15 @@ A code comment in ACE3 says `ropeDetach` "seems a bit broken", and ACE3 does not
 
 ## 4. What breaks a rope, and how to stop it
 
-- **Overstretch.** A rope breaks when its current length exceeds `desiredLength * maxRelLenght + maxExtraLenght`; both keys are set on the rope's `CfgVehicles` class and are spelled "Lenght" on purpose[^a3ropes]. The wiki gives only an example class (`maxRelLenght = 1.1`, `maxExtraLenght = 20`), not the vanilla `Rope` values `(unconfirmed)`, test `rope-break` dumps them.
-- **Gunfire and explosions.** A community note says ropes "can be destroyed/cut by shooting at them"[^ropecreate] `(unconfirmed)`. Test `rope-break`.
+- **Overstretch.** A rope breaks when its current length exceeds `desiredLength * maxRelLenght + maxExtraLenght`; both keys are set on the rope's `CfgVehicles` class and are spelled "Lenght" on purpose[^a3ropes]. The wiki gives only an example class (`maxRelLenght = 1.1`, `maxExtraLenght = 20`), not the vanilla `Rope` values `(unconfirmed)`; test `rope-hang-and-rest` dumps them. A vanilla rope wound in from 32 m to 1 m under a 7.5 t cargo container did not break: it lifted the container 27.9 m[^t-break].
+- **Gunfire and explosions.** A community note says ropes "can be destroyed/cut by shooting at them"[^ropecreate]. In singleplayer, a demolition charge at the middle of a hanging vanilla rope left it whole with damage 0, and so did 30 rifle bullets aimed at its middle; whether those bullets struck the rope is not recorded[^t-break]. The community note stays `(unconfirmed)` for a hit that is known to land.
 - **Helpers being destroyed.** ACE3 treats a deleted hook helper as a lost rope and drops the player[^ace-localpfh][^ace-serverpfh]. When an anchor helper is deleted, its ropes go with it `(inference from ropeDestroy detaching from the vehicle first[^ropedestroy] and ACE3's handling)`.
-- **A broken rope.** ACE3 marks the rope broken in its `RopeBreak` handler and detaches the unit if the top part broke[^ace-ropebreak]. Whether a broken rope object survives as a detached rope or is deleted is `(unconfirmed)`, test `rope-break`.
+- **A broken rope.** ACE3 marks the rope broken in its `RopeBreak` handler and detaches the unit if the top part broke[^ace-ropebreak]. Whether a broken rope object survives as a detached rope or is deleted is `(unconfirmed)`: no rope broke in test `rope-break`, and `RopeBreak` fired on no anchor or rope[^t-break].
 
 How to stop breaking, for ROPE-06 `(inference)`:
 
 1. A mod rope class: inherit `Rope`, set `maxRelLenght`/`maxExtraLenght` high, pass it as `ropeType` (2.06+)[^ropecreate][^a3ropes]. This stops overstretch breaks.
-2. `allowDamage false` on the rope and its segments, run where they are local; the command works only on entities and lasts until locality changes[^allowdamage]. Whether it stops gunfire and blast cuts is `(unconfirmed)`, test `rope-break` (rope R3).
+2. `allowDamage false` on the rope and its segments, run where they are local; the command works only on entities and lasts until locality changes[^allowdamage]. A rope set this way (R3) and a rope left as it was (R2) both survived a charge at their middle[^t-break], so the test does not show what `allowDamage false` adds.
 3. A `RopeBreak` handler that recreates the rope at once, as a fallback.
 
 ## 5. Multiplayer: who sees a rope, who simulates it
@@ -134,7 +135,7 @@ How to stop breaking, for ROPE-06 `(inference)`:
 - **ROPE-01**: a rope starts at an invisible helper object of the mod's own transport class at the anchor, not at the building; its free end hangs and, if test `rope-hang-and-rest` confirms rest and collision, lies on the ground. Rope length is at most 100 m.
 - **ROPE-02**: each item's rope length is a value in the 0.5–100 m range.
 - **ROPE-05**: `ropeCreate` has a global effect, so every player sees the rope; JIP visibility waits on test `rope-mp-sync`.
-- **ROPE-06**: the mod defines its own rope class with high stretch limits and keeps ropes from taking damage; whether gunfire and blasts can still cut a rope waits on test `rope-break`.
+- **ROPE-06**: the mod defines its own rope class with high stretch limits and keeps ropes from taking damage; in test `rope-break` neither a demolition charge, 30 rifle bullets aimed at the rope, nor a 7.5 t load broke a vanilla rope[^t-break].
 - **FB-01**: "taut" is met by a rope whose length is close to the anchor-to-ground distance; spare length lies at the bottom.
 - **CFG-03**: provisional default limit 20 ropes per server, editor and Zeus ropes included; to be set from test `rope-count-performance`.
 - **CLB-01**: the climber is moved by script, and the rope is split at the climber (ACE3's pattern) so it runs through their hands.
@@ -143,10 +144,10 @@ How to stop breaking, for ROPE-06 `(inference)`:
 
 ## Open questions
 
-- Vanilla `Rope` class values `maxRelLenght`, `maxExtraLenght`, `springFactor`: test `rope-hang-and-rest` (and `rope-break`).
-- Does gunfire or an explosion cut a vanilla rope, and does `allowDamage false` on rope and segments stop it? Test `rope-break`.
-- On which object does `RopeBreak` fire, with which arguments? Test `rope-break`.
-- Does a broken rope stay as an object or get deleted? Test `rope-break`.
+- Vanilla `Rope` class values `maxRelLenght`, `maxExtraLenght`, `springFactor`: test `rope-hang-and-rest`.
+- Does a bullet that is known to strike a rope cut it, and in multiplayer? Test `rope-break` aimed 30 bullets at a rope without recording a hit[^t-break]. What `allowDamage false` adds is open, since a rope without it also survived a charge.
+- On which object does `RopeBreak` fire, with which arguments? Nothing broke a rope in test `rope-break`, so it never fired[^t-break].
+- Does a broken rope stay as an object or get deleted? Open for the same reason.
 - Does a free rope end rest on terrain and roofs, does a rope collide with walls and players? Test `rope-hang-and-rest`.
 - Does `ropeCreate` accept more than 100 m, and what does `nSegments` 64 do? Test `rope-hang-and-rest`.
 - Must the anchor helper be simulated; does a non-simulated or attached anchor work; does a hidden anchor hide its rope? Test `rope-hang-and-rest`.
@@ -187,3 +188,4 @@ How to stop breaking, for ROPE-06 `(inference)`:
 [^ace-cut]: https://github.com/acemod/ACE3/blob/v3.21.2/addons/fastroping/functions/fnc_cutRopes.sqf
 [^ace-vehicles]: https://github.com/acemod/ACE3/blob/v3.21.2/addons/fastroping/CfgVehicles.hpp
 [^req]: spec/client-requirements.md
+[^t-break]: research/tests/rope-break/README.md (run 2026-10-31, singleplayer, no mods)

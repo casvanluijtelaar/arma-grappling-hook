@@ -59,16 +59,27 @@ private _r4 = ropeCreate [_a4, [0, 0, 0], _load, [0, 0, 0], 32];
 
 sleep 10;
 
-// Explosives at the middle segment of R2 and R3.
+// The middle of a rope, from its two end positions (ropeEndPosition, taken as ASL). A segment object's own
+// position does not give it: the middle segment of R2 and R3 reported [0,0,-5] ATL in the first run.
+AGHT_ropeMid = {
+    params ["_r"];
+    private _ends = ropeEndPosition _r;
+    (_ends select 0) vectorAdd (((_ends select 1) vectorDiff (_ends select 0)) vectorMultiply 0.5)
+};
+
+// Explosives at the middle of R2 and R3.
 {
-    private _segs = ropeSegments _x;
-    if (count _segs > 0) then {
-        private _mid = getPosATL (_segs select (floor (count _segs / 2)));
-        private _bomb = createVehicle ["DemoCharge_Remote_Ammo_Scripted", _mid, [], 0, "CAN_COLLIDE"];
+    _x params ["_r", "_a"];
+    if (!isNull _r) then {
+        private _mid = [_r] call AGHT_ropeMid;
+        ["rope middle", [_r getVariable "AGHT_name", "ends", ropeEndPosition _r, "mid", _mid, "anchorASL", getPosASL _a,
+            "midSegmentASL", ((ropeSegments _r) apply { getPosASL _x }) param [floor (count ropeSegments _r / 2), []]]] call AGHT_log;
+        private _bomb = createVehicle ["DemoCharge_Remote_Ammo_Scripted", [0, 0, 0], [], 0, "CAN_COLLIDE"];
+        _bomb setPosASL _mid;
         _bomb setDamage 1;
-        ["explosive set off at", [_x getVariable "AGHT_name", _mid]] call AGHT_log;
+        ["explosive set off at", [_r getVariable "AGHT_name", getPosASL _bomb]] call AGHT_log;
     };
-} forEach [_r2, _r3];
+} forEach [[_r2, _a2], [_r3, _a3]];
 
 // Wind R4 in to 1 m at 2 m/s.
 if (!isNull _r4) then { ropeUnwind [_r4, 2, 1]; };
@@ -76,9 +87,28 @@ if (!isNull _r4) then { ropeUnwind [_r4, 2, 1]; };
 for "_i" from 1 to 40 do {
     {
         _x params ["_name", "_r", "_a"];
-        [_name, ["isNull", isNull _r, "damage", if (isNull _r) then {-1} else {damage _r}, "length", if (isNull _r) then {-1} else {ropeLength _r}, "attachedToAnchor", ropeAttachedObjects _a, "ropesOnAnchor", count ropes _a]] call AGHT_log;
+        [_name, ["isNull", isNull _r, "damage", if (isNull _r) then {-1} else {damage _r}, "length", if (isNull _r) then {-1} else {ropeLength _r}, "attachedToAnchor", ropeAttachedObjects _a, "ropesOnAnchor", count ropes _a, "loadHeightATL", (getPosATL _load) select 2]] call AGHT_log;
     } forEach [["R1", _r1, _a1], ["R2", _r2, _a2], ["R3", _r3, _a3], ["R4", _r4, _a4]];
     sleep 1;
 };
 
-["done", "now shoot R1 (the left rope) at its middle with the rifle, then read the log lines"] call AGHT_log;
+["done", "explosives and overstretch; scripted gunfire follows"] call AGHT_log;
+
+// Gunfire in place of the player's rifle: 30 rifle bullets, one every 0.5 s, from the player's eye at the
+// middle of R1, then of R4 if it still stands. Each bullet is created 1 m in front of the eye.
+{
+    _x params ["_name", "_r"];
+    for "_i" from 1 to 30 do {
+        if (isNull _r || { count ropeSegments _r == 0 }) exitWith { [format ["%1 gone before shot", _name], _i] call AGHT_log; };
+        private _mid = [_r] call AGHT_ropeMid;
+        private _from = eyePos player;
+        private _dir = vectorNormalized (_mid vectorDiff _from);
+        private _b = createVehicle ["B_65x39_Caseless", [0, 0, 0], [], 0, "CAN_COLLIDE"];
+        _b setPosASL (_from vectorAdd _dir);
+        _b setVelocity (_dir vectorMultiply 900);
+        [_b, [player, player]] remoteExecCall ["setShotParents", 2];
+        sleep 0.5;
+        [format ["%1 shot", _name], [_i, "isNull", isNull _r, "segments", if (isNull _r) then {-1} else {count ropeSegments _r}, "damage", if (isNull _r) then {-1} else {damage _r}]] call AGHT_log;
+    };
+} forEach [["R1", _r1], ["R4", _r4]];
+["shooting done", ""] call AGHT_log;

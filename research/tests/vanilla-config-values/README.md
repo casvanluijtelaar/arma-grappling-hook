@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: vanilla config values for loudness, throwing and ground holders
@@ -19,14 +20,18 @@ Settles the values in `research/08-engine-projectiles-and-sound.md`[^r08] marked
 
 ## Setup
 
-Any mission with the debug console enabled, singleplayer, for example an empty VR scenario from Eden.
+The test runs through `research/tests/run-test.ps1`[^r14] in singleplayer; its `init.sqf` runs `dump.sqf` at mission start and ends the run. The Arsenal and Eden crate checks need the `@aght_t08` test addon built from `../hook-projectile/addons` and a person looking at the screen.
 
 ## Steps
 
-1. Start the mission. Open the debug console and run `[] execVM "dump.sqf";` with `dump.sqf` copied into the mission folder, or paste its contents and press Local Exec.
-2. The script writes lines starting `AGHT_CFG` to the RPT and puts them on the clipboard.
-3. Save the RPT lines next to this README as `result-<version>.txt` and fill in the table.
-4. With `@aght_t08` loaded: open the Virtual Arsenal (Eden: Tools, or `["Open", true] spawn BIS_fnc_arsenal;`). Note whether the two `AGHT test hook` throwables show under Throwables, `AGHT_gun_A` and `AGHT_gun_B` under Handguns, and the `AGHT test 40mm hook` magazines in the magazine list of the MX 3GL. In Eden, place an ammo box, open Edit Inventory (the "Equipment Storage" attribute) and note whether the same items can be added.
+```
+powershell -File research/tests/run-test.ps1 -Test vanilla-config-values -Setup sp -Mods @()
+powershell -File research/tests/run-test.ps1 -Test vanilla-config-values -Setup sp -Mods cba,ace
+```
+
+The `AGHT_CFG` lines (about 10,500 without mods, 14,900 with CBA and ACE) are in `result.txt` in the run folder under `%TEMP%`.
+
+With `@aght_t08` loaded, by hand: open the Virtual Arsenal (Eden: Tools, or `["Open", true] spawn BIS_fnc_arsenal;`). Note whether the two `AGHT test hook` throwables show under Throwables, `AGHT_gun_A` and `AGHT_gun_B` under Handguns, and the `AGHT test 40mm hook` magazines in the magazine list of the MX 3GL. In Eden, place an ammo box, open Edit Inventory (the "Equipment Storage" attribute) and note whether the same items can be added.
 
 ## Expected
 
@@ -34,25 +39,24 @@ Every class is found (`MISSING` lines only for classes that do not exist in this
 
 ## Result
 
-(blank until run)
-
 | Field | Value |
 |---|---|
-| Date | |
-| Game version | |
-| Mods | |
-| G_40mm_HE audibleFire / visibleFire / simulation | |
-| B_65x39_Caseless audibleFire | |
-| B_556x45_Ball audibleFire | |
-| GrenadeHand audibleFire / simulation / explosionTime | |
-| muzzle_snds_H AmmoCoef audibleFire / audibleFireTime | |
-| muzzle_snds_M AmmoCoef audibleFire | |
-| HandGrenade initSpeed / mass | |
-| Throw >> ThrowMuzzle reloadTime / magazineReloadTime / autoReload | |
-| UGL_40x36 entries | |
-| Holder classes present / scope / forceSupply | |
-| Arsenal: throwables / handguns / 40mm listed | |
-| Eden crate inventory: items listed | |
-| Notes | |
+| Date | 2026-10-31 |
+| Game version | 2.22.154089, Stable, Windows x64. Data loaded: Apex, Art of War, Contact, Helicopters, Jets, Karts, Laws of War, Malden, Marksmen, Tac-Ops, Tanks, Zeus; creator DLC Global Mobilization and S.O.G. Prairie Fire installed |
+| Mods | none; then CBA_A3 (450814997) and ACE3 (463939057). `@aght_t08` not loaded |
+| G_40mm_HE audibleFire / visibleFire / simulation | 30 / 1 / `shotShell` |
+| B_65x39_Caseless audibleFire | 40 |
+| B_556x45_Ball audibleFire | 35 |
+| GrenadeHand audibleFire / simulation / explosionTime | 0.05 / `shotGrenade` / 5 |
+| muzzle_snds_H AmmoCoef audibleFire / audibleFireTime | 0.04 / 0.5 (ACE: audibleFire 0.1) |
+| muzzle_snds_M AmmoCoef audibleFire | 0.04 (ACE: 0.1). `muzzle_snds_L` 0.03, `muzzle_snds_B` 0.04 (ACE: both 0.1) |
+| HandGrenade initSpeed / mass | 18 / 10 |
+| Throw >> ThrowMuzzle reloadTime / magazineReloadTime / autoReload | 0 / 2.5 / 1 |
+| UGL_40x36 entries | `BI_Magazines`: `1Rnd_HE_Grenade_shell`, the white, green, red, yellow and CIR `UGL_Flare*_F` rounds, the white, green, red and yellow `UGL_Flare*_Illumination_F` rounds, and the seven `1Rnd_Smoke*_Grenade_shell` rounds. ACE adds `ace_grenades` (four `ACE_40mm_Flare_*`) and `ace_huntir` (`ACE_HuntIR_M203`) |
+| Holder classes present / scope / forceSupply | all four present, `scope` 1; `forceSupply` 1 on `GroundWeaponHolder` and `WeaponHolderSimulated`, 0 on their `_Scripted` forms |
+| Arsenal: throwables / handguns / 40mm listed | not run (needs `@aght_t08` and a person) |
+| Eden crate inventory: items listed | not run (needs `@aght_t08` and a person) |
+| Notes | `CBA_40mm_M203` and `CBA_40mm_EGLM` exist only with CBA loaded; with ACE, `CBA_40mm_M203` holds `BI_grenades` (the vanilla HE and smoke rounds), `ace_grenades` and `ace_huntir`, and `CBA_40mm_EGLM` holds `ace_missile_clgp` (`ACE_40mm_Pike`). Of the values in this table, ACE changes only the suppressors' `AmmoCoef >> audibleFire`. |
 
 [^r08]: research/08-engine-projectiles-and-sound.md
+[^r14]: research/14-test-automation.md

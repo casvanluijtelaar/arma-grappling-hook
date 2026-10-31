@@ -49,7 +49,7 @@ sources:
   - { id: t-proj, resource: "research/tests/hook-projectile/README.md (not yet run)", read: 2026-10-30 }
   - { id: t-gun, resource: "research/tests/grapple-gun-no-ammo/README.md (not yet run)", read: 2026-10-30 }
   - { id: t-hear, resource: "research/tests/ai-hearing/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-cfg, resource: "research/tests/vanilla-config-values/README.md (not yet run)", read: 2026-10-30 }
+  - { id: t-cfg, resource: "research/tests/vanilla-config-values/README.md (run 2026-10-31; Arsenal and Eden checks not run)", read: 2026-10-31 }
   - { id: t-drop, resource: "research/tests/hook-ground-item/README.md (not yet run)", read: 2026-10-30 }
 ---
 
@@ -146,7 +146,7 @@ A harmless hook is an ammo with `hit = 0`, `indirectHit = 0`, `indirectHitRange 
 - The hook's origin is the projectile's position when `FiredMan` fires, and the landing is the `HitPart` position, both ASL[^eh] `(inference)`.
 - **Thrown hook and 40mm round** `(inference)`: catch only when the straight distance from the origin to the anchor is at most the item's rope length. A rope that runs from the anchor back towards the thrower and hangs down is never shorter than that distance, so a longer edge can never get a rope. A rope that reaches the edge but not the ground is allowed (CLB-07).
 - **Grapple gun** `(inference)`: catch only when the distance from the muzzle to the anchor is at most the gun's server-set maximum range. Because the range is a setting, not config, the hook in flight is checked by script and treated as a miss once it passes the range, rather than relying on the ammo's `timeToLive`, which only removes a projectile after a fixed time[^cfgammo]. `getShotInfo` reads the time to live left on a shot[^shotinfo].
-- The throw's own reach is set by the magazine's `initSpeed`[^cfgmags]; the vanilla hand grenade's value is read by the test `vanilla-config-values`[^t-cfg].
+- The throw's own reach is set by the magazine's `initSpeed`[^cfgmags]; the vanilla hand grenade has `initSpeed` 18 and `mass` 10[^t-cfg].
 - The server repeats both checks on the data the shooter sends (section 1) `(inference)`.
 
 ## 5. Sound that players and AI hear (SIG-01, FB-02, US-013)
@@ -177,17 +177,17 @@ A harmless hook is an ammo with `hit = 0`, `indirectHit = 0`, `indirectHitRange 
 
 ### Vanilla values for comparison
 
-None of these values is on the wiki. Each is read in a community mod's config and is `(unconfirmed)` until the test `vanilla-config-values` dumps them from the game[^t-cfg].
+None of these values is on the wiki. The test `vanilla-config-values` dumps them from the running game (2.22, with and without CBA and ACE)[^t-cfg]; the community readings are kept beside them.
 
-| Value | Reading | Source quality |
+| Value | In the game | Community reading |
 |---|---|---|
-| `G_40mm_HE` `audibleFire` | 30 | Comment "30 > 20" in a rebalance mod that lowers it[^a3ro]. |
-| `GrenadeHand` `audibleFire` | 0.05 | Comment "0.05 > 1" in the same mod[^a3ro]. |
-| `B_65x39_Caseless` (6.5 mm) `audibleFire` | 45 | A unit mod's override, loaded after ACE[^t1]; may equal vanilla or not. |
-| `B_556x45_Ball` (5.56 mm) `audibleFire` | 37 | Same unit mod[^t1]; the rebalance mod sets 33.72[^a3ro]. |
-| Suppressor `AmmoCoef` `audibleFire` / `audibleFireTime` | 0.1 / 0.5 | ACE3 ballistics, for `muzzle_snds_H` and others[^ace]; the rebalance mod has the same for `muzzle_snds_smg_01_F`[^a3ro]. |
+| `G_40mm_HE` `audibleFire` | 30[^t-cfg] | 30, from a comment "30 > 20" in a rebalance mod that lowers it[^a3ro]. |
+| `GrenadeHand` `audibleFire` | 0.05[^t-cfg] | 0.05, from a comment "0.05 > 1" in the same mod[^a3ro]. |
+| `B_65x39_Caseless` (6.5 mm) `audibleFire` | 40[^t-cfg] | 45 in a unit mod's override, loaded after ACE[^t1]. |
+| `B_556x45_Ball` (5.56 mm) `audibleFire` | 35[^t-cfg] | 37 in the same unit mod[^t1]; 33.72 in the rebalance mod[^a3ro]. |
+| Suppressor `AmmoCoef` `audibleFire` / `audibleFireTime` | 0.04 / 0.5 for `muzzle_snds_H` and `_M`, 0.03 for `_L`; ACE sets `audibleFire` to 0.1 on all four[^t-cfg] | 0.1 / 0.5 in ACE3 ballistics[^ace]; the rebalance mod has the same for `muzzle_snds_smg_01_F`[^a3ro]. |
 
-If these hold, a suppressed 6.5 mm shot reaches AI with an effective `audibleFire` of about 45 × 0.1 = 4.5, and a suppressed 5.56 mm shot about 3.7 `(inference)`. How the engine turns that number into a distance is not documented.
+A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of about 40 × 0.04 = 1.6 without ACE and 40 × 0.1 = 4 with ACE, and a suppressed 5.56 mm shot about 1.4 and 3.5 `(inference)`. How the engine turns that number into a distance is not documented.
 
 **For SIG-01** `(inference)`:
 
@@ -223,7 +223,7 @@ If these hold, a suppressed 6.5 mm shot reaches AI with an effective `audibleFir
 - **ROPE-02**: the reach is the straight distance from the throw or fire position to the anchor against the rope length `(inference)`.
 - **SIG-01**: the spec should define "nearby" in metres for players, and how AI react (alert only, or reveal the thrower). The engine's hook for AI is `audibleFire` for the gun shot and `dangerRadiusHit` for the landing[^cfgammo]; scripted sounds likely do not reach AI `(unconfirmed)`.
 - **FB-02**: the catch and miss sounds are scripted, played once by the server with `playSound3D`[^ps3d].
-- **US-013**: "quieter than a suppressed weapon" can be stated for AI as an `audibleFire` below the suppressed rifle's effective value, once the test `vanilla-config-values` gives that value.
+- **US-013**: "quieter than a suppressed weapon" can be stated for AI as an `audibleFire` below the suppressed rifle's effective value, which is about 1.6 for a suppressed 6.5 mm rifle without ACE and 4 with ACE[^t-cfg].
 - **US-016**: the miss sound and the visible fall come from the scripted sound and a falling holder `(inference)`.
 - **US-017**: no holder is made for a grapple gun miss; the hook is counted back into the gun.
 - **US-028**: with approach A the gun clicks dry while the hook is out[^cfgweapons], which tells the player at once.
@@ -234,7 +234,7 @@ If these hold, a suppressed 6.5 mm shot reaches AI with an effective `audibleFir
 - **Test `hook-projectile`**[^t-proj]: which events a `shotGrenade` and a `shotShell` hook raise, where each reports its landing, whether projectile `HitPart` fires on remote machines and at the same position, the range at which a quiet shot stops raising remote `FiredMan`, whether `muzzles[] +=` on `Throw` works, and whether the `UGL_40x36` magazine loads in the MX 3GL.
 - **Test `grapple-gun-no-ammo`**[^t-gun]: whether an empty one-hook magazine stays in the gun, whether it can be unloaded, dropped or swapped, whether `setAmmo` refills it cleanly; and for the scripted approach, whether `defaultAction` fires on an empty weapon and whether a projectile made with `createVehicle` flies and raises `HitPart`.
 - **Test `ai-hearing`**[^t-hear]: whether `say3D` and `playSound3D` alert AI; how `audibleFire` 0.5, 2 and 8 compare with suppressed and unsuppressed 6.5 mm at 10 to 80 m; whether `dangerRadiusHit` alerts AI near a hook landing.
-- **Test `vanilla-config-values`**[^t-cfg]: the vanilla `audibleFire` of `G_40mm_HE`, `B_65x39_Caseless`, `B_556x45_Ball` and `GrenadeHand`, the suppressors' `AmmoCoef`, the `Throw` weapon's muzzle values, `HandGrenade`'s `initSpeed` and `mass`, the `UGL_40x36` well, the holder classes, and whether `scope = 2` items show in the Arsenal and Eden's crate inventory.
+- **Test `vanilla-config-values`**[^t-cfg]: the config values are read (section 5); whether `scope = 2` items show in the Arsenal and in Eden's crate inventory needs the `@aght_t08` test addon and a person, and is open.
 - **Test `hook-ground-item`**[^t-drop]: which holder classes exist, whether a server-made holder shows to every client and to a player who joins later, whether `Take` reports the pickup, and whether the empty holder deletes itself.
 - How the engine turns `audibleFire` into a hearing distance is not documented anywhere read; the test `ai-hearing` gives only points on that curve.
 - What `shotDeploy` does; no page read describes it. It is not needed for this mod.
@@ -286,5 +286,5 @@ If these hold, a suppressed 6.5 mm shot reaches AI with an effective `audibleFir
 [^t-proj]: research/tests/hook-projectile/README.md
 [^t-gun]: research/tests/grapple-gun-no-ammo/README.md
 [^t-hear]: research/tests/ai-hearing/README.md
-[^t-cfg]: research/tests/vanilla-config-values/README.md
+[^t-cfg]: research/tests/vanilla-config-values/README.md (run 2026-10-31; Arsenal and Eden checks not run)
 [^t-drop]: research/tests/hook-ground-item/README.md

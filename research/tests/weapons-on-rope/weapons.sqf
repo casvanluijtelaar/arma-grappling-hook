@@ -48,7 +48,13 @@ sleep 5; call _state;
 
 hint "Step 3: pistol standing state while attached. Try to aim (right mouse) and fire now.";
 player switchMove ["AmovPercMstpSrasWpstDnon"];
-sleep 15; call _state;
+sleep 5; call _state;
+// A scripted shot in place of the player pulling the trigger: ammo before and after.
+private _ammo = player ammo handgunWeapon player;
+player forceWeaponFire [handgunWeapon player, "Single"];
+sleep 1;
+["step 3 forceWeaponFire", ["ammoBefore", _ammo, "ammoAfter", player ammo handgunWeapon player]] call _log;
+sleep 9; call _state;
 
 hint "Step 4: SwitchWeapon 299 (put every weapon away)";
 player action ["SwitchWeapon", player, player, 299];

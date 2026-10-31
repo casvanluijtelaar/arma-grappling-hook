@@ -48,6 +48,9 @@ sources:
   - { id: ace-af-duty, resource: "https://github.com/acemod/ACE3/blob/v3.21.2/addons/advanced_fatigue/functions/fnc_getAnimDuty.sqf", read: 2026-10-30 }
   - { id: ace-af-factor, resource: "https://github.com/acemod/ACE3/blob/v3.21.2/addons/advanced_fatigue/functions/fnc_addDutyFactor.sqf", read: 2026-10-30 }
   - { id: r04, resource: "research/04-engine-ropes.md", read: 2026-10-30 }
+  - { id: t-stam, resource: "research/tests/stamina-on-rope/README.md (run 2026-10-31, singleplayer, vanilla and ACE)", read: 2026-10-31 }
+  - { id: t-wpn, resource: "research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
+  - { id: t-leave, resource: "research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
 ---
 
 # Engine: the player on a rope
@@ -96,7 +99,7 @@ Fit `(inference)`:
 
 - Climb up: `LadderCivilUpLoop` / `LadderRifleUpLoop`. Climb down: `...DownLoop`. Hold: `...Static`. These are the closest vanilla states, but a ladder grip is two hands on rungs, not a rope.
 - Slide fast: no vanilla state; the hold state with a fast descent, or a custom state.
-- One-handed sidearm: no vanilla state in the list combines a ladder or rope grip with a pistol (no `Ladder...Pst` state exists)[^moves]. CLB-03 needs a custom state, or the standing pistol state `AmovPercMstpSrasWpstDnon` while held, which shows the legs standing on air. How the ladder and pistol states behave while held is checked in tests `player-hold-methods` and `weapons-on-rope`.
+- One-handed sidearm: no vanilla state in the list combines a ladder or rope grip with a pistol (no `Ladder...Pst` state exists)[^moves]. CLB-03 needs a custom state, or the standing pistol state `AmovPercMstpSrasWpstDnon` while held, which shows the legs standing on air. A unit held 3 m up in that state with the P07 selected fired it: a scripted shot took the magazine from 16 to 15[^t-wpn]. All six ladder states have `disableWeapons` 1, `enableOptics` 0 and `showHandGun` 0; the standing pistol state has `disableWeapons` 0, `enableOptics` 2 and `showHandGun` 1[^t-wpn]. Whether aiming and sights work while held, and how the ladder states look off a ladder, are in-game checks (tests `weapons-on-rope` and `player-hold-methods`).
 
 How to start a state: `switchMove` (arguments local, effect global, JIP-safe when run where the unit is local) applies it at once, with no transition, and resets aiming and gesture state; the 2.18 syntax `unit switchMove [move, time, blend, resetAim]` also runs `playMoveNow`, which the page recommends after `switchMove`[^switchmove]. `playMove` queues a smooth transition; `playMoveNow` replaces the queue; both need a configured link between the states[^playmove][^playmovenow]. `animationState` returns the current state in lower case, is accurate on a dedicated server, and on a client only for a unit in sight[^animstate].
 
@@ -115,12 +118,12 @@ The custom states would be: rope climb up, climb down, slide, hold, hold with pi
 
 ## 4. Putting the primary weapon away and bringing it back
 
-- `unit action ["SwitchWeapon", unit, unit, index]` switches to the weapon/muzzle/mode at `index` in the unit's mode list[^actions]. `action`'s arguments are usually local; it has a global effect[^action]. ACE3 puts every weapon away with index 299, an index past the end of the list[^ace-putaway]; that this empties the hands is ACE3's use, not the wiki's statement `(unconfirmed)`, test `weapons-on-rope`.
+- `unit action ["SwitchWeapon", unit, unit, index]` switches to the weapon/muzzle/mode at `index` in the unit's mode list[^actions]. `action`'s arguments are usually local; it has a global effect[^action]. ACE3 puts every weapon away with index 299, an index past the end of the list[^ace-putaway]; on a held unit it empties the hands (`currentWeapon` empty, unarmed state) and both weapons stay carried[^t-wpn].
 - `unit selectWeapon muzzle` (arguments local, effect global) selects a weapon by muzzle name; for weapons with several muzzles the muzzle name is needed; a 2.08 syntax takes `[weapon, muzzle, firemode]`[^selectweapon].
 - `"HandGunOn"` readies the pistol and `"HandGunOff"` holsters it and returns to the rifle; the wiki says both "may not work if the unit does not have a primary rifle"[^actions].
 - ACE3, at the end of a fast-rope, records `currentWeapon`, puts the weapon away, and after 2 s selects it again if the unit is awake and has not chosen another weapon[^ace-localpfh].
 
-For CLB-09 `(inference)`: on grabbing the rope, remember `currentWeapon`; if the player has a handgun, `selectWeapon (handgunWeapon unit)` (the rifle goes on the back as in a normal sidearm switch); if not, put weapons away with `SwitchWeapon` index 299. On leaving the rope, `selectWeapon` the remembered weapon. Test `weapons-on-rope` checks each step while the player is held.
+For CLB-09 `(inference)`: on grabbing the rope, remember `currentWeapon`; if the player has a handgun, `selectWeapon (handgunWeapon unit)` (the rifle goes on the back as in a normal sidearm switch); if not, put weapons away with `SwitchWeapon` index 299. On leaving the rope, `selectWeapon` the remembered weapon. Each step did what it says on a held unit: the handgun became the current weapon and stayed so in `LadderCivilStatic`, index 299 emptied the hands, and after `detach` the rifle came back with `selectWeapon`[^t-wpn].
 
 ## 5. Climbing over the top
 
@@ -151,19 +154,20 @@ Commands (all Arma 3):
 
 The vanilla model, from `Arma 3: Stamina`[^stamina] and `CfgMovesFatigue`[^movesfatigue]:
 
-- A full pool is 60 s of sprinting (`staminaDuration = 60`). Load reserves the same fraction of the pool as it fills of `maxSoldierLoad` (1000 mass units), so a loaded soldier has less to spend.
+- A full pool is 60 s of sprinting (`staminaDuration = 60`). Load reserves the same fraction of the pool as it fills of `maxSoldierLoad` (1000 mass units), so a loaded soldier has less to spend. In the game, a `B_Soldier_F` in its default loadout (`load` 0.472) tops out at 31.68 = 60 × (1 − 0.472)[^t-stam].
 - After running out, sprint is blocked for `staminaCooldown = 10` s. The whole pool regenerates in `staminaRestoration = 30` s from empty, whatever its size.
 - Every animation state has a `stamina` value: negative drains, positive regenerates, zero holds; its size multiplies the drain time (`staminaDuration`) or the regeneration time (`staminaRestoration`).
+- The vanilla values are: sprint (`AmovPercMevaSrasWrflDf`) -1, run (`AmovPercMrunSrasWrflDf`) -0.1, walk and stand 1, and every ladder state 1[^t-stam]. On the ground, sprinting drains 1.00 per second and standing regains 1.09 per second[^t-stam].
 
 How "drains as sprinting" and "recovers as standing still" are expressed `(inference)`:
 
-- Give the rope climb states the same `stamina` value as the vanilla sprint state, and the rope hold state the same value as the vanilla standing state. The engine then drains and regenerates exactly as it does on foot, if it applies state values to a held unit. Test `stamina-on-rope` reads the vanilla values (the wiki does not list them) and checks whether a held unit follows its state's value.
-- If the engine does not apply them to a held unit, the script does: each second while climbing, `setStamina (getStamina unit - k_sprint)`; while holding, add `k_stand`, with `k_sprint` and `k_stand` the per-second changes the test measures on the ground.
+- Give the rope climb states the same `stamina` value as the vanilla sprint state, and the rope hold state the same value as the vanilla standing state. The engine applies a state's value to a unit held by `attachTo`: a held unit in `LadderCivilUpLoop` (value 1) regained 1.09 per second, the same as standing[^t-stam]. A drain while held was not measured, since no vanilla ladder state has a negative value.
+- If a custom state's drain is not applied to a held unit, the script does it: each second while climbing, `setStamina (getStamina unit - 1)`, the measured sprint rate on the ground.
 - "A heavier load makes the climb slower": the climb speed is multiplied by a factor that falls with `load unit` (for example `1 - 0.5 * load`), and `setAnimSpeedCoef` keeps the animation in step. The factor is a proposed default, not an engine value.
 - "Out of stamina cannot climb further": climb up is refused while `getStamina unit` is at or near 0; hold, climb down and let go stay allowed.
 - GUN-07: on the grapple gun's line the script neither drains nor blocks, and the state used has `stamina = 0` or the stand value.
 
-ACE advanced fatigue turns vanilla stamina off for the player with `enableStamina false` and keeps its own reserves (`ae1Reserve`, `ae2Reserve`) and a duty factor per animation, read from the animation name: `idl`, `mov` and `adj` states by stance, swimming and diving by their own factors, and 1 for any other state[^ace-af-player][^ace-af-duty]. Its `addDutyFactor` function is marked not public[^ace-af-factor]. So with ACE, `getStamina` does not track ACE's fatigue, and a custom rope state counts as duty 1 unless ACE's model is fed some other way. How to drive ACE fatigue from a climb is topic 9's (`research/09-cba-and-ace.md`).
+ACE advanced fatigue turns vanilla stamina off for the player with `enableStamina false` and keeps its own reserves (`ae1Reserve`, `ae2Reserve`) and a duty factor per animation, read from the animation name: `idl`, `mov` and `adj` states by stance, swimming and diving by their own factors, and 1 for any other state[^ace-af-player][^ace-af-duty]. Its `addDutyFactor` function is marked not public[^ace-af-factor]. So with ACE, `getStamina` does not track ACE's fatigue, and a custom rope state counts as duty 1 unless ACE's model is fed some other way. In the game, ACE left `getStamina` at 60 with `isStaminaEnabled` false; its `ae2Reserve` fell 16.1 per second while sprinting and rose about 6 per second both standing and held in a ladder state[^t-stam]. How to drive ACE fatigue from a climb is topic 9's (`research/09-cba-and-ace.md`).
 
 ## 7. Hit, unconscious or dead
 
@@ -172,19 +176,20 @@ ACE advanced fatigue turns vanilla stamina off for the player with `enableStamin
 - `allowDamage` (arguments local, effect global) does not stop scripted damage and must be re-run when locality changes[^allowdamage].
 - ACE3's "awake" test is `lifeState unit in ["HEALTHY", "INJURED"]`[^ace-isawake]; its fast-rope detaches a unit that is not awake[^ace-serverpfh].
 
-For CLB-05 `(inference)`: on the climber's machine, check every frame (already running for the movement) `alive unit && lifeState unit in ["HEALTHY", "INJURED"]`; when false, release the unit so it falls. This covers vanilla incapacitation and ACE's unconscious state, if ACE's unconscious state sets `lifeState` to `"INCAPACITATED"` (topic 9 confirms). A `Killed` handler covers death between frames. Whether a held unit that dies or falls unconscious stays attached (a ragdoll hanging on a helper) is `(unconfirmed)`, test `player-leaves-rope`.
+For CLB-05 `(inference)`: on the climber's machine, check every frame (already running for the movement) `alive unit && lifeState unit in ["HEALTHY", "INJURED"]`; when false, release the unit so it falls. This covers vanilla incapacitation and ACE's unconscious state, if ACE's unconscious state sets `lifeState` to `"INCAPACITATED"` (topic 9 confirms). A `Killed` handler covers death between frames. A held unit does not fall by itself when it goes down: an agent attached at 6 m and made unconscious stayed attached in `LadderCivilStatic` with `lifeState` `INCAPACITATED`, and one killed stayed attached in `DeadState`[^t-leave]. The release has to come from the script. How they look hanging there is an in-game check.
 
 ## 8. Fall damage after letting go
 
 - The wiki's damage description covers projectiles and explosions, not falls[^dmg]; no page read gives a fall damage rule.
 - `getUnitFreefallInfo` (2.10, arguments local) returns `[isFalling, isInFreefallPose, minFreefallHeight]`, reliable only on the local unit (community note, `(unconfirmed)`)[^freefallinfo]. A unit takes the HALO freefall pose above 100 m AGL by default; `setUnitFreefallHeight` (arguments local, effect global) changes that per unit[^freefallheight]. Ropes are at most 100 m[^r04], so a fall from a rope stays below the freefall pose by default `(inference)`.
-- Letting go is `detach` for an attached unit, or stopping the per-frame `setVelocityTransformation`; the unit then falls under the engine's own physics and takes the engine's own fall damage `(inference)`. Keeping the climb velocity at release (zero when holding, downward when sliding) keeps the fall honest. Test `player-leaves-rope` measures damage for falls of 2 to 30 m after both kinds of hold.
+- Letting go is `detach` for an attached unit, or stopping the per-frame `setVelocityTransformation`; the unit then falls under the engine's own physics and takes the engine's own fall damage `(inference)`. Keeping the climb velocity at release (zero when holding, downward when sliding) keeps the fall honest.
+- Measured on agents without ACE[^t-leave]: no damage from 2 m; from 3 m, leg damage of about 0.1 per metre (0.10 at 3 m, 0.44 at 6 m, 0.65 at 8 m, 0.99 at 12 m) with overall damage under 0.05; death from 15 m, the next height tried. Releasing from `setVelocityTransformation` at 8 m gives the same as from `attachTo` (legs 0.63 against 0.65), and 3 m/s downward at release adds a little (legs 0.70). Each damaging fall fires `HandleDamage` once per hit point, with no source, and `Hit` once.
 
 ## What this means for the spec
 
 - **CLB-01**: the climber is moved by script on their own machine, with `setVelocityTransformation` each frame (fallback: `attachTo` a moved helper); the server sets who is on the rope and the allowed range.
-- **CLB-02**: letting go ends the hold and leaves the engine's fall and damage to act; no scripted damage. Values pending test `player-leaves-rope`.
-- **CLB-03**: no vanilla state allows a pistol on a rope or ladder; a custom animation state is needed, unless test `weapons-on-rope` shows the standing pistol state acceptable while held.
+- **CLB-02**: letting go ends the hold and leaves the engine's fall and damage to act; no scripted damage. Falls up to 12 m hurt the legs, 15 m kills[^t-leave].
+- **CLB-03**: no vanilla ladder state allows a weapon; the standing pistol state fires while held[^t-wpn], and whether it is acceptable to look at and aim with is the user's in-game check. Otherwise a custom animation state is needed.
 - **CLB-04**: drain and regeneration follow the vanilla sprint and stand `stamina` values, through the custom states' config or a script; load slows the climb by a factor of `load`; climbing up stops at zero stamina. ACE's fatigue needs its own path (topic 9).
 - **CLB-05**: release on `!alive` or `lifeState` not in `HEALTHY`/`INJURED`; hits that leave the player awake do nothing.
 - **CLB-06**: the hold state is a ladder static state or a custom hold; climb over is a scripted move with `LadderCivilTopOff` or a custom state.
@@ -198,11 +203,11 @@ For CLB-05 `(inference)`: on the climber's machine, check every frame (already r
 
 - Which hold method is smooth for the climber and for others, and does each collide, sink or take damage? Test `player-hold-methods`.
 - How do ladder states look off a ladder, including `LadderCivilTopOff` for the climb over? Test `player-hold-methods`.
-- Fall damage by height after letting go, and whether `HandleDamage`/`Hit` fire for it? Test `player-leaves-rope`.
-- Does an attached unit that falls unconscious or dies stay attached? Test `player-leaves-rope`.
-- Does `SwitchWeapon` index 299 empty the hands, can a held player aim and fire a pistol in `AmovPercMstpSrasWpstDnon`, and what weapon flags do the ladder states have? Test `weapons-on-rope`.
-- Vanilla `stamina` values of the sprint, stand and ladder states; does a held unit follow its state's value? Test `stamina-on-rope`.
-- Does ACE's unconscious state set `lifeState` to `"INCAPACITATED"`, and how is ACE fatigue driven from a custom climb? Topic 9 and test `stamina-on-rope` (ACE run).
+- Fall damage between 12 and 15 m, and with ACE medical, are not measured; test `player-leaves-rope` ran agents without ACE at 2 to 30 m.
+- How an unconscious or dead unit looks hanging on its helper is an in-game check (test `player-leaves-rope`).
+- Can a held player aim and use the sights with a pistol in `AmovPercMstpSrasWpstDnon`? An in-game check (test `weapons-on-rope`); a scripted shot fires.
+- Does a custom state with a negative `stamina` value drain a held unit? Only the ladder states (value 1) were measured while held (test `stamina-on-rope`).
+- Does ACE's unconscious state set `lifeState` to `"INCAPACITATED"`, and how is ACE fatigue driven from a custom climb? Topic 9; with ACE, a held unit in a ladder state regains `ae2Reserve` as when standing (test `stamina-on-rope`).
 - The community notes cited `(unconfirmed)` above: lag of a unit animating while attached to a static object, the `switchMove` camera glitch, `setStamina` capped by load, `getMass` 0 for infantry, `enableFatigue` reset on respawn, `getUnitFreefallInfo` unreliable on remote units.
 - The `incapacitatedState` wiki page had no Wayback snapshot and was not read; its sub-states are not needed if the check uses `lifeState`.
 
@@ -249,3 +254,6 @@ For CLB-05 `(inference)`: on the climber's machine, check every frame (already r
 [^ace-af-duty]: https://github.com/acemod/ACE3/blob/v3.21.2/addons/advanced_fatigue/functions/fnc_getAnimDuty.sqf
 [^ace-af-factor]: https://github.com/acemod/ACE3/blob/v3.21.2/addons/advanced_fatigue/functions/fnc_addDutyFactor.sqf
 [^r04]: research/04-engine-ropes.md
+[^t-stam]: research/tests/stamina-on-rope/README.md (run 2026-10-31, singleplayer, vanilla and ACE)
+[^t-wpn]: research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods)
+[^t-leave]: research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods)

@@ -10,7 +10,7 @@ private _log = {
 ["version", productVersion] call _log;
 
 // Stamina parameters and per-state stamina values.
-private _fat = configOf player >> "CfgMovesFatigue";
+private _fat = configFile >> "CfgMovesFatigue";
 ["CfgMovesFatigue", ["staminaDuration", getNumber (_fat >> "staminaDuration"), "staminaRestoration", getNumber (_fat >> "staminaRestoration"), "staminaCooldown", getNumber (_fat >> "staminaCooldown")]] call _log;
 ["maxSoldierLoad", getNumber (configFile >> "CfgInventoryGlobalVariable" >> "maxSoldierLoad")] call _log;
 private _moves = configFile >> getText (configOf player >> "moves") >> "States";
@@ -27,12 +27,18 @@ private _sample = {
     };
 };
 
-hint "Phase 1: SPRINT now on the ground for 20 s (hold Shift + W)";
+hint "Phase 1: sprint on the ground for 20 s (sprint animation replayed by script)";
+AGHT_stamMove = "AmovPercMevaSrasWrflDf";
+// Every frame, so the sprint is not interrupted between replays.
+AGHT_stamMover = addMissionEventHandler ["EachFrame", { if (animationState player != toLower AGHT_stamMove) then { player playMoveNow AGHT_stamMove; }; }];
 ["sprint-ground", 20] call _sample;
 hint "Phase 2: stand still for 20 s";
+AGHT_stamMove = "AmovPercMstpSrasWrflDnon";
 ["stand-ground", 20] call _sample;
 
-player setStamina 60; // capped by the engine to the pool left after load
+removeMissionEventHandler ["EachFrame", AGHT_stamMover];
+// Nearly empty, so phases 3 and 4 show whether stamina comes back while attached.
+player setStamina 5;
 private _helper = createVehicle ["Land_Can_V3_F", [0, 0, 0], [], 0, "CAN_COLLIDE"];
 _helper hideObjectGlobal true;
 _helper setPosASL ((getPosASL player) vectorAdd [0, 0, 2]);
