@@ -119,7 +119,7 @@ RHS puts its own 40x46mm rounds in both `UGL_40x36` and `CBA_40mm_M203`, and its
 
 **3CB 9.0.1 and 3CB BAF Weapons.** No public config source was found[^gh-wells]. 3CB BAF Weapons' last update "Added RHS compat ammo for M320 GLM"[^ws-3cbw], so its UGL works with RHS rounds in some way (inference); which wells is a test. 3CB Factions fixed an "AK-12 GL variant class name error" in 9.0.1[^ws-3cbf].
 
-**Answer for GL-01 (inference, pending the test).**
+**Answer for GL-01 (inference; vanilla confirmed in the game, RHS, CUP and 3CB still open).** With CBA, the vanilla part holds: every vanilla 40mm launcher takes `UGL_40x36` and `CBA_40mm_M203`, and a round in `UGL_40x36` alone loads in all of them[^t-gl].
 
 - No single CBA well covers every 40mm launcher.
 - A single round in **`CBA_40mm_M203` and `UGL_40x36`** loads in every vanilla and RHS 40x46mm single-shot launcher, underbarrel and standalone (M203, M320, M79, AG36, VHS-BG, the vanilla UGLs and the MX 3GL). That is what ACE does for its own rounds[^ace-src], what Advanced Grappling did[^ag-repo], and what other mods that add rounds do[^gh-wells].

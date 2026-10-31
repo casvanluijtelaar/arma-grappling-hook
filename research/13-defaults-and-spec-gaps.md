@@ -37,19 +37,19 @@ All values are server settings unless marked fixed. Real-world ranges come from 
 | Grapple gun line length | equal to its maximum range | The gun leaves no rope (GUN-03), so the line only has to reach. |
 | Hand climb up | 0.3 m/s | USMC rope-climb test: 0.2 m/s passes, 0.6 m/s is full marks[^r11]. |
 | Hand climb down | 0.5 m/s | No source (inference)[^r11]. |
-| Slide down | 3 m/s | No source (inference)[^r11]; must stay below a speed that the engine treats as a damaging fall when the player lands (test `player-leaves-rope`)[^r05]. |
+| Slide down | 3 m/s | No source (inference)[^r11]; a fall from 2 m, about 6 m/s at landing, does no damage, and from 3 m starts to hurt the legs[^r05], so 3 m/s at the bottom is safe `(inference)`. |
 | Motor speed | 1.0 m/s | Real powered ascenders run 0.4–1.1 m/s[^r11]. 1.0 m/s rather than the 0.66 m/s mid-range, so the motor is "much faster than climbing" (GUN-02) at three times the hand climb. |
 | Load factor on hand climb | speed × (1 − load share), floor 0.3 | No source quantifies it[^r11]; the engine exposes `load`[^r05]. Design choice. |
-| Rope limit per server | 20, editor and Zeus ropes included | No documented cost[^r04]; rope cost grows with length and count[^r03]. Provisional until test `rope-count-performance`. |
+| Rope limit per server | 20, editor and Zeus ropes included | No documented cost[^r04]; rope cost grows with length and count[^r03]. 100 still ropes cost nothing visible under the test machine's frame-rate caps[^r04], so 20 is a design choice, not an engine bound. |
 | Item weight: thrown hook / placed hook, short / long | 1.6 kg / 3.0 kg | Hook 0.8 kg plus 9 mm rope at 55 g/m or 11 mm rope at 75 g/m[^r11]. |
 | Item weight: 40mm grapple round, short / long | 1.1 kg / 2.5 kg | 0.25 kg round plus the same ropes (inference)[^r11]. |
 | Item weight: grapple gun | 5 kg | Real launchers weigh 4.4–7.2 kg[^r11]. |
-| Edge: top | facing up (normal z ≥ 0.8), at least 0.15 m deep | Proposal[^r07]; test `edge-probe`. |
+| Edge: top | facing up (normal z ≥ 0.8), at least 0.15 m deep | Proposal[^r07]. The proposed finder found 4 of 13 vanilla edges in test `edge-probe` and must be reworked before these numbers are judged[^r07]. |
 | Edge: drop | nothing within 1.5 m below the lip | Proposal[^r07]. |
 | Room to climb over | clear box 1.0 m high × 0.8 m deep × 0.6 m wide | Proposal[^r07]; Enhanced Movement Rework uses a 0.5 m ceiling ray and side rays 0.3–1.7 m above the edge[^r02]. Final sizes follow the climb-over animation[^r05]. |
 | Launch and landing sound, heard by players | up to about 50 m | A silent pneumatic launcher measures 63–67 dB at 50–100 m[^r11]. |
 
-Arma's `mass` unit has no documented conversion to kilograms[^r08]; the spec gives weights in kilograms and the tech stack names the conversion once test `vanilla-config-values` gives vanilla reference items.
+Arma's `mass` unit has no documented conversion to kilograms[^r08]; the spec gives weights in kilograms and the tech stack names the conversion. The game gives reference values (a hand grenade has `mass` 10)[^r08] but no kilogram scale.
 
 ## 2. Gaps in the requirements and stories
 
@@ -66,9 +66,9 @@ Each gap names the ID, what the research found, and a recommendation.
 - **ROPE-03 / US-025**: no definition of an edge. Use the edge numbers in section 1 as server-setting defaults (section 3), and the rejection list (flat face, open ground, slope, vehicle, unit, tree, bush, fence) as acceptance cases[^r07].
 - **CLB-08 / US-023**: no definition of "room to climb over". Use the box in section 1[^r07].
 - **CLB-01 / CLB-02 / CLB-05**: players' most reported fault in rope mods is falling off or losing the rope while conscious[^r03]. Add: a conscious player who has not let go never leaves the rope, whatever touches their feet and under server load.
-- **ROPE-06 / US-032**: engine ropes can break by overstretch and possibly gunfire[^r04]; mods have handled breaks badly[^r03]. Add: if the engine breaks or deletes a rope anyway, the player on it falls as if they let go, and the rope's state is cleared so nothing stays blocked. Whether the mod puts the rope back up is a spec choice.
+- **ROPE-06 / US-032**: engine ropes can break by overstretch by the wiki, though a 7.5 t load, a demolition charge and 30 rifle bullets broke none in test `rope-break`[^r04]; mods have handled breaks badly[^r03]. Add: if the engine breaks or deletes a rope anyway, the player on it falls as if they let go, and the rope's state is cleared so nothing stays blocked. Whether the mod puts the rope back up is a spec choice.
 - **ROPE-05 / CMP-01**: a helper object in another mod became an anti-air launcher that dropped missiles under ACE[^r02][^r03]. Add: every object the mod creates is its own class, invisible where it is not the rope, carries no inventory, and is not a class other mods act on.
-- **CTL-03 / US-046**: the likely cause of Advanced Grappling's missing climb action is an action added once to the player and lost on respawn (unconfirmed, test `mp-action-presence`)[^r06]. Extend CTL-03: actions survive respawn, join in progress, a mission calling `removeAllActions`, and a hidden commanding menu[^r03][^r06].
+- **CTL-03 / US-046**: the likely cause of Advanced Grappling's missing climb action is an action added once to the player and lost on respawn (confirmed on a dedicated server: the action is gone after respawn, test `mp-action-presence`)[^r06]. Extend CTL-03: actions survive respawn, join in progress, a mission calling `removeAllActions`, and a hidden commanding menu[^r03][^r06].
 - **MP-04 / GEN-01**: servers with a `CfgRemoteExec` whitelist or BattlEye filters blocked other rope mods[^r03]. Add: the mod's remote calls are whitelisted in its own config, and the docs tell admins how a mission's own `CfgRemoteExec` imports them and which BattlEye exclusion is needed[^r06]. A blocked call never drops a player.
 - **MP-01 / US-030**: players report rubber-banding on ropes[^r03]. Add: the climber's position is agreed between machines without visible jumps.
 - **GEN-01**: two failure modes occur only on Linux dedicated servers: file-name case mismatches stopping the server, and custom animation config freezing AI[^r03]. Name the dedicated server, Linux included, as a supported setup (section 3), and require that custom animations do not change the states AI use.
@@ -76,11 +76,11 @@ Each gap names the ID, what the research found, and a recommendation.
 - **CLB-04 / US-012 / US-022**: under ACE advanced fatigue, a player off the ground drains nothing and ACE has no public API to drain its reserve[^r09]. In the first version climbing under ACE costs no ACE reserve; draining it is deferred (section 3). The spec says so. GUN-07 holds under ACE without work[^r09].
 - **CMP-02 / US-044**: no throw mod is named. Name ACE3 Advanced Throwing and Animated Grenade Throwing[^r10]. Animated Grenade Throwing launches grenades itself, and its only documented hook is a CBA setting a server admin fills in[^r10]; that admin step is accepted (section 3), and the docs describe it.
 - **CMP (new)**: Enhanced Movement and Enhanced Movement Rework conflict with rope mods; the Rework now blacklists ropes[^r02][^r03]. Name Enhanced Movement Rework as a mod the hook works alongside, and keep default keys off its Shift+V and Alt+V, and Advanced Vault System's V and Shift+X[^r02].
-- **GL-01 / CMP-03**: "standard 40mm rounds" is not defined. Rewrite as single-shot 40x46mm launchers that take `CBA_40mm_M203` or `UGL_40x36`, which covers vanilla and RHS[^r10]; the M32 and the GP-25 family are out (section 3). CUP and 3CB wells wait on test `gl-40mm-magwells`.
+- **GL-01 / CMP-03**: "standard 40mm rounds" is not defined. Rewrite as single-shot 40x46mm launchers that take `CBA_40mm_M203` or `UGL_40x36`, which covers vanilla and RHS[^r10]; the M32 and the GP-25 family are out (section 3). Every vanilla 40mm launcher takes both wells[^r10]; CUP and 3CB wells wait on test `gl-40mm-magwells` with those mods installed.
 - **CMP-03**: "buildings of those mods" means CUP Terrains buildings in practice; RHS adds almost none[^r10]. The acceptance suite needs named buildings with expected catch results[^r07].
 - **THR-01**: players did not know to cycle the throw to the hook[^r01]. The spec says how a player selects the hook for a throw.
 - **THR-03 / CMP-01**: a landed hook left as a grenade-class object is offered as a grenade by ACE's and the throw mod's pick-up[^r10]. Add: a missed hook is a hook item on the ground, never a grenade.
-- **SIG-01 / US-013**: "nearby" has no distance, and AI reaction is undefined. Scripted sounds probably do not reach AI (test `ai-hearing`)[^r08]. Define the distance, and say whether AI are alerted only, or learn where the thrower is.
+- **SIG-01 / US-013**: "nearby" has no distance, and AI reaction is undefined. Scripted sounds do not reach AI, and neither did hook rounds up to `audibleFire` 8 nor a hook landing 5 m from a rifleman (test `ai-hearing`)[^r08]. Define the distance, and say whether AI are alerted only, or learn where the thrower is.
 - **GUN-04 / US-017**: no reel-back time. The spec says how long the gun is unusable after a miss.
 - **US-028**: the spec says whether firing while the hook is out gives the dry click; the recommended build gives it for free[^r08].
 - **GUN-02 / CLB-05**: what happens when the grapple gun's player falls unconscious on the line. Follow CLB-05: they fall, and the line reels in (GUN-03).
@@ -96,21 +96,24 @@ Each gap names the ID, what the research found, and a recommendation.
 1. The mod's own files are GPL-2.0-or-later; the release as a whole is GPL-2.0[^user][^r12].
 2. GL-01 covers single-shot 40x46mm launchers in `CBA_40mm_M203` and `UGL_40x36`; the M32 and the GP-25 family are out[^user][^r10].
 3. Under ACE advanced fatigue, climbing costs no ACE reserve in the first version. Draining it is a later ACE compatibility feature, to go in `plan/deferred/`[^user][^r09].
-4. CLB-03 and CLB-09 change: on a rope, a player can use their primary weapon or their sidearm, as Advanced Grappling allowed[^user][^r01]. No vanilla ladder state allows a weapon[^r05], so test `weapons-on-rope` decides whether vanilla states serve or new animations are needed.
+4. CLB-03 and CLB-09 change: on a rope, a player can use their primary weapon or their sidearm, as Advanced Grappling allowed[^user][^r01]. No vanilla ladder state allows a weapon[^r05], and test `weapons-on-rope` showed the standing pistol state fires while held[^r05]; whether it looks acceptable is the user's in-game check, which decides whether new animations are needed.
 5. Animated Grenade Throwing is supported through its "External scripts for grenades" setting, which the docs tell server admins to fill in[^user][^r10].
 6. Dedicated servers are a supported target, the Linux dedicated server included. Enhanced Movement Rework is a compatibility target where it can be met[^user][^r03].
 7. The edge and room numbers in section 1 are defaults a server admin can override (CFG-01)[^user][^r07].
 
 ## 4. Tests that most change the spec
 
-Twenty-three tests in `research/tests/` wait for the Windows machine. These decide the most:
+Every test in `research/tests/` has run unattended on the Windows machine; each topic file cites its results. What they decided, and what is still open:
 
-- `rope-break`: whether ROPE-06 is achievable with engine ropes at all, or the rope must be a static model[^r04].
-- `player-hold-methods`: how the climber is held, and so how CLB-01 feels[^r05].
-- `rope-count-performance`: the rope limit default[^r04].
-- `edge-probe`: the edge and room numbers, and whether CUP buildings work[^r07].
-- `mp-claim-race` and `mp-action-presence`: US-036 and CTL-03[^r06].
-- `ace-optional-addon-start` and `throw-mod-hook`: CMP-01 and CMP-02[^r09][^r10].
+- `rope-break`: nothing tried broke a vanilla engine rope, so ROPE-06 can rest on engine ropes; a bullet known to strike a rope, and multiplayer, are untested[^r04].
+- `player-hold-methods`: all three hold methods keep the player steady and unhurt; which one feels right for CLB-01 is the user's in-game check[^r05].
+- `rope-count-performance`: no measurable cost up to 100 still ropes, so the rope limit is a design choice[^r04].
+- `edge-probe`: the proposed edge finder misses most vanilla edges and must be reworked before ROPE-03 and CLB-08's numbers are set; RHS, CUP and 3CB are not yet installed for the modded runs[^r07].
+- `rope-mp-sync`: a server-made rope reaches every client, but clients read its ends at the map origin; whether they draw it there is the user's in-game check, and it decides how ROPE-05 is built[^r04].
+- `mp-claim-race` and `mp-action-presence`: the unscheduled claim held (US-036), and an action added once to the player is lost on respawn (CTL-03)[^r06].
+- `ace-optional-addon-start` and `throw-mod-hook`: an optional ACE addon must set `skipWhenMissingDependencies`, or a server without ACE freezes at start (CMP-01); a vanilla throw raises the same events under ACE and AGT, while their own throw keys are in-game checks (CMP-02)[^r09][^r10].
+
+Player-hosted setups were not run: the runner cannot yet start a hosted server unattended.
 
 ## What this means for the spec
 
@@ -118,7 +121,7 @@ Twenty-three tests in `research/tests/` wait for the Windows machine. These deci
 
 ## Open questions
 
-- Every default in section 1 is unconfirmed until its test runs.
+- The edge and room numbers in section 1 wait on a reworked edge finder and on RHS, CUP and 3CB runs of `edge-probe`[^r07]; the speeds and the slide-down limit wait on the user's in-game feel checks[^r05]. The other defaults are design choices the tests did not contradict.
 - The Bohemia wiki could only be read through Wayback snapshots from 2020 to 2025; pages edited since need a re-read when the wiki is reachable[^r04][^r06][^r08].
 - The thrown hook reach has no source at all[^r11].
 
