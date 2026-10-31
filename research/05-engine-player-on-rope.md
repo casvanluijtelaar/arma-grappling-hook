@@ -51,6 +51,7 @@ sources:
   - { id: t-stam, resource: "research/tests/stamina-on-rope/README.md (run 2026-10-31, singleplayer, vanilla and ACE)", read: 2026-10-31 }
   - { id: t-wpn, resource: "research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
   - { id: t-leave, resource: "research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
+  - { id: t-hold, resource: "research/tests/player-hold-methods/README.md (run 2026-10-31, singleplayer and dedicated)", read: 2026-10-31 }
 ---
 
 # Engine: the player on a rope
@@ -74,10 +75,10 @@ What each does to collision, damage, fall damage and the camera:
 | Must run on | any machine (global args) | the unit's owner (local args) | any machine (global args) |
 | Collision with walls | `(unconfirmed)` | `(unconfirmed)` | `(unconfirmed)` |
 | Takes weapon damage | `(unconfirmed)` | `(unconfirmed)` | `(unconfirmed)` |
-| Fall damage while held | none expected, the unit does not fall `(inference)` | none expected if velocity is kept at climb speed `(inference)` | possible if gravity speed builds between frames `(inference)` |
+| Fall damage while held | none: held 10 s at 10 m with no damage[^t-hold] | none: as attach; the engine reports the unit as falling (`getUnitFreefallInfo` `[true,false,100]`)[^t-hold] | none: as svt[^t-hold] |
 | Remote smoothness | follows the helper's network updates `(inference)` | velocity helps prediction[^svt] | no prediction `(inference)` |
 
-All `(unconfirmed)` cells are settled by test `player-hold-methods`.
+Test `player-hold-methods` held a player 10 m up a cargo tower with each method in singleplayer and on a dedicated server: all three kept the height within 0.04 m and did no damage[^t-hold]. Collision, weapon damage and smoothness need a person watching and stay `(unconfirmed)`.
 
 Camera: a community note on `switchMove` says that using it on the player outside a UI context (for example in `EachFrame` or a scheduled script) glitches the camera for one frame; `Draw3D` and `KeyDown` are UI contexts and are not affected[^switchmove] `(unconfirmed)`.
 
@@ -201,8 +202,8 @@ For CLB-05 `(inference)`: on the climber's machine, check every frame (already r
 
 ## Open questions
 
-- Which hold method is smooth for the climber and for others, and does each collide, sink or take damage? Test `player-hold-methods`.
-- How do ladder states look off a ladder, including `LadderCivilTopOff` for the climb over? Test `player-hold-methods`.
+- Which hold method is smooth for the climber and for others, and does each collide or take weapon damage? In-game checks (test `player-hold-methods`); none sinks or takes damage from the hold.
+- How do ladder states look off a ladder, including `LadderCivilTopOff` for the climb over? An in-game check (test `player-hold-methods`).
 - Fall damage between 12 and 15 m, and with ACE medical, are not measured; test `player-leaves-rope` ran agents without ACE at 2 to 30 m.
 - How an unconscious or dead unit looks hanging on its helper is an in-game check (test `player-leaves-rope`).
 - Can a held player aim and use the sights with a pistol in `AmovPercMstpSrasWpstDnon`? An in-game check (test `weapons-on-rope`); a scripted shot fires.
@@ -257,3 +258,4 @@ For CLB-05 `(inference)`: on the climber's machine, check every frame (already r
 [^t-stam]: research/tests/stamina-on-rope/README.md (run 2026-10-31, singleplayer, vanilla and ACE)
 [^t-wpn]: research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods)
 [^t-leave]: research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods)
+[^t-hold]: research/tests/player-hold-methods/README.md (run 2026-10-31, singleplayer and dedicated)

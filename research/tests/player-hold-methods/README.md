@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng05, resource: "research/05-engine-player-on-rope.md", read: 2026-10-31 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: three ways to hold a player on a rope
@@ -20,16 +21,16 @@ Compares the three ways `research/05-engine-player-on-rope.md`[^eng05] finds to 
 
 ## Setup
 
-1. In Eden, VR map, two playable riflemen (one is enough for singleplayer), debug console enabled. Copy `hold.sqf` into the mission folder (inside the PBO for the dedicated run).
+The test runs through `research/tests/run-test.ps1`[^r14] on VR. Its `init.sqf` runs `hold.sqf` with `attach`, `svt` and `setpos` in turn on the first player's machine and ends the run; on a dedicated server `initServer.sqf` ends it when that player is done.
 
 ## Steps
 
-1. Face open ground. Run `["attach"] execVM "hold.sqf";` (Local Exec, on the climbing player's machine). A cargo tower appears; the player climbs its face for 20 s in `LadderCivilUpLoop`, holds 10 s in `LadderCivilStatic`, then is put back on the ground.
-2. Repeat with `["svt"]` and `["setpos"]`.
-3. In each run, note: smoothness for the climber (first and third person), camera jumps, whether the feet and hands stay near the wall, whether the player sinks or bounces between frames. In the dedicated run, client 2 notes how smooth the climber looks.
-4. In the dedicated run, client 2 fires a few rounds at the climber's legs during the hold. Note whether the climber takes damage (`hits` in the log).
-5. Optional: during a hold, run `player switchMove ["LadderCivilTopOff"];` and `player switchMove ["LadderRifleStatic"];` and note what each looks like off a real ladder.
-6. Collect the `AGHT_HOLD` lines next to this README as `result-<version>.txt`.
+```
+powershell -File research/tests/run-test.ps1 -Test player-hold-methods -Setup sp -Mods @()
+powershell -File research/tests/run-test.ps1 -Test player-hold-methods -Setup dedicated -Clients 2 -Mods @()
+```
+
+Smoothness for the climber and the watcher, camera jumps, clipping, the shots at the climber's legs (step 4) and the ladder states off a ladder (step 5) are in-game checks. The `AGHT_HOLD` lines are in `result.txt` in the run folder under `%TEMP%`.
 
 ## Expected
 
@@ -40,20 +41,21 @@ Compares the three ways `research/05-engine-player-on-rope.md`[^eng05] finds to 
 
 ## Result
 
-(blank until run)
-
 | Check | attach | svt | setpos |
 |---|---|---|---|
-| Smooth for climber | | | |
-| Smooth for watcher (dedicated) | | | |
-| Camera glitches | | | |
-| Sinks / bounces | | | |
-| Clips into wall | | | |
-| Takes damage when shot | | | |
-| `isTouchingGround` / freefall state while held | | | |
+| Smooth for climber | user's check | user's check | user's check |
+| Smooth for watcher (dedicated) | user's check | user's check | user's check |
+| Camera glitches | user's check | user's check | user's check |
+| Sinks / bounces | no: held at 15.04 m ASL (0.04 above the target) every second of the 10 s hold | no: held at 15.00 m | no: held at 15.00 m |
+| Clips into wall | user's check | user's check | user's check |
+| Takes damage when shot | not run; no damage and no `HandleDamage` from the hold itself | as attach | as attach |
+| `isTouchingGround` / freefall state while held | `isTouchingGround` true at the first climb sample, freefall `[false,false,100]` | `isTouchingGround` false, freefall `[true,false,100]` (falling, not in the freefall pose) | as svt |
 
-Ladder states off a ladder: 
+Ladder states off a ladder: user's check.
 
-Game version: · Mods: · Date:
+Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31 · singleplayer and dedicated (two clients) gave the same values.
+
+Notes: a first dedicated run stopped mid-climb with no error in any log; the repeat ran through.
 
 [^eng05]: research/05-engine-player-on-rope.md
+[^r14]: research/14-test-automation.md

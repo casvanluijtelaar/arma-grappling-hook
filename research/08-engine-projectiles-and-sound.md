@@ -46,11 +46,11 @@ sources:
   - { id: a3ro, resource: "https://github.com/NeroTheHero111/A3RO at a4e49c448a, A3RO_A3/CfgAmmo_Explosive_A3.hpp and CfgWeapons_Attachment_A3.hpp (a community rebalance mod; its comments give the vanilla values it replaces)", read: 2026-10-30 }
   - { id: t1, resource: "https://github.com/Tier1Operations/tier1units at b115471f61, t1_ammo_fix/config.cpp (a unit mod loaded after ACE ballistics)", read: 2026-10-30 }
   - { id: agm, resource: "https://github.com/KoffeinFlummi/AGM at 9006bdfbbd, .devfiles/configs/weapon_config.txt (AGM 0.931 config with a commented copy of the 2014 vanilla Throw weapon)", read: 2026-10-30 }
-  - { id: t-proj, resource: "research/tests/hook-projectile/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-gun, resource: "research/tests/grapple-gun-no-ammo/README.md (not yet run)", read: 2026-10-30 }
+  - { id: t-proj, resource: "research/tests/hook-projectile/README.md (run 2026-10-31, singleplayer and dedicated, VR, @aght_t08)", read: 2026-10-31 }
+  - { id: t-gun, resource: "research/tests/grapple-gun-no-ammo/README.md (run 2026-10-31, singleplayer, with and without ACE)", read: 2026-10-31 }
   - { id: t-hear, resource: "research/tests/ai-hearing/README.md (run 2026-10-31, singleplayer, @aght_t08 only)", read: 2026-10-31 }
   - { id: t-cfg, resource: "research/tests/vanilla-config-values/README.md (run 2026-10-31; Arsenal and Eden checks not run)", read: 2026-10-31 }
-  - { id: t-drop, resource: "research/tests/hook-ground-item/README.md (not yet run)", read: 2026-10-30 }
+  - { id: t-drop, resource: "research/tests/hook-ground-item/README.md (run 2026-10-31, dedicated, with and without ACE)", read: 2026-10-31 }
 ---
 
 # Engine: throwing, projectiles, sound and the hook in flight
@@ -84,7 +84,7 @@ The ammo's `simulation` sets how the projectile behaves and how it affects what 
 
 A harmless hook is an ammo with `hit = 0`, `indirectHit = 0`, `indirectHitRange = 0`, `explosive = 0` (fully kinetic), and no `explosionEffects` or `CraterEffects`[^cfgammo]. `hit` is damage on impact, `indirectHit` and `indirectHitRange` are the splash, `explosive` the share of the damage done by explosion[^cfgammo].
 
-**Recommendation** `(inference)`: build the thrown hook as a `ThrowMuzzle` magazine whose ammo is a harmless `shotShell`. It raises `HitPart` once, where the hook first touches something, with the data the edge check of topic 7 needs. A `shotGrenade` gives a truer bounce but no single impact event and a fuse to defuse. The test `hook-projectile` measures both before the choice is fixed[^t-proj].
+**Recommendation** `(inference)`: build the thrown hook as a `ThrowMuzzle` magazine whose ammo is a harmless `shotShell`. It raises `HitPart` once, where the hook first touches something, with the data the edge check of topic 7 needs. A `shotGrenade` gives a truer bounce but no single impact event and a fuse to defuse. In the game, a thrown `shotGrenade` hook raised no `HitPart`: it bounced to rest about 31 m out and went off at its 20 s fuse; a thrown `shotShell` hook raised `HitPart` with position, normal and surface on its first contact, against a wall at 7 m or the ground at 18 m[^t-proj].
 
 ### Finding the landing point and the surface
 
@@ -97,7 +97,7 @@ A harmless hook is an ammo with `hit = 0`, `indirectHit = 0`, `indirectHitRange 
   - Projectile event handlers exist since Arma 3 2.10[^eh]. An ammo can also carry config event handlers `init`, `fired` and `ammoHit`[^eh].
 - The mission event `ProjectileCreated` fires whenever a projectile is created, since 2.10[^meh]. It catches a hook thrown by a mod that creates the projectile itself rather than through `Fired` `(inference)`; whether ACE advanced throwing and animated throw mods do that is topic 9 and 10's question (CMP-01, CMP-02).
 - `getShotParents` returns `[vehicle, instigator]` for a projectile[^shotparents]; `setShotParents` sets them, runs on the server only[^setshotparents]. `getShotInfo` (2.18) returns time to live, fuse distance left, time to explosion and whether the shot is set for deletion[^shotinfo].
-- **Locality.** Unguided bullets, shells and rockets are simulated on each machine locally, with no network traffic for their flight[^damage]. The entity `HitPart` handler fires only on the shooter's machine[^eh]. `Fired` and `FiredMan` on a remote unit fire only when that unit is within a range of the camera set by the ammo's highest `visibleFire` and `audibleFire`, scaled by muzzle attachments[^eh]. So a quiet hook may raise no `Fired` on a server or a distant client at all `(inference)`, and each machine's copy of the hook may land in a slightly different place `(inference)`. Whether projectile `HitPart` fires on the machines that do see the shot is not on the wiki; the test `hook-projectile` measures it[^t-proj].
+- **Locality.** Unguided bullets, shells and rockets are simulated on each machine locally, with no network traffic for their flight[^damage]. The entity `HitPart` handler fires only on the shooter's machine[^eh]. `Fired` and `FiredMan` on a remote unit fire only when that unit is within a range of the camera set by the ammo's highest `visibleFire` and `audibleFire`, scaled by muzzle attachments[^eh]. So a quiet hook may raise no `Fired` on a server or a distant client at all `(inference)`, and each machine's copy of the hook may land in a slightly different place `(inference)`. On a dedicated server, `FiredMan` on the remote unit fired on the server and on a client 20 m and 150 m away for hooks with `audibleFire` and `visibleFire` 0.5; their projectile `HitPart` fired there for hits on the ground, within 0.7 m of the shooter's position at up to 67 m, but not for hits on a building, which only the shooter's machine saw[^t-proj].
 - **Consequence for authority** `(inference)`: the shooter's machine reads the landing from its own projectile and sends the server the origin, the hit position, the normal and the hit object; the server runs the edge check and the range check (section 4) itself and decides catch or miss (MP-04; topic 6).
 
 ### Catch and miss
@@ -122,16 +122,16 @@ A harmless hook is an ammo with `hit = 0`, `indirectHit = 0`, `indirectHitRange 
 **A. A magazine of one hook, refilled by script.** The gun takes one magazine, `count = 1`, `deleteIfEmpty = 0`, the weapon `autoReload = 0`. The engine fires the hook; when the hook is back in the gun (caught line reeled in, or a miss reeled back), the server tells the shooter's machine to `setAmmo` the gun back to 1[^setammo] `(inference)`.
 
 - For: the engine plays the shot, the animation and the recoil, raises `Fired`/`FiredMan` for every other mod, and makes AI hear the shot from the ammo's `audibleFire` (section 5). An empty gun clicks dry when fired (`drySound`)[^cfgweapons], which tells the player at once that the hook is out (US-028).
-- Against: the player may be able to unload the empty magazine or carry a second one and reload it while the hook is out; Arsenal and crates may list the magazine. Hiding the magazine with `scope = 1` keeps it out of the editor while scripts still use it[^cfgvehicles] `(inference)`: the wiki defines `scope` for `CfgVehicles`, and for magazines only as "private, protected, public"[^cfgmags]. The test `grapple-gun-no-ammo` checks each weakness[^t-gun].
+- Against: the player may be able to unload the empty magazine or carry a second one and reload it while the hook is out; Arsenal and crates may list the magazine. Hiding the magazine with `scope = 1` keeps it out of the editor while scripts still use it[^cfgvehicles] `(inference)`: the wiki defines `scope` for `CfgVehicles`, and for magazines only as "private, protected, public"[^cfgmags]. In the game the empty magazine stays in the gun, an empty gun does not fire, and `setAmmo` refills it; but a spare magazine loads with `reload` while the hook is out[^t-gun].
 
 **B. No magazine; the fire key launches a scripted hook.** The gun lists no magazines. A `defaultAction` handler, or a CBA keybind (topic 9), creates the hook projectile with `createVehicle` and gives it a velocity `(inference)`.
 
 - For: nothing to unload, carry or refill; the mod alone decides when the gun fires.
-- Against: no engine shot, so no `Fired` event, no animation or recoil, no sound and no AI hearing unless the mod makes them; `getShotParents` stays empty unless the server sets it[^setshotparents]; and whether a scripted projectile behaves like a fired one is untested[^t-gun].
+- Against: no engine shot, so no `Fired` event, no animation or recoil, no sound and no AI hearing unless the mod makes them; `getShotParents` stays empty unless the server sets it[^setshotparents]; and a scripted projectile flies and raises `HitPart`, but about 40 times as it slid down a wall face[^t-gun].
 
 **C. A normal magazine, with fire blocked while the hook is out** by `setWeaponReloadingTime`. Resting on a community note[^reloadtime], and still needing a refill, it adds nothing to A `(inference)`.
 
-**Recommendation** `(inference)`: approach A, with the magazine hidden (`scope = 1`), the server keeping the gun's "hook out" state, and the refill done only on the server's word, pending the test `grapple-gun-no-ammo`[^t-gun]. If the test shows the magazine can be unloaded or swapped, the mod removes stray copies of it on `Put` and `Take`[^eh] or falls back to B.
+**Recommendation** `(inference)`: approach A, with the magazine hidden (`scope = 1`), the server keeping the gun's "hook out" state, and the refill done only on the server's word. A spare magazine loads while the hook is out[^t-gun], so the mod removes stray copies of it on `Put` and `Take`[^eh], or falls back to B. Whether the magazine can be dragged out in the inventory is an in-game check.
 
 ## 3. A missed hook as an item on the ground (THR-03, GL-02)
 
@@ -139,7 +139,7 @@ A harmless hook is an ammo with `hit = 0`, `indirectHit = 0`, `indirectHitRange 
 - The hook items are magazines: the thrown hook is a `Throw` magazine and the 40mm grapple round a 40mm magazine (sections 1, 6). So the server fills the holder with `addMagazineCargoGlobal`, whose argument and effect are global and which is "MP synchronized"[^addmagcargo]. `addItemCargoGlobal` is the same for items that are not magazines[^additemcargo].
 - A player picks it up through the inventory screen like any ground item. The `Take` event on the unit returns the unit, the container and the class taken, and since 2.14 can be added to a container[^eh]; the mod uses it to tie a pickup to the rope it belongs to `(inference)`.
 - A player who picks up a 40mm grapple round's hook gets the 40mm grapple round back (GL-02) because the holder holds that magazine `(inference)`.
-- Which holder class: `GroundWeaponHolder` lies where it is put; `WeaponHolderSimulated` falls under physics and would show the hook falling (FB-01) `(unconfirmed)`: neither class is described on the wiki pages read. The test `hook-ground-item` checks the classes, the pickup, the `Take` event, the empty holder deleting itself, and what a player who joins later sees[^t-drop].
+- Which holder class: `GroundWeaponHolder` lies where it is put; `WeaponHolderSimulated` falls under physics and would show the hook falling (FB-01). Neither class is described on the wiki pages read; in the game all four (`GroundWeaponHolder`, `WeaponHolderSimulated` and their `_Scripted` forms) exist, a server-made holder and its hook show on every client and on one who joins later, a `WeaponHolderSimulated` made 3 m up falls to the ground, and an emptied `GroundWeaponHolder` deletes itself as `Take` fires[^t-drop]. A scripted `TakeMagazine` did not take from the other three classes; a pickup through the inventory is an in-game check.
 
 ## 4. Range checks for a hook (ROPE-02, GUN-06, US-018)
 
@@ -210,12 +210,12 @@ A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of
 
 ## What this means for the spec
 
-- **THR-01**: the thrown hook is a magazine fired through a new `Throw` muzzle, so it throws and aims like a grenade[^ace]; the simulation type is set after the test `hook-projectile`.
+- **THR-01**: the thrown hook is a magazine fired through a new `Throw` muzzle, so it throws and aims like a grenade[^ace]; a `shotShell` hook gives one `HitPart` at first contact, a `shotGrenade` hook none[^t-proj].
 - **THR-02**: the catch decision is made on the server from the shooter's report of the `HitPart` data, because each machine simulates its own copy of the hook[^damage][^eh].
 - **THR-03**: a missed hook becomes a weapon holder with the hook magazine, made by the server with `addMagazineCargoGlobal`[^addmagcargo]; pickup is the vanilla inventory.
 - **GL-01**: the 40mm grapple round is a magazine added to the 40mm magazine wells[^weapguide]; the wells are topic 10's.
 - **GL-02**: the dropped holder holds the 40mm grapple round magazine, so the pickup returns the round.
-- **GUN-01**: the grapple gun is a weapon whose magazine holds one hook (approach A), pending the test `grapple-gun-no-ammo`.
+- **GUN-01**: the grapple gun is a weapon whose magazine holds one hook (approach A); the mod must stop a spare magazine being loaded while the hook is out[^t-gun].
 - **GUN-04**: "reels back" is the server telling the shooter's machine to `setAmmo` the gun back to one hook[^setammo]; the spec could say how long a reel-back takes.
 - **GUN-06**: the maximum range is checked by script in flight and on the server, not by `timeToLive`[^cfgammo].
 - **ITM-03**: every item sets `mass`, `scope = 2` and `scopeArsenal = 2`[^iteminfo][^gear]; the gun's internal hook magazine is `scope = 1` and is not an item the player handles `(inference)`.
@@ -231,11 +231,11 @@ A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of
 ## Open questions
 
 - The live wiki blocked every request on 2026-10-30; all wiki claims rest on snapshots from 2024-06 to 2025-05 (`weaponState` 2021-03). A reader with wiki access should check for later changes to the projectile event handlers and the sound commands.
-- **Test `hook-projectile`**[^t-proj]: which events a `shotGrenade` and a `shotShell` hook raise, where each reports its landing, whether projectile `HitPart` fires on remote machines and at the same position, the range at which a quiet shot stops raising remote `FiredMan`, whether `muzzles[] +=` on `Throw` works, and whether the `UGL_40x36` magazine loads in the MX 3GL.
-- **Test `grapple-gun-no-ammo`**[^t-gun]: whether an empty one-hook magazine stays in the gun, whether it can be unloaded, dropped or swapped, whether `setAmmo` refills it cleanly; and for the scripted approach, whether `defaultAction` fires on an empty weapon and whether a projectile made with `createVehicle` flies and raises `HitPart`.
+- **Test `hook-projectile`**[^t-proj]: the roof-edge throws (they need aiming), the ACE repeat, and why some scripted throws did not leave the hand are open; the run was on VR, not Stratis.
+- **Test `grapple-gun-no-ammo`**[^t-gun]: whether the magazine can be dragged out or dropped in the inventory, whether the fire key raises `defaultAction` on gun B, and what a second client sees of gun B's scripted hook are in-game checks.
 - **Test `ai-hearing`**[^t-hear]: run without ACE or an AI mod; the ACE and LAMBS repeats, and a hook fired up rather than into a wall, are open. Each result is one sample.
 - **Test `vanilla-config-values`**[^t-cfg]: the config values are read (section 5); whether `scope = 2` items show in the Arsenal and in Eden's crate inventory needs the `@aght_t08` test addon and a person, and is open.
-- **Test `hook-ground-item`**[^t-drop]: which holder classes exist, whether a server-made holder shows to every client and to a player who joins later, whether `Take` reports the pickup, and whether the empty holder deletes itself.
+- **Test `hook-ground-item`**[^t-drop]: a pickup through the inventory from each holder class, and whether a vanilla Take action shows on a holder, are in-game checks.
 - How the engine turns `audibleFire` into a hearing distance is not documented anywhere read; the test `ai-hearing` gives only points on that curve.
 - What `shotDeploy` does; no page read describes it. It is not needed for this mod.
 - The `defaultAction` action name and the full list of key actions (`inputAction/actions`) were not read.
@@ -283,8 +283,8 @@ A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of
 [^a3ro]: https://github.com/NeroTheHero111/A3RO at a4e49c448a, A3RO_A3/CfgAmmo_Explosive_A3.hpp and CfgWeapons_Attachment_A3.hpp
 [^t1]: https://github.com/Tier1Operations/tier1units at b115471f61, t1_ammo_fix/config.cpp
 [^agm]: https://github.com/KoffeinFlummi/AGM at 9006bdfbbd, .devfiles/configs/weapon_config.txt
-[^t-proj]: research/tests/hook-projectile/README.md
-[^t-gun]: research/tests/grapple-gun-no-ammo/README.md
+[^t-proj]: research/tests/hook-projectile/README.md (run 2026-10-31, singleplayer and dedicated, VR, @aght_t08)
+[^t-gun]: research/tests/grapple-gun-no-ammo/README.md (run 2026-10-31, singleplayer, with and without ACE)
 [^t-hear]: research/tests/ai-hearing/README.md (run 2026-10-31, singleplayer, @aght_t08 only)
 [^t-cfg]: research/tests/vanilla-config-values/README.md (run 2026-10-31; Arsenal and Eden checks not run)
-[^t-drop]: research/tests/hook-ground-item/README.md
+[^t-drop]: research/tests/hook-ground-item/README.md (run 2026-10-31, dedicated, with and without ACE)

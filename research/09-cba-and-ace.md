@@ -19,6 +19,8 @@ sources:
   - { id: ag-repo, resource: "https://github.com/casvanluijtelaar/Advanced-Grappling at commit 54fcf86819f7220c3f55dd362ff3f648a6295767 (dependencies only)", read: 2026-10-30 }
   - { id: ws-cba, resource: "https://steamcommunity.com/sharedfiles/filedetails/?id=450814997", read: 2026-10-30 }
   - { id: ws-ace, resource: "https://steamcommunity.com/sharedfiles/filedetails/?id=463939057", read: 2026-10-30 }
+  - { id: t-throw, resource: "research/tests/throw-mod-hook/README.md (run 2026-10-31, singleplayer, vanilla throw only)", read: 2026-10-31 }
+  - { id: t-addon, resource: "research/tests/ace-optional-addon-start/README.md (run 2026-10-31, dedicated)", read: 2026-10-31 }
 ---
 
 # Mod ecosystem: CBA and ACE3
@@ -155,7 +157,7 @@ For GUN-07 ACE needs nothing: the motor moves the player off the ground, where A
 3. The core PBOs never call an `ace_*` function. Where a core script must branch, it tests `isClass (configFile >> "CfgPatches" >> "ace_main")`.
 4. Config values that only ACE reads (`ace_advanced_throwing_torqueMagnitude` on the hook ammo) can stay in the core, because unknown config entries are inert[^ace-docs].
 
-**Why Advanced Grappling's ACE addon stopped a server without ACE.** Its `compat_ace` PBO sits in the main `addons` folder and declares `requiredAddons[] = {"ag_grappling", "ace_main"}` without `skipWhenMissingDependencies`[^ag-repo]. Without ACE, `ace_main` is missing, so the engine raises its missing-addon error at start[^bi-cfgpatches]. That this error stops a dedicated server, rather than only warning, is (unconfirmed): the wiki calls it a pop-up warning, and the player reports are in [01-advanced-grappling.md](01-advanced-grappling.md). A test is written: [tests/ace-optional-addon-start/](tests/ace-optional-addon-start/README.md).
+**Why Advanced Grappling's ACE addon stopped a server without ACE.** Its `compat_ace` PBO sits in the main `addons` folder and declares `requiredAddons[] = {"ag_grappling", "ace_main"}` without `skipWhenMissingDependencies`[^ag-repo]. Without ACE, `ace_main` is missing, so the engine raises its missing-addon error at start[^bi-cfgpatches]. The wiki calls it a pop-up warning; on a dedicated server it stops the start: a test addon built the same way left the server running but stuck at that warning, with no mission loaded, and `skipWhenMissingDependencies = 1` let it start[^t-addon]. The player reports are in [01-advanced-grappling.md](01-advanced-grappling.md).
 
 ## What this means for the spec
 
@@ -174,10 +176,10 @@ For GUN-07 ACE needs nothing: the motor moves the player off the ground, where A
 
 ## Open questions
 
-- Does a missing `requiredAddons` entry stop a dedicated server from starting, or only log a warning? Test: [tests/ace-optional-addon-start/](tests/ace-optional-addon-start/README.md).
+- Answered: an addon requiring `ace_main` without `skipWhenMissingDependencies` stops a dedicated server without ACE at `Warning Message: Addon ... requires addon 'ace_main'`, with the process still running and no mission loaded; with `skipWhenMissingDependencies = 1` the server logs one "Skipped loading" line and runs, and with ACE loaded the addon loads[^t-addon]. Whether a client shows a pop-up is an in-game check.
 - Does a mission saved in Eden with CBA settings record a CBA addon in `mission.sqm`'s `addons[]`? Not read in a source.
 - CLB-04 under ACE: write ACE's internal reserves (not a public API, may break between ACE releases), or define climbing fatigue differently when ACE fatigue is on? A decision for the spec.
-- Does a hook thrown the vanilla way, with ACE loaded, fire CBA XEH `fired` once? Expected yes, since XEH wraps the engine event; it is covered by [tests/throw-mod-hook/](tests/throw-mod-hook/README.md).
+- What ACE's own throw (Shift+G) raises for a custom throwable is an in-game check ([tests/throw-mod-hook/](tests/throw-mod-hook/README.md)). A hook thrown the vanilla way with ACE loaded fires CBA XEH `fired` once, with `ace_firedPlayer` and without `ace_throwableThrown`[^t-throw].
 
 [^req]: spec/client-requirements.md
 [^cba-rel]: gh release list -R CBATeam/CBA_A3
@@ -193,3 +195,5 @@ For GUN-07 ACE needs nothing: the motor moves the player off the ground, where A
 [^ag-repo]: https://github.com/casvanluijtelaar/Advanced-Grappling at 54fcf86: addons/compat_ace/config.cpp
 [^ws-cba]: https://steamcommunity.com/sharedfiles/filedetails/?id=450814997
 [^ws-ace]: https://steamcommunity.com/sharedfiles/filedetails/?id=463939057
+[^t-throw]: research/tests/throw-mod-hook/README.md (run 2026-10-31, singleplayer, vanilla throw only)
+[^t-addon]: research/tests/ace-optional-addon-start/README.md (run 2026-10-31, dedicated)

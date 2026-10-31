@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:55:00+01:00 }
 sources:
   - { id: r10, resource: "research/10-throw-mods-launchers-buildings.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Mod test: 40mm magazine wells of vanilla, RHS, CUP and 3CB launchers
@@ -25,12 +26,13 @@ Settles the `(unconfirmed)` claims of section 2 of `research/10-throw-mods-launc
 
 ## Steps
 
-1. Run A: start the game with CBA_A3 only. Open Eden on VR, place a unit, start the scenario, open the debug console, paste `dump_40mm_wells.sqf` and press LOCAL EXEC.
-2. Run B: CBA_A3 and the four RHS mods. Repeat step 1.
-3. Run C: CBA_A3 and CUP Weapons. Repeat.
-4. Run D: CBA_A3, the four RHS mods, 3CB Factions, 3CB BAF Weapons and RKSL Attachments. Repeat.
-5. From each RPT, copy the lines starting `AGHT_GL` into `result-A.txt` to `result-D.txt` in this folder.
-6. If `compatibleMagazines [weapon, muzzle]` errors on this game version, replace it with `compatibleMagazines _weapon` and note it.
+The test runs through `research/tests/run-test.ps1`[^r14] in singleplayer on VR; its `init.sqf` runs `dump_40mm_wells.sqf` at mission start and ends the run. Only run A can run: RHS, CUP and 3CB are not installed on the test machine.
+
+```
+powershell -File research/tests/run-test.ps1 -Test gl-40mm-magwells -Setup sp -Mods cba,hook-projectile/aght_t08
+```
+
+The `AGHT_GL` lines are in `result.txt` in the run folder under `%TEMP%`. The dump's `isKindOf` test took a config on its left; it takes the ammo class name, which the game requires.
 
 ## Expected
 
@@ -40,17 +42,18 @@ Settles the `(unconfirmed)` claims of section 2 of `research/10-throw-mods-launc
 
 ## Result
 
-(blank until run)
-
 | Field | Value |
 |---|---|
-| Date | |
-| Game version | |
-| Mods and versions | |
-| Run A summary | |
-| Run B summary | |
-| Run C summary | |
-| Run D summary | |
-| Launchers that take neither `UGL_40x36` nor `CBA_40mm_M203` | |
+| Date | 2026-10-31 |
+| Game version | 2.22.154089, Stable, Windows x64 |
+| Mods and versions | CBA_A3 (450814997, v3.19.0) and `@aght_t08`; every vanilla data folder and DLC on the machine |
+| Run A summary | 62 muzzles logged. Every vanilla 40mm launcher is an underbarrel muzzle: the EGLM of the Katiba, Mk20, TRG-21, AK-12, CAR-95 and SPAR-16 GL rifles and the Promet's `UGL` take wells `UGL_40x36`, `CBA_40mm_M203` and `CBA_40mm_EGLM` (21 magazines); the MX 3GL's `GL_3GL_F` takes those plus `3UGL_40x36` and `CBA_40mm_3GL` (38 magazines). Both `1Rnd_HE_Grenade_shell` and `AGHT_mag_hook_40mm` (in `UGL_40x36` only) load in every one. No standalone 40mm launcher. The M320 LRR .408 rifle and `AGHT_gun_A` were logged by the filter (well name `M320_408` contains "40"; an empty well list) and take neither round |
+| Run B summary | not run (RHS not installed) |
+| Run C summary | not run (CUP not installed) |
+| Run D summary | not run (3CB not installed) |
+| Launchers that take neither `UGL_40x36` nor `CBA_40mm_M203` | none among vanilla 40mm launchers |
+
+Notes: a first run stopped on the script error above and logged no muzzles; a second exited with code 53 within 1 s before the game started; the third is the counted run.
 
 [^r10]: research/10-throw-mods-launchers-buildings.md
+[^r14]: research/14-test-automation.md

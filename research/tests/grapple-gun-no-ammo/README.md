@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: a grapple gun that uses no ammunition
@@ -38,18 +39,16 @@ Approach B, `AGHT_gun_B`: the weapon lists no magazine. A `defaultAction` user a
 
 ## Setup
 
-1. Pack and load `@aght_t08` as `../hook-projectile/README.md` describes.
-2. In Eden on VR, place a playable BLUFOR rifleman with a vest, and a second playable rifleman 10 m away. Save as `aght_gun_noammo.VR` and copy `mission/` into the mission folder.
+The test runs through `research/tests/run-test.ps1`[^r14] in singleplayer with `@aght_t08`, which the runner builds with HEMTT. The mission is `mission/`; when the runner's files are in it, `init.sqf` starts `mission/drive.sqf`, which places a wall 10 m ahead and does the steps below. Without the runner the mission runs by hand.
 
 ## Steps
 
-1. Start as the first rifleman. The mission gives `AGHT_gun_A` loaded. Fire once at a wall. Within the 5 s the hook is out, pull the trigger twice and press reload once.
-2. After the `refilledA` line, fire again.
-3. Fire once more, then open the inventory and try to drag the magazine out of the gun, drop it on the ground, and put it back.
-4. In the debug console run `player addMagazine "AGHT_mag_gunhook";`, fire, and press reload while the hook is out.
-5. Run `[] call AGHT_fnc_equipB;`. Raise the weapon, fire at a wall, pull the trigger again within 5 s, then fire after `B hook back`.
-6. Dedicated server: repeat step 5 while the second client watches.
-7. Read RPT lines starting `AGHT_GUN`.
+```
+powershell -File research/tests/run-test.ps1 -Test grapple-gun-no-ammo -Setup sp -Mods hook-projectile/aght_t08
+powershell -File research/tests/run-test.ps1 -Test grapple-gun-no-ammo -Setup sp -Mods cba,ace,hook-projectile/aght_t08
+```
+
+`drive.sqf` follows steps 1 to 5 of the manual run with `forceWeaponFire` for the trigger, `reload` for the reload key, and `AGHT_fnc_fireB` called directly for gun B's fire key (the function the `defaultAction` handler calls). Dragging the magazine in the inventory, whether the fire key itself raises `defaultAction` on an empty weapon, and a second client watching gun B are in-game checks. The `AGHT_GUN` lines are in `result.txt` in the run folder under `%TEMP%`.
 
 ## Expected
 
@@ -58,24 +57,23 @@ Approach B, `AGHT_gun_B`: the weapon lists no magazine. A `defaultAction` user a
 
 ## Result
 
-(blank until run)
-
 | Field | Value |
 |---|---|
-| Date | |
-| Game version | |
-| Mods | |
-| A1 empty magazine stays | |
-| A2 dry click only | |
-| A3 reload key with no spare | |
-| A4 setAmmo refill fires again | |
-| A5 magazine can be removed / dropped / stored | |
-| A6 spare magazine loads while hook out | |
-| B7 empty weapon raised and aimed | |
-| B8 defaultAction fires on empty weapon | |
-| B9 scripted projectile flies, HitPart, parents, info | |
-| B10 remote client sees scripted hook | |
-| With ACE: differences | |
-| Notes | |
+| Date | 2026-10-31 |
+| Game version | 2.22.154089, Stable, Windows x64 |
+| Mods | `@aght_t08` (HEMTT 1.23.1); then CBA_A3 (450814997), ACE3 (463939057) and `@aght_t08` |
+| A1 empty magazine stays | yes: after the shot the gun holds `AGHT_mag_gunhook` with 0 rounds |
+| A2 dry click only | yes: two more trigger pulls with the hook out fired nothing |
+| A3 reload key with no spare | nothing changes; the empty magazine stays in the gun |
+| A4 setAmmo refill fires again | yes: `setAmmo` puts the round back, and the gun fires again, three times in a row |
+| A5 magazine can be removed / dropped / stored | not run (inventory drag is an in-game check) |
+| A6 spare magazine loads while hook out | yes: `reload` with a spare loaded it (`Reloaded`), so the gun had a round with its hook out; `Take` reported the spare taken from the uniform |
+| B7 empty weapon raised and aimed | `AGHT_gun_B` is selected with no magazine (`weaponState` magazine empty); raising and aiming are an in-game check |
+| B8 defaultAction fires on empty weapon | not run (needs the fire key); the handler was added (id 0) |
+| B9 scripted projectile flies, HitPart, parents, info | flies at 80 m/s and raises `HitPart` on the wall with position, normal and surface; `getShotParents` is `[objNull, objNull]`. `HitPart` repeated about 40 times per shot as the slug slid down the wall face, 0.1 m lower each time. A second fire with the hook out was refused, and a fire after `B hook back` worked |
+| B10 remote client sees scripted hook | not run |
+| With ACE: differences | none in any row above |
+| Notes | Approach A holds except that a spare magazine can be loaded while the hook is out. Approach B's handler must act on the first `HitPart` only. |
 
 [^r08]: research/08-engine-projectiles-and-sound.md
+[^r14]: research/14-test-automation.md

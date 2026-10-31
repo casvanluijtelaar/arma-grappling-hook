@@ -7,4 +7,5 @@ if (!isServer) exitWith {};
     private _classes = call compile preprocessFileLineNumbers "classes.sqf";
     [_classes] call AGHT_fnc_runRow;
     hint "AGHT edge probe done, see RPT";
+    if (fileExists "aght_run.sqf") then { [true] call compile preprocessFileLineNumbers "aght_done.sqf"; };
 };

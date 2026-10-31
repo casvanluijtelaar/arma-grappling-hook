@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:55:00+01:00 }
 sources:
   - { id: r09, resource: "research/09-cba-and-ace.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Mod test: an optional ACE addon on a server without ACE
@@ -32,11 +33,16 @@ Each defines one hidden marker class (`AGHT_t09_noskip_marker`, `AGHT_t09_skip_m
 
 ## Steps
 
-1. Run N: start the dedicated server with `-mod=@CBA_A3;@aght_t09_noskip` and a mission on VR. Note whether the process keeps running, whether the mission loads, and copy the server RPT.
-2. Join with a client loaded the same way. Note any pop-up on the client's start and on join. In the debug console: `isClass (configFile >> "CfgPatches" >> "aght_t09_noskip")` and `isClass (configFile >> "CfgVehicles" >> "AGHT_t09_noskip_marker")`.
-3. Run S: same with `@aght_t09_skip` instead. Same checks with the `skip` names.
-4. Run SN: both test mods together, to see that one bad addon is enough to cause the run N result.
-5. Run SA: `@aght_t09_skip` with ACE3 (v3.21.2) loaded; the addon and its marker should load.
+The test runs through `research/tests/run-test.ps1`[^r14], which builds each test addon with HEMTT. The mission is `mission/`: the server and the client log whether each test addon and its marker class are loaded (`AGHT_T09` lines), and the run ends when the client has logged.
+
+```
+powershell -File research/tests/run-test.ps1 -Test ace-optional-addon-start -Setup dedicated -Clients 1 -Mods cba,ace-optional-addon-start/aght_t09_noskip
+powershell -File research/tests/run-test.ps1 -Test ace-optional-addon-start -Setup dedicated -Clients 1 -Mods cba,ace-optional-addon-start/aght_t09_skip
+powershell -File research/tests/run-test.ps1 -Test ace-optional-addon-start -Setup dedicated -Clients 1 -Mods cba,ace-optional-addon-start/aght_t09_noskip,ace-optional-addon-start/aght_t09_skip
+powershell -File research/tests/run-test.ps1 -Test ace-optional-addon-start -Setup dedicated -Clients 1 -Mods cba,ace,ace-optional-addon-start/aght_t09_skip
+```
+
+These are runs N, S, SN and SA. Whether the client shows a pop-up on start is an in-game check; in runs N and SN no client joined, because the server never loaded the mission.
 
 ## Expected
 
@@ -46,18 +52,19 @@ Each defines one hidden marker class (`AGHT_t09_noskip_marker`, `AGHT_t09_skip_m
 
 ## Result
 
-(blank until run)
-
 | Field | Value |
 |---|---|
-| Date | |
-| Game version | |
-| Mods and versions | |
-| Packer used | |
-| Run N: server starts? RPT lines | |
-| Run N: client pop-up? | |
-| Run S | |
-| Run SN | |
-| Run SA | |
+| Date | 2026-10-31 |
+| Game version | 2.22.154089, Stable, Windows x64 |
+| Mods and versions | CBA_A3 (450814997, v3.19.0); ACE3 (463939057) in run SA only |
+| Packer used | HEMTT 1.23.1 |
+| Run N: server starts? RPT lines | no: the process keeps running but stops at `Warning Message: Addon 'aght_t09_noskip' requires addon 'ace_main'`, the last line in its RPT; it did not load the mission in 15 minutes and was stopped by the runner |
+| Run N: client pop-up? | not run (no client joined) |
+| Run S | the server starts and loads the mission; one RPT line on server and client: `Skipped loading of addon 'aght_t09_skip' as required addon 'ace_main' is not present`. Addon and marker absent on both (`isClass` false) |
+| Run SN | as run N: the server stops at the warning for `aght_t09_noskip`, after logging that it skipped `aght_t09_skip` |
+| Run SA | the server and client load `aght_t09_skip` and its marker (`isClass` true on both) |
+
+One addon without `skipWhenMissingDependencies` whose required addon is missing is enough to stop a dedicated server before it loads a mission, and it fails silently: the process stays up.
 
 [^r09]: research/09-cba-and-ace.md
+[^r14]: research/14-test-automation.md

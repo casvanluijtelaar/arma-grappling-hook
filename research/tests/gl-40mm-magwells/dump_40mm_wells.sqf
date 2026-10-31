@@ -21,7 +21,7 @@ private _count = 0;
         private _looksGl = (_wells findIf {_x call _isGlWell}) > -1 || {
             (_mags findIf {
                 private _ammo = getText (configFile >> "CfgMagazines" >> _x >> "ammo");
-                (configFile >> "CfgAmmo" >> _ammo) isKindOf ["G_40mm_HE", configFile >> "CfgAmmo"]
+                _ammo isKindOf ["G_40mm_HE", configFile >> "CfgAmmo"]
             }) > -1
         };
         if (_looksGl) then {

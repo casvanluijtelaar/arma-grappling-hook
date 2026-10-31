@@ -34,8 +34,8 @@ sources:
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }
   - { id: stories, resource: "spec/stories/", read: 2026-10-30 }
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }
-  - { id: t-edge, resource: "research/tests/edge-probe/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-eden, resource: "research/tests/eden-edge-warning/README.md (not yet run)", read: 2026-10-30 }
+  - { id: t-edge, resource: "research/tests/edge-probe/README.md (run 2026-10-31, vanilla on VR, singleplayer and dedicated)", read: 2026-10-31 }
+  - { id: t-eden, resource: "research/tests/eden-edge-warning/README.md (run 2026-10-31, mission-start half only)", read: 2026-10-31 }
 ---
 
 # Engine: edge detection
@@ -84,7 +84,7 @@ An **edge** is a line where a **top** meets a **face**, such that:
 3. **Host.** The surface belongs to terrain or to a static object: not a vehicle, unit or animal (`isKindOf "AllVehicles"`[^iskindof]), not a tree or bush.
 4. **Reach.** The lip is within the rope's length of where the hook was thrown or fired from (ROPE-02; topic 8 measures the throw).
 
-The values 0.8, 0.15 m, 0.5 and 1.5 m are starting points for the spec, to be checked against real buildings by test `edge-probe`[^t-edge].
+The values 0.8, 0.15 m, 0.5 and 1.5 m are starting points for the spec, to be checked against real buildings by test `edge-probe`. On 16 vanilla objects the proposed finder found an edge on 4 of the 13 that should have one (a patrol tower, a concrete wall, a container) and on a wire fence and a pier that should not; on three houses it reported "no face" while the probe grid hit them, and every call cost under 0.62 ms[^t-edge]. The finder needs work before these values can be judged.
 
 ### What the definition rejects
 
@@ -195,8 +195,8 @@ Whether a config `init` handler fires on placement in Eden, whether `set3DENAttr
 
 ## Open questions
 
-- Test `edge-probe`: which LOD pair finds edges on vanilla, RHS, CUP and 3CB buildings, walls, containers, towers and rocks; whether the tree and bush filter holds for editor-placed vegetation; what one finder call costs; whether a dedicated server answers the same probes as a client.
-- Test `eden-edge-warning`: whether the helper's handlers fire as expected in Eden, whether the snap loops, whether the server removes an edgeless helper at start, and how a Zeus-placed helper reaches the server.
+- Test `edge-probe`[^t-edge]: the vanilla run shows the finder misses most expected edges (section 2); a dedicated server answered every LOD the same as singleplayer. RHS, CUP and 3CB (not installed), the terrain cliff, rock and slope on Malden or Altis, and the marker check along the row are open.
+- Test `eden-edge-warning`[^t-eden]: a helper created in a running mission fires its config `init` handler at once, and the server removed one on open ground ("no edge"). Whether one on a real edge is kept (the test helper missed the roof), and everything in Eden and Zeus, are in-game checks.
 - Are the proposed numbers (top normal 0.8, lip depth 0.15 m, drop 1.5 m, room 1.0 × 0.8 × 0.6 m) right for milsim play (GEN-02)? They come from no source and need the user's or the test's confirmation.
 - Cost of `lineIntersectsSurfaces` per call and the gain from the 2.20 parallel syntax are not on the wiki.
 - How often a map "cliff" is terrain, a rock object, or both, on Altis, Malden, and CUP terrains.
@@ -231,5 +231,5 @@ Whether a config `init` handler fires on placement in Eden, whether `set3DENAttr
 [^req]: spec/client-requirements.md
 [^stories]: spec/stories/
 [^mp06]: research/06-engine-multiplayer.md
-[^t-edge]: research/tests/edge-probe/README.md (not yet run)
-[^t-eden]: research/tests/eden-edge-warning/README.md (not yet run)
+[^t-edge]: research/tests/edge-probe/README.md (run 2026-10-31, vanilla on VR, singleplayer and dedicated)
+[^t-eden]: research/tests/eden-edge-warning/README.md (run 2026-10-31, mission-start half only)

@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: a hook as a thrown and a fired projectile
@@ -30,16 +31,22 @@ Settles the claims in `research/08-engine-projectiles-and-sound.md`[^r08] marked
 
 ## Setup
 
-1. In Eden on Stratis near Agia Marina, place one playable BLUFOR rifleman `p1` next to a two-storey building with a flat roof, and a second playable BLUFOR rifleman `p2` about 20 m away.
-2. Save as `aght_hook_projectile.Stratis` and copy the files of `mission/` into the mission folder.
+The test runs through `research/tests/run-test.ps1`[^r14] with `@aght_t08`, which the runner builds with HEMTT (`-Mods hook-projectile/aght_t08`). The mission is `mission/`; when the runner's files are in it, `init.sqf` starts `mission/drive.sqf`. It runs on VR instead of Stratis: a flat-roofed `Land_Cargo_HQ_V1_F` is placed 15 m north of `p1`. Without the runner the mission runs by hand as the steps below describe.
 
 ## Steps
 
-1. Singleplayer as `p1`. Select the `AGHT test hook (shotGrenade)` throwable and throw it, three times each: onto the roof edge, against a wall face, onto open ground.
-2. Same with `AGHT test hook (shotShell)`.
-3. Fire `AGHT test 40mm hook` from the MX 3GL, three times each: at the roof edge, at a wall face, at the ground 30 m away. The magazine loading at all is result 5.
-4. Dedicated server: `p1` repeats steps 1 to 3 with `p2` at 20 m, then with `p2` moved to 150 m.
-5. Collect the RPT of the server and of both clients and read lines starting `AGHT_PROJ`.
+```
+powershell -File research/tests/run-test.ps1 -Test hook-projectile -Setup sp -Mods hook-projectile/aght_t08
+powershell -File research/tests/run-test.ps1 -Test hook-projectile -Setup dedicated -Clients 2 -Mods hook-projectile/aght_t08
+```
+
+`drive.sqf`, in place of the player (a script cannot aim, so the roof-edge throws are left out):
+
+1. `p1` throws each test hook (`AGHT_muzzle_hook_grenadeSim`, `AGHT_muzzle_hook_shellSim`) with `forceWeaponFire`, facing north (the building), south and east (open ground).
+2. `p1` loads `AGHT_mag_hook_40mm` into the MX 3GL with `addWeaponItem` and fires it level, north (into the building) and south (open ground).
+3. On the dedicated server, `p2` stands 20 m east of `p1` for one round of steps 1 and 2, then 150 m east for another.
+
+Every machine logs `AGHT_PROJ` lines; they are in `result.txt` in the run folder under `%TEMP%`. The ACE repeat is not run.
 
 ## Expected
 
@@ -50,21 +57,25 @@ Settles the claims in `research/08-engine-projectiles-and-sound.md`[^r08] marked
 
 ## Result
 
-(blank until run)
-
 | Field | Value |
 |---|---|
-| Date | |
-| Game version | |
-| Mods | |
-| Setup | |
-| shotGrenade: events seen, rest position vs. aim, surface | |
-| shotShell thrown: events seen, HitPart position and normal | |
-| 40mm: loads in MX 3GL (y/n), events seen | |
-| Remote client at 20 m: FIRED / HITPART / position matches shooter | |
-| Remote client at 150 m: FIRED / HITPART | |
-| Server: FIRED / HITPART | |
-| With ACE: differences | |
-| Notes | |
+| Date | 2026-10-31 |
+| Game version | 2.22.154089, Stable, Windows x64 |
+| Mods | `@aght_t08`, built with HEMTT 1.23.1 |
+| Setup | singleplayer on VR; dedicated server with two clients on one machine |
+| shotGrenade: events seen, rest position vs. aim, surface | `FIRED`, no `HITPART`, no `DEFLECTED`; `REST` about 31 m out within 4 s on the VR ground; `EXPLODE` and `DELETED` at 20 s |
+| shotShell thrown: events seen, HitPart position and normal | at the building: `HITPART` on `Land_Cargo_HQ_V1_F` at 6.8 m, normal `[0,-1,0]`, surface `armour_plate`; it then fell to rest at the foot of the wall and was deleted at 30 s (its `timeToLive`). On open ground: `HITPART` at 18 m, normal `[0,0,1]`, deleted in the same frame |
+| 40mm: loads in MX 3GL (y/n), events seen | yes (loaded with `addWeaponItem`). Into the building: `HITPART` at 6.6 m, then it fell to rest at the wall's foot instead of being deleted. Over open ground: `HITPART` at 51 m, deleted in the same frame |
+| Remote client at 20 m: FIRED / HITPART / position matches shooter | `FIRED` for every shot and throw that went off (8 of 8). `HITPART` for ground hits only, within 0.2 m of the shooter's position at 18 m and 0.6 m at 51 m, along the line of fire; none for hits on the building |
+| Remote client at 150 m: FIRED / HITPART | `FIRED` for all six shots and throws that went off (two throws did not leave the hand); `HITPART` for ground hits only, within 0.7 m of the shooter's at 67 m |
+| Server: FIRED / HITPART | `FIRED` for every shot; `HITPART` for ground hits only |
+| With ACE: differences | not run |
+| Notes | Some throws sent with `forceWeaponFire` did not leave the hand: one of six in singleplayer, two of six in the 150 m round, none in the 20 m round. One ground `HITPART` was logged by the server only. |
+
+Notes:
+
+- `FiredMan` on a remote unit reached a client 150 m away for a hook with `audibleFire` and `visibleFire` 0.5, against the expectation of none.
+- `HitPart` on an object (the building) was raised only on the shooter's machine; on the ground it was raised on every machine.
 
 [^r08]: research/08-engine-projectiles-and-sound.md
+[^r14]: research/14-test-automation.md

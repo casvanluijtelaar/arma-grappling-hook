@@ -64,7 +64,8 @@ function Build-TestAddon($spec) {
     Remove-Item -Recurse -Force $build, (Split-Path -Parent $out) -ErrorAction SilentlyContinue
     New-Item -ItemType Directory -Force "$build\.hemtt", "$build\addons", $out | Out-Null
     Copy-Item -Recurse $src "$build\addons\$addon"
-    "$addon\addons\$addon" | Set-Content -Encoding ASCII -NoNewline "$build\addons\$addon\`$PBOPREFIX`$"
+    # The prefix is the addon name, so a config that names its own files as \<addon>\... finds them.
+    $addon | Set-Content -Encoding ASCII -NoNewline "$build\addons\$addon\`$PBOPREFIX`$"
     "name = `"$addon`"`nprefix = `"$addon`"`n`n[version]`nmajor = 0`nminor = 0`npatch = 0`nbuild = 0`ngit_hash = 0`n" |
         Set-Content -Encoding ASCII "$build\.hemtt\project.toml"
     $hemtt = (Get-Command hemtt -ErrorAction SilentlyContinue).Source

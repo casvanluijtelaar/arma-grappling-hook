@@ -23,6 +23,7 @@ sources:
   - { id: t-owner, resource: "research/tests/mp-remote-owner/README.md (run 2026-10-31)", read: 2026-10-31 }
   - { id: t-dc, resource: "research/tests/mp-disconnect/README.md (run 2026-10-31)", read: 2026-10-31 }
   - { id: t-jip, resource: "research/tests/mp-jip-state/README.md (run 2026-10-31)", read: 2026-10-31 }
+  - { id: t-addon, resource: "research/tests/ace-optional-addon-start/README.md (run 2026-10-31)", read: 2026-10-31 }
   - { id: smoke, resource: "research/tests/harness-smoke/README.md (run 2026-10-31, Arma 3 2.22.154089 Stable)", read: 2026-10-31 }
 ---
 
@@ -118,6 +119,7 @@ What the runs taught about the setup:
 - **A slot must be free to join again.** With `disabledAI = 1` and no respawn, a client that left could not get back into the mission; with base respawn it rejoined in under 20 s[^t-dc].
 - **A headless client runs `initPlayerLocal.sqf`**, so a test that sends something from `initPlayerLocal.sqf` sends it from headless clients too[^t-owner].
 - **`CfgFunctions` names are final.** A helper defined in a test script must not reuse the name of one of the test's functions.
+- **A server stuck at a start-up warning stays up.** A missing required addon stops a dedicated server at its warning with the process still running, so the runner waits out its whole ceiling before giving up[^t-addon]. `-CeilingSec` keeps that short for runs where a hang is the expected result.
 
 ### HEMTT's part
 
@@ -199,4 +201,5 @@ The setups are read from each README's text[^tests]. A **player-hosted** server 
 [^t-owner]: research/tests/mp-remote-owner/README.md (run 2026-10-31)
 [^t-dc]: research/tests/mp-disconnect/README.md (run 2026-10-31)
 [^t-jip]: research/tests/mp-jip-state/README.md (run 2026-10-31)
+[^t-addon]: research/tests/ace-optional-addon-start/README.md (run 2026-10-31)
 [^smoke]: research/tests/harness-smoke/README.md (run 2026-10-31, Arma 3 2.22.154089 Stable)

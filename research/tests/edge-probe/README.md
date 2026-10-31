@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: edge07, resource: "research/07-engine-edge-detection.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: which LOD and probe find edges on vanilla and modded objects
@@ -20,19 +21,16 @@ sources:
 
 ## Setup
 
-1. Load the mods for the run. In Eden, open **VR** (for objects) — the terrain cliff case runs on **Malden** or **Altis** (see step 4).
-2. Save an empty scenario as `aght_edge_probe.VR`, copy this folder's files except `README.md`.
-3. Class lists are in `classes.sqf`. Add or remove classes per run so that each list holds only classes present in the loaded mods; missing classes are skipped and logged.
+The test runs through `research/tests/run-test.ps1`[^r14] on VR, vanilla only (RHS, CUP and 3CB are not installed on the test machine). `init.sqf` runs the row and, under the runner, ends the run.
 
 ## Steps
 
-1. Preview. The script spawns each class in a row along the X axis, 40 m apart, waits 3 s, then for each object:
-   - casts a grid of probes at the object's four sides from 1 m outside its bounding box, rays at heights 0.5 m to the box top in 0.25 m steps, once per LOD in `GEOM`, `VIEW`, `FIRE`, `ROADWAY`, `PHYSX`;
-   - runs the proposed edge finder (`AGHT_fnc_findEdge`) once per LOD pair `["GEOM","VIEW"]`, `["VIEW","GEOM"]`, `["ROADWAY","GEOM"]`;
-   - times one call of the finder with `diag_codePerformance` (1000 cycles).
-2. Read `AGHT_EDGE` lines in the RPT. Copy them into the Result table (one row per class).
-3. In-game, fly the debug camera along the row: green spheres mark found edges, red ones mark rejected candidates; confirm the edges sit on real roof lines, sills and wall tops.
-4. Terrain: on Malden or Altis, stand at the top of a terrain cliff (not a rock object) and run `[player] call AGHT_fnc_findEdge` in the debug console; repeat facing a rock object (`Land_W_sharpRock_*` on Malden/Altis) and a slope that is not a cliff.
+```
+powershell -File research/tests/run-test.ps1 -Test edge-probe -Setup sp -Mods @()
+powershell -File research/tests/run-test.ps1 -Test edge-probe -Setup dedicated -Clients 1 -Mods @()
+```
+
+Step 1 of the manual run, in singleplayer and on a dedicated server where `init.sqf` runs on the server. The markers along the row (step 3), the terrain cliff, rock and slope on Malden or Altis (step 4), and the modded runs are not run. The `AGHT_EDGE` lines are in `result.txt` in the run folder under `%TEMP%`.
 
 ## Expected
 
@@ -44,12 +42,35 @@ sources:
 
 ## Result
 
-(blank until run)
+Grid columns: rays that hit the object / rays cast, per LOD. Finder columns: the result of `AGHT_fnc_findEdge` per LOD pair, with its reason when it found no edge. Room: `AGHT_fnc_roomToClimb` on the first edge found.
 
 | Mod set | Class | Kind | GEOM | VIEW | FIRE | ROADWAY | PHYSX | Edge found (pair) | Room to climb over | µs per call |
 |---|---|---|---|---|---|---|---|---|---|---|
-| | | | | | | | | | | |
+| vanilla | `Land_i_House_Small_01_V1_F` | house, pitched roof | 24/76|24/76|24/76|6/76|24/76 | GEOM/VIEW: no face; VIEW/GEOM: no face; ROADWAY/GEOM: no face | — | 94 |
+| vanilla | `Land_i_House_Big_02_V1_F` | house, balconies | 40/92|40/92|40/92|0/92|40/92 | GEOM/VIEW: no face; VIEW/GEOM: no face; ROADWAY/GEOM: no face | — | 116 |
+| vanilla | `Land_i_Shop_01_V1_F` | shop, flat roof | 38/96|38/96|38/96|0/96|38/96 | GEOM/VIEW: no face; VIEW/GEOM: no face; ROADWAY/GEOM: no face | — | 119 |
+| vanilla | `Land_Cargo_HQ_V1_F` | military HQ, flat roof | 0/104|0/104|0/104|0/104|0/104 | GEOM/VIEW: top too steep; VIEW/GEOM: no top surface (thin or open top); ROADWAY/GEOM: no face | — | 118 |
+| vanilla | `Land_Cargo_Tower_V1_F` | tower | 62/236|59/236|63/236|1/236|0/236 | GEOM/VIEW: no top within range; VIEW/GEOM: no top within range; ROADWAY/GEOM: no face | — | 331 |
+| vanilla | `Land_Cargo_Patrol_V1_F` | patrol tower | 18/100|24/100|24/100|0/100|0/100 | GEOM/VIEW: edge; VIEW/GEOM: edge; ROADWAY/GEOM: no face | yes | 146 |
+| vanilla | `Land_CncWall4_F` | concrete wall | 10/24|10/24|10/24|0/24|0/24 | GEOM/VIEW: edge; VIEW/GEOM: edge; ROADWAY/GEOM: edge | yes | 98 |
+| vanilla | `Land_Mil_WallBig_4m_F` | military wall | 28/32|16/32|16/32|0/32|0/32 | GEOM/VIEW: no top within range; VIEW/GEOM: no top within range; ROADWAY/GEOM: no top within range | — | 74 |
+| vanilla | `Land_Cargo20_military_green_F` | container | 16/16|16/16|16/16|0/16|0/16 | GEOM/VIEW: edge; VIEW/GEOM: edge; ROADWAY/GEOM: no face | yes | 81 |
+| vanilla | `Land_BagBunker_Small_F` | bunker | 4/16|4/16|4/16|0/16|0/16 | GEOM/VIEW: drop under 1.5 m; VIEW/GEOM: drop under 1.5 m; ROADWAY/GEOM: no face | — | 50 |
+| vanilla | `Land_Wall_Tin_4` | tin wall | 16/16|16/16|16/16|0/16|0/16 | GEOM/VIEW: no top surface (thin or open top); VIEW/GEOM: no top surface (thin or open top); ROADWAY/GEOM: no top surface (thin or open top) | — | 59 |
+| vanilla | `Land_New_WiredFence_5m_F` | wire fence | 8/16|0/16|0/16|0/16|0/16 | GEOM/VIEW: edge; VIEW/GEOM: no face; ROADWAY/GEOM: edge | yes | 74 |
+| vanilla | `Land_W_sharpRock_spike` | rock object | 12/220|12/220|12/220|11/220|0/220 | GEOM/VIEW: top too steep; VIEW/GEOM: top too steep; ROADWAY/GEOM: top too steep | — | 203 |
+| vanilla | `Land_BluntRock_wallH` | rock wall object | 54/224|54/224|54/224|54/224|0/224 | GEOM/VIEW: no top within range; VIEW/GEOM: no top within range; ROADWAY/GEOM: no top within range | — | 549 |
+| vanilla | `B_MRAP_01_F` | vehicle | 1/28|1/28|1/28|0/28|0/28 | GEOM/VIEW: host: vehicle or unit; VIEW/GEOM: host: vehicle or unit; ROADWAY/GEOM: host: vehicle or unit | — | 74 |
+| vanilla | `Land_Pier_F` | pier (out of scope target, logged only) | 59/88|59/88|59/88|32/88|59/88 | GEOM/VIEW: edge; VIEW/GEOM: top too steep; ROADWAY/GEOM: no face | yes | 78 |
 
-Terrain cliff: · Rock object: · Slope: · Game version: · Date:
+Terrain cliff: not run · Rock object: the two rock objects on VR are above · Slope: not run · Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31
+
+Notes:
+
+- The dedicated server gave the same result for every row and every LOD as singleplayer, with costs 10 to 60 % higher: a server that never renders answers `GEOM`, `VIEW`, `FIRE` and `ROADWAY` intersections the same way.
+- The proposed finder found an edge on 4 of the 13 objects expected to have one (the patrol tower, the concrete wall, the container; the wire fence and pier, expected not to, also gave an edge). On the three houses it found "no face" in every pair, while the grid's rays did hit them: the finder's probe from its start point misses objects the grid hits. The finder needs work before the numbers can set ROPE-03's defaults.
+- Every call cost under 0.62 ms (the large rock wall), well under the 1 ms target.
+- `Land_t_FicusB2s_F` and `Land_b_ficusC2d_F` are not vanilla classes and were skipped.
 
 [^edge07]: research/07-engine-edge-detection.md
+[^r14]: research/14-test-automation.md

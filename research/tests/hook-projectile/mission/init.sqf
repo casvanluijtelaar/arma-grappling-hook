@@ -30,3 +30,6 @@ if (hasInterface) then {
         hint "AGHT hook-projectile ready";
     };
 };
+
+// Run by research/tests/run-test.ps1: drive the steps without a person.
+if (fileExists "aght_run.sqf") then { [] execVM "drive.sqf"; };

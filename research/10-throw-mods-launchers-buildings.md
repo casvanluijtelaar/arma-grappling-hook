@@ -27,6 +27,8 @@ sources:
   - { id: ws-3cbw, resource: "https://steamcommunity.com/sharedfiles/filedetails/?id=893339590 and changelog/893339590", read: 2026-10-30 }
   - { id: gh-wells, resource: "gh search code CBA_40mm_M203 (e.g. SynixeContractors/Armoury addons/gl_rounds/CfgMagazineWells.hpp, HBTurpinArma/gl_additions CfgMagazineWells.hpp)", read: 2026-10-30 }
   - { id: ag-repo, resource: "https://github.com/casvanluijtelaar/Advanced-Grappling at commit 54fcf86819f7220c3f55dd362ff3f648a6295767 (what it offered only)", read: 2026-10-30 }
+  - { id: t-throw, resource: "research/tests/throw-mod-hook/README.md (run 2026-10-31, singleplayer, vanilla throw only)", read: 2026-10-31 }
+  - { id: t-gl, resource: "research/tests/gl-40mm-magwells/README.md (run 2026-10-31, vanilla and CBA only)", read: 2026-10-31 }
 ---
 
 # Mod ecosystem: throw mods, launchers and buildings
@@ -90,7 +92,7 @@ AGT has no public source. Its Workshop page describes the features: high, middle
 3. Find its own projectile without any fired event, for example by scanning for the hook's ammo class near the player for a short time after the throw key or AGT animation, as a fallback. Whether this works under AGT is a test.
 4. Replace the landed projectile with the mod's own object, so neither ACE's nor AGT's grenade pick-up sees it ([09-cba-and-ace.md](09-cba-and-ace.md), section 8).
 
-Test: [tests/throw-mod-hook/](tests/throw-mod-hook/README.md).
+Test: [tests/throw-mod-hook/](tests/throw-mod-hook/README.md). Thrown the vanilla way, a test hook raised the engine `Fired` and `FiredMan` events and CBA XEH `fired` with CBA alone, with ACE, with AGT and with both; with ACE also `ace_firedPlayer`. With AGT loaded the hook left the hand 1.2 s after the throw gesture instead of 0.54 s, and the 0.1 s scan for it within 15 m found nothing[^t-throw]. ACE's and AGT's own throws need their keys and are in-game checks.
 
 ## 2. 40mm magazine wells (GL-01, CMP-03, US-002)
 
@@ -126,7 +128,7 @@ RHS puts its own 40x46mm rounds in both `UGL_40x36` and `CBA_40mm_M203`, and its
 - The **GP-25/GP-30/GP-34** fire caseless VOG-25 rounds (`VOG_40mm`, `CBA_40mm_GP`)[^rhs-dump][^cba-src]. A grapple round for them is a different round. Whether GL-01's "standard 40mm rounds" includes them is a spec decision.
 - CUP and 3CB are expected to fit if they use `CBA_40mm_M203` or `UGL_40x36`; the test settles it.
 
-Test: [tests/gl-40mm-magwells/](tests/gl-40mm-magwells/README.md).
+Test: [tests/gl-40mm-magwells/](tests/gl-40mm-magwells/README.md). With CBA, every vanilla 40mm launcher is an underbarrel muzzle taking `UGL_40x36`, `CBA_40mm_M203` and `CBA_40mm_EGLM` (the MX 3GL also `3UGL_40x36` and `CBA_40mm_3GL`), and a test hook round in `UGL_40x36` loads in all of them; vanilla has no standalone 40mm launcher[^t-gl]. RHS, CUP and 3CB were not installed.
 
 ## 3. Buildings and terrain objects (CMP-03, ROPE-03)
 
@@ -149,9 +151,9 @@ What differs from vanilla is measured by topic 7's test [tests/edge-probe/](test
 
 ## Open questions
 
-- How AGT launches the projectile, and whether any event reaches a custom throwable under AGT: [tests/throw-mod-hook/](tests/throw-mod-hook/README.md).
+- How AGT's own grenade key launches a custom throwable, and whether any event reaches it, is an in-game check ([tests/throw-mod-hook/](tests/throw-mod-hook/README.md)); with AGT loaded, the vanilla throw still raises the engine and CBA events[^t-throw].
 - Which wells CUP Weapons 1.19.1, 3CB Factions 9.0.1 and 3CB BAF Weapons launchers accept, and RHS's wells read in game rather than from an unofficial dump: [tests/gl-40mm-magwells/](tests/gl-40mm-magwells/README.md).
-- Does vanilla Arma 3 (with DLC) have any standalone 40mm launcher? Part of the same test.
+- Answered: vanilla Arma 3 with its DLC has no standalone 40mm launcher[^t-gl].
 - Do CUP Terrains buildings have roof geometry and roadway where vanilla buildings do: topic 7's [tests/edge-probe/](tests/edge-probe/README.md).
 - Does 3CB Factions ship buildings or terrain objects?
 - Spec decisions: M32 and GP-25 support (GL-01); whether to ask AGT's author, or document for admins, an "External scripts for grenades" entry for the hook.
@@ -178,3 +180,5 @@ What differs from vanilla is measured by topic 7's test [tests/edge-probe/](test
 [^ws-3cbw]: https://steamcommunity.com/sharedfiles/filedetails/?id=893339590; https://steamcommunity.com/sharedfiles/filedetails/changelog/893339590
 [^gh-wells]: gh search code "CBA_40mm_M203" and "UK3CB_BAF_L123"; e.g. https://github.com/SynixeContractors/Armoury/blob/HEAD/addons/gl_rounds/CfgMagazineWells.hpp, https://github.com/HBTurpinArma/gl_additions/blob/HEAD/CfgMagazineWells.hpp
 [^ag-repo]: https://github.com/casvanluijtelaar/Advanced-Grappling at 54fcf86: addons/grappling/CfgMagazineWells.hpp, addons/grappling/functions/fnc_onBisFired.sqf (file name only)
+[^t-throw]: research/tests/throw-mod-hook/README.md (run 2026-10-31, singleplayer, vanilla throw only)
+[^t-gl]: research/tests/gl-40mm-magwells/README.md (run 2026-10-31, vanilla and CBA only)
