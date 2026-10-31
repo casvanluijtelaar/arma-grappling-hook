@@ -64,5 +64,5 @@ A **test** is written from the source by the backend developer. A **check** is w
 - **Look up versions instead of recalling them.** Every tool and dependency version is looked up at the time of the change.
 - **Run only the tests the turn touched.** Before a turn ends, run the tests of what you changed. Never sleep a fixed time in a test; poll for the outcome with a ceiling.
 - **The user does the visual checks.** In-game look and feel is checked by the user, not by screenshots.
-- **Git is trunk based.** All work lands on `main`. There is no remote. When several sessions work at once, each works in its own git worktree beside this checkout and fast-forward merges back to `main`. Never use `git stash`.
+- **Git is trunk based.** All work lands on `main`, and `main` is pushed to `origin` (https://github.com/casvanluijtelaar/arma-grappling-hook) after each commit. When several sessions work at once, each works in its own git worktree beside this checkout and fast-forward merges back to `main`. Never use `git stash`.
 - **Committing is the user's call.** Wait to be asked, unless a coordinator's prompt says otherwise.
