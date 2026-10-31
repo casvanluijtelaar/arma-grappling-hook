@@ -27,4 +27,5 @@ AGHT_running = true;
             { private _f = _x select 3; count _f == 2 && { (_f select 0) == (_f select 1) } } count _rows];
     } forEach ["unscheduled", "scheduled"];
     AGHT_running = false;
+    [true] call compile preprocessFileLineNumbers "aght_done.sqf";
 };

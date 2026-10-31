@@ -241,6 +241,19 @@ Questions:
    - RET-01 does not say what a player gets back when retrieving an editor or Zeus rope.
    - GUN-02 does not say what happens when the grapple gun's player is knocked out on the line, or whether the motor works with ACE fatigue.
 
+### 14. Running tests without a person
+
+**Output:** `research/14-test-automation.md`
+
+**Source of record:** the Bohemia wiki for startup parameters, server config, `description.ext` and the commands a harness relies on; HEMTT's documentation and release page; the test machine itself, inspected. A claim about installing or downloading backed only by a hosting guide is `(unconfirmed)`.
+
+Questions:
+
+1. What must the Windows test machine have installed, from where, and for which tests? (GEN-01, CMP-01, CMP-02, CMP-05)
+2. How does a script start Arma 3 in singleplayer and on a local dedicated server with game clients and headless clients, past the lobby, with no person at the keyboard, and stop it again? (GEN-01)
+3. How does a script run a test in a running game and read its result? Which parts of a test stay with the user as in-game checks?
+4. What must each engine test in `research/tests/` change to run unattended?
+
 ## Order of work
 
 Topics 1, 2, 11 and 12 need only reading and start first. Topics 3 and 9 follow from the list of mods in topic 2. Topics 4 to 8 and 10 need the wiki and, where it is silent, engine tests. Topic 13 is written last.

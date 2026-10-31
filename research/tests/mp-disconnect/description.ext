@@ -1,6 +1,10 @@
 // Engine test mp-disconnect. See README.md.
 enableDebugConsole = 2;
 disabledAI = 1;
+// Base respawn lets a player who left join again; without it the restarted client did not reach the mission (README, Notes).
+respawn = 3;
+respawnDelay = 2;
+respawnOnStart = -1;
 
 class CfgFunctions
 {
@@ -11,7 +15,10 @@ class CfgFunctions
             file = "fn";
             class makeLocalThings {};
             class claim {};
+            class hello {};
+            class leave {};
             class report {};
+            class serverOwners {};
         };
     };
 };
@@ -23,5 +30,10 @@ class CfgRemoteExec
         mode = 1;
         jip = 0;
         class AGHT_fnc_claim { allowedTargets = 2; };
+        class AGHT_fnc_makeLocalThings { allowedTargets = 1; };
+        class AGHT_fnc_hello { allowedTargets = 2; };
+        class AGHT_fnc_leave { allowedTargets = 1; };
+        class AGHT_fnc_report { allowedTargets = 1; };
+        class AGHT_fnc_serverOwners { allowedTargets = 2; };
     };
 };

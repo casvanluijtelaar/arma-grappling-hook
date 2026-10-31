@@ -22,3 +22,15 @@ addMissionEventHandler ["PlayerConnected", {
         [_snapshot] remoteExecCall ["AGHT_fnc_connectPush", _owner];
     };
 }];
+
+// The sequence: once p1 is in, mutate the ropes, then have p2 join in progress and wait for its report.
+AGHT_jipDone = [];
+[] spawn {
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.25; count (allPlayers select { name _x == "p1" }) > 0 || { diag_tickTime - _t > 120 } };
+    [] call AGHT_fnc_mutate;
+    diag_log "AGHT_TEST|START|p2";
+    _t = diag_tickTime;
+    waitUntil { sleep 0.25; "p2" in AGHT_jipDone || { diag_tickTime - _t > 180 } };
+    ["p2" in AGHT_jipDone] call compile preprocessFileLineNumbers "aght_done.sqf";
+};

@@ -1,0 +1,4 @@
+skipLobby = 1;
+respawn = "BASE";
+respawnDelay = 2;
+enableDebugConsole = 2;

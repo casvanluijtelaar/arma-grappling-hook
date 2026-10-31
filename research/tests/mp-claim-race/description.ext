@@ -13,6 +13,7 @@ class CfgFunctions
             class claim {};
             class claimScheduled {};
             class reply {};
+            class ready {};
             class startRounds {};
             class goRound {};
         };
@@ -28,6 +29,7 @@ class CfgRemoteExec
         jip = 0;
         class AGHT_fnc_claim          { allowedTargets = 2; };
         class AGHT_fnc_claimScheduled { allowedTargets = 2; };
+        class AGHT_fnc_ready          { allowedTargets = 2; };
         class AGHT_fnc_startRounds    { allowedTargets = 2; };
         class AGHT_fnc_reply          { allowedTargets = 1; };
         class AGHT_fnc_goRound        { allowedTargets = 1; };

@@ -8,3 +8,6 @@ diag_log format [
     _sender, owner _sender, _claimed, owner _claimed,
     owner _claimed == remoteExecutedOwner
 ];
+// Each distinct sender and claimed pair counts once.
+AGHT_owner_seen = missionNamespace getVariable ["AGHT_owner_seen", []];
+AGHT_owner_seen pushBackUnique [_sender, _claimed];

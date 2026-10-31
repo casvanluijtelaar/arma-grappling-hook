@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: the server tells Zeus from a player
@@ -19,15 +20,21 @@ The wiki says curator event handlers run only where the curator is local, that `
 
 ## Setup
 
-1. In Eden on VR: two playable riflemen `p1` (Zeus) and `p2` (player). Place a "Game Master" module, owner = `p1` (variable name of the unit). Save as `aght_zeus_identity.VR`, copy this folder's files except `README.md`.
+The test runs through `research/tests/run-test.ps1`[^r14], which builds the mission with playable riflemen `p1` and `p2`. Once both players are in, the server creates a `ModuleCurator_F` and assigns it with `assignCurator` to the player named `p1`, in place of a Game Master module placed in Eden, and publishes that unit as `AGHT_zeusUnit`. It adds a `CuratorObjectPlaced` handler to the curator on the server; the Zeus client adds one where its logic is local.
 
 ## Steps
 
-1. Join with both clients. On the server RPT, read `AGHT_ZEUS curators` lines (logged every 5 s for 30 s).
-2. On `p1` (Zeus), open the Zeus interface and place any object. Read `AGHT_ZEUS placed` lines in both client RPTs and the server RPT.
-3. On `p1` (local exec): `[player, "place"] remoteExecCall ["AGHT_fnc_zeusRequest", 2];`
-4. On `p2` (local exec): `[player, "place"] remoteExecCall ["AGHT_fnc_zeusRequest", 2];`
-5. On `p2` (local exec), forging: `[p1, "place"] remoteExecCall ["AGHT_fnc_zeusRequest", 2];`
+```
+powershell -File research/tests/run-test.ps1 -Test mp-zeus-identity -Setup dedicated -Clients 2 -Mods cba
+```
+
+1. The server logs `AGHT_ZEUS curators` and `AGHT_ZEUS player` lines once it sees the assignment, and again at the end.
+2. Placing an object through the Zeus interface needs a person: no script stands in for a placement in the interface. To check where `CuratorObjectPlaced` fires, start the same mission, open Zeus on `p1` and place any object, then read `AGHT_ZEUS placed` lines in both client RPTs and the server RPT. Until then it is not run.
+3. The Zeus client sends `[player, "place"]` to `AGHT_fnc_zeusRequest`.
+4. The other client sends `[player, "place"]`.
+5. The other client sends `[AGHT_zeusUnit, "place"]`, naming the Zeus unit (forged).
+
+The server ends the run when the three requests have arrived. The player-hosted repeat has no unattended start yet.
 
 ## Expected
 
@@ -37,17 +44,22 @@ The wiki says curator event handlers run only where the curator is local, that `
 
 ## Result
 
-(blank until run)
-
 | Check | Dedicated | Hosted |
 |---|---|---|
-| Server sees curator logic and assigned unit | | |
-| Curator logic local to (server / Zeus client) | | |
-| CuratorObjectPlaced fires on | | |
-| Step 3 accepted | | |
-| Step 4 accepted | | |
-| Step 5 accepted | | |
+| Server sees curator logic and assigned unit | yes: `allCurators` lists the logic with assigned unit `p1`; `getAssignedCuratorLogic` on the server returns it for `p1` within 0.25 s of `assignCurator`, and null for `p2` | not run |
+| Curator logic local to (server / Zeus client) | the Zeus client: `local` false on the server, `owner` 4 (the Zeus client's machine), `local` true on the Zeus client | not run |
+| CuratorObjectPlaced fires on | not run (needs a placement in the Zeus interface) | not run |
+| Step 3 accepted | `accepted=true` (`ownerOk` and `isZeus`) | not run |
+| Step 4 accepted | `accepted=false` (`isZeus=false`) | not run |
+| Step 5 accepted | `accepted=false` (`ownerOk=false`: sender 5, owner of the Zeus unit 4) | not run |
 
-Game version: · Mods: · Date:
+Game version: 2.22.154089 Stable, Windows x64 · Mods: CBA_A3 (Workshop 450814997) · Date: 2026-10-31
+
+Notes:
+
+- The curator logic was created on the server; after `assignCurator` it is local to the Zeus player's machine. A server-side `CuratorObjectPlaced` handler added before or at assignment is therefore on a logic the server does not own.
+- The curator was assigned by script, not by an Eden Game Master module; a module's own initialisation is not covered.
+- With `-autoInit` both clients joined in progress; the gate does not depend on that.
 
 [^mp06]: research/06-engine-multiplayer.md
+[^r14]: research/14-test-automation.md

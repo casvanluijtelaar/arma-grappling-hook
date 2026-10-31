@@ -1,6 +1,5 @@
 // Engine test mp-action-presence. See README.md.
-// Uncomment the next line to remove variant D from the whitelist.
-// #define AGHT_BLOCK_D
+// Define AGHT_BLOCK_D (run-test.ps1 -Define AGHT_BLOCK_D) to remove variant D from the whitelist.
 enableDebugConsole = 2;
 respawn = 3;
 respawnDelay = 3;
@@ -13,6 +12,7 @@ class CfgFunctions
         class Test
         {
             class installD { file = "installD.sqf"; };
+            class actDone { file = "actDone.sqf"; };
         };
     };
 };
@@ -23,6 +23,7 @@ class CfgRemoteExec
     {
         mode = 1;
         jip = 1;
+        class AGHT_fnc_actDone { allowedTargets = 2; jip = 0; };
 #ifndef AGHT_BLOCK_D
         class AGHT_fnc_installD { allowedTargets = 1; jip = 1; };
 #endif

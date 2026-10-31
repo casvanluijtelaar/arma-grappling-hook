@@ -38,12 +38,12 @@ sources:
   - { id: ag, resource: "https://github.com/casvanluijtelaar/Advanced-Grappling/blob/54fcf86819f7220c3f55dd362ff3f648a6295767/addons/grappling/XEH_postInitClient.sqf (commit 54fcf86)", read: 2026-10-30 }
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }
   - { id: stories, resource: "spec/stories/", read: 2026-10-30 }
-  - { id: t-race, resource: "research/tests/mp-claim-race/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-owner, resource: "research/tests/mp-remote-owner/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-jip, resource: "research/tests/mp-jip-state/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-dc, resource: "research/tests/mp-disconnect/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-zeus, resource: "research/tests/mp-zeus-identity/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-action, resource: "research/tests/mp-action-presence/README.md (not yet run)", read: 2026-10-30 }
+  - { id: t-race, resource: "research/tests/mp-claim-race/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)", read: 2026-10-31 }
+  - { id: t-owner, resource: "research/tests/mp-remote-owner/README.md (run 2026-10-31: singleplayer and dedicated; player-hosted not run)", read: 2026-10-31 }
+  - { id: t-jip, resource: "research/tests/mp-jip-state/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)", read: 2026-10-31 }
+  - { id: t-dc, resource: "research/tests/mp-disconnect/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)", read: 2026-10-31 }
+  - { id: t-zeus, resource: "research/tests/mp-zeus-identity/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)", read: 2026-10-31 }
+  - { id: t-action, resource: "research/tests/mp-action-presence/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)", read: 2026-10-31 }
 ---
 
 # Engine: multiplayer, locality and authority
@@ -95,11 +95,11 @@ This file answers topic 6 of the research plan for MP-01 to MP-04, CTL-03, GEN-0
 
 ### Identifying the sender
 
-`remoteExecutedOwner` returns the machine ID of the client that started the remote execution; `owner` on the server returns the machine ID an object is local to[^reowner][^owner]. A request names the unit it acts for; the server accepts it only when `owner _unit == remoteExecutedOwner` `(inference)`. Because a player's unit is local to the player's machine[^mps], a modified client that names another player's unit fails this check (US-034).
+`remoteExecutedOwner` returns the machine ID of the client that started the remote execution; `owner` on the server returns the machine ID an object is local to[^reowner][^owner]. A request names the unit it acts for; the server accepts it only when `owner _unit == remoteExecutedOwner` `(inference)`. Because a player's unit is local to the player's machine[^mps], a modified client that names another player's unit fails this check (US-034). On a dedicated server the check holds for each client's own request and fails for a client naming another player's unit, with and without CBA[^t-owner].
 
 Limits the check must respect:
 
-- `remoteExecutedOwner` returns **0** in singleplayer, outside a remote-executed context, and for requests from a headless client[^reowner]. `isRemoteExecuted` is always false in singleplayer[^isre]. So the check applies only when `isMultiplayer`[^ismp], and a 0 sender in multiplayer is refused `(inference)`. A community note warns that answering to owner 0 sends to everyone[^reowner] `(unconfirmed)`.
+- `remoteExecutedOwner` returns **0** in singleplayer, outside a remote-executed context, and for requests from a headless client[^reowner]; on a dedicated server a headless client's request arrives with `isRemoteExecuted` false and `remoteExecutedOwner` 0, and in singleplayer `owner` of the player's unit is 0 as well[^t-owner]. `isRemoteExecuted` is always false in singleplayer[^isre]. So the check applies only when `isMultiplayer`[^ismp], and a 0 sender in multiplayer is refused `(inference)`. A community note warns that answering to owner 0 sends to everyone[^reowner] `(unconfirmed)`.
 - A request "initialized directly from the server" skips the client-side validity step; this includes a hosted server[^rex]. What `remoteExecutedOwner` returns when the **host** of a player-hosted server asks the server is not stated `(unconfirmed)`; a community note says `clientOwner`, `owner` and the creator ID can disagree on a hosted server[^clientowner] `(unconfirmed)`. Test `mp-remote-owner` records it[^t-owner].
 
 ### Locking down what a client can call
@@ -117,16 +117,16 @@ So the mod's client-to-server calls are all `TAG_fnc_*` functions that take one 
 
 - `addAction` has a global argument and a **local effect**: the action exists only on the machine that added it. It "will be ignored on dedicated servers"[^addaction].
 - The condition of an action on the player is evaluated every frame; on another object only within about 50 m and while the player looks at it; never while a dialog is open[^addaction].
-- An action added to a unit "stays on corpse after kill. So this action is lost for the new body after respawn"; it has to be added again on respawn[^addaction] `(unconfirmed, community note)`.
+- An action added to a unit "stays on corpse after kill. So this action is lost for the new body after respawn"; it has to be added again on respawn[^addaction] (community note); on a dedicated server the respawned unit indeed had no such action[^t-action].
 - If the server blocks `execVM` in `CfgRemoteExec`, an action whose script is a file path does not run; code or a function does[^addaction] `(unconfirmed, community note)`.
 - The wiki's own example for an object action seen by every player: the server remote-executes `addAction` to all machines[^addaction].
 - Remote executions are executed on remote clients in the order they were sent; JIP-queued ones are not ordered[^remoteexec].
 
 ### Why Advanced Grappling's climb action went missing
 
-Advanced Grappling added "Climb rope" and "Pick up rope" once, as `player addAction [...]`, from a CBA client post-init handler[^ag]. No code adds it again on respawn. By the community note above, the action stays on the dead body and the respawned player has none `(inference, unconfirmed)`. In missions without respawn the action stays, which fits players seeing it in some missions and not in others `(inference)`. The plan treats this repository as a source for what the mod offered, not how it worked[^req]; here it is read only to name a candidate cause, and test `mp-action-presence` checks it[^t-action].
+Advanced Grappling added "Climb rope" and "Pick up rope" once, as `player addAction [...]`, from a CBA client post-init handler[^ag]. No code adds it again on respawn. An action added once to the player is gone from the respawned unit, on a dedicated server for a client present from the start and for one that joined in progress; an action re-added from a `Respawn` handler, and actions on an object, stay[^t-action]. In missions without respawn the action stays, which fits players seeing it in some missions and not in others `(inference)`. The plan treats this repository as a source for what the mod offered, not how it worked[^req]; here it is read only to name the cause the test confirms.
 
-Advanced Urban Rappelling, which Advanced Grappling's repository describes itself as extending, installs its actions differently: the server `publicVariable`s its install code and sends it to all clients with `remoteExecCall [..., -2, true]`, and each client re-adds actions whenever its player has none, checking every 5 s[^aur]. That depends on the server's `CfgRemoteExec` allowing the call (inference); whether a server-issued call is filtered by the whitelist at all is not clear from the wiki, which says the rules apply only to clients[^cfgrex] `(unconfirmed)`. Test `mp-action-presence` variant D checks it[^t-action].
+Advanced Urban Rappelling, which Advanced Grappling's repository describes itself as extending, installs its actions differently: the server `publicVariable`s its install code and sends it to all clients with `remoteExecCall [..., -2, true]`, and each client re-adds actions whenever its player has none, checking every 5 s[^aur]. The wiki says the `CfgRemoteExec` rules apply only to clients[^cfgrex]: a server-issued `remoteExecCall [..., -2, true]` of a function missing from a mission's whitelist (`mode = 1`) reached a client present from the start and one that joined in progress, with BattlEye off[^t-action].
 
 ### What the mod should do
 
@@ -154,7 +154,7 @@ Advanced Urban Rappelling, which Advanced Grappling's repository describes itsel
 4. **Functions exist before the queue runs.** Because the JIP queue runs before `postInit`[^initorder], the functions it calls are compiled at `preInit` (CfgFunctions or CBA's `PREP`), never defined in a `postInit` script.
 5. **Who is on the rope** is the holder variable. How the moving player looks to a JIP client is the engine's normal unit sync plus topic 5's method; how the rope itself is seen by a JIP client is topic 4.
 
-A server push on `PlayerConnected`[^meh] is the fallback if test `mp-jip-state` shows that a JIP entry can run before the object's variables arrive[^t-jip] `(unconfirmed)`. A single `publicVariable` holding every rope is avoided: it resends the whole value on every change[^pubvar] `(inference)`.
+On a dedicated server with CBA, a client joining in progress ran each object-tied JIP entry with the object's public variables already at their current values, in the frame before its postInit functions, and got no entry for an object deleted before it joined[^t-jip]. A server push on `PlayerConnected`[^meh] arrived in the same frame with the same values[^t-jip], so it stays a fallback only. A single `publicVariable` holding every rope is avoided: it resends the whole value on every change[^pubvar] `(inference)`.
 
 ## 4. Disconnects and what a leaving player owned
 
@@ -164,7 +164,7 @@ A server push on `PlayerConnected`[^meh] is the fallback if test `mp-jip-state` 
 
 **Freeing the rope (MP-02).** The server clears the holder of any rope held by the unit in `HandleDisconnect` and returns `false` (or nothing) so the unit is not kept as AI `(inference)`. As a second line, the claim handler treats a holder that is null or dead as free, so a missed event never blocks a rope for good `(inference)`.
 
-**Objects a leaving player owned (MP-03).** The wiki says nothing about what happens to objects a client created with `createVehicle` or `ropeCreate` when that client leaves `(unconfirmed)`. The mod avoids the question by creating every rope on the server, which stays when any client leaves `(inference)`. Test `mp-disconnect` records the event order, the delay on a crash and the fate of client-created objects[^t-dc].
+**Objects a leaving player owned (MP-03).** The wiki says nothing about what happens to objects a client created with `createVehicle` or `ropeCreate` when that client leaves `(unconfirmed)`. On a dedicated server, objects a client created with `createVehicle` stay when it leaves or crashes and pass to the server (`owner` 2)[^t-dc]. The mod still creates every rope on the server, which stays when any client leaves `(inference)`. When a client leaves the mission, `PlayerDisconnected` then `HandleDisconnect` fire at once, and `OnUserDisconnected` only when the client's connection ends; when its game crashes, all three fire about 15 s later, `HandleDisconnect` last. In both cases `HandleDisconnect` cleared the holder[^t-dc].
 
 `setOwner` can hand a server object to a client and back, but since 1.40 must not be used on units with AI[^setowner]; the mod has no need for it `(inference)`.
 
@@ -186,7 +186,7 @@ In the proposed design only the server writes the holder. The claim handler read
 
 The trap is a scheduled handler: with `remoteExec` (or `spawn`) the scheduler may pause the handler between its read and its write and run the other request in between, so both are granted[^sched] `(inference)`. If a handler must be scheduled, the read and write go inside one `isNil { }` block[^sched] `(inference)`.
 
-The client never puts its player on the rope before the server's grant comes back `(inference)`. The wiki does not state outright that the server processes incoming remote executions one at a time on one thread; it is implied by the unscheduled guarantee and the queue `(unconfirmed)`. Test `mp-claim-race` runs 50 same-frame claims through each handler style[^t-race].
+The client never puts its player on the rope before the server's grant comes back `(inference)`. The wiki does not state outright that the server processes incoming remote executions one at a time on one thread; it is implied by the unscheduled guarantee and the queue `(unconfirmed)`. On a dedicated server the unscheduled handler granted exactly one of two claims in each of 50 rounds, 29 of them with both claims in the same server frame[^t-race]. A scheduled handler with `uiSleep 0` between check and write did not double-grant in 50 rounds either[^t-race]; that shows no race in those rounds, not that the scheduled form is safe.
 
 ## 6. Telling Zeus from a player (MSN-02, US-045)
 
@@ -198,7 +198,7 @@ The client never puts its player on the rope before the server's grant comes bac
 
 **Proposed gate `(inference)`.** A Zeus request (place or remove a rope) goes to the server like any other request and names the Zeus player's unit. The server accepts it only when `owner _unit == remoteExecutedOwner` (in multiplayer) **and** `!isNull getAssignedCuratorLogic _unit` at the moment of the request. A player who is not Zeus fails the second check; a client naming the Zeus player's unit fails the first. The Zeus-only functions are whitelisted with `allowedTargets = 2` so they cannot be aimed at clients.
 
-**How Zeus places and removes ropes `(inference)`.** Zeus places a helper object of the mod's class (listed in `units[]` so it can be unlocked[^curator]). `CuratorObjectPlaced` fires on the Zeus machine[^eh], which sends the place request with the helper's position and facing; the server checks the sender and the edge (topic 7), creates the rope and deletes the helper. To remove a rope, the server makes rope objects editable for curators (the wiki's own example remote-executes `addCuratorEditableObjects` to the server[^remoteexec]); `CuratorObjectDeleted` on the Zeus machine, or the server's `EntityDeleted`[^meh], triggers the server to drop the holder (US-041). Where the curator logic is local when a remote player is Zeus, whether the server sees the assignment, and whether it sees the placement are recorded by test `mp-zeus-identity`[^t-zeus] `(unconfirmed)`.
+**How Zeus places and removes ropes `(inference)`.** Zeus places a helper object of the mod's class (listed in `units[]` so it can be unlocked[^curator]). `CuratorObjectPlaced` fires on the Zeus machine[^eh], which sends the place request with the helper's position and facing; the server checks the sender and the edge (topic 7), creates the rope and deletes the helper. To remove a rope, the server makes rope objects editable for curators (the wiki's own example remote-executes `addCuratorEditableObjects` to the server[^remoteexec]); `CuratorObjectDeleted` on the Zeus machine, or the server's `EntityDeleted`[^meh], triggers the server to drop the holder (US-041). On a dedicated server, a curator logic the server creates and assigns to a remote player is local to that player's machine, and the server sees the assignment through `getAssignedCuratorLogic` within a quarter second; the gate accepted the Zeus player's own request and refused a non-Zeus player's and a forged one[^t-zeus]. Where `CuratorObjectPlaced` fires needs a placement through the Zeus interface and is not yet recorded[^t-zeus] `(unconfirmed)`.
 
 ## 7. Singleplayer, hosted and dedicated
 
@@ -244,12 +244,10 @@ The wiki recommends testing every mission in singleplayer, on a player-hosted se
 
 ## Open questions
 
-- Test `mp-claim-race`: does an unscheduled server handler grant exactly one of two same-frame claims, every time? Until run, the scheduling argument in section 5 is `(inference)` resting on the Scheduler page.
-- Test `mp-remote-owner`: what do `remoteExecutedOwner` and `owner` return for the host of a player-hosted server, and is the owner check reliable on a hosted server given the `clientOwner` note?
-- Test `mp-jip-state`: are a rope object's public variables readable when its JIP entry runs on a joining client, and does the object-tied entry leave the queue when the rope is deleted?
-- Test `mp-disconnect`: order of `HandleDisconnect`, `PlayerDisconnected` and `OnUserDisconnected`; delay on a crash; what becomes of objects and ropes a client created.
-- Test `mp-zeus-identity`: does the server see a remote player's curator assignment; where does `CuratorObjectPlaced` fire; is the proposed gate sound on dedicated and hosted?
-- Test `mp-action-presence`: does an action added once to the player vanish after respawn (the candidate cause of CTL-03), and does a server-issued, non-whitelisted remote execution reach clients?
+- Player-hosted servers: every multiplayer test above ran on a dedicated server only, because a hosted server has no unattended start yet (`research/14-test-automation.md`). What `remoteExecutedOwner` and `owner` return for the host, the claim race with the host as a claimer, a client leaving a hosted server, the host as Zeus, and actions on the host stay open.
+- Test `mp-claim-race`: the unscheduled handler held in 50 rounds and so did the scheduled one; the run does not show when the scheduler resumes a suspended script, so the scheduling argument in section 5 stays `(inference)` for the scheduled form.
+- Test `mp-zeus-identity`: where does `CuratorObjectPlaced` fire? It needs a placement through the Zeus interface by the user. The curator in the test was assigned by script, not by an Eden Game Master module.
+- Test `mp-disconnect`: `ropeCreate` between two client-created cans, one with simulation off, returned `objNull` on the client, so the fate of a client-created rope is not recorded.
 - `CfgRemoteExec` merge rules: the page both says a mission's definition overrides a mod's and that whitelists from several definitions merge. Which holds decides what admins must do.
 - BattlEye `remoteexec.txt` behaviour is known only from community notes; the filter text a server needs for the mod is open.
 - The live wiki could not be read (HTTP 403); pages edited after their April 2025 snapshots should be re-read when the wiki is reachable.
@@ -287,9 +285,9 @@ The wiki recommends testing every mission in singleplayer, on a player-hosted se
 [^ag]: https://github.com/casvanluijtelaar/Advanced-Grappling/blob/54fcf86819f7220c3f55dd362ff3f648a6295767/addons/grappling/XEH_postInitClient.sqf (commit 54fcf86)
 [^req]: spec/client-requirements.md
 [^stories]: spec/stories/
-[^t-race]: research/tests/mp-claim-race/README.md (not yet run)
-[^t-owner]: research/tests/mp-remote-owner/README.md (not yet run)
-[^t-jip]: research/tests/mp-jip-state/README.md (not yet run)
-[^t-dc]: research/tests/mp-disconnect/README.md (not yet run)
-[^t-zeus]: research/tests/mp-zeus-identity/README.md (not yet run)
-[^t-action]: research/tests/mp-action-presence/README.md (not yet run)
+[^t-race]: research/tests/mp-claim-race/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)
+[^t-owner]: research/tests/mp-remote-owner/README.md (run 2026-10-31: singleplayer and dedicated; player-hosted not run)
+[^t-jip]: research/tests/mp-jip-state/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)
+[^t-dc]: research/tests/mp-disconnect/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)
+[^t-zeus]: research/tests/mp-zeus-identity/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)
+[^t-action]: research/tests/mp-action-presence/README.md (run 2026-10-31 on a dedicated server; player-hosted not run)

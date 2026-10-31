@@ -11,6 +11,7 @@ class CfgFunctions
             class ropeAdded {};
             class connectPush {};
             class mutate {};
+            class jipDone {};
             class logPostInit { postInit = 1; };
         };
     };
@@ -24,5 +25,6 @@ class CfgRemoteExec
         jip = 1;
         class AGHT_fnc_ropeAdded   { allowedTargets = 1; jip = 1; };
         class AGHT_fnc_connectPush { allowedTargets = 1; jip = 0; };
+        class AGHT_fnc_jipDone     { allowedTargets = 2; jip = 0; };
     };
 };
