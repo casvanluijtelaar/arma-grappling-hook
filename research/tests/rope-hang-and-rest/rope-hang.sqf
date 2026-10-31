@@ -97,4 +97,25 @@ sleep 15;
     };
 } forEach _all;
 
-["done", "walk into the hanging ropes and look at the tower ropes now"] call AGHT_log;
+["done", "look at the tower ropes now"] call AGHT_log;
+
+// In place of the player walking into a rope: the player is put 3 m from the free end of A-len20, facing it,
+// and walks forward through it for 4 s. Logged: the rope's end and the player before, and each second.
+private _target = (_all select { (_x # 0) == "A-len20" }) param [0, []];
+if (count _target == 3 && { !isNull (_target # 2) }) then {
+    private _r = _target # 2;
+    private _end = (ropeEndPosition _r) # 1;
+    private _start = _end vectorAdd [0, -3, 0];
+    player setPosASL [_start # 0, _start # 1, getTerrainHeightASL _start];
+    player setDir 0;
+    ["walk start", ["ropeEnd", _end, "player", getPosASL player]] call AGHT_log;
+    private _walk = addMissionEventHandler ["EachFrame", { if (animationState player != "amovpercmwlksraswrfldf") then { player playMoveNow "AmovPercMwlkSrasWrflDf"; }; }];
+    for "_i" from 1 to 4 do {
+        sleep 1;
+        ["walk", [_i, "ropeEnd", (ropeEndPosition _r) # 1, "player", getPosASL player, "anim", animationState player]] call AGHT_log;
+    };
+    removeMissionEventHandler ["EachFrame", _walk];
+    player playMoveNow "AmovPercMstpSrasWrflDnon";
+    sleep 2;
+    ["walk end", ["ropeEnd", (ropeEndPosition _r) # 1, "player", getPosASL player]] call AGHT_log;
+};

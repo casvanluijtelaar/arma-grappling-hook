@@ -33,7 +33,7 @@ powershell -File research/tests/run-test.ps1 -Test rope-break -Setup sp -Mods @(
 2. After 10 s, a demolition charge goes off at the middle of R2 and of R3, and R4 winds in to 1 m at 2 m/s. The state of every rope is logged each second for 40 s.
 3. Then, in place of the player's rifle, 30 rifle bullets (`B_65x39_Caseless`, 900 m/s) are fired one every 0.5 s from the player's eye at the middle of R1, then 30 at the middle of R4.
 
-The middle of a rope is taken halfway between the two positions `ropeEndPosition` returns. A segment object's own position does not give it: every segment reports `[0,0,0]`.
+The middle of a rope is taken halfway between the two positions `ropeEndPosition` returns, which are above ground level (AGL), and converted to ASL. A segment object's own position does not give it: every segment reports `[0,0,0]`.
 
 ## Expected
 
@@ -56,9 +56,9 @@ Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31
 
 Notes:
 
-- `ropeEndPosition` of a 20 m rope hanging from an anchor 15 m above the ground gave its ends at 16.6 m and 0.4 m ASL, under an anchor at 20 m ASL.
+- `ropeEndPosition` of a 20 m rope hanging from an anchor 15 m above the ground gave its ends at 16.6 m and 0.4 m above the ground; the charges went off at 8.5 m above the ground, on the rope.
 - The anchors had damage and simulation off; an anchor that can be damaged or moves is not covered.
-- A first run placed the charges and aimed the bullets at the middle segment's own position, `[0,0,0]`, and is not counted.
+- Two earlier runs are not counted: the first placed the charges and aimed the bullets at the middle segment's own position, `[0,0,0]`; the second read `ropeEndPosition` as ASL and hit each rope 3.5 m above the ground instead of at its middle, with the same outcome as the counted run.
 
 [^eng04]: research/04-engine-ropes.md
 [^r14]: research/14-test-automation.md

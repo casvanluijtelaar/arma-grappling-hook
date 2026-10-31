@@ -110,6 +110,8 @@ The `harness-smoke` test runs this whole chain on the test machine: server missi
 
 On a dedicated server the mission steers the game clients by logging on the server: `AGHT_TEST|START|p2` starts (or restarts) the client named `p2`, and `AGHT_TEST|KILL|p2` ends its process, which the server sees as a crash about 15 s later[^t-dc]. Clients beyond `-Clients` start only when asked, which is how a test has a player join in progress. A client's name is its profile name (`name player`); the slot it takes is the first free one, so a test finds players by name, not by slot.
 
+A test addon is named in `-Mods` as `<test folder>/<addon>`, for example `hook-projectile/aght_t08`: the runner builds `research/tests/<test folder>/addons/<addon>` with HEMTT in a throwaway project under `%TEMP%` and loads the result. HEMTT needs a `version` table with `git_hash = 0` outside a git repository, and a `$PBOPREFIX$` file in the addon. A test folder with a `mission/` subfolder uses it as the mission.
+
 What the runs taught about the setup:
 
 - **`-autoInit` makes every client join in progress.** The server starts the mission before anyone is in, so `didJIP` is true for every client[^t-jip]. A test that needs a client present from the start runs with `-NoAutoInit`: the server waits in the lobby (it logs `sessionID:` when up), the first clients join, and the mission starts with them in[^t-jip]. Mission time then stays at 0 for about a minute after the start, so a wait counted in mission time is held up that long[^t-jip].

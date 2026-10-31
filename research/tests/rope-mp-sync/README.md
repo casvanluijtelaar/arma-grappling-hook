@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng04, resource: "research/04-engine-ropes.md", read: 2026-10-31 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: does a rope reach every client, and does it drift
@@ -20,16 +21,15 @@ Settles open claims in `research/04-engine-ropes.md`[^eng04]: a rope made on the
 
 ## Setup
 
-1. In Eden, VR map, two playable riflemen, debug console enabled for admins or everyone. Save as `aght_rope_sync.VR`, export to multiplayer, and copy `rope-sync-server.sqf` and `rope-sync-log.sqf` into the mission folder before packing (the files must be inside the mission PBO).
-2. Start the dedicated server with the mission. Join with client 1.
+The test runs through `research/tests/run-test.ps1`[^r14] on a dedicated server without `-autoInit`, so client 1 is in from the start and client 2 joins in progress. Its `initServer.sqf` runs `rope-sync-server.sqf` once client 1 is in: a 30 m rope 10 m ahead of client 1, hanging from a quad bike 12 m up with simulation off, and the logger on every machine. After 60 s the runner starts client 2, whose `initPlayerLocal.sqf` runs the logger and tells the server through `publicVariableServer` when it is done.
 
 ## Steps
 
-1. Client 1 (logged in as admin) runs `[] execVM "rope-sync-server.sqf";` with **Server Exec**. A 30 m rope appears 10 m ahead of client 1, hanging from a quad bike 12 m up.
-2. Client 1 walks into the rope's free end and pushes it, if the rope collides with players (see the rope-hang-and-rest test), to make it swing.
-3. After about 60 s, client 2 joins. Client 2 looks at the rope and runs `[] execVM "rope-sync-log.sqf";` with **Local Exec**.
-4. Collect the `AGHT_SYNC` lines from the server RPT and both client RPTs, next to this README as `result-<version>-<machine>.txt`.
-5. Compare `ends` and `segLast` of lines with about the same `serverTime` across the three machines.
+```
+powershell -File research/tests/run-test.ps1 -Test rope-mp-sync -Setup dedicated -Clients 1 -LateClients 1 -Mods @() -NoAutoInit
+```
+
+Each logger samples every 2 s for 120 s. The `AGHT_SYNC` lines of the three machines are in `result.txt` in the run folder under `%TEMP%`. The push on the rope's free end is not scripted; whether each client sees the rope where the server has it is the user's in-game check.
 
 ## Expected
 
@@ -38,17 +38,20 @@ Settles open claims in `research/04-engine-ropes.md`[^eng04]: a rope made on the
 
 ## Result
 
-(blank until run)
-
 | Check | Observed |
 |---|---|
-| Rope on client 1 | |
-| Rope on JIP client 2 | |
-| Rope local to (server / client) | |
-| Free-end difference when still (m) | |
-| Free-end difference after a push (m) | |
-| Segment count equal on all machines | |
+| Rope on client 1 | the rope object exists (`ropeNull=false`), 60 segments, length 30, one rope on the anchor; but `ropeEndPosition` puts it at the map origin: ends `[0, 0, 1.63]` and `[0, 0, 0.03]` within 5 mm, against `[1005, 1010, 13.6]` and `[1005, 1010, 0.22]` on the server |
+| Rope on JIP client 2 | the same as client 1: present, 60 segments, length 30, ends at the map origin |
+| Rope local to (server / client) | the server (`local` true there, false on both clients). `owner` of the rope on the server is 0; of the anchor, 2 |
+| Free-end difference when still (m) | over 1,000 m on both clients, because their ends are at the origin; no machine's end moved during the 2 minutes it logged |
+| Free-end difference after a push (m) | not run |
+| Segment count equal on all machines | yes, 60 |
 
-Game version: · Mods: · Date:
+Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31
+
+Notes:
+
+- Whether the clients' rope really sits at the map origin, or only `ropeEndPosition` reads it there on a machine where the rope is not local, is not settled by the log: segment positions read `[0,0,0]` everywhere (`rope-break`). Whether a client sees the rope hanging from the quad bike decides it, and is the user's in-game check.
 
 [^eng04]: research/04-engine-ropes.md
+[^r14]: research/14-test-automation.md

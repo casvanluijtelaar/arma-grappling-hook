@@ -59,12 +59,13 @@ private _r4 = ropeCreate [_a4, [0, 0, 0], _load, [0, 0, 0], 32];
 
 sleep 10;
 
-// The middle of a rope, from its two end positions (ropeEndPosition, taken as ASL). A segment object's own
+// The middle of a rope, as ASL, from its two end positions. ropeEndPosition gives positions above ground (AGL):
+// free ends rest at 0.2 to 0.4 on flat ground (rope-hang-and-rest). A segment object's own
 // position does not give it: the middle segment of R2 and R3 reported [0,0,-5] ATL in the first run.
 AGHT_ropeMid = {
     params ["_r"];
     private _ends = ropeEndPosition _r;
-    (_ends select 0) vectorAdd (((_ends select 1) vectorDiff (_ends select 0)) vectorMultiply 0.5)
+    AGLToASL ((_ends select 0) vectorAdd (((_ends select 1) vectorDiff (_ends select 0)) vectorMultiply 0.5))
 };
 
 // Explosives at the middle of R2 and R3.

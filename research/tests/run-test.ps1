@@ -17,6 +17,10 @@
 # Clients p1..p<Clients> start at once; p<Clients+1>..p<Clients+LateClients> only on START.
 # A client's profile name is its <name>; the slot it gets is the first free one.
 # -Define puts a #define in front of the test's description.ext.
+# -Mods takes Workshop mods by short name (cba, ace, agt) and test addons as <test folder>/<addon>, for
+# example hook-projectile/aght_t08: the runner builds research/tests/<test folder>/addons/<addon> with
+# HEMTT into %TEMP%\aght-addons\@<addon> and loads that. A test folder with a mission/ subfolder uses
+# it as the mission; otherwise the test folder's own files are the mission.
 # With -autoInit (the default) the server starts the mission before anyone joins, so every client
 # joins in progress (didJIP true). -NoAutoInit leaves it out: the server waits in the lobby, the
 # first clients join before the mission starts, and only late clients join in progress.
@@ -47,13 +51,39 @@ $Mission = Join-Path $Run "$Name.VR"
 $Port    = 2402
 $JoinPw  = 'aghtjoin'
 $CmdPw   = 'aghtcmd' + (Get-Random)
-$ModArg  = ($Mods | Where-Object { $_ } | ForEach-Object {
-    if (-not $Workshop.ContainsKey($_)) { throw "unknown mod $_" }
-    Join-Path $WS $Workshop[$_] }) -join ';'
 New-Item -ItemType Directory -Force $Run, $Mission | Out-Null
 
+# Builds a test addon with HEMTT in a throwaway project (HEMTT needs a version table, git_hash 0 outside
+# a git repository, and a $PBOPREFIX$ file) and returns the @mod folder that holds its PBO.
+function Build-TestAddon($spec) {
+    $folder, $addon = $spec -split '/', 2
+    $src = Join-Path (Split-Path -Parent $TestDir) "$folder\addons\$addon"
+    if (-not (Test-Path $src)) { throw "no test addon $src" }
+    $build = Join-Path $env:TEMP "aght-addons-build\$addon"
+    $out = Join-Path $env:TEMP "aght-addons\@$addon\addons"
+    Remove-Item -Recurse -Force $build, (Split-Path -Parent $out) -ErrorAction SilentlyContinue
+    New-Item -ItemType Directory -Force "$build\.hemtt", "$build\addons", $out | Out-Null
+    Copy-Item -Recurse $src "$build\addons\$addon"
+    "$addon\addons\$addon" | Set-Content -Encoding ASCII -NoNewline "$build\addons\$addon\`$PBOPREFIX`$"
+    "name = `"$addon`"`nprefix = `"$addon`"`n`n[version]`nmajor = 0`nminor = 0`npatch = 0`nbuild = 0`ngit_hash = 0`n" |
+        Set-Content -Encoding ASCII "$build\.hemtt\project.toml"
+    $hemtt = (Get-Command hemtt -ErrorAction SilentlyContinue).Source
+    if (-not $hemtt) { $hemtt = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages\BrettMayson.HEMTT_Microsoft.Winget.Source_8wekyb3d8bbwe\hemtt.exe' }
+    Push-Location $build
+    # cmd captures HEMTT's output: PowerShell 5.1 would turn its warnings on stderr into errors.
+    try { cmd /c "`"$hemtt`" build > hemtt.log 2>&1"; if ($LASTEXITCODE -ne 0) { throw "hemtt build failed for $spec, see $build\hemtt.log" } }
+    finally { Pop-Location }
+    Copy-Item "$build\.hemttout\build\addons\*.pbo" $out
+    Split-Path -Parent $out
+}
+$ModArg = ($Mods | Where-Object { $_ } | ForEach-Object {
+    if ($_ -like '*/*') { Build-TestAddon $_ }
+    elseif ($Workshop.ContainsKey($_)) { Join-Path $WS $Workshop[$_] }
+    else { throw "unknown mod $_" } }) -join ';'
+
 # --- mission -----------------------------------------------------------------------------------
-Get-ChildItem $TestDir -Exclude 'README.md', '*.ps1' | Copy-Item -Destination $Mission -Recurse
+$MissionSrc = if (Test-Path (Join-Path $TestDir 'mission')) { Join-Path $TestDir 'mission' } else { $TestDir }
+Get-ChildItem $MissionSrc -Exclude 'README.md', '*.ps1', 'addons' | Copy-Item -Destination $Mission -Recurse
 $ext = Join-Path $Mission 'description.ext'
 $extBody = if (Test-Path $ext) { Get-Content $ext -Raw } else { '' }
 $defines = ($Define | Where-Object { $_ } | ForEach-Object { "#define $_`r`n" }) -join ''

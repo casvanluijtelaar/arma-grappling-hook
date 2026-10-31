@@ -37,6 +37,9 @@ sources:
   - { id: ace-cut, resource: "https://github.com/acemod/ACE3/blob/v3.21.2/addons/fastroping/functions/fnc_cutRopes.sqf", read: 2026-10-30 }
   - { id: ace-vehicles, resource: "https://github.com/acemod/ACE3/blob/v3.21.2/addons/fastroping/CfgVehicles.hpp", read: 2026-10-30 }
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }
+  - { id: t-hang, resource: "research/tests/rope-hang-and-rest/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
+  - { id: t-sync, resource: "research/tests/rope-mp-sync/README.md (run 2026-10-31, dedicated, no mods)", read: 2026-10-31 }
+  - { id: t-count, resource: "research/tests/rope-count-performance/README.md (run 2026-10-31, dedicated, no mods)", read: 2026-10-31 }
   - { id: t-break, resource: "research/tests/rope-break/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
 ---
 
@@ -83,21 +86,21 @@ A code comment in ACE3 says `ropeDetach` "seems a bit broken", and ACE3 does not
 
 - **The start must be a transport.** `fromObject` "has to be transport vehicle, alive with rope attachment enabled", and `toObject` an entity, alive, with rope attachment enabled[^ropecreate]. A community note lists simulations that count as transports: motorcycle, car, carx, tankx, airplanex, helicopterrtd, shipx, submarinex, paraglide, parachute[^ropecreate] `(unconfirmed)`. A building or a terrain object is not a transport, so a rope cannot start on a roof edge directly; it starts on a helper object placed there `(inference)`. ACE3 does this: its helper class `ace_fastroping_helper` inherits `Helicopter_Base_F`, has its own small model, `destrType = "DestructNo"`, and is created with `allowDamage false`[^ace-vehicles][^ace-deploy].
 - **One end can hang free.** The free-end syntax makes a rope with nothing on its end[^ropecreate].
-- **Whether a free end lies on the ground or on a roof, and whether the rope rests against walls,** the wiki does not say. `(unconfirmed)`, test `rope-hang-and-rest`.
-- **Whether the anchor may have simulation off or be attached** to a building with `attachTo` and still hold a working rope is not on the wiki. ACE3's top hook helper is attached to the helicopter with `attachTo` and is the `toObject` of a rope; the hanging dummy that is the `fromObject` is a free, simulated helper[^ace-deploy]. A community note on `attachTo` says an object attached to some small objects freezes in place and, in multiplayer, may turn invisible[^attachto] `(unconfirmed)`. Which anchor set-up holds a working rope is `(unconfirmed)`, test `rope-hang-and-rest`.
-- **Length.** `ropeUnwind` states a rope length range of 0.5–100 m[^ropeunwind]. Whether `ropeCreate` also caps at 100 m is not stated `(unconfirmed)`, test `rope-hang-and-rest`.
-- **Segments.** At most 63 per rope[^ropecreate]. Each segment is an object (`ropeSegments` returns objects)[^ropesegments]. A community note gives the vanilla segment model height as 0.3 m[^ropelength] `(unconfirmed)`.
+- **Where a free end comes to rest.** The wiki does not say. On flat ground every free end came to rest 0.2 to 0.4 m above the ground within 15 s[^t-hang]. A 30 m rope from an anchor above a cargo tower's roof ended 0.47 m above the ground straight below its start: it passed through the tower instead of lying on the roof[^t-hang].
+- **Whether the anchor may have simulation off or be attached** to a building with `attachTo` and still hold a working rope is not on the wiki. ACE3's top hook helper is attached to the helicopter with `attachTo` and is the `toObject` of a rope; the hanging dummy that is the `fromObject` is a free, simulated helper[^ace-deploy]. A community note on `attachTo` says an object attached to some small objects freezes in place and, in multiplayer, may turn invisible[^attachto] `(unconfirmed)`. A quad bike with simulation off holds a working rope in place, and so does one hidden with `hideObjectGlobal`; a quad bike with simulation on falls to the ground with its rope still on it[^t-hang]. An anchor attached to a building also held its rope[^t-hang].
+- **Length.** `ropeUnwind` states a rope length range of 0.5–100 m[^ropeunwind]. `ropeCreate` caps at 100 m too: a rope asked for 150 m was made 100 m long[^t-hang].
+- **Segments.** At most 63 per rope[^ropecreate]. By default about 2 per metre (20 m: 40, 30 m: 60), capped at 63; asking for 64 gives 63[^t-hang]. Each segment is an object (`ropeSegments` returns objects)[^ropesegments]. A community note gives the vanilla segment model height as 0.3 m[^ropelength] `(unconfirmed)`.
 
 ## 3. Collision, sag and tension
 
 - A rope is a PhysX object that stretches; the rope class sets `springFactor` ("higher == less stretchy rope"), `torqueFactor` and `dampingFactor[]`[^a3ropes]. It sags and swings under gravity as a chain of segments `(inference: PhysX rope with segments)`; how it looks hanging is a visual check in test `rope-hang-and-rest`.
 - `disableCollisionWith` does not disable collision between PhysX objects[^disablecoll]. `setPhysicsCollisionFlag` (2.18, arguments global, effect local) turns off PhysX and geometry collision of an object[^physflag]. Whether either acts on rope segments is `(unconfirmed)`.
-- Whether rope segments collide with buildings, terrain and players is not on the wiki `(unconfirmed)`, test `rope-hang-and-rest`.
+- Whether rope segments collide with buildings, terrain and players is not on the wiki. A free end rests on terrain; a rope hung through a cargo tower instead of lying on its roof; a player walked through a hanging rope and its end did not move[^t-hang]. So a rope collides with terrain and not with that building or with players `(inference from end positions; how it looks is an in-game check)`.
 - A rope pulled straight between two points shows taut; the hook end `"RopeEnd"` model shows only on an object-to-object rope[^ropecreate]. FB-01's "taut rope" means a rope whose length is close to the anchor-to-ground distance, so it hangs straight `(inference)`.
 
 ## 4. What breaks a rope, and how to stop it
 
-- **Overstretch.** A rope breaks when its current length exceeds `desiredLength * maxRelLenght + maxExtraLenght`; both keys are set on the rope's `CfgVehicles` class and are spelled "Lenght" on purpose[^a3ropes]. The wiki gives only an example class (`maxRelLenght = 1.1`, `maxExtraLenght = 20`), not the vanilla `Rope` values `(unconfirmed)`; test `rope-hang-and-rest` dumps them. A vanilla rope wound in from 32 m to 1 m under a 7.5 t cargo container did not break: it lifted the container 27.9 m[^t-break].
+- **Overstretch.** A rope breaks when its current length exceeds `desiredLength * maxRelLenght + maxExtraLenght`; both keys are set on the rope's `CfgVehicles` class and are spelled "Lenght" on purpose[^a3ropes]. The wiki gives only an example class (`maxRelLenght = 1.1`, `maxExtraLenght = 20`); the vanilla `Rope` class has the same two values, `springFactor` and `torqueFactor` 0, and is the only rope class in the vanilla game[^t-hang]. A vanilla rope wound in from 32 m to 1 m under a 7.5 t cargo container did not break: it lifted the container 27.9 m[^t-break].
 - **Gunfire and explosions.** A community note says ropes "can be destroyed/cut by shooting at them"[^ropecreate]. In singleplayer, a demolition charge at the middle of a hanging vanilla rope left it whole with damage 0, and so did 30 rifle bullets aimed at its middle; whether those bullets struck the rope is not recorded[^t-break]. The community note stays `(unconfirmed)` for a hit that is known to land.
 - **Helpers being destroyed.** ACE3 treats a deleted hook helper as a lost rope and drops the player[^ace-localpfh][^ace-serverpfh]. When an anchor helper is deleted, its ropes go with it `(inference from ropeDestroy detaching from the vehicle first[^ropedestroy] and ACE3's handling)`.
 - **A broken rope.** ACE3 marks the rope broken in its `RopeBreak` handler and detaches the unit if the top part broke[^ace-ropebreak]. Whether a broken rope object survives as a detached rope or is deleted is `(unconfirmed)`: no rope broke in test `rope-break`, and `RopeBreak` fired on no anchor or rope[^t-break].
@@ -111,14 +114,14 @@ How to stop breaking, for ROPE-06 `(inference)`:
 ## 5. Multiplayer: who sees a rope, who simulates it
 
 - `ropeCreate` has a global effect[^ropecreate]: a rope made on one machine exists on all. `ropeUnwind` and `enableRopeAttach` take local arguments and have global effect[^ropeunwind][^enableropeattach], so they run where the rope or entity is local. The other rope commands show no flags.
-- Whether a rope reaches a player who joins in progress, which machine owns and simulates it, and whether its free end drifts apart between machines are not on the wiki `(unconfirmed)`, test `rope-mp-sync`. The cross-machine rules for the state of a rope (who holds it) are in `research/06-engine-multiplayer.md`.
+- On a dedicated server, a rope the server makes is local to the server only (`owner` reads 0 there). It reaches a client present from the start and one who joins in progress, with the same 60 segments, length and anchor; but on both clients `ropeEndPosition` reads its ends at the map origin, while the server reads them under the anchor[^t-sync]. Whether a client draws the rope at the origin or only reads it there is `(unconfirmed)`: segment positions read `[0,0,0]` everywhere[^t-break], and how the rope looks on a client is an in-game check. The cross-machine rules for the state of a rope (who holds it) are in `research/06-engine-multiplayer.md`.
 - ACE3 creates and changes its fast-ropes only on the server (the deploy action is a CBA server event, and the rope work runs in a server per-frame handler), while each client moves its own unit[^ace-vehicles][^ace-deploy][^ace-serverpfh][^ace-localpfh]. ACE3 also sets the hanging helper's mass, centre of mass and velocity each frame "to reduce twitching"[^ace-serverpfh], which suggests a rope carrying a moving load jitters without such help `(inference)`.
 
 ## 6. Cost and a rope limit
 
 - The wiki states no cost and no limit on the number of ropes. Per rope it states up to 63 segment objects[^ropecreate][^ropesegments].
-- No measured figure was found. Test `rope-count-performance` measures server and client frame rate at 0, 10, 25, 50 and 100 ropes.
-- **Proposed default, provisional:** 20 ropes up at once per server, counting editor and Zeus ropes. `(inference)`: a milsim mission rarely needs more than one or two ropes per fire team; 20 covers a platoon assault with spares; each rope is up to 63 physics objects plus its helpers, so 20 ropes are up to about 1,300 simulated objects. The test result replaces this value.
+- No published figure was found. On the test machine, a dedicated server and one client near the ropes kept their frame rates at their caps (server about 47.6, client about 120) with 0, 10, 25, 50 and 100 still 30 m ropes, up to 6,000 segments[^t-count]. A cost below those caps does not show, and swinging or climbed ropes were not measured.
+- **Proposed default, provisional:** 20 ropes up at once per server, counting editor and Zeus ropes. `(inference)`: a milsim mission rarely needs more than one or two ropes per fire team; 20 covers a platoon assault with spares; each rope is up to 63 physics objects plus its helpers, so 20 ropes are up to about 1,300 simulated objects. Test `rope-count-performance` found no cost from still ropes under the frame-rate caps[^t-count], so it does not replace this value.
 
 ## 7. Does a physics rope suit a climbable rope?
 
@@ -132,27 +135,24 @@ How to stop breaking, for ROPE-06 `(inference)`:
 
 ## What this means for the spec
 
-- **ROPE-01**: a rope starts at an invisible helper object of the mod's own transport class at the anchor, not at the building; its free end hangs and, if test `rope-hang-and-rest` confirms rest and collision, lies on the ground. Rope length is at most 100 m.
+- **ROPE-01**: a rope starts at an invisible helper object of the mod's own transport class at the anchor, not at the building; its free end hangs and comes to rest on the ground[^t-hang]; it does not rest on a building's roof, so a rope over a roof edge hangs through it (test `rope-hang-and-rest`). Rope length is at most 100 m.
 - **ROPE-02**: each item's rope length is a value in the 0.5–100 m range.
-- **ROPE-05**: `ropeCreate` has a global effect, so every player sees the rope; JIP visibility waits on test `rope-mp-sync`.
+- **ROPE-05**: `ropeCreate` has a global effect, so every player sees the rope; a server-made rope reaches a client who joins in progress, but where clients draw it is open (test `rope-mp-sync`[^t-sync]).
 - **ROPE-06**: the mod defines its own rope class with high stretch limits and keeps ropes from taking damage; in test `rope-break` neither a demolition charge, 30 rifle bullets aimed at the rope, nor a 7.5 t load broke a vanilla rope[^t-break].
 - **FB-01**: "taut" is met by a rope whose length is close to the anchor-to-ground distance; spare length lies at the bottom.
-- **CFG-03**: provisional default limit 20 ropes per server, editor and Zeus ropes included; to be set from test `rope-count-performance`.
+- **CFG-03**: provisional default limit 20 ropes per server, editor and Zeus ropes included; 100 still ropes cost nothing visible under the frame-rate caps of the test machine[^t-count], so the limit is a choice for the spec, not an engine bound.
 - **CLB-01**: the climber is moved by script, and the rope is split at the climber (ACE3's pattern) so it runs through their hands.
 - **CLB-07**: the bottom end of a rope is known from `ropeEndPosition`, so a climber can be stopped there.
 - **MP-01, MP-04**: ropes are created and changed only on the server; `ropeUnwind` runs where the rope is local.
 
 ## Open questions
 
-- Vanilla `Rope` class values `maxRelLenght`, `maxExtraLenght`, `springFactor`: test `rope-hang-and-rest`.
 - Does a bullet that is known to strike a rope cut it, and in multiplayer? Test `rope-break` aimed 30 bullets at a rope without recording a hit[^t-break]. What `allowDamage false` adds is open, since a rope without it also survived a charge.
 - On which object does `RopeBreak` fire, with which arguments? Nothing broke a rope in test `rope-break`, so it never fired[^t-break].
 - Does a broken rope stay as an object or get deleted? Open for the same reason.
-- Does a free rope end rest on terrain and roofs, does a rope collide with walls and players? Test `rope-hang-and-rest`.
-- Does `ropeCreate` accept more than 100 m, and what does `nSegments` 64 do? Test `rope-hang-and-rest`.
-- Must the anchor helper be simulated; does a non-simulated or attached anchor work; does a hidden anchor hide its rope? Test `rope-hang-and-rest`.
-- Does a rope reach JIP players, who simulates it, and how far do clients disagree on its position? Test `rope-mp-sync`.
-- What do 10–100 ropes cost a dedicated server and its clients? Test `rope-count-performance`.
+- How a rope looks hanging, against a wall and when a player walks through it, and whether the hidden anchor's rope shows: in-game checks (test `rope-hang-and-rest`). Contact with a wall was not tested: the wall rope's anchor was 0.5 m clear of the tower.
+- Does a client draw a server-made rope where the server has it, or at the map origin where `ropeEndPosition` reads it? An in-game check (test `rope-mp-sync`); how far a pushed rope drifts between machines is not run.
+- What do swinging or climbed ropes cost, below the frame-rate caps? Test `rope-count-performance` measured still ropes only.
 - Is `ropeDetach` reliable? ACE3's comment says no `(unconfirmed)`; the mod does not need it if ropes never carry cargo.
 - The transport simulation list on the `ropeCreate` page is a community note `(unconfirmed)`; the mod's helper class inherits a known transport base, as ACE3's does.
 
@@ -189,3 +189,6 @@ How to stop breaking, for ROPE-06 `(inference)`:
 [^ace-vehicles]: https://github.com/acemod/ACE3/blob/v3.21.2/addons/fastroping/CfgVehicles.hpp
 [^req]: spec/client-requirements.md
 [^t-break]: research/tests/rope-break/README.md (run 2026-10-31, singleplayer, no mods)
+[^t-hang]: research/tests/rope-hang-and-rest/README.md (run 2026-10-31, singleplayer, no mods)
+[^t-sync]: research/tests/rope-mp-sync/README.md (run 2026-10-31, dedicated, no mods)
+[^t-count]: research/tests/rope-count-performance/README.md (run 2026-10-31, dedicated, no mods)

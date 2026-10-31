@@ -48,7 +48,7 @@ sources:
   - { id: agm, resource: "https://github.com/KoffeinFlummi/AGM at 9006bdfbbd, .devfiles/configs/weapon_config.txt (AGM 0.931 config with a commented copy of the 2014 vanilla Throw weapon)", read: 2026-10-30 }
   - { id: t-proj, resource: "research/tests/hook-projectile/README.md (not yet run)", read: 2026-10-30 }
   - { id: t-gun, resource: "research/tests/grapple-gun-no-ammo/README.md (not yet run)", read: 2026-10-30 }
-  - { id: t-hear, resource: "research/tests/ai-hearing/README.md (not yet run)", read: 2026-10-30 }
+  - { id: t-hear, resource: "research/tests/ai-hearing/README.md (run 2026-10-31, singleplayer, @aght_t08 only)", read: 2026-10-31 }
   - { id: t-cfg, resource: "research/tests/vanilla-config-values/README.md (run 2026-10-31; Arsenal and Eden checks not run)", read: 2026-10-31 }
   - { id: t-drop, resource: "research/tests/hook-ground-item/README.md (not yet run)", read: 2026-10-30 }
 ---
@@ -172,7 +172,7 @@ A harmless hook is an ammo with `hit = 0`, `indirectHit = 0`, `indirectHitRange 
 - `dangerRadiusHit`: how far AI are alerted by a projectile's impact or explosion; -1 derives it from `hit`, `indirectHit` and `indirectHitRange`[^cfgammo]. `suppressionRadiusHit`: how far AI are suppressed by the impact; -1 turns it off[^cfgammo]. `dangerRadiusBulletClose` works only for bullets[^cfgammo].
 - `FiredNear` fires on units within about 69 m of a shot[^eh].
 - Vehicle seats can hear through the `CanSeeEar` flag of `xxxCanSee`[^targeting], which shows hearing is a sensor of its own, separate from sound playback `(inference)`.
-- **Scripted sounds.** No wiki page read says that `say3D`, `say` or `playSound3D` alert AI; their pages describe only who hears the sound[^say3d][^say][^ps3d]. They are believed not to `(unconfirmed)`, with the test `ai-hearing` to settle it[^t-hear].
+- **Scripted sounds.** No wiki page read says that `say3D`, `say` or `playSound3D` alert AI; their pages describe only who hears the sound[^say3d][^say][^ps3d]. They do not: `say3D` on a unit or an object and `playSound3D` left OPFOR riflemen at 10 to 80 m behind a wall at `knowsAbout` 0 and `SAFE`[^t-hear].
 - **Alerting AI by script.** `reveal` raises a group's knowledge of a target, never lowers it, and with the alternative syntax sets it to a given value from 0 to 4; arguments are global, the effect local, so it runs where the AI group is local[^reveal]. `knowsAbout` reads the knowledge, 0 to 4, and its notes describe how AI spot and lose targets[^knows].
 
 ### Vanilla values for comparison
@@ -191,9 +191,9 @@ A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of
 
 **For SIG-01** `(inference)`:
 
-- *Grapple gun firing.* With approach A the gun's ammo `audibleFire` decides what AI hear. A value well below the suppressed rifle's effective value, for example 1 to 2, keeps it quieter, pending the test `ai-hearing`[^t-hear]. The weapon's own sound shader `range` decides what players hear[^shaders].
+- *Grapple gun firing.* With approach A the gun's ammo `audibleFire` decides what AI hear. A value well below the suppressed rifle's effective value, for example 1 to 2, keeps it quieter: hook rounds with `audibleFire` 0.5, 2 and 8 alerted no rifleman at 10 to 80 m behind a wall, where a suppressed 6.5 mm shot alerted the one at 10 m and an unsuppressed one those at 10 and 20 m[^t-hear]. The weapon's own sound shader `range` decides what players hear[^shaders].
 - *Hook landing.* AI hear the impact through `dangerRadiusHit`, set to a small radius rather than left at -1, which with `hit = 0` derives to almost nothing[^cfgammo]. Players hear the scripted catch or miss sound from `playSound3D` within its max distance[^ps3d].
-- *If scripted sounds do not reach AI,* the server reveals the thrower or shooter to AI groups within the chosen radius (`reveal` with a low value)[^reveal]; the test `ai-hearing` decides whether that is needed.
+- *If scripted sounds do not reach AI,* the server reveals the thrower or shooter to AI groups within the chosen radius (`reveal` with a low value)[^reveal]; scripted sounds do not reach AI[^t-hear], so it is needed if the hook should alert AI at all. A landing with `dangerRadiusHit` 10, 5 m behind a rifleman, did not alert him either[^t-hear].
 - SIG-01 does not define "nearby" in metres, nor how AI react; topic 13 should propose both.
 
 ## 6. The 40mm grapple round (GL-01, GL-02)
@@ -221,7 +221,7 @@ A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of
 - **ITM-03**: every item sets `mass`, `scope = 2` and `scopeArsenal = 2`[^iteminfo][^gear]; the gun's internal hook magazine is `scope = 1` and is not an item the player handles `(inference)`.
 - **ITM-04**: "uses no ammunition" holds for the player even with approach A, because the one-hook magazine is never offered as an item `(inference)`. The spec could say whether firing while the hook is out gives the dry click.
 - **ROPE-02**: the reach is the straight distance from the throw or fire position to the anchor against the rope length `(inference)`.
-- **SIG-01**: the spec should define "nearby" in metres for players, and how AI react (alert only, or reveal the thrower). The engine's hook for AI is `audibleFire` for the gun shot and `dangerRadiusHit` for the landing[^cfgammo]; scripted sounds likely do not reach AI `(unconfirmed)`.
+- **SIG-01**: the spec should define "nearby" in metres for players, and how AI react (alert only, or reveal the thrower). The engine's hook for AI is `audibleFire` for the gun shot and `dangerRadiusHit` for the landing[^cfgammo]; scripted sounds do not reach AI, and neither did a hook landing with `dangerRadiusHit` 10 five metres away[^t-hear].
 - **FB-02**: the catch and miss sounds are scripted, played once by the server with `playSound3D`[^ps3d].
 - **US-013**: "quieter than a suppressed weapon" can be stated for AI as an `audibleFire` below the suppressed rifle's effective value, which is about 1.6 for a suppressed 6.5 mm rifle without ACE and 4 with ACE[^t-cfg].
 - **US-016**: the miss sound and the visible fall come from the scripted sound and a falling holder `(inference)`.
@@ -233,7 +233,7 @@ A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of
 - The live wiki blocked every request on 2026-10-30; all wiki claims rest on snapshots from 2024-06 to 2025-05 (`weaponState` 2021-03). A reader with wiki access should check for later changes to the projectile event handlers and the sound commands.
 - **Test `hook-projectile`**[^t-proj]: which events a `shotGrenade` and a `shotShell` hook raise, where each reports its landing, whether projectile `HitPart` fires on remote machines and at the same position, the range at which a quiet shot stops raising remote `FiredMan`, whether `muzzles[] +=` on `Throw` works, and whether the `UGL_40x36` magazine loads in the MX 3GL.
 - **Test `grapple-gun-no-ammo`**[^t-gun]: whether an empty one-hook magazine stays in the gun, whether it can be unloaded, dropped or swapped, whether `setAmmo` refills it cleanly; and for the scripted approach, whether `defaultAction` fires on an empty weapon and whether a projectile made with `createVehicle` flies and raises `HitPart`.
-- **Test `ai-hearing`**[^t-hear]: whether `say3D` and `playSound3D` alert AI; how `audibleFire` 0.5, 2 and 8 compare with suppressed and unsuppressed 6.5 mm at 10 to 80 m; whether `dangerRadiusHit` alerts AI near a hook landing.
+- **Test `ai-hearing`**[^t-hear]: run without ACE or an AI mod; the ACE and LAMBS repeats, and a hook fired up rather than into a wall, are open. Each result is one sample.
 - **Test `vanilla-config-values`**[^t-cfg]: the config values are read (section 5); whether `scope = 2` items show in the Arsenal and in Eden's crate inventory needs the `@aght_t08` test addon and a person, and is open.
 - **Test `hook-ground-item`**[^t-drop]: which holder classes exist, whether a server-made holder shows to every client and to a player who joins later, whether `Take` reports the pickup, and whether the empty holder deletes itself.
 - How the engine turns `audibleFire` into a hearing distance is not documented anywhere read; the test `ai-hearing` gives only points on that curve.
@@ -285,6 +285,6 @@ A suppressed 6.5 mm shot therefore reaches AI with an effective `audibleFire` of
 [^agm]: https://github.com/KoffeinFlummi/AGM at 9006bdfbbd, .devfiles/configs/weapon_config.txt
 [^t-proj]: research/tests/hook-projectile/README.md
 [^t-gun]: research/tests/grapple-gun-no-ammo/README.md
-[^t-hear]: research/tests/ai-hearing/README.md
+[^t-hear]: research/tests/ai-hearing/README.md (run 2026-10-31, singleplayer, @aght_t08 only)
 [^t-cfg]: research/tests/vanilla-config-values/README.md (run 2026-10-31; Arsenal and Eden checks not run)
 [^t-drop]: research/tests/hook-ground-item/README.md

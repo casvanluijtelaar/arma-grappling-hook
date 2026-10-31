@@ -6,6 +6,7 @@ status: draft
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }
+  - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
 # Engine test: what AI hear from scripted sounds, quiet shots and hook impacts
@@ -26,21 +27,24 @@ Settles the claims in `research/08-engine-projectiles-and-sound.md`[^r08] marked
 
 ## Setup
 
-1. Pack and load `@aght_t08` as `../hook-projectile/README.md` describes.
-2. In Eden on VR, place a playable BLUFOR rifleman facing north. Place a solid wall 3 m north of him that blocks line of sight, for example three stacked rows of `Land_VR_Block_04_F` or a row of `Land_Mil_WallBig_4m_F` two high, at least 20 m wide. Save as `aght_ai_hearing.VR`, copy `mission/` into the mission folder.
-3. The mission spawns four OPFOR riflemen 10, 20, 40 and 80 m north of the player, beyond the wall, facing north (away), held in place but free to turn.
+The test runs through `research/tests/run-test.ps1`[^r14] in singleplayer on VR with the `@aght_t08` addon, which the runner builds with HEMTT (`-Mods hook-projectile/aght_t08`). The mission is `mission/`; when the runner's files are in it, `init.sqf` starts `mission/drive.sqf`, which does the steps below. Without them the mission runs by hand as before: build a wall in Eden 3 m north of the player and run the steps from the debug console.
 
 ## Steps
 
-Before each stimulus run `[] call AGHT_fnc_reset;` in the debug console and wait until every sample line shows `SAFE`. Crouch behind the wall for every stimulus.
+```
+powershell -File research/tests/run-test.ps1 -Test ai-hearing -Setup sp -Mods hook-projectile/aght_t08 -CeilingSec 900
+```
 
-1. `["say3D"] call AGHT_fnc_stim;`
-2. `["say3DObject"] call AGHT_fnc_stim;`
-3. `["playSound3D"] call AGHT_fnc_stim;`
-4. Fire one `AGHT test 40mm hook (af 0.5)` straight up from the 3GL. Then `(af 2)`, then `(af 8)`, each after a reset.
-5. Fire one 6.5 mm round into the ground at your feet with the suppressor on. Reset, remove the suppressor (`player removePrimaryWeaponItem "muzzle_snds_H";`), fire one round.
-6. Put the suppressor back. Lob one `AGHT test 40mm hook (af 0.5)` so it lands about 5 m behind the 20 m rifleman, then one `(danger 10)` the same way.
-7. Read RPT lines starting `AGHT_HEAR`.
+`drive.sqf`:
+
+1. Builds the wall by script: two rows of `Land_Mil_WallBig_4m_F`, 24 m wide, 3 m north of the player; logs that the 20 m rifleman is out of sight (`checkVisibility` 0). The player kneels behind it.
+2. Before every stimulus, makes four fresh OPFOR riflemen at 10, 20, 40 and 80 m (the mission's `AGHT_fnc_setup`) and waits until all four are `SAFE`. `AGHT_fnc_reset` did not bring alerted riflemen back to `SAFE` within 120 s, so each stimulus gets fresh ones.
+3. `say3D` on the player, `say3D` on an object, `playSound3D`.
+4. One `AGHT test 40mm hook` round each with `audibleFire` 0.5, 2 and 8, fired from the 3GL with `forceWeaponFire`. A script cannot aim, so the rounds go level into the wall instead of straight up.
+5. One 6.5 mm round with the suppressor, then one without, fired level into the wall.
+6. In place of lobbing a hook: the hook ammo with `dangerRadiusHit` -1, then the one with 10, created 10 m above a point 5 m behind the 20 m rifleman (seen from the player) and sent down at 20 m/s. This tests the impact only; a created projectile makes no firing sound.
+
+The mission samples `knowsAbout`, behaviour and facing of every rifleman 0, 2, 5 and 10 s after each stimulus. The `AGHT_HEAR` lines are in `result.txt` in the run folder under `%TEMP%`. The ACE and LAMBS repeats are not run.
 
 ## Expected
 
@@ -52,21 +56,26 @@ Before each stimulus run `[] call AGHT_fnc_reset;` in the debug console and wait
 
 ## Result
 
-(blank until run)
-
 | Field | Value |
 |---|---|
-| Date | |
-| Game version | |
-| Mods | |
-| say3D (unit): knowsAbout / behaviour per distance | |
-| say3D (object): per distance | |
-| playSound3D: per distance | |
-| Hook af 0.5 / 2 / 8: per distance | |
-| 6.5 mm suppressed / unsuppressed: per distance | |
-| Impact near AI, danger -1 / danger 10 | |
-| FiredNear distances seen | |
-| With ACE / LAMBS: differences | |
-| Notes | |
+| Date | 2026-10-31 |
+| Game version | 2.22.154089, Stable, Windows x64 |
+| Mods | `@aght_t08`, built with HEMTT 1.23.1 |
+| say3D (unit): knowsAbout / behaviour per distance | 0 / `SAFE` at 10, 20, 40 and 80 m |
+| say3D (object): per distance | 0 / `SAFE` at every distance |
+| playSound3D: per distance | 0 / `SAFE` at every distance |
+| Hook af 0.5 / 2 / 8: per distance | 0 / `SAFE` at every distance, for all three |
+| 6.5 mm suppressed / unsuppressed: per distance | suppressed: 10 m `COMBAT` (knowsAbout 0.88), 20, 40 and 80 m unchanged. Unsuppressed: 10 m and 20 m `COMBAT` (1.35), 40 m unchanged, 80 m turned towards the shot with knowsAbout 0.34 and stayed `SAFE` |
+| Impact near AI, danger -1 / danger 10 | neither changed any rifleman, the 20 m one 5 m from the impact included |
+| FiredNear distances seen | 10, 20 and 40 m for every shot, hooks included; never 80 m |
+| With ACE / LAMBS: differences | not run |
+| Notes | Values 10 s after each stimulus, with the player kneeling behind the wall. Fired level into a wall 3 m away, so every round also struck the wall near the player. |
+
+Notes:
+
+- Scripted sounds, all three hooks up to `audibleFire` 8, and a hook landing with `dangerRadiusHit` 10 alerted none of the riflemen; a suppressed 6.5 mm shot alerted the one at 10 m.
+- That the 80 m rifleman partly noticed the unsuppressed shot while the 40 m one did not is one sample; a repeat would show whether it holds.
+- A first run reused the same four riflemen for every stimulus; after the rifle shots they never went back to `SAFE`, and it is not counted.
 
 [^r08]: research/08-engine-projectiles-and-sound.md
+[^r14]: research/14-test-automation.md
