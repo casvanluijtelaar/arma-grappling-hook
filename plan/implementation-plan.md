@@ -2,7 +2,9 @@
 type: Plan
 title: Implementation plan
 description: "The phases and releases of arma-grappling-hook, the order of its milestones, the rules behind that order, the spikes that come before unproven work, and what is stubbed until when."
+status: stable
 generated: { by: "claude-code/backend", at: 2026-11-01T23:30:00+01:00 }
+verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T22:19:10+01:00 }]
 ---
 
 # Implementation plan
