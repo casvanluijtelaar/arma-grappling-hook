@@ -97,11 +97,12 @@ Each gap names the ID, what the research found, and a recommendation.
 
 1. The mod's own files are GPL-2.0-or-later; the release as a whole is GPL-2.0[^user][^r12].
 2. GL-01 covers single-shot 40x46mm launchers in `CBA_40mm_M203` and `UGL_40x36`; the M32 and the GP-25 family are out[^user][^r10].
-3. Under ACE advanced fatigue, climbing costs no ACE reserve in the first version. Draining it is a later ACE compatibility feature, to go in `plan/deferred/`[^user][^r09].
+3. Under ACE advanced fatigue, climbing costs no ACE reserve in the first version. Draining it is a later ACE compatibility feature, deferred as `plan/deferred/02-ace-fatigue-on-the-rope.md`[^user][^r09].
 4. CLB-03 and CLB-09 change: on a rope, a player can use their primary weapon or their sidearm, as Advanced Grappling allowed[^user][^r01]. No vanilla ladder state allows a weapon[^r05], and in the user's in-game check a held player in the standing pistol or rifle state could fire and aim up and down, but not turn, use the sights or reload[^r05]. New animations are needed (section 2).
 5. Animated Grenade Throwing is supported through its "External scripts for grenades" setting, which the docs tell server admins to fill in[^user][^r10].
 6. Dedicated servers are a supported target, the Linux dedicated server included. Enhanced Movement Rework is a compatibility target where it can be met[^user][^r03].
 7. The edge and room numbers in section 1 are defaults a server admin can override (CFG-01)[^user][^r07].
+8. CMP-03 is not in the first version. RHS, CUP and 3CB support is later work, in a compatibility addon if it needs one, deferred as `plan/deferred/01-rhs-cup-3cb-compatibility.md`[^user][^r10].
 
 ## 4. Tests that most change the spec
 
