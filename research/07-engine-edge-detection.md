@@ -35,7 +35,7 @@ sources:
   - { id: stories, resource: "spec/stories/", read: 2026-10-30 }
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }
   - { id: t-edge, resource: "research/tests/edge-probe/README.md (run 2026-10-31, vanilla on VR, singleplayer and dedicated)", read: 2026-10-31 }
-  - { id: t-eden, resource: "research/tests/eden-edge-warning/README.md (run 2026-10-31, mission-start half only)", read: 2026-10-31 }
+  - { id: t-eden, resource: "research/tests/eden-edge-warning/README.md (run 2026-10-31, mission-start half; manual runs 2026-11-01 in Eden and in Zeus on a dedicated server, observed by human:casvanluijtelaar)", read: 2026-11-01 }
 ---
 
 # Engine: edge detection
@@ -179,7 +179,15 @@ None of this is settled here `(unconfirmed)`. Topic 10 reads the mods' configs; 
 - **Editor (MSN-01, US-037, US-039):** the mod provides a placeable "hooked rope" helper whose facing points out over the drop. Its `Dragged3DEN` and `AttributesChanged3DEN` handlers run the top-side finder within 1 m of the helper; on success the helper snaps to the lip through `set3DENAttribute ["position", …]`, on failure a red banner says no hook can catch there. An `OnMissionSave` handler repeats the check for every helper so the maker is told before shipping. At mission start the server runs the finder again: with an edge it creates the rope (the server owns ropes, `research/06-engine-multiplayer.md`[^mp06]) and deletes the helper; without one it deletes the helper and the rope does not appear (US-039).
 - **Zeus (MSN-02, US-040):** the same helper class is placeable in Zeus. `CuratorObjectPlaced` on the Zeus machine sends the place request to the server; the server checks the sender is Zeus (`research/06-engine-multiplayer.md`[^mp06]) and the edge, then creates the rope or refuses. A refusal reaches the curator as a feedback message and the helper is removed.
 
-Whether a config `init` handler fires on placement in Eden, whether `set3DENAttribute` from inside `AttributesChanged3DEN` loops, and whether the server sees a Zeus-placed helper in time are open; test `eden-edge-warning` checks them[^t-eden].
+### What test `eden-edge-warning` showed
+
+A test helper class with these handlers, run by the user in Eden on VR and in Zeus[^t-eden]:
+
+- **Eden.** The helper's config `init` handler fires on placement in Eden. On open ground the red banner showed: "No edge a hook can catch here. This rope will not appear in the mission". On the roof of a `Land_Cargo40_military_green_F` within 0.5 m of a long side, the helper moved to the lip at the roof's height; the user reports "it snaps to the edge on 180 deg", with the helper facing out over that side. `Dragged3DEN` fires all through a drag, up to about 200 checks a second, and the banner came with it: "it spams the error message whilst dragging, but does snap to the edge". `OnMissionSave` checked every helper ("after saving it shows the error again" for the one on open ground).
+- **Mission start.** At time 0 the `init` handler removed the helper on open ground and kept the one on the container with its lip: "arrow on open ground is gone, the one on the container is still there".
+- **Zeus.** The helper is listed in Zeus only under an editor category the game defines; a missing category (`EdObjects`) kept it out of the list with a config error. On a dedicated server the helper's `init` handler runs on every machine at a Zeus placement and the server removed a helper with no edge; `CuratorObjectPlaced` fired on the Zeus client only, and the user saw the refusal "No edge a hook can catch here". Zeus put the helper on the ground under the cursor, facing 0°, every time, also when the user aimed at the container's roof, so no Zeus placement reached a lip.
+
+So the editor flow above works on one container, and the Zeus flow refuses as proposed but gives Zeus no way to place a helper on a roof `(inference)`. The snap needs the helper to face out over the drop, and the check runs on every drag frame `(inference from the user's report and the log)`. Whether `set3DENAttribute` from inside `AttributesChanged3DEN` loops is not shown by the run.
 
 ## What this means for the spec
 
@@ -189,14 +197,14 @@ Whether a config `init` handler fires on placement in Eden, whether `set3DENAttr
 - **CLB-08 / US-023**: define "room to climb over" as a clear space 1.0 m high, 0.8 m deep and 0.6 m wide above the lip, final sizes from topic 5's animation.
 - **CMP-03**: the acceptance suite needs named RHS, CUP and 3CB buildings with expected catch / no-catch results; topic 10 and test `edge-probe` supply them.
 - **MP-04**: the server re-runs the edge check at the lip a client claims before a rope goes up.
-- **MSN-01 / US-037 / US-039**: the editor rope is a helper that snaps to an edge or shows a red Eden banner, is checked again on save, and is removed at mission start without an edge.
-- **MSN-02 / US-040**: Zeus places the same helper; the server checks sender and edge; a refusal shows as a curator feedback message.
+- **MSN-01 / US-037 / US-039**: the editor rope is a helper that snaps to an edge or shows a red Eden banner, is checked again on save, and is removed at mission start without an edge; test `eden-edge-warning` showed each step on a cargo container[^t-eden]. The spec should say whether the maker must face the helper out over the drop, and whether the banner may repeat while the helper is dragged, which the user reported as spam[^t-eden].
+- **MSN-02 / US-040**: Zeus places the same helper; the server checks sender and edge; a refusal shows as a curator feedback message. Zeus drops the helper on the ground under the cursor, facing 0°[^t-eden], so the spec must say how Zeus picks a roof lip and which way the rope hangs. The helper class needs an editor category the game defines to be listed in Zeus[^t-eden].
 - **CFG-01 (related)**: the edge numbers above may be server settings; the spec should say whether they are fixed or tunable.
 
 ## Open questions
 
 - Test `edge-probe`[^t-edge]: the vanilla run shows the finder misses most expected edges (section 2); a dedicated server answered every LOD the same as singleplayer. RHS, CUP and 3CB (not installed), the terrain cliff, rock and slope on Malden or Altis, and the marker check along the row are open.
-- Test `eden-edge-warning`[^t-eden]: a helper created in a running mission fires its config `init` handler at once, and the server removed one on open ground ("no edge"). Whether one on a real edge is kept (the test helper missed the roof), and everything in Eden and Zeus, are in-game checks.
+- Test `eden-edge-warning`[^t-eden]: the Eden flow held on one vanilla container. Open: how a Zeus placement reaches a roof lip (Zeus put every helper on the ground, facing 0°), with ZEN as well as vanilla Zeus; whether the helper snaps at facings other than out over the drop; whether `set3DENAttribute` inside `AttributesChanged3DEN` loops; and how to keep the banner from repeating while a helper is dragged.
 - Are the proposed numbers (top normal 0.8, lip depth 0.15 m, drop 1.5 m, room 1.0 × 0.8 × 0.6 m) right for milsim play (GEN-02)? They come from no source and need the user's or the test's confirmation.
 - Cost of `lineIntersectsSurfaces` per call and the gain from the 2.20 parallel syntax are not on the wiki.
 - How often a map "cliff" is terrain, a rock object, or both, on Altis, Malden, and CUP terrains.
@@ -232,4 +240,4 @@ Whether a config `init` handler fires on placement in Eden, whether `set3DENAttr
 [^stories]: spec/stories/
 [^mp06]: research/06-engine-multiplayer.md
 [^t-edge]: research/tests/edge-probe/README.md (run 2026-10-31, vanilla on VR, singleplayer and dedicated)
-[^t-eden]: research/tests/eden-edge-warning/README.md (run 2026-10-31, mission-start half only)
+[^t-eden]: research/tests/eden-edge-warning/README.md (run 2026-10-31, mission-start half; manual runs 2026-11-01 in Eden and in Zeus on a dedicated server, observed by human:casvanluijtelaar)

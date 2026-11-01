@@ -49,9 +49,9 @@ sources:
   - { id: ace-af-factor, resource: "https://github.com/acemod/ACE3/blob/v3.21.2/addons/advanced_fatigue/functions/fnc_addDutyFactor.sqf", read: 2026-10-30 }
   - { id: r04, resource: "research/04-engine-ropes.md", read: 2026-10-30 }
   - { id: t-stam, resource: "research/tests/stamina-on-rope/README.md (run 2026-10-31, singleplayer, vanilla and ACE)", read: 2026-10-31 }
-  - { id: t-wpn, resource: "research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
-  - { id: t-leave, resource: "research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods)", read: 2026-10-31 }
-  - { id: t-hold, resource: "research/tests/player-hold-methods/README.md (run 2026-10-31, singleplayer and dedicated)", read: 2026-10-31 }
+  - { id: t-wpn, resource: "research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods; manual run 2026-11-01 observed by human:casvanluijtelaar)", read: 2026-11-01 }
+  - { id: t-leave, resource: "research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods; manual run 2026-11-01, singleplayer, with and without ACE, observed by human:casvanluijtelaar)", read: 2026-11-01 }
+  - { id: t-hold, resource: "research/tests/player-hold-methods/README.md (run 2026-10-31, singleplayer and dedicated; manual run 2026-11-01 observed by human:casvanluijtelaar)", read: 2026-11-01 }
 ---
 
 # Engine: the player on a rope
@@ -73,18 +73,21 @@ What each does to collision, damage, fall damage and the camera:
 | | `attachTo` a moved helper | `setVelocityTransformation` | `setPosASL` per frame |
 |---|---|---|---|
 | Must run on | any machine (global args) | the unit's owner (local args) | any machine (global args) |
-| Collision with walls | `(unconfirmed)` | `(unconfirmed)` | `(unconfirmed)` |
-| Takes weapon damage | `(unconfirmed)` | `(unconfirmed)` | `(unconfirmed)` |
+| Collision with walls | no clipping seen, by the climber or a watcher[^t-hold] | "no jumping or clipping" for the climber; no clipping reported by the watcher[^t-hold] | "feels the same as the other two" to the climber[^t-hold] |
+| Takes weapon damage | yes: four 6.5 mm hits from another player on a dedicated server fired `HandleDamage` on the climber and killed them[^t-hold] | `(unconfirmed)`: not shot at | `(unconfirmed)`: not shot at |
 | Fall damage while held | none: held 10 s at 10 m with no damage[^t-hold] | none: as attach; the engine reports the unit as falling (`getUnitFreefallInfo` `[true,false,100]`)[^t-hold] | none: as svt[^t-hold] |
-| Remote smoothness | follows the helper's network updates `(inference)` | velocity helps prediction[^svt] | no prediction `(inference)` |
+| Smooth for the climber | "no jerking, no clipping"[^t-hold] | "still smooth, maybe a little stutter between climbing animation loops"[^t-hold] | "feels the same as the other two"[^t-hold] |
+| Smooth for a watcher 15 m away (dedicated) | "looks smooth, no clipping"[^t-hold] | "same, smooth"[^t-hold] | "jittery and glitchy"[^t-hold] |
 
-Test `player-hold-methods` held a player 10 m up a cargo tower with each method in singleplayer and on a dedicated server: all three kept the height within 0.04 m and did no damage[^t-hold]. Collision, weapon damage and smoothness need a person watching and stay `(unconfirmed)`.
+Test `player-hold-methods` held a player 10 m up a cargo tower with each method in singleplayer and on a dedicated server: all three kept the height within 0.04 m and did no damage[^t-hold]. In its manual run the user climbed with each method at 0.5 m/s in singleplayer and found all three smooth from the climber's seat; on a dedicated server a second player watching from 15 m saw `attachTo` and `setVelocityTransformation` move smoothly and `setPosASL` move "jittery and glitchy"[^t-hold]. That fits the wiki's point that the velocity argument lets other clients predict the motion, and `setPosASL` gives them none `(inference)`. Being shot was tried only with `attachTo`; "the getting hit looks realistic" and "hurt but alive looked good" to the user[^t-hold].
+
+Speeds: the user climbed up at 0.3 m/s, down at 0.5 m/s, slid at 3 m/s and rode a motor at 1.0 m/s, found each "feels right", and asked for each to be a setting a server admin can change[^t-hold].
 
 Camera: a community note on `switchMove` says that using it on the player outside a UI context (for example in `EachFrame` or a scheduled script) glitches the camera for one frame; `Draw3D` and `KeyDown` are UI contexts and are not affected[^switchmove] `(unconfirmed)`.
 
 `disableCollisionWith` (0.50; arguments local, effect global) stops collision between two objects, not between PhysX objects, and must run where they are local[^disablecoll].
 
-**Recommendation** `(inference)`: hold the climber with `setVelocityTransformation` on the climber's own machine, every frame, moving toward a target point on the rope's line; the velocity argument gives other clients smooth motion and the wiki's ladder example is this exact use. `attachTo` a helper (ACE3's way) is the alternative if test `player-hold-methods` shows `setVelocityTransformation` fighting gravity or collision. Under MP-04 the server decides who is on the rope and the target height range; the client only moves its own unit within it (see `research/06-engine-multiplayer.md`).
+**Recommendation** `(inference)`: hold the climber with `setVelocityTransformation` on the climber's own machine, every frame, moving toward a target point on the rope's line; the velocity argument gives other clients smooth motion and the wiki's ladder example is this exact use. In the game it held the height without sinking and looked smooth to the climber and to a watcher[^t-hold]. `attachTo` a helper (ACE3's way) looked as smooth and is the alternative. `setPosASL` per frame is ruled out by how it looked to the watcher[^t-hold]. Under MP-04 the server decides who is on the rope and the target height range; the client only moves its own unit within it (see `research/06-engine-multiplayer.md`).
 
 ## 2. Vanilla animations for climbing, hanging and sliding
 
@@ -98,9 +101,13 @@ Animation names below are read on the wiki's `Arma 3: Moves` list of all human s
 
 Fit `(inference)`:
 
-- Climb up: `LadderCivilUpLoop` / `LadderRifleUpLoop`. Climb down: `...DownLoop`. Hold: `...Static`. These are the closest vanilla states, but a ladder grip is two hands on rungs, not a rope.
-- Slide fast: no vanilla state; the hold state with a fast descent, or a custom state.
-- One-handed sidearm: no vanilla state in the list combines a ladder or rope grip with a pistol (no `Ladder...Pst` state exists)[^moves]. CLB-03 needs a custom state, or the standing pistol state `AmovPercMstpSrasWpstDnon` while held, which shows the legs standing on air. A unit held 3 m up in that state with the P07 selected fired it: a scripted shot took the magazine from 16 to 15[^t-wpn]. All six ladder states have `disableWeapons` 1, `enableOptics` 0 and `showHandGun` 0; the standing pistol state has `disableWeapons` 0, `enableOptics` 2 and `showHandGun` 1[^t-wpn]. Whether aiming and sights work while held, and how the ladder states look off a ladder, are in-game checks (tests `weapons-on-rope` and `player-hold-methods`).
+- Climb up: `LadderCivilUpLoop` / `LadderRifleUpLoop`. Climb down: `...DownLoop`. Hold: `...Static`. These are the closest vanilla states, but a ladder grip is two hands on rungs, not a rope. The user looked at all 13 ladder states played 10 m up a wall: "none of the poses looked very useful, I think we'll have to make custom animations"; climbing in `LadderCivilUpLoop` is "very much a climbing ladder animation, and not a climbing rope"[^t-hold]. They serve for tests only, and the mod needs the custom states of section 3 `(inference)`.
+- Slide fast: no vanilla state. Sliding in `LadderCivilStatic` is "very much for ladders"; the user expects a custom animation[^t-hold].
+- One-handed sidearm: no vanilla state in the list combines a ladder or rope grip with a pistol (no `Ladder...Pst` state exists)[^moves]. All six ladder states have `disableWeapons` 1, `enableOptics` 0 and `showHandGun` 0; the standing pistol state has `disableWeapons` 0, `enableOptics` 2 and `showHandGun` 1[^t-wpn]. Held 3 m up by `attachTo`[^t-wpn]:
+  - In the standing pistol state `AmovPercMstpSrasWpstDnon` with the P07, and in the standing rifle state with the MX, the user could aim up and down but not turn, and could not aim at all down the sights; firing worked, reloading did not. It "looks like standing still aimed. Gun doesn't move, but crosshairs do". A scripted shot also fired in the unattended run.
+  - In `LadderCivilStatic` with the P07 selected, no pistol shows, aiming does not work and firing does nothing, while `currentWeapon` still reports the P07; a grenade could be thrown.
+  - Whether the lack of turning comes from `attachTo`, which puts the unit's direction in the helper's model space[^attachto], or from the state, is not shown `(inference)`.
+- Action menu: while held in any ladder state or in the standing pistol or rifle state, the scroll menu was not available to the user[^t-hold][^t-wpn]. Both tests held by `attachTo`; whether the hold or the state takes the menu away is not shown.
 
 How to start a state: `switchMove` (arguments local, effect global, JIP-safe when run where the unit is local) applies it at once, with no transition, and resets aiming and gesture state; the 2.18 syntax `unit switchMove [move, time, blend, resetAim]` also runs `playMoveNow`, which the page recommends after `switchMove`[^switchmove]. `playMove` queues a smooth transition; `playMoveNow` replaces the queue; both need a configured link between the states[^playmove][^playmovenow]. `animationState` returns the current state in lower case, is accurate on a dedicated server, and on a client only for a unit in sight[^animstate].
 
@@ -130,7 +137,7 @@ For CLB-09 `(inference)`: on grabbing the rope, remember `currentWeapon`; if the
 
 The wiki has no scripted "climb onto a ledge" state. Candidates read on the moves list[^moves] `(inference)`:
 
-- `LadderCivilTopOff` / `LadderRifleTopOff`: the step off at the top of a ladder. Its motion is close to climbing over an edge; how it looks off a ladder is a visual check in test `player-hold-methods` (optional step).
+- `LadderCivilTopOff` / `LadderRifleTopOff`: the step off at the top of a ladder. Its motion is close to climbing over an edge, but played off a ladder it was among the 13 states the user found not useful[^t-hold].
 - A scripted move: `setVelocityTransformation` along a short path from the hang point to a point on the roof, with a hold or step-over state playing, then `switchMove` to a standing state.
 - A custom climb-over state (section 3).
 
@@ -177,7 +184,16 @@ ACE advanced fatigue turns vanilla stamina off for the player with `enableStamin
 - `allowDamage` (arguments local, effect global) does not stop scripted damage and must be re-run when locality changes[^allowdamage].
 - ACE3's "awake" test is `lifeState unit in ["HEALTHY", "INJURED"]`[^ace-isawake]; its fast-rope detaches a unit that is not awake[^ace-serverpfh].
 
-For CLB-05 `(inference)`: on the climber's machine, check every frame (already running for the movement) `alive unit && lifeState unit in ["HEALTHY", "INJURED"]`; when false, release the unit so it falls. This covers vanilla incapacitation and ACE's unconscious state, if ACE's unconscious state sets `lifeState` to `"INCAPACITATED"` (topic 9 confirms). A `Killed` handler covers death between frames. A held unit does not fall by itself when it goes down: an agent attached at 6 m and made unconscious stayed attached in `LadderCivilStatic` with `lifeState` `INCAPACITATED`, and one killed stayed attached in `DeadState`[^t-leave]. The release has to come from the script. How they look hanging there is an in-game check.
+For CLB-05 `(inference)`: on the climber's machine, check every frame (already running for the movement) `alive unit && lifeState unit in ["HEALTHY", "INJURED"]`; when false, release the unit so it falls. This covers vanilla incapacitation and ACE's unconscious state: a player made unconscious with `ace_medical_fnc_setUnconscious` read `lifeState` `"INCAPACITATED"`[^t-leave]; other ways ACE knocks a player out are topic 9's. A `Killed` handler covers death between frames. A held unit is not released when it goes down: an agent attached at 6 m and made unconscious stayed attached in `LadderCivilStatic` with `lifeState` `INCAPACITATED`, and one killed stayed attached in `DeadState`[^t-leave]. The release has to come from the script.
+
+What the user saw of units held by `attachTo`[^t-leave][^t-hold]:
+
+- Agents held 6 m up and made unconscious or killed fell and lay on the ground below while the game still reported them attached. Without ACE the body was not drawn, only the head, the rifle and a hand over a full-body shadow, "a bit glitchy"; with CBA and ACE loaded, the same commands left them lying prone with the whole body drawn. An agent with hurt legs stayed hanging.
+- The player held 6 m up and made unconscious fell and saw themselves ragdoll, still logged attached. On waking 20 s later they "shoot back up to the place where I was hanging before, but not in an animation", stuck, unable to move or look around, until a console `detach` freed them. With ACE's `ace_medical_fnc_setUnconscious` for 20 s the player was likewise stuck in the air on waking, able to shoot but not move or look, and `lifeState` read `INCAPACITATED` both 3 s and 23 s after: ACE kept the player unconscious past the 20 s asked for.
+- The player killed fell and the mission ended.
+- On a dedicated server, a climber killed by another player's shots went "flailing, glitching, stretching whilst falling to the floor, then staying on the floor in a stretched-out state", while the game kept the climber attached at 15 m in `deadstate` until the hold ended.
+
+So the ragdoll leaves the hold point while the attachment stays, which draws the body broken or stretched, and a unit that wakes while still attached returns to the helper and is stuck `(inference)`. The release on going down has to be immediate and seen by every machine, not left to the engine.
 
 ## 8. Fall damage after letting go
 
@@ -188,27 +204,30 @@ For CLB-05 `(inference)`: on the climber's machine, check every frame (already r
 
 ## What this means for the spec
 
-- **CLB-01**: the climber is moved by script on their own machine, with `setVelocityTransformation` each frame (fallback: `attachTo` a moved helper); the server sets who is on the rope and the allowed range.
+- **CLB-01**: the climber is moved by script on their own machine, with `setVelocityTransformation` each frame (fallback: `attachTo` a moved helper, never `setPosASL`, which looked "jittery and glitchy" to a watcher); the server sets who is on the rope and the allowed range. The user's proposed defaults are 0.3 m/s up, 0.5 m/s down and 3 m/s sliding, each a server setting under CFG-01[^t-hold].
 - **CLB-02**: letting go ends the hold and leaves the engine's fall and damage to act; no scripted damage. Falls up to 12 m hurt the legs, 15 m kills[^t-leave].
-- **CLB-03**: no vanilla ladder state allows a weapon; the standing pistol state fires while held[^t-wpn], and whether it is acceptable to look at and aim with is the user's in-game check. Otherwise a custom animation state is needed.
+- **CLB-03**: no vanilla state does it. Ladder states show no pistol and do not fire; the standing pistol and rifle states fire while held but cannot turn, use the sights or reload[^t-wpn]. A custom state is needed, and turning while held may need the script to turn the climber `(inference)`.
 - **CLB-04**: drain and regeneration follow the vanilla sprint and stand `stamina` values, through the custom states' config or a script; load slows the climb by a factor of `load`; climbing up stops at zero stamina. ACE's fatigue needs its own path (topic 9).
-- **CLB-05**: release on `!alive` or `lifeState` not in `HEALTHY`/`INJURED`; hits that leave the player awake do nothing.
-- **CLB-06**: the hold state is a ladder static state or a custom hold; climb over is a scripted move with `LadderCivilTopOff` or a custom state.
+- **CLB-05**: release on `!alive` or `lifeState` not in `HEALTHY`/`INJURED`, at once; a unit left attached when it goes down looks broken or stretched and, on waking, is stuck at the hold point[^t-leave][^t-hold]. Hits that leave the player awake do nothing. With ACE, how long the player stays unconscious is ACE's, not the time a script asks for[^t-leave].
+- **CLB-06**: the hold state and the climb over are custom states; the user found none of the 13 vanilla ladder states fit, `LadderCivilTopOff` included[^t-hold].
+- **CTL-02**: the scroll menu was not available while held[^t-hold][^t-wpn], so climb over, offered in the interaction menu while the player is on the rope, needs the menu back in the custom states or another route `(inference)`.
 - **CLB-07**: the climb's lower bound is the rope's bottom end; hold and let go stay available there.
 - **CLB-08**: the room check is topic 7's; the refusal leaves the hold state running.
 - **CLB-09**: on grab, switch to the handgun if one is carried, else put weapons away (`SwitchWeapon` 299); on leaving, select the remembered weapon.
-- **GUN-02, GUN-07**: the motor moves the player by the same hold, at motor speed, with no stamina change and no load factor.
-- **GEN-03**: custom animations are new `.rtm` files; whether building them against the vanilla skeleton has license terms is topic 12's.
+- **GUN-02, GUN-07**: the motor moves the player by the same hold, at motor speed, with no stamina change and no load factor. The user found 1.0 m/s right, a server setting under CFG-01[^t-hold].
+- **MP-01**: other players see a smooth climb with `setVelocityTransformation` or `attachTo`, not with `setPosASL`[^t-hold].
+- **GEN-03**: custom animations are new `.rtm` files, and the manual runs make them necessary (climb, slide, hold, sidearm, climb over); whether building them against the vanilla skeleton has license terms is topic 12's.
 
 ## Open questions
 
-- Which hold method is smooth for the climber and for others, and does each collide or take weapon damage? In-game checks (test `player-hold-methods`); none sinks or takes damage from the hold.
-- How do ladder states look off a ladder, including `LadderCivilTopOff` for the climb over? An in-game check (test `player-hold-methods`).
+- Does a unit held by `setVelocityTransformation` or `setPosASL` take weapon damage as one held by `attachTo` does? Only `attachTo` was shot at (test `player-hold-methods`). Camera glitches were not reported either way.
+- Is the scroll menu taken away by being held (`attachTo`) or by the states played? Not shown by tests `player-hold-methods` and `weapons-on-rope`; a custom state, and a hold by `setVelocityTransformation`, are untried.
+- Can a held player turn, aim down sights and reload with a pistol in a custom one-handed state, and does a hold by `setVelocityTransformation` let the player turn? Only `attachTo` was tried, where turning, sights and reload did not work (test `weapons-on-rope`).
+- Does a release with `detach` at the moment of going down keep the body whole on every machine, and the waking player free? Not yet tried; test `player-leaves-rope` left units attached.
+- How long does ACE keep a player unconscious when the mod's release runs, and does a player released by the mod while ACE-unconscious fall as a vanilla one does? ACE kept the player out past the 20 s asked for (test `player-leaves-rope`).
 - Fall damage between 12 and 15 m, and with ACE medical, are not measured; test `player-leaves-rope` ran agents without ACE at 2 to 30 m.
-- How an unconscious or dead unit looks hanging on its helper is an in-game check (test `player-leaves-rope`).
-- Can a held player aim and use the sights with a pistol in `AmovPercMstpSrasWpstDnon`? An in-game check (test `weapons-on-rope`); a scripted shot fires.
 - Does a custom state with a negative `stamina` value drain a held unit? Only the ladder states (value 1) were measured while held (test `stamina-on-rope`).
-- Does ACE's unconscious state set `lifeState` to `"INCAPACITATED"`, and how is ACE fatigue driven from a custom climb? Topic 9; with ACE, a held unit in a ladder state regains `ae2Reserve` as when standing (test `stamina-on-rope`).
+- How is ACE fatigue driven from a custom climb, and do ACE's other ways of knocking a player out also set `lifeState` to `"INCAPACITATED"`? Topic 9; with ACE, a held unit in a ladder state regains `ae2Reserve` as when standing (test `stamina-on-rope`), and `ace_medical_fnc_setUnconscious` sets `INCAPACITATED` (test `player-leaves-rope`).
 - The community notes cited `(unconfirmed)` above: lag of a unit animating while attached to a static object, the `switchMove` camera glitch, `setStamina` capped by load, `getMass` 0 for infantry, `enableFatigue` reset on respawn, `getUnitFreefallInfo` unreliable on remote units.
 - The `incapacitatedState` wiki page had no Wayback snapshot and was not read; its sub-states are not needed if the check uses `lifeState`.
 
@@ -256,6 +275,6 @@ For CLB-05 `(inference)`: on the climber's machine, check every frame (already r
 [^ace-af-factor]: https://github.com/acemod/ACE3/blob/v3.21.2/addons/advanced_fatigue/functions/fnc_addDutyFactor.sqf
 [^r04]: research/04-engine-ropes.md
 [^t-stam]: research/tests/stamina-on-rope/README.md (run 2026-10-31, singleplayer, vanilla and ACE)
-[^t-wpn]: research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods)
-[^t-leave]: research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods)
-[^t-hold]: research/tests/player-hold-methods/README.md (run 2026-10-31, singleplayer and dedicated)
+[^t-wpn]: research/tests/weapons-on-rope/README.md (run 2026-10-31, singleplayer, no mods; manual run 2026-11-01 observed by human:casvanluijtelaar)
+[^t-leave]: research/tests/player-leaves-rope/README.md (run 2026-10-31, singleplayer, no mods; manual run 2026-11-01, singleplayer, with and without ACE, observed by human:casvanluijtelaar)
+[^t-hold]: research/tests/player-hold-methods/README.md (run 2026-10-31, singleplayer and dedicated; manual run 2026-11-01 observed by human:casvanluijtelaar)

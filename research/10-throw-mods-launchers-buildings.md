@@ -27,7 +27,7 @@ sources:
   - { id: ws-3cbw, resource: "https://steamcommunity.com/sharedfiles/filedetails/?id=893339590 and changelog/893339590", read: 2026-10-30 }
   - { id: gh-wells, resource: "gh search code CBA_40mm_M203 (e.g. SynixeContractors/Armoury addons/gl_rounds/CfgMagazineWells.hpp, HBTurpinArma/gl_additions CfgMagazineWells.hpp)", read: 2026-10-30 }
   - { id: ag-repo, resource: "https://github.com/casvanluijtelaar/Advanced-Grappling at commit 54fcf86819f7220c3f55dd362ff3f648a6295767 (what it offered only)", read: 2026-10-30 }
-  - { id: t-throw, resource: "research/tests/throw-mod-hook/README.md (run 2026-10-31, singleplayer, vanilla throw only)", read: 2026-10-31 }
+  - { id: t-throw, resource: "research/tests/throw-mod-hook/README.md (runs 2026-10-31, singleplayer, vanilla throw; manual runs 2026-11-01 observed by human:casvanluijtelaar)", read: 2026-11-01 }
   - { id: t-gl, resource: "research/tests/gl-40mm-magwells/README.md (run 2026-10-31, vanilla and CBA only)", read: 2026-10-31 }
 ---
 
@@ -73,6 +73,8 @@ Read in source; details in [09-cba-and-ace.md](09-cba-and-ace.md), section 8. In
 - It plays the `ThrowGrenade` gesture and sets the velocity 0.3 s later.
 - It calls CBA XEH `fired` handlers, the `Throw` muzzle's config `fired` handlers and the ammo's `CfgAmmo >> EventHandlers >> fired`, then raises `ace_throwableThrown`. The engine `Fired` and `FiredMan` events do not fire.
 
+In the game, ACE's throw (Shift+G) of a test hook raised exactly that: `ace_firedPlayer`, CBA XEH `fired` and `ace_throwableThrown`, no engine event. ACE interaction offered a pick-up on the landed hook, and by the user's count it did not give the hook back[^t-throw]. Details in [09-cba-and-ace.md](09-cba-and-ace.md), section 8.
+
 ### Animated Grenade Throwing
 
 AGT has no public source. Its Workshop page describes the features: high, middle and low throws, priming in advance, pulling the pin, throw strength, tripwires, throwing into vehicles, and knocking a primed grenade away. Its own keys can be changed in the CBA settings, and it requires CBA_A3[^ws-agt]. How it throws is known only from the author's replies in the comments, so all of the following is (unconfirmed):
@@ -83,16 +85,23 @@ AGT has no public source. Its Workshop page describes the features: high, middle
 - AGT is "not designed to work with ACE"; the author tells players to switch off ACE's advanced throwing and ACE's extended grenades (2024-05-19, 2025-07-09)[^ws-agt-comments]. Players report that ACE's M84, CTS and incendiary grenades do nothing when thrown with AGT (2024-02-01, 2024-05-07, 2026-03-22)[^ws-agt-comments].
 - A July 2025 update "reworked launch in multiplayer" to fix problems for players who join after the start[^ws-agt-notes].
 
-**Reading (inference).** AGT does not let the engine fire the `Throw` weapon. It spawns or releases the projectile itself, so the engine `Fired` and `FiredMan` events, and anything hooked on them, do not run for an AGT throw. AGT then runs only the script listed for the magazine in its setting. This would explain Advanced Grappling's failure under a throw mod (CMP-02), whose hook code has a function named `fnc_onBisFired`[^ag-repo] (inference from the file name only).
+**In the game.** AGT's keys, under Configure Addons, are left mouse to throw, right mouse to initiate (prime), the mouse wheel for the throw type, Shift and the mouse wheel for the force, and Caps Lock to lay a trap[^t-throw]. AGT's own throw of the test hook, the one throw type tried:
+
+- The log shows the vanilla `gesturethrowgrenade` once at the start, then AGT's gestures (`agt_grenade_in`, `_wait_2`, `_initiate_2`, `_swing_2`, `_throw_2`), and no engine `Fired` or `FiredMan`, no CBA XEH `fired`, and no other event when the hook left the hand[^t-throw].
+- At the initiate a scan found the hook, standing still and attached to the player, 1.5 s before the throw gesture[^t-throw].
+- The user saw it leave the hand and be thrown, heard "some weird explosion noise" at the initiate, was offered no pick-up of the landed hook, and saw it "explode after a while"; it was deleted 79 s after the initiate[^t-throw].
+- An earlier sequence ended in `agt_grenade_out` without a throw[^t-throw].
+
+**Reading (inference).** AGT does not let the engine fire the `Throw` weapon: no fired event reached the test hook. AGT creates the projectile at the initiate, attached to the hand, and releases it at the throw, so a handler on the engine `Fired` and `FiredMan` events, or on CBA XEH `fired`, does not run for an AGT throw. AGT then runs only the script listed for the magazine in its setting. This would explain Advanced Grappling's failure under a throw mod (CMP-02), whose hook code has a function named `fnc_onBisFired`[^ag-repo] (inference from the file name only).
 
 ### What a custom throwable needs to work with both (inference)
 
 1. Be a magazine in a `Throw` muzzle, with a `GrenadeHand`-family ammo, so all three throws (vanilla, ACE, AGT) can select it.
-2. Not depend on the engine `Fired` event. Detect the hook from the projectile itself: a per-frame or `Deleted`/`HitPart`-style handler set up by whichever path saw it first. CBA XEH `fired` and `ace_throwableThrown` cover vanilla and ACE. For AGT the only documented entry is its "External scripts for grenades" list, which a server admin edits, so the mod cannot add itself there from config.
-3. Find its own projectile without any fired event, for example by scanning for the hook's ammo class near the player for a short time after the throw key or AGT animation, as a fallback. Whether this works under AGT is a test.
-4. Replace the landed projectile with the mod's own object, so neither ACE's nor AGT's grenade pick-up sees it ([09-cba-and-ace.md](09-cba-and-ace.md), section 8).
+2. Not depend on the engine `Fired` event. Detect the hook from the projectile itself: a per-frame or `Deleted`/`HitPart`-style handler set up by whichever path saw it first. CBA XEH `fired` and `ace_throwableThrown` cover vanilla and ACE, as the test showed. For AGT no event fired at all; the only documented entry is its "External scripts for grenades" list, which a server admin edits, so the mod cannot add itself there from config.
+3. Find its own projectile without any fired event, by scanning for the hook's ammo class near the player. Under AGT the scan found the hook from the initiate on, and under ACE from the moment Shift+G readied it, both times held at the hand. So the scan must wait until the hook leaves the hand (detached and moving) before it treats it as thrown.
+4. Replace the landed projectile with the mod's own object, so neither ACE's nor AGT's grenade pick-up sees it ([09-cba-and-ace.md](09-cba-and-ace.md), section 8). In the game ACE offered and took a landed test hook, AGT offered no pick-up for it, and every landed test hook was deleted by its fuse within 20 to 79 s[^t-throw].
 
-Test: [tests/throw-mod-hook/](tests/throw-mod-hook/README.md). Thrown the vanilla way, a test hook raised the engine `Fired` and `FiredMan` events and CBA XEH `fired` with CBA alone, with ACE, with AGT and with both; with ACE also `ace_firedPlayer`. With AGT loaded the hook left the hand 1.2 s after the throw gesture instead of 0.54 s, and the 0.1 s scan for it within 15 m found nothing[^t-throw]. ACE's and AGT's own throws need their keys and are in-game checks.
+Test: [tests/throw-mod-hook/](tests/throw-mod-hook/README.md). Thrown the vanilla way, a test hook raised the engine `Fired` and `FiredMan` events and CBA XEH `fired` with CBA alone, with ACE, with AGT and with both; with ACE also `ace_firedPlayer`. With AGT loaded the hook left the hand 1.2 s after the throw gesture instead of 0.54 s, and the 0.1 s scan for it within 15 m found nothing[^t-throw]. In the manual runs, ACE's own throw raised CBA XEH `fired`, `ace_firedPlayer` and `ace_throwableThrown` and no engine event, and AGT's own throw raised no fired event of any kind; the scan found the hook in the hand under both[^t-throw]. Not run: AGT's other throw types and forces, ACE and AGT loaded together with their own throws, and the dedicated server.
 
 ## 2. 40mm magazine wells (GL-01, CMP-03, US-002)
 
@@ -143,15 +152,17 @@ What differs from vanilla is measured by topic 7's test [tests/edge-probe/](test
 ## What this means for the spec
 
 - **CMP-02, US-044**: the throw mods to test against are ACE3 Advanced Throwing v3.21.2 and Animated Grenade Throwing (2026-02-19 update); the spec should name them.
-- **CMP-02**: the hook must not rely on the engine `Fired` event; with AGT the only documented route is AGT's "External scripts for grenades" setting, which a server admin fills.
-- **THR-03**: a missed hook must not stay a grenade-class projectile on the ground, or ACE and AGT offer to pick it up as a grenade.
+- **CMP-02**: the hook must not rely on any fired event: an AGT throw raises none, not even CBA XEH `fired`. The mod finds an AGT-thrown hook by scanning for it and waiting for it to leave the hand, or through AGT's "External scripts for grenades" setting, which a server admin fills.
+- **THR-03**: a missed hook must not stay a grenade-class projectile on the ground: ACE offers to pick it up as a grenade, and the landed test hooks were deleted within 20 to 79 s, by their fuse (inference). AGT offered no pick-up for the test hook.
 - **GL-01, US-002**: the grapple round goes in `CBA_40mm_M203` and `UGL_40x36`. The spec must say whether the M32 (six-round well) and the GP-25 family (VOG-25 wells) are in or out of "any 40mm launcher".
 - **CMP-03**: launchers to support are listed per mod above; CUP and 3CB wells wait on the test.
 - **CMP-03, ROPE-03**: "buildings of those mods" means CUP Terrains buildings in practice; RHS adds almost none.
 
 ## Open questions
 
-- How AGT's own grenade key launches a custom throwable, and whether any event reaches it, is an in-game check ([tests/throw-mod-hook/](tests/throw-mod-hook/README.md)); with AGT loaded, the vanilla throw still raises the engine and CBA events[^t-throw].
+- Answered: under AGT's own throw a custom throwable is found from the initiate on, attached to the hand, and no engine or CBA fired event is raised for it; with AGT loaded, the vanilla throw still raises the engine and CBA events[^t-throw].
+- Do AGT's other throw types and forces, and AGT with ACE loaded, behave the same for the hook? Only one AGT throw type was tried ([tests/throw-mod-hook/](tests/throw-mod-hook/README.md)).
+- What made the "weird explosion noise" the user heard when AGT initiated the test hook? Nothing in the log marks it.
 - Which wells CUP Weapons 1.19.1, 3CB Factions 9.0.1 and 3CB BAF Weapons launchers accept, and RHS's wells read in game rather than from an unofficial dump: [tests/gl-40mm-magwells/](tests/gl-40mm-magwells/README.md).
 - Answered: vanilla Arma 3 with its DLC has no standalone 40mm launcher[^t-gl].
 - Do CUP Terrains buildings have roof geometry and roadway where vanilla buildings do: topic 7's [tests/edge-probe/](tests/edge-probe/README.md).
@@ -180,5 +191,5 @@ What differs from vanilla is measured by topic 7's test [tests/edge-probe/](test
 [^ws-3cbw]: https://steamcommunity.com/sharedfiles/filedetails/?id=893339590; https://steamcommunity.com/sharedfiles/filedetails/changelog/893339590
 [^gh-wells]: gh search code "CBA_40mm_M203" and "UK3CB_BAF_L123"; e.g. https://github.com/SynixeContractors/Armoury/blob/HEAD/addons/gl_rounds/CfgMagazineWells.hpp, https://github.com/HBTurpinArma/gl_additions/blob/HEAD/CfgMagazineWells.hpp
 [^ag-repo]: https://github.com/casvanluijtelaar/Advanced-Grappling at 54fcf86: addons/grappling/CfgMagazineWells.hpp, addons/grappling/functions/fnc_onBisFired.sqf (file name only)
-[^t-throw]: research/tests/throw-mod-hook/README.md (run 2026-10-31, singleplayer, vanilla throw only)
+[^t-throw]: research/tests/throw-mod-hook/README.md (runs 2026-10-31, singleplayer, vanilla throw; manual runs 2026-11-01 observed by human:casvanluijtelaar)
 [^t-gl]: research/tests/gl-40mm-magwells/README.md (run 2026-10-31, vanilla and CBA only)
