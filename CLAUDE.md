@@ -10,7 +10,7 @@ Walk the `index.md` of a bundle root to the one file a task needs. Do not load w
 - **`spec/index.md`** is what the mod must do. Needed for every task. `spec/roles/` holds who the mod serves, `spec/stories/<role>/` one user story per file.
 - **`spec/07-tech-stack.md`** names the source code folders, the build, the gates and the contract the tester and the code are held to. Needed before writing or running any code or check.
 - **`plan/index.md`** is the order of the work. `plan/milestones/mNN.md` holds a milestone's goal, demo, stories, exit criteria and `state`. `plan/deferred/` holds deferred work.
-- **`docs/index.md`** is how the built mod works. `docs/milestones/mNN.md` reports what each finished milestone built. `docs/prompts/` holds the step prompts of the method adapted to this mod, needed when starting a step.
+- **`docs/index.md`** is how the built mod works. `docs/milestones/mNN.md` reports what each finished milestone built.
 - **`acceptance/`** is the test developer's. `acceptance/findings/mNN/` holds the findings, `acceptance/coverage/mNN.md` the last full run of each milestone, `acceptance/docs/` how the harness works.
 
 ## Which role you are working in
