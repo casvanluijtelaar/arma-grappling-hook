@@ -12,6 +12,10 @@ params ["_player", "_didJIP"];
             diag_log format ["AGHT_ZEUS placed on client clientOwner=%1 curator=%2 entity=%3 localEntity=%4",
                 clientOwner, _curator, _entity, local _entity];
         }];
+        // With the eden-edge-warning test addon loaded, its refusal runs where the curator logic is local.
+        if (!isNil "AGHT_fnc_curatorPlaced") then {
+            _logic addEventHandler ["CuratorObjectPlaced", { _this call AGHT_fnc_curatorPlaced; }];
+        };
         [player, "place"] remoteExecCall ["AGHT_fnc_zeusRequest", 2];
     } else {
         diag_log format ["AGHT_ZEUS client not Zeus logic=%1", getAssignedCuratorLogic player];

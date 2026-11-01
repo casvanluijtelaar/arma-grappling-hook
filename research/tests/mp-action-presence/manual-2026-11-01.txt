@@ -1,0 +1,17 @@
+test=mp-action-presence setup=dedicated clients=1 lateClients=1 hcs=0 mods=cba define= autoInit=False outcome=STOPPED seconds=607 manual=True
+--- server arma3server_x64_2026-11-01_08-52-19.rpt
+ 8:53:15 "AGHT_TEST|SERVER_UP"
+ 8:54:20 "AGHT_ACT done p1"
+ 8:54:20 "AGHT_TEST|START|p2"
+ 8:54:56 "AGHT_ACT done p2"
+ 8:54:56 "AGHT_TEST|DONE|ok=true"
+--- p1 arma3_x64_2026-11-01_08-52-44.rpt
+ 8:53:16 "AGHT_ACT installD jip=false"
+ 8:53:17 "AGHT_ACT init player=p1 didJIP=false"
+ 8:54:17 "AGHT_ACT start player=p1 didJIP=false onPlayer=[""A: once on player"",""B: re-added on respawn""] onRope=[""D: remote-executed install"",""C: on rope""]"
+ 8:54:20 "AGHT_ACT respawned player=p1 didJIP=false onPlayer=[""B: re-added on respawn""] onRope=[""D: remote-executed install"",""C: on rope""]"
+--- p2 arma3_x64_2026-11-01_08-54-21.rpt
+ 8:54:52 "AGHT_ACT installD jip=true"
+ 8:54:52 "AGHT_ACT init player=p2 didJIP=true"
+ 8:54:53 "AGHT_ACT start player=p2 didJIP=true onPlayer=[""A: once on player"",""B: re-added on respawn""] onRope=[""D: remote-executed install"",""C: on rope""]"
+ 8:54:56 "AGHT_ACT respawned player=p2 didJIP=true onPlayer=[""B: re-added on respawn""] onRope=[""D: remote-executed install"",""C: on rope""]"

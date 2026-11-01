@@ -26,6 +26,8 @@ AGHT_zeus_logCurators = {
         diag_log format ["AGHT_ZEUS placed on server=%1 curator=%2 entity=%3 ownerEntity=%4",
             isServer, _curator, _entity, owner _entity];
     }];
+    // With the eden-edge-warning test addon loaded, Zeus may place its rope helper (see that test's README).
+    if (isClass (configFile >> "CfgPatches" >> "aght_eden")) then { _curator addCuratorAddons ["aght_eden"]; };
     AGHT_zeusUnit = _zeus;
     publicVariable "AGHT_zeusUnit";
     diag_log format ["AGHT_ZEUS assigned unit=%1 curator=%2", _zeus, _curator];

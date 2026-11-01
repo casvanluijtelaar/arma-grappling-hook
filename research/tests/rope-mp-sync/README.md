@@ -29,7 +29,13 @@ The test runs through `research/tests/run-test.ps1`[^r14] on a dedicated server 
 powershell -File research/tests/run-test.ps1 -Test rope-mp-sync -Setup dedicated -Clients 1 -LateClients 1 -Mods @() -NoAutoInit
 ```
 
-Each logger samples every 2 s for 120 s. The `AGHT_SYNC` lines of the three machines are in `result.txt` in the run folder under `%TEMP%`. The push on the rope's free end is not scripted; whether each client sees the rope where the server has it is the user's in-game check.
+Each logger samples every 2 s for 120 s. The `AGHT_SYNC` lines of the three machines are in `result.txt` in the run folder under `%TEMP%`. The push on the rope's free end is not scripted; whether each client sees the rope where the server has it is the user's in-game check, done in a manual run:
+
+```
+powershell -ExecutionPolicy Bypass -Command "& ./research/tests/run-test.ps1 -Test rope-mp-sync -Setup dedicated -Clients 1 -LateClients 1 -Mods @() -NoAutoInit -Manual"
+```
+
+In a manual run the server puts a red arrow (`Sign_Arrow_Large_F`) at each end of the rope where it has them, and p2 starts only when a player uses the scroll action "Start the late client p2". The other scroll actions move the anchor 3 m on the server, mark the ends again, and log the rope's ends as the machine running the action sees them.
 
 ## Expected
 
@@ -51,7 +57,32 @@ Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31
 
 Notes:
 
-- Whether the clients' rope really sits at the map origin, or only `ropeEndPosition` reads it there on a machine where the rope is not local, is not settled by the log: segment positions read `[0,0,0]` everywhere (`rope-break`). Whether a client sees the rope hanging from the quad bike decides it, and is the user's in-game check.
+- Segment positions read `[0,0,0]` everywhere (`rope-break`), so the log alone does not say where a client draws the rope; the manual run below does.
+
+### Manual run: what the clients draw
+
+Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the manual run above. The quotes are theirs. The selected log lines of the run are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+
+| Step | Observed |
+|---|---|
+| p1 looks at the server's rope, anchor 12 m up with simulation off | "I see the quad bike and the arrows, I see no rope" |
+| p1 at the map origin (`[4, 4, 0]`), where its `ropeEndPosition` puts the rope | no rope there either |
+| p1 makes its own rope (local to p1) from a second quad bike 8 m up with simulation off | the bike shows; "no rope is rendered under the quadbike, I'm quite certain", also from 1–2 m. p1 logged that rope's ends where they belong: 9.6 m and 0.3 m under that bike |
+| p1 makes a rope from a quad bike on the ground with simulation on, 6 m from 2 m above it | "a rope, sticking out of the top of the bike, hovering in the air"; "the rope is not moving"; "a little bundle of rope under the quadbike on the floor" |
+| The server switches simulation on for its anchor | "quad fell down, a super long rope shot off from it, into the distance". The server then had both ends at the bike (anchor on the ground at 5.0 m ASL, free end 0.2 m from it) |
+| Which way p1's long rope runs | at 45° on the compass; the map origin is at 226°, 1413 m away. "It runs the way I'm facing, 45 deg" |
+| p2 joins in progress after the fall | "I see the rope, it's going in the 226 deg direction, opposite side as I saw in the first session"; "stops 25 ish meters away, it's lying on the ground". p2 logged the free end at the map origin on joining and 26 m from the bike towards 226° 40 s later |
+| p1 after p2 joined | "I still only see the one rope, 45 degrees also 25 meters ish"; it does not show p2's rope towards 226° |
+| Both clients log the rope (`ropeEndPosition`) | top end at the bike on all three machines. Free end: p1 25.6 m from the bike towards about 43°; p2 25.7 m towards about 226°; the server, re-marked at the same time, 2.7 m towards about 350° |
+| Where the server's re-marked arrows are | "they both mark the same place about 1 meter 340 deg from the quadbike", in p1's and in p2's window |
+
+Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-11-01 · Setup: dedicated server, p1 from the start, p2 joining in progress, on one machine.
+
+What the run shows, as read from the table:
+
+- A rope whose anchor has simulation off is not drawn on a client, whether the server or the client made it.
+- With the anchor simulated, every machine draws the rope from the anchor, but each runs its own rope physics for the free end. The two clients and the server put it in three different places: the clients about 25 m out in opposite directions, the server about 1–3 m from the bike.
+- Not run: a free end pushed by a player, and a moving anchor (the "move the anchor" action was not used).
 
 [^eng04]: research/04-engine-ropes.md
 [^r14]: research/14-test-automation.md

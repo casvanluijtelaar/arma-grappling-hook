@@ -1,0 +1,14 @@
+test=player-leaves-rope setup=sp clients=1 lateClients=0 hcs=0 mods= define= autoInit=True outcome=EXIT 1 seconds=467 manual=True
+--- sp arma3_x64_2026-11-01_07-27-37.rpt
+ 7:29:13 "AGHT_MANUAL|p1|Agents: hang three at 6 m, then unconscious / killed / legs hurt"
+ 7:29:18 "AGHT_LEAVE manual agent unconscious attachedTo=21995ee0b80# 9: can_v3_f.p3d Land_Can_V3_F lifeState=INCAPACITATED anim=laddercivilstatic"
+ 7:29:18 "AGHT_LEAVE manual agent killed attachedTo=219ad97eb00# 13: can_v3_f.p3d Land_Can_V3_F lifeState=DEAD anim=deadstate"
+ 7:29:18 "AGHT_LEAVE manual agent hurt attachedTo=219ad97cb80# 17: can_v3_f.p3d Land_Can_V3_F lifeState=HEALTHY anim=laddercivilstatic"
+ 7:32:53 "AGHT_MANUAL|p1|Me: fall unconscious while hanging, wake after 20 s"
+ 7:32:55 "AGHT_LEAVE manual player unconscious ace=false"
+ 7:32:58 "AGHT_LEAVE manual player attachedTo=219ad4b2b00# 19: can_v3_f.p3d Land_Can_V3_F lifeState=INCAPACITATED anim=laddercivilstatic"
+ 7:33:18 "AGHT_LEAVE manual player woke attachedTo=219ad4b2b00# 19: can_v3_f.p3d Land_Can_V3_F lifeState=HEALTHY anim=unconsciousoutprone"
+ 7:35:17 "AGHT_MANUAL|p1|Me: die while hanging (ends the mission)"
+ 7:35:22 <AutoTest result="FAILED">
+ 7:35:22  EndMode = KILLED
+ 7:35:22  Mission = C:\Users\Shadow\AppData\Local\Temp\aght-player-leaves-rope-sp-20261101-072737\aght_player_leaves_rope.VR

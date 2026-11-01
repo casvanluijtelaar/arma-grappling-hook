@@ -34,8 +34,8 @@ class CfgVehicles
         scope = 2;
         scopeCurator = 2;
         displayName = "AGHT test: rope on edge";
-        editorCategory = "EdObjects";
-        editorSubcategory = "EdSubcat_Default";
+        // The editor category and subcategory come from Sign_Arrow_Large_F: Zeus cannot list a class
+        // whose editorCategory names a class missing from CfgEditorCategories.
         class EventHandlers
         {
             // Object init EH: fires in Eden when placed and at mission start on every machine.

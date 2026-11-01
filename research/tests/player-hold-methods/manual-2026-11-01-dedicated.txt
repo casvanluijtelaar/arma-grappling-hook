@@ -1,0 +1,28 @@
+test=player-hold-methods setup=dedicated clients=2 lateClients=0 hcs=0 mods= define= autoInit=True outcome=STOPPED seconds=397 manual=True
+--- server arma3server_x64_2026-11-01_09-41-57.rpt
+--- p1 arma3_x64_2026-11-01_09-42-23.rpt
+ 9:43:26 "AGHT_MANUAL|p1|Hold: climb 10 m with attach (and use it for the speeds)"
+ 9:43:27 "AGHT_HOLD attach start [""attach"",""bottom"",[1009.73,999.306,5],""top"",[1009.73,999.306,15],""version"",[""Arma 3"",""Arma3"",222,154089,""Stable"",false,""Windows"",""x64"",""""]] t=65.233"
+ 9:43:57 "AGHT_HOLD attach end [""damage"",0,""hits"",0] t=95.399"
+ 9:44:15 "AGHT_MANUAL|p1|Hold: climb 10 m with svt (and use it for the speeds)"
+ 9:44:15 "AGHT_HOLD svt start [""svt"",""bottom"",[1009.73,999.306,5],""top"",[1009.73,999.306,15],""version"",[""Arma 3"",""Arma3"",222,154089,""Stable"",false,""Windows"",""x64"",""""]] t=112.701"
+ 9:44:45 "AGHT_HOLD svt end [""damage"",0,""hits"",0] t=142.897"
+ 9:44:46 "AGHT_MANUAL|p1|Hold: climb 10 m with setpos (and use it for the speeds)"
+ 9:44:46 "AGHT_HOLD setpos start [""setpos"",""bottom"",[1009.73,999.306,5],""top"",[1009.73,999.306,15],""version"",[""Arma 3"",""Arma3"",222,154089,""Stable"",false,""Windows"",""x64"",""""]] t=143.985"
+ 9:45:16 "AGHT_HOLD setpos end [""damage"",0,""hits"",0] t=174.172"
+ 9:45:38 "AGHT_MANUAL|p1|Hold: climb 10 m with attach (and use it for the speeds)"
+ 9:45:38 "AGHT_HOLD attach start [""attach"",""bottom"",[1009.73,999.306,5],""top"",[1009.73,999.306,15],""version"",[""Arma 3"",""Arma3"",222,154089,""Stable"",false,""Windows"",""x64"",""""]] t=196.756"
+ 9:45:45 "AGHT_HOLD HandleDamage [p2,"""",0.454627,p1,""B_65x39_Caseless""]"
+ 9:45:45 "AGHT_HOLD HandleDamage [p2,""legs"",0.716756,p1,""B_65x39_Caseless""]"
+ 9:45:45 "AGHT_HOLD HandleDamage [p2,""body"",2.17069e-06,p1,""B_65x39_Caseless""]"
+ 9:45:46 "AGHT_HOLD HandleDamage [p2,"""",0.613013,p1,""B_65x39_Caseless""]"
+ 9:45:46 "AGHT_HOLD HandleDamage [p2,""legs"",0.966405,p1,""B_65x39_Caseless""]"
+ 9:45:46 "AGHT_HOLD HandleDamage [p2,""body"",0.409254,p1,""B_65x39_Caseless""]"
+ 9:45:48 "AGHT_HOLD HandleDamage [p2,"""",0.855847,p1,""B_65x39_Caseless""]"
+ 9:45:48 "AGHT_HOLD HandleDamage [p2,""legs"",1.34919,p1,""B_65x39_Caseless""]"
+ 9:45:48 "AGHT_HOLD HandleDamage [p2,""body"",0.726027,p1,""B_65x39_Caseless""]"
+ 9:45:48 "AGHT_HOLD HandleDamage [p2,"""",1.32342,p1,""B_65x39_Caseless""]"
+ 9:45:48 "AGHT_HOLD HandleDamage [p2,""legs"",1.7371,p1,""B_65x39_Caseless""]"
+ 9:45:48 "AGHT_HOLD HandleDamage [p2,""body"",1,p1,""B_65x39_Caseless""]"
+ 9:46:09 "AGHT_HOLD attach end [""damage"",1,""hits"",12] t=226.954"
+--- p2 arma3_x64_2026-11-01_09-42-23.rpt

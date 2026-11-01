@@ -1,7 +1,9 @@
 // Run by research/tests/run-test.ps1: starts throw_probe.sqf, then throws three test hooks and one HandGrenade
-// the vanilla way with forceWeaponFire, and ends the run. ACE's and AGT's own throw keys are in-game checks.
+// the vanilla way with forceWeaponFire, and ends the run. ACE's and AGT's own throw keys are in-game checks:
+// with -Manual, manual.sqf starts the probe and leaves the throwing to the player.
 [] spawn {
     waitUntil { time > 0 && { !isNull player } };
+    if ((call compile preprocessFileLineNumbers "aght_run.sqf") get "manual") exitWith { [] execVM "manual.sqf"; };
     player allowDamage false;
     player setDir 0;
     private _h = [] execVM "throw_probe.sqf";

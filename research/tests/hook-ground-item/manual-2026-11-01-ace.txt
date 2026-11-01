@@ -1,0 +1,14 @@
+test=hook-ground-item setup=dedicated clients=1 lateClients=1 hcs=0 mods=cba,ace,hook-projectile/aght_t08 define= autoInit=True outcome=STOPPED seconds=239 manual=True
+--- server arma3server_x64_2026-11-01_10-13-43.rpt
+10:14:08 "AGHT_TEST|SERVER_UP"
+10:14:08 "AGHT_DROP owner=2 server=true START version=[""Arma 3"",""Arma3"",222,154089,""Stable"",true,""Windows"",""x64"",""""]"
+10:14:48 "AGHT_DROP owner=2 server=true DROPPED holder=2e2c63dc100# 15: dummyweapon.p3d GroundWeaponHolder class=GroundWeaponHolder isClass=true pos=[1007.95,999.902,0.00143909] cargo=[""AGHT_mag_hook_grenadeSim""]"
+10:14:48 "AGHT_DROP owner=2 server=true DROPPED holder=2e2c603b580# 16: dummyweapon.p3d GroundWeaponHolder_Scripted class=GroundWeaponHolder_Scripted isClass=true pos=[1010.95,999.902,0.00143909] cargo=[""AGHT_mag_hook_grenadeSim""]"
+10:14:48 "AGHT_DROP owner=2 server=true DROPPED holder=2e2c603ab00# 17: dummyweapon.p3d WeaponHolderSimulated class=WeaponHolderSimulated isClass=true pos=[1014,1000,3.00144] cargo=[""AGHT_mag_hook_grenadeSim""]"
+10:14:48 "AGHT_DROP owner=2 server=true DROPPED holder=2e2c6038b80# 18: dummyweapon.p3d WeaponHolderSimulated_Scripted class=WeaponHolderSimulated_Scripted isClass=true pos=[1017,1000,0.00143909] cargo=[""AGHT_mag_hook_grenadeSim""]"
+10:14:48 "AGHT_DROP owner=2 server=true DROPPED holder=2e2c6038100# 19: dummyweapon.p3d GroundWeaponHolder class=GroundWeaponHolder isClass=true pos=[1019.95,999.902,0.00143909] cargo=[""AGHT_mag_hook_40mm""]"
+10:15:34 "AGHT_DROP owner=2 server=true HOLDER DELETED GroundWeaponHolder"
+--- p1 arma3_x64_2026-11-01_10-14-09.rpt
+== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" -connect=127.0.0.1 -port=2402 -password=******** "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\463939057;C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08" -filePatching "-profiles=C:\Users\Shadow\AppData\Local\Temp\aght-hook-ground-item-dedicated-20261101-101342\p1" -name=p1 -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
+10:14:44 "AGHT_DROP owner=4 server=false START version=[""Arma 3"",""Arma3"",222,154089,""Stable"",true,""Windows"",""x64"",""""]"
+10:15:34 "AGHT_DROP owner=4 server=false TAKE item=AGHT_mag_hook_grenadeSim from=215b39d3580# 9: dummyweapon.p3d GroundWeaponHolder REMOTE class=GroundWeaponHolder"

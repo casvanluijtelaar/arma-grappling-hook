@@ -1,0 +1,7 @@
+test=weapons-on-rope setup=sp clients=1 lateClients=0 hcs=0 mods= define= autoInit=True outcome=STOPPED seconds=604 manual=True
+--- sp arma3_x64_2026-11-01_07-17-01.rpt
+ 7:18:18 "AGHT_MANUAL|p1|Hang 3 m up: pistol, standing pistol state"
+ 7:18:19 "AGHT_WPN manual hang weapon=hgun_P07_F anim=amovpercmstpsraswpstdnon currentWeapon=hgun_P07_F"
+ 7:22:58 "AGHT_WPN manual hang weapon=arifle_MX_ACO_pointer_F anim=amovpercmstpsraswrfldnon currentWeapon=arifle_MX_ACO_pointer_F"
+ 7:22:58 "AGHT_WPN manual hang weapon=arifle_MX_ACO_pointer_F anim=amovpercmstpsraswrfldnon currentWeapon=arifle_MX_ACO_pointer_F"
+ 7:24:05 "AGHT_WPN manual hang weapon=hgun_P07_F anim=laddercivilstatic currentWeapon=hgun_P07_F"

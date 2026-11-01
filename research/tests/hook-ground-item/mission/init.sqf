@@ -40,5 +40,8 @@ if (hasInterface) then {
     };
 };
 
-// Run by research/tests/run-test.ps1: drive the steps without a person.
-if (fileExists "aght_run.sqf") then { [] execVM "drive.sqf"; };
+// Run by research/tests/run-test.ps1: drive the steps without a person, or with -Manual leave them to one.
+if (fileExists "aght_run.sqf") then {
+    if ((call compile preprocessFileLineNumbers "aght_run.sqf") get "manual") then { [] execVM "manual.sqf"; }
+    else { [] execVM "drive.sqf"; };
+};

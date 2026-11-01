@@ -1,0 +1,28 @@
+test=rope-mp-sync setup=dedicated clients=1 lateClients=1 hcs=0 mods= define= autoInit=False outcome=STOPPED seconds=1250 manual=True
+--- server arma3server_x64_2026-11-01_01-10-59.rpt
+ 1:11:48 "AGHT_SYNC server created rope=1d3ef66b580# 11: rope.p3d Rope anchor=1d3ef720080# 10: quadbike_01_f.p3d C_Quadbike_01_F ownerRope=2 ownerAnchor=2 version=[""Arma 3"",""Arma3"",222,154089,""Stable"",false,""Windows"",""x64"",""""]"
+ 1:11:58 "AGHT_SYNC server marked ends=[[1009.96,991.318,13.6263],[1009.95,991.31,0.223383]] anchor=[1009.95,991.314,17]"
+ 1:22:52 "AGHT_SYNC server anchor simulation on"
+ 1:23:00 "AGHT_SYNC server marked ends=[[1009.9,991.307,1.41829],[1009.78,991.514,0.0149999]] anchor=[1009.9,991.307,5.0032]"
+ 1:26:38 "AGHT_TEST|START|p2"
+ 1:30:12 "AGHT_SYNC server marked ends=[[1010,989.354,1.41565],[1009.53,992.011,0.0149999]] anchor=[1010,989.354,5.03723]"
+ 1:30:24 "AGHT_SYNC server marked ends=[[1010,989.354,1.41565],[1009.52,992.008,0.0149999]] anchor=[1010,989.354,5.03723]"
+ 1:30:30 "AGHT_SYNC server marked ends=[[1010,989.354,1.41565],[1009.51,992.007,0.0149999]] anchor=[1010,989.354,5.03723]"
+ 1:30:33 "AGHT_SYNC server marked ends=[[1010,989.354,1.41565],[1009.51,992.007,0.0149999]] anchor=[1010,989.354,5.03723]"
+--- p1 arma3_x64_2026-11-01_01-11-14.rpt
+ 1:16:03 "AGHT_SYNC p1 control rope=1889ffee080# 75: rope.p3d Rope ends=[[1015.95,991.312,9.62629],[1015.96,991.31,0.310526]]"
+ 1:18:43 "AGHT_SYNC p1 control2 simulated rope=188b182eb00# 109: rope.p3d Rope ends=[[1020.03,988.992,3.62629],[1020.03,988.985,0.278945]]"
+ 1:21:23 "AGHT_SYNC server anchor simulation on"
+ 1:21:28 "AGHT_SYNC server anchor simulation on"
+ 1:26:37 "AGHT_MANUAL|p1|Start the late client p2"
+ 1:29:31 "AGHT_MANUAL|p1|Log the rope as this machine sees it"
+ 1:29:31 "AGHT_SYNC p1 manual look ropeNull=false ends=[[1010,989.354,1.41565],[1027.59,1008,0.0149999]] segs=60"
+ 1:30:11 "AGHT_MANUAL|p1|Server: mark the rope's ends again"
+ 1:30:24 "AGHT_MANUAL|p1|Server: mark the rope's ends again"
+--- p2 arma3_x64_2026-11-01_01-26-38.rpt
+ 1:29:36 "AGHT_MANUAL|p2|Log the rope as this machine sees it"
+ 1:29:36 "AGHT_SYNC p2 manual look ropeNull=false ends=[[1010,989.354,1.41565],[991.642,971.379,0.0149999]] segs=60"
+ 1:30:30 "AGHT_MANUAL|p2|Server: mark the rope's ends again"
+ 1:30:33 "AGHT_MANUAL|p2|Server: mark the rope's ends again"
+ 1:26:58 "AGHT_SYNC p2 serverTime=945.5 ropeNull=false local=false ropesOnAnchor=1 segs=60 length=30 ends=[[1010,989.354,1.41565],[-0.05238,0.307373,0.164282]] seg0=[1010,989.354,6.41565] segLast=[0.0124165,-0.113443,5.01868]"
+ 1:28:57 "AGHT_SYNC p2 serverTime=1064.17 ropeNull=false local=false ropesOnAnchor=1 segs=60 length=30 ends=[[1010,989.354,1.41565],[991.584,971.321,0.0149999]] seg0=[1010,989.354,6.41565] segLast=[991.905,971.635,5.015]"

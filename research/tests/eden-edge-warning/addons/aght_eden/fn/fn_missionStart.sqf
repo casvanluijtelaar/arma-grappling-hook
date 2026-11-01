@@ -1,6 +1,6 @@
 // Mission start (and Zeus placement on the curator's machine): the server decides.
 params ["_o"];
-diag_log format ["AGHT_EDEN init %1 isServer=%2 local=%3 time=%4", _o, isServer, local _o, time];
+diag_log format ["AGHT_EDEN init %1 isServer=%2 local=%3 time=%4 posASL=%5 dir=%6", _o, isServer, local _o, time, getPosASL _o, getDir _o];
 if (!isServer) exitWith {};
 private _r = [getPosASL _o, vectorDir _o, _o] call AGHT_fnc_snapEdge;
 if (_r isEqualTo []) then {

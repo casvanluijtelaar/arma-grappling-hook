@@ -24,8 +24,18 @@
 # With -autoInit (the default) the server starts the mission before anyone joins, so every client
 # joins in progress (didJIP true). -NoAutoInit leaves it out: the server waits in the lobby, the
 # first clients join before the mission starts, and only late clients join in progress.
+#
+# -Manual is for the in-game checks a person does at the screen. The game clients start with sound,
+# the mission has the debug console (enableDebugConsole = 2), aght_run.sqf has manual = true so the
+# test adds its scroll actions instead of driving itself, and aght_done.sqf only logs AGHT_TEST|DONE.
+# The run has no ceiling unless -CeilingSec is given, and ends when the game (singleplayer), the server
+# or every game client (dedicated) exits, or when run-test.ps1 -Stop is run. Then it stops every
+# process it started and writes result.txt as usual. Each scroll action logs AGHT_MANUAL when used.
+[CmdletBinding(DefaultParameterSetName = 'run')]
 param(
-    [Parameter(Mandatory)][string]$Test,
+    [Parameter(Mandatory, ParameterSetName = 'run')][string]$Test,
+    [Parameter(Mandatory, ParameterSetName = 'stop')][switch]$Stop,
+    [switch]$Manual,
     [ValidateSet('sp', 'dedicated')][string]$Setup = 'dedicated',
     [int]$Clients = 2,
     [int]$LateClients = 0,
@@ -36,9 +46,17 @@ param(
     [int]$CeilingSec = 600
 )
 $ErrorActionPreference = 'Stop'
+$StopFile = Join-Path $env:TEMP 'aght-manual.stop'
+if ($Stop) { New-Item -ItemType File -Force $StopFile | Out-Null; "asked the manual run to stop"; return }
+# A manual run has no ceiling unless one is given.
+$Ceiling = if ($Manual -and -not $PSBoundParameters.ContainsKey('CeilingSec')) { [double]::PositiveInfinity } else { $CeilingSec }
+if ($Manual) { Remove-Item -Force $StopFile -ErrorAction SilentlyContinue }
+function Test-StopAsked { $Manual -and (Test-Path $StopFile) }
 $A        = 'C:\Program Files (x86)\Steam\steamapps\common\Arma 3'
 $WS       = 'C:\Program Files (x86)\Steam\steamapps\workshop\content\107410'
 $Workshop = @{ cba = '450814997'; ace = '463939057'; agt = '2935338016' }
+# Without a running Steam client the game exits at once (code 53) and Steam starts it through the launcher.
+if (-not (Get-Process steam -ErrorAction SilentlyContinue)) { throw 'Steam is not running: start Steam, log in, and run again' }
 $TestDir  = Join-Path (Split-Path -Parent $MyInvocation.MyCommand.Path) $Test
 if (-not (Test-Path $TestDir)) { throw "no test folder $TestDir" }
 if ($Setup -eq 'sp') { $Clients = 1; $LateClients = 0; $HeadlessClients = 0 }
@@ -84,11 +102,17 @@ $ModArg = ($Mods | Where-Object { $_ } | ForEach-Object {
 
 # --- mission -----------------------------------------------------------------------------------
 $MissionSrc = if (Test-Path (Join-Path $TestDir 'mission')) { Join-Path $TestDir 'mission' } else { $TestDir }
-Get-ChildItem $MissionSrc -Exclude 'README.md', '*.ps1', 'addons' | Copy-Item -Destination $Mission -Recurse
+Get-ChildItem $MissionSrc -Exclude 'README.md', '*.ps1', '*.txt', 'addons' | Copy-Item -Destination $Mission -Recurse
 $ext = Join-Path $Mission 'description.ext'
 $extBody = if (Test-Path $ext) { Get-Content $ext -Raw } else { '' }
 $defines = ($Define | Where-Object { $_ } | ForEach-Object { "#define $_`r`n" }) -join ''
-$defines + "skipLobby = 1;`r`n" + $extBody | Set-Content -Encoding ASCII $ext
+$manualExt = ''
+if ($Manual) {
+    # A test's own enableDebugConsole gives way to the runner's, so the key is set once.
+    $extBody = $extBody -replace '(?m)^\s*enableDebugConsole\s*=.*$', ''
+    $manualExt = "enableDebugConsole = 2;`r`n"
+}
+$defines + "skipLobby = 1;`r`n" + $manualExt + $extBody | Set-Content -Encoding ASCII $ext
 
 function Item($i, $body) { "`t`tclass Item$i`r`n`t`t{`r`n$body`t`t};`r`n" }
 $items = @(); $id = 0
@@ -190,15 +214,43 @@ $($items -join '')	};
 "@ | Set-Content -Encoding ASCII (Join-Path $Mission 'mission.sqm')
 
 @"
-createHashMapFromArray [["test", "$Test"], ["setup", "$Setup"], ["clients", $Clients], ["lateClients", $LateClients], ["hcs", $HeadlessClients]]
+createHashMapFromArray [["test", "$Test"], ["setup", "$Setup"], ["clients", $Clients], ["lateClients", $LateClients], ["hcs", $HeadlessClients], ["manual", $(if ($Manual) { 'true' } else { 'false' })]]
 "@ | Set-Content -Encoding ASCII (Join-Path $Mission 'aght_run.sqf')
 
-@"
+if ($Manual) {
+    @"
+params [["_ok", true]];
+diag_log format ["AGHT_TEST|DONE|ok=%1", _ok];
+format ["AGHT: the test script is done (ok=%1). The run stays up until it is stopped.", _ok] remoteExec ["systemChat", 0];
+"@ | Set-Content -Encoding ASCII (Join-Path $Mission 'aght_done.sqf')
+}
+else {
+    @"
 params [["_ok", true]];
 diag_log format ["AGHT_TEST|DONE|ok=%1", _ok];
 if (!isMultiplayer) exitWith { endMission (["LOSER", "END1"] select _ok) };
 if (isDedicated) then { "$CmdPw" serverCommand "#shutdown" };
 "@ | Set-Content -Encoding ASCII (Join-Path $Mission 'aght_done.sqf')
+}
+
+# A scroll action for a manual check, on the local player:
+#   ["Title", { code, run spawned with the arguments as _this }, arguments] call AGHT_fnc_manualAction;
+# Using it logs AGHT_MANUAL|<player name>|<title>. aght_manual.sqf defines the function; a test runs it
+# with call compile preprocessFileLineNumbers "aght_manual.sqf" before it adds its actions.
+if ($Manual) { @"
+AGHT_fnc_manualAction = {
+    params ["_title", "_code", ["_args", []]];
+    player addAction [_title, {
+        (_this select 3) params ["_title", "_code", "_args"];
+        diag_log format ["AGHT_MANUAL|%1|%2", name player, _title];
+        _args spawn _code;
+    }, [_title, _code, _args], 0.5, false, true];
+};
+AGHT_fnc_onServer = {
+    params ["_code", ["_args", []]];
+    [_args, _code] remoteExec ["call", 2];
+};
+"@ | Set-Content -Encoding ASCII (Join-Path $Mission 'aght_manual.sqf') }
 
 # --- run ---------------------------------------------------------------------------------------
 $procs = @()
@@ -208,10 +260,10 @@ function Start-Arma($exe, $argList) {
 }
 function Find-Rpt($dir) { Get-ChildItem $dir -Filter *.rpt -ErrorAction SilentlyContinue | Sort-Object LastWriteTime | Select-Object -Last 1 }
 function Wait-Rpt($dir, $pattern) {
-    while (((Get-Date) - $script:t0).TotalSeconds -lt $CeilingSec) {
+    while (((Get-Date) - $script:t0).TotalSeconds -lt $Ceiling) {
         $rpt = Find-Rpt $dir
         if ($rpt -and (Select-String -Path $rpt.FullName -Pattern $pattern -Quiet)) { return $true }
-        if ($script:procs[0].HasExited) { return $false }
+        if ($script:procs[0].HasExited -or (Test-StopAsked)) { return $false }
         Start-Sleep -Milliseconds 500
     }
     $false
@@ -227,9 +279,14 @@ try {
         New-Item -ItemType Directory -Force $profiles[0] | Out-Null
         "class TestMissions { class T { campaign = `"`"; mission = `"$Mission`"; }; };" |
             Set-Content -Encoding ASCII "$Run\autotest.cfg"
-        Start-Arma 'arma3_x64.exe' @("`"-autotest=$Run\autotest.cfg`"", "`"-profiles=$($profiles[0])`"", '-name=p1',
-            "`"-mod=$ModArg`"", '-window', '-noPause', '-noPauseAudio', '-noSound', '-skipIntro', '-noSplash', '-world=empty', '-showScriptErrors')
-        if ($procs[0].WaitForExit($CeilingSec * 1000)) { $outcome = "EXIT $($procs[0].ExitCode)" }
+        Start-Arma 'arma3_x64.exe' (@("`"-autotest=$Run\autotest.cfg`"", "`"-profiles=$($profiles[0])`"", '-name=p1',
+            "`"-mod=$ModArg`"", '-window', '-noPause', '-noPauseAudio', '-skipIntro', '-noSplash', '-world=empty', '-showScriptErrors') +
+            @(if (-not $Manual) { '-noSound' }))
+        if (-not $Manual) { if ($procs[0].WaitForExit($CeilingSec * 1000)) { $outcome = "EXIT $($procs[0].ExitCode)" } }
+        else {
+            while (((Get-Date) - $t0).TotalSeconds -lt $Ceiling -and -not $procs[0].HasExited -and -not (Test-StopAsked)) { Start-Sleep -Milliseconds 500 }
+            if ($procs[0].HasExited) { $outcome = "EXIT $($procs[0].ExitCode)" } elseif (Test-StopAsked) { $outcome = 'STOPPED' }
+        }
     }
     else {
         # The dedicated server loads missions from <Arma 3>\MPMissions.
@@ -263,10 +320,10 @@ class Missions { class T { template = "$Name.VR"; difficulty = "Regular"; }; };
             if (-not (Wait-Rpt $profiles[0] 'AGHT_TEST\|SERVER_UP')) { throw 'server did not load the mission' }
         }
 
-        $join = @('-connect=127.0.0.1', "-port=$Port", "-password=$JoinPw", "`"-mod=$ModArg`"", '-filePatching', '-noSound')
+        $join = @('-connect=127.0.0.1', "-port=$Port", "-password=$JoinPw", "`"-mod=$ModArg`"", '-filePatching')
         for ($n = 1; $n -le $HeadlessClients; $n++) {
             $d = Join-Path $Run "hc$n"; $profiles += $d; New-Item -ItemType Directory -Force $d | Out-Null
-            Start-Arma 'arma3server_x64.exe' ($join + @('-client', "`"-profiles=$d`"", "-name=hc$n"))
+            Start-Arma 'arma3server_x64.exe' ($join + @('-noSound', '-client', "`"-profiles=$d`"", "-name=hc$n"))
         }
         $game = @{}
         function Start-Client($cname) {
@@ -275,16 +332,19 @@ class Missions { class T { template = "$Name.VR"; difficulty = "Regular"; }; };
             $d = Join-Path $Run $cname
             for ($k = 2; Test-Path $d; $k++) { $d = Join-Path $Run "$cname-$k" }
             $script:profiles += $d; New-Item -ItemType Directory -Force $d | Out-Null
-            Start-Arma 'arma3_x64.exe' ($join + @("`"-profiles=$d`"", "-name=$cname", '-window', '-noPause', '-noPauseAudio',
+            Start-Arma 'arma3_x64.exe' ($join + @(if (-not $Manual) { '-noSound' }) + @("`"-profiles=$d`"", "-name=$cname", '-window', '-noPause', '-noPauseAudio',
                 '-skipIntro', '-noSplash', '-world=empty', '-showScriptErrors'))
             $game[$cname] = $script:procs[-1]
         }
         for ($n = 1; $n -le $Clients; $n++) { Start-Client "p$n" }
 
         # Follow the server RPT for START, KILL and DONE until DONE, the server exiting, or the ceiling.
+        # A manual run goes on past DONE, until it is stopped or every game client has exited.
         $seen = 0
         $serverRpt = (Find-Rpt $profiles[0]).FullName
-        while (((Get-Date) - $t0).TotalSeconds -lt $CeilingSec -and -not $procs[0].HasExited) {
+        while (((Get-Date) - $t0).TotalSeconds -lt $Ceiling -and -not $procs[0].HasExited) {
+            if (Test-StopAsked) { $outcome = 'STOPPED'; break }
+            if ($Manual -and -not ($game.Values | Where-Object { -not $_.HasExited })) { $outcome = 'CLIENTS EXITED'; break }
             $new = @(Get-Content $serverRpt | Select-Object -Skip $seen)
             $seen += $new.Count
             foreach ($line in $new) {
@@ -294,7 +354,7 @@ class Missions { class T { template = "$Name.VR"; difficulty = "Regular"; }; };
                 }
                 elseif ($line -match 'AGHT_TEST\|DONE') { $outcome = 'DONE' }
             }
-            if ($outcome -eq 'DONE') { break }
+            if ($outcome -eq 'DONE' -and -not $Manual) { break }
             Start-Sleep -Milliseconds 500
         }
         $t1 = Get-Date
@@ -308,7 +368,7 @@ finally {
 }
 
 # --- result ------------------------------------------------------------------------------------
-$lines = @("test=$Test setup=$Setup clients=$Clients lateClients=$LateClients hcs=$HeadlessClients mods=$($Mods -join ',') define=$($Define -join ',') autoInit=$(-not $NoAutoInit) outcome=$outcome seconds=$([int]((Get-Date) - $t0).TotalSeconds)")
+$lines = @("test=$Test setup=$Setup clients=$Clients lateClients=$LateClients hcs=$HeadlessClients mods=$($Mods -join ',') define=$($Define -join ',') autoInit=$(-not $NoAutoInit) outcome=$outcome seconds=$([int]((Get-Date) - $t0).TotalSeconds)$(if ($Manual) { ' manual=True' })")
 foreach ($d in $profiles) {
     # A client started again writes a second RPT in the same folder.
     $rpts = @(Get-ChildItem $d -Filter *.rpt -ErrorAction SilentlyContinue | Sort-Object LastWriteTime)

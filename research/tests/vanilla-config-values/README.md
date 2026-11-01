@@ -54,9 +54,18 @@ Every class is found (`MISSING` lines only for classes that do not exist in this
 | Throw >> ThrowMuzzle reloadTime / magazineReloadTime / autoReload | 0 / 2.5 / 1 |
 | UGL_40x36 entries | `BI_Magazines`: `1Rnd_HE_Grenade_shell`, the white, green, red, yellow and CIR `UGL_Flare*_F` rounds, the white, green, red and yellow `UGL_Flare*_Illumination_F` rounds, and the seven `1Rnd_Smoke*_Grenade_shell` rounds. ACE adds `ace_grenades` (four `ACE_40mm_Flare_*`) and `ace_huntir` (`ACE_HuntIR_M203`) |
 | Holder classes present / scope / forceSupply | all four present, `scope` 1; `forceSupply` 1 on `GroundWeaponHolder` and `WeaponHolderSimulated`, 0 on their `_Scripted` forms |
-| Arsenal: throwables / handguns / 40mm listed | not run (needs `@aght_t08` and a person) |
-| Eden crate inventory: items listed | not run (needs `@aght_t08` and a person) |
+| Arsenal: throwables / handguns / 40mm listed | yes: see the manual run below |
+| Eden crate inventory: items listed | yes: see the manual run below |
 | Notes | `CBA_40mm_M203` and `CBA_40mm_EGLM` exist only with CBA loaded; with ACE, `CBA_40mm_M203` holds `BI_grenades` (the vanilla HE and smoke rounds), `ace_grenades` and `ace_huntir`, and `CBA_40mm_EGLM` holds `ace_missile_clgp` (`ACE_40mm_Pike`). Of the values in this table, ACE changes only the suppressors' `AmmoCoef >> audibleFire`. |
+
+
+### Manual run: the Arsenal
+
+Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with `run-test.ps1 -Test vanilla-config-values -Setup sp -Mods hook-projectile/aght_t08 -Manual`, which gives the scroll action "Open the Virtual Arsenal" instead of running `dump.sqf`. The user looked for the two test hooks among the throwables, `AGHT_gun_A` and `AGHT_gun_B` among the handguns, and the test 40mm hooks among the MX 3GL's magazines: "everything is there, ammos, grenades, guns". The throwables and magazines are in the boxes on the right of the Arsenal screen.
+
+Game version: 2.22.154089 Stable, Windows x64 · Mods: `@aght_t08` built by HEMTT · Date: 2026-11-01 · Setup: singleplayer.
+
+In Eden (the game started by hand with `@aght_t08`, VR), the user placed an ammo box and opened its Equipment Storage attribute: the two test hooks, `AGHT_gun_A`, `AGHT_gun_B` and the test 40mm hooks are "listed and can be added". Observed by human:casvanluijtelaar, 2026-11-01.
 
 [^r08]: research/08-engine-projectiles-and-sound.md
 [^r14]: research/14-test-automation.md

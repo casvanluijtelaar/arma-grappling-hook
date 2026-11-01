@@ -1,0 +1,11 @@
+test=player-leaves-rope setup=sp clients=1 lateClients=0 hcs=0 mods=cba,ace define= autoInit=True outcome=STOPPED seconds=376 manual=True
+--- sp arma3_x64_2026-11-01_07-36-02.rpt
+ 7:36:39 [CBA] (xeh) INFO: [655,36.483,0] PostInit started. MISSIONINIT: missionName=aght_player_leaves_rope, missionVersion=54, worldName=VR, isMultiplayer=false, isServer=true, isDedicated=false, CBA_isHeadlessClient=false, hasInterface=true, didJIP=false
+ 7:37:50 "AGHT_MANUAL|p1|Agents: hang three at 6 m, then unconscious / killed / legs hurt"
+ 7:37:55 "AGHT_LEAVE manual agent unconscious attachedTo=2bfc1a91600# 16: can_v3_f.p3d Land_Can_V3_F lifeState=INCAPACITATED anim=laddercivilstatic"
+ 7:37:55 "AGHT_LEAVE manual agent killed attachedTo=2bfc1a28100# 20: can_v3_f.p3d Land_Can_V3_F lifeState=DEAD anim=deadstate"
+ 7:37:55 "AGHT_LEAVE manual agent hurt attachedTo=2bfc1a3c100# 24: can_v3_f.p3d Land_Can_V3_F lifeState=HEALTHY anim=laddercivilstatic"
+ 7:39:56 "AGHT_MANUAL|p1|Me: fall unconscious while hanging, wake after 20 s"
+ 7:39:58 "AGHT_LEAVE manual player unconscious ace=true"
+ 7:40:01 "AGHT_LEAVE manual player attachedTo=2bfaa8ab580# 26: can_v3_f.p3d Land_Can_V3_F lifeState=INCAPACITATED anim=laddercivilstatic"
+ 7:40:21 "AGHT_LEAVE manual player woke attachedTo=2bfaa8ab580# 26: can_v3_f.p3d Land_Can_V3_F lifeState=INCAPACITATED anim=laddercivilstatic"

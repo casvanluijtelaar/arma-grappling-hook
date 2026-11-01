@@ -25,6 +25,7 @@ sources:
   - { id: t-jip, resource: "research/tests/mp-jip-state/README.md (run 2026-10-31)", read: 2026-10-31 }
   - { id: t-addon, resource: "research/tests/ace-optional-addon-start/README.md (run 2026-10-31)", read: 2026-10-31 }
   - { id: smoke, resource: "research/tests/harness-smoke/README.md (run 2026-10-31, Arma 3 2.22.154089 Stable)", read: 2026-10-31 }
+  - { id: msmoke, resource: "research/tests/manual-smoke/README.md (run 2026-11-01, Arma 3 2.22.154089 Stable)", read: 2026-11-01 }
 ---
 
 # Running Arma 3 tests without a person
@@ -39,7 +40,8 @@ What follows from that `(inference)`:
 
 - Memory is the limit on how many machines one test can run. A dedicated server and two full game clients fit; more players than that are headless clients (section 3).
 - Frame rates measured here can be compared with each other, not with a player's PC or a rented server. `rope-count-performance` reports relative costs only.
-- A cloud machine may stop rendering, or shut down, when nobody is connected to it. Whether this one keeps a game window rendering with no remote session open is not known (see Open questions).
+- A cloud machine may stop rendering, or shut down, when nobody is connected to it. With a person connected through Shadow PC, a game window renders, takes mouse and keys, and plays sound[^msmoke], so the in-game checks can be done on this machine. Whether it keeps rendering with no session open is not known (see Open questions).
+- **Steam must be running and logged in.** Started without the Steam client, `arma3_x64.exe` exits at once with code 53 and Steam starts the game through the launcher instead[^msmoke]; after a restart of the machine, Steam is started before any run.
 
 ## 2. What to install
 
@@ -73,7 +75,7 @@ Every executable is started directly, never through the Arma 3 Launcher; startin
 
 `arma3_x64.exe -autotest=<path to a config>` runs a list of missions one after another "in special mode". A mission that ends with anything other than `END1` is logged in the RPT as an `<AutoTest result="FAILED">` block with its `EndMode` and path, and if any mission failed the game returns an error level to the caller[^startup]. The config is a `class TestMissions` with one class per mission, each with `campaign = ""` and `mission` as a path; a relative path is relative to the Arma 3 folder, or to the `-profiles` folder when one is given[^startup]. The wiki advises simple worlds such as VR to keep loading short[^startup]. A mission passes with `endMission "END1"` and fails with `endMission "LOSER"`[^endmission].
 
-On the test machine the game closes by itself after the last mission, with exit code `1` when a mission failed and `0` when all passed; a passing and a failing mission with CBA and ACE loaded took 31 s altogether[^autotest]. A mission folder anywhere on disk runs when listed by absolute path, so test missions stay in the repository[^autotest]. A pass writes nothing to the RPT[^autotest], so a test mission logs its own result lines as well as ending with `END1` or `LOSER`. The harness still stops the process itself after a ceiling, for a mission that never ends.
+On the test machine the game closes by itself after the last mission, with exit code `1` when a mission failed and `0` when all passed; a passing and a failing mission with CBA and ACE loaded took 31 s altogether[^autotest]. A mission folder anywhere on disk runs when listed by absolute path, so test missions stay in the repository[^autotest]. A pass writes nothing to the RPT[^autotest], so a test mission logs its own result lines as well as ending with `END1` or `LOSER`. The harness still stops the process itself after a ceiling, for a mission that never ends. Under `-autotest` the game does not show the warning box for an addon whose required addon is missing: it logs the warning and goes on, where a normal start waits at the box until it is clicked away[^t-addon].
 
 ### Multiplayer: a local dedicated server, clients and headless clients
 
@@ -112,6 +114,8 @@ The `harness-smoke` test runs this whole chain on the test machine: server missi
 On a dedicated server the mission steers the game clients by logging on the server: `AGHT_TEST|START|p2` starts (or restarts) the client named `p2`, and `AGHT_TEST|KILL|p2` ends its process, which the server sees as a crash about 15 s later[^t-dc]. Clients beyond `-Clients` start only when asked, which is how a test has a player join in progress. A client's name is its profile name (`name player`); the slot it takes is the first free one, so a test finds players by name, not by slot.
 
 A test addon is named in `-Mods` as `<test folder>/<addon>`, for example `hook-projectile/aght_t08`: the runner builds `research/tests/<test folder>/addons/<addon>` with HEMTT in a throwaway project under `%TEMP%` and loads the result. HEMTT needs a `version` table with `git_hash = 0` outside a git repository, and a `$PBOPREFIX$` file in the addon. A test folder with a `mission/` subfolder uses it as the mission.
+
+**Manual mode.** `run-test.ps1 -Manual` serves the in-game checks a person does at the screen. The game clients start with sound, the mission gets `enableDebugConsole = 2`, `aght_run.sqf` returns `manual` true, and `aght_done.sqf` only logs `AGHT_TEST|DONE`, so the mission stays up after its script is done. A test then runs its `manual.sqf`, which adds scroll actions for what the person triggers (put me on the rope, switch the hold method, make me unconscious); every use of one logs `AGHT_MANUAL|<player>|<action>`. The runner's `aght_manual.sqf` holds the two helpers a test needs for that: `AGHT_fnc_manualAction` adds a logged scroll action, `AGHT_fnc_onServer` runs code on the server. A manual run has no ceiling unless `-CeilingSec` is given. It ends when the game exits (singleplayer), when the server or every game client exits (dedicated), or when `run-test.ps1 -Stop` is run. It then stops every process it started and writes `result.txt` as an unattended run does. Tests without a `manual.sqf` run their own script as usual, and stay up after it. In a mission whose `CfgRemoteExec` whitelists functions (`mode = 1`), the debug console ran nothing in multiplayer (test `mp-action-presence`), so such a test gives the person scroll actions instead of console lines.
 
 What the runs taught about the setup:
 
@@ -179,7 +183,7 @@ The setups are read from each README's text[^tests]. A **player-hosted** server 
 - How is a player-hosted server started and its mission loaded without a person in the lobby? `-host`[^startup] starts it; nothing read here shows the rest.
 - On the server, `remoteExecutedOwner` read `0` for a headless client's `remoteExecCall` and the client's own ID for a game client's, in one run[^smoke]. If that holds, an owner check that compares `remoteExecutedOwner` with the sender's unit treats headless clients differently. `mp-remote-owner` settles it.
 - Which paths can `loadFile` read with `-filePatching` from outside a mod folder? Decides whether the command-file loop in section 4 works as described. The `loadFile` page could not be read.
-- Does the machine keep rendering a game window when nobody is connected to it, and does it shut down when idle? A game client joined and ran while a remote session was connected[^smoke].
+- Does the machine keep rendering a game window when nobody is connected to it, and does it shut down when idle? A game client joined and ran while a remote session was connected[^smoke], and a person connected through Shadow PC saw, used and heard a manual run[^msmoke]. On 2026-11-01 the machine switched off twice during manual runs, for a reason not known, and came back with `%TEMP%` empty, so a run folder does not outlive the machine; results worth keeping are copied into the repository.
 - Can SteamCMD fetch the dedicated server anonymously? Only community guides were read, and they disagree on ownership[^steamcmd]. Not needed while the Steam client is logged in.
 - The live wiki returns HTTP 403 and the Wayback Machine rate-limited part of this reading; the Dedicated Server, Headless Client and `loadFile` pages are still to be read.
 
@@ -203,3 +207,4 @@ The setups are read from each README's text[^tests]. A **player-hosted** server 
 [^t-jip]: research/tests/mp-jip-state/README.md (run 2026-10-31)
 [^t-addon]: research/tests/ace-optional-addon-start/README.md (run 2026-10-31)
 [^smoke]: research/tests/harness-smoke/README.md (run 2026-10-31, Arma 3 2.22.154089 Stable)
+[^msmoke]: research/tests/manual-smoke/README.md (run 2026-11-01, Arma 3 2.22.154089 Stable)

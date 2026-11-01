@@ -1,0 +1,20 @@
+test=mp-zeus-identity setup=dedicated clients=2 lateClients=0 hcs=0 mods=cba define= autoInit=True outcome=STOPPED seconds=186 manual=True
+--- server arma3server_x64_2026-11-01_08-48-47.rpt
+ 8:49:11 "AGHT_TEST|SERVER_UP"
+ 8:49:50 "AGHT_ZEUS assigned unit=p2 curator=L Bravo 2-3:1"
+ 8:49:50 "AGHT_ZEUS server sees assignment after 0.251999 s"
+ 8:49:50 "AGHT_ZEUS curators after-assign logic=L Bravo 2-3:1 REMOTE localOnServer=false ownerLogic=5 unit=p2 ownerUnit=5"
+ 8:49:50 "AGHT_ZEUS player after-assign player=p2 logic=L Bravo 2-3:1 REMOTE"
+ 8:49:50 "AGHT_ZEUS player after-assign player=p1 logic=<NULL-object>"
+ 8:49:50 "AGHT_ZEUS request what=place unit=p1 sender=4 ownerUnit=4 ownerOk=true isZeus=false accepted=false"
+ 8:49:50 "AGHT_ZEUS request what=place unit=p2 sender=4 ownerUnit=5 ownerOk=false isZeus=true accepted=false"
+ 8:49:50 "AGHT_ZEUS request what=place unit=p2 sender=5 ownerUnit=5 ownerOk=true isZeus=true accepted=true"
+ 8:49:51 "AGHT_ZEUS curators end logic=L Bravo 2-3:1 REMOTE localOnServer=false ownerLogic=5 unit=p2 ownerUnit=5"
+ 8:49:51 "AGHT_ZEUS player end player=p2 logic=L Bravo 2-3:1 REMOTE"
+ 8:49:51 "AGHT_ZEUS player end player=p1 logic=<NULL-object>"
+ 8:49:51 "AGHT_TEST|DONE|ok=true"
+--- p1 arma3_x64_2026-11-01_08-49-12.rpt
+ 8:49:50 "AGHT_ZEUS client is Zeus logic=L Bravo 2-3:1 localHere=true"
+ 8:50:56 "AGHT_ZEUS placed on client clientOwner=5 curator=L Bravo 2-3:1 entity=22eaaa9b580# 11: woodencrate_01_stack_x5_f.p3d Land_WoodenCrate_01_stack_x5_F localEntity=true"
+--- p2 arma3_x64_2026-11-01_08-49-12.rpt
+ 8:49:50 "AGHT_ZEUS client not Zeus logic=<NULL-object>"

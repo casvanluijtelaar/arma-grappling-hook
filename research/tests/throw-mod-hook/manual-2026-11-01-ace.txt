@@ -1,0 +1,81 @@
+test=throw-mod-hook setup=sp clients=1 lateClients=0 hcs=0 mods=cba,ace,hook-projectile/aght_t08 define= autoInit=True outcome=STOPPED seconds=928 manual=True
+--- sp arma3_x64_2026-11-01_07-42-49.rpt
+== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" "-autotest=C:\Users\Shadow\AppData\Local\Temp\aght-throw-mod-hook-sp-20261101-074245\autotest.cfg" "-profiles=C:\Users\Shadow\AppData\Local\Temp\aght-throw-mod-hook-sp-20261101-074245\sp" -name=p1 "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\463939057;C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08" -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
+ 7:43:02 C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08\addons\aght_t08_aght_t08.pbo - 0.0.0.0
+ 7:43:02 @aght_t08                                          | @aght_t08            | false      | false      | GAME DIR             | 8a97e9b849b9291582ef16fa97167e66570200f4 | c4377f36  | C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08
+ 7:43:22 [CBA] (xeh) INFO: [454,33.597,0] PostInit started. MISSIONINIT: missionName=aght_throw_mod_hook, missionVersion=54, worldName=VR, isMultiplayer=false, isServer=true, isDedicated=false, CBA_isHeadlessClient=false, hasInterface=true, didJIP=false
+ 7:43:23 AGHT_THROW|READY|t=34.63|[["Arma 3","Arma3",222,154089,"Stable",true,"Windows","x64",""],19]
+ 7:43:49 AGHT_THROW|SCAN_FOUND|t=60.30|["AGHT_ammo_hook_grenadeSim",[1005.09,1000.57,6.49559],[0,0,0],true]
+ 7:44:45 AGHT_THROW|ACE_FIREDPLAYER|t=116.36|["Throw","AGHT_ammo_hook_grenadeSim"]
+ 7:44:45 AGHT_THROW|CBA_XEH_FIRED|t=116.36|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:44:45 AGHT_THROW|SCAN_FOUND|t=116.42|["AGHT_ammo_hook_grenadeSim",[1005.06,1000.5,6.54175],[0,0,-0.835],true]
+ 7:44:45 AGHT_THROW|ACE_THROWABLETHROWN|t=116.65|AGHT_ammo_hook_grenadeSim
+ 7:45:43 AGHT_THROW|PROJ_DELETED|t=174.43|AGHT_ammo_hook_grenadeSim
+ 7:46:45 "AGHT_MANUAL|p1|Give me 5 more test hooks"
+ 7:46:50 AGHT_THROW|ENGINE_FIREDMAN|t=241.08|["Throw","SmokeShellGreenMuzzle","SmokeShellGreen","SmokeShellGreen","SmokeShellGreen"]
+ 7:46:50 AGHT_THROW|ENGINE_FIRED|t=241.08|["Throw","SmokeShellGreenMuzzle","SmokeShellGreen","SmokeShellGreen","SmokeShellGreen"]
+ 7:46:50 AGHT_THROW|ACE_FIREDPLAYER|t=241.08|["Throw","SmokeShellGreen"]
+ 7:46:50 AGHT_THROW|CBA_XEH_FIRED|t=241.08|["Throw","SmokeShellGreenMuzzle","SmokeShellGreen","SmokeShellGreen","SmokeShellGreen"]
+ 7:46:53 AGHT_THROW|ENGINE_FIREDMAN|t=244.06|["Throw","ChemlightGreenMuzzle","Chemlight_green","Chemlight_green","Chemlight_green"]
+ 7:46:53 AGHT_THROW|ENGINE_FIRED|t=244.06|["Throw","ChemlightGreenMuzzle","Chemlight_green","Chemlight_green","Chemlight_green"]
+ 7:46:53 AGHT_THROW|ACE_FIREDPLAYER|t=244.06|["Throw","Chemlight_green"]
+ 7:46:53 AGHT_THROW|CBA_XEH_FIRED|t=244.06|["Throw","ChemlightGreenMuzzle","Chemlight_green","Chemlight_green","Chemlight_green"]
+ 7:46:56 AGHT_THROW|ENGINE_FIREDMAN|t=247.53|["Throw","ChemlightGreenMuzzle","Chemlight_green","Chemlight_green","Chemlight_green"]
+ 7:46:56 AGHT_THROW|ENGINE_FIRED|t=247.53|["Throw","ChemlightGreenMuzzle","Chemlight_green","Chemlight_green","Chemlight_green"]
+ 7:46:56 AGHT_THROW|ACE_FIREDPLAYER|t=247.53|["Throw","Chemlight_green"]
+ 7:46:56 AGHT_THROW|CBA_XEH_FIRED|t=247.53|["Throw","ChemlightGreenMuzzle","Chemlight_green","Chemlight_green","Chemlight_green"]
+ 7:47:01 AGHT_THROW|ENGINE_FIREDMAN|t=251.94|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:47:01 AGHT_THROW|ENGINE_FIRED|t=251.94|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:47:01 AGHT_THROW|ACE_FIREDPLAYER|t=251.94|["Throw","AGHT_ammo_hook_grenadeSim"]
+ 7:47:01 AGHT_THROW|CBA_XEH_FIRED|t=251.94|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:47:01 AGHT_THROW|SCAN_FOUND|t=251.96|["AGHT_ammo_hook_grenadeSim",[1012.83,1049.6,6.49415],[17.7142,-1.94085,2.21079],true]
+ 7:47:21 AGHT_THROW|PROJ_DELETED|t=271.95|AGHT_ammo_hook_grenadeSim
+ 7:47:35 AGHT_THROW|ENGINE_FIREDMAN|t=285.90|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:35 AGHT_THROW|ENGINE_FIRED|t=285.90|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:35 AGHT_THROW|ACE_FIREDPLAYER|t=285.90|["Throw","GrenadeHand"]
+ 7:47:35 AGHT_THROW|CBA_XEH_FIRED|t=285.90|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:37 AGHT_THROW|ENGINE_FIREDMAN|t=288.67|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:37 AGHT_THROW|ENGINE_FIRED|t=288.67|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:37 AGHT_THROW|ACE_FIREDPLAYER|t=288.67|["Throw","GrenadeHand"]
+ 7:47:37 AGHT_THROW|CBA_XEH_FIRED|t=288.67|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:41 AGHT_THROW|ENGINE_FIREDMAN|t=292.29|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:41 AGHT_THROW|ENGINE_FIRED|t=292.29|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:41 AGHT_THROW|ACE_FIREDPLAYER|t=292.29|["Throw","GrenadeHand"]
+ 7:47:41 AGHT_THROW|CBA_XEH_FIRED|t=292.29|["Throw","HandGrenadeMuzzle","GrenadeHand","HandGrenade","GrenadeHand"]
+ 7:47:43 AGHT_THROW|ENGINE_FIREDMAN|t=293.90|["Throw","SmokeShellMuzzle","SmokeShell","SmokeShell","SmokeShell"]
+ 7:47:43 AGHT_THROW|ENGINE_FIRED|t=293.90|["Throw","SmokeShellMuzzle","SmokeShell","SmokeShell","SmokeShell"]
+ 7:47:43 AGHT_THROW|ACE_FIREDPLAYER|t=293.90|["Throw","SmokeShell"]
+ 7:47:43 AGHT_THROW|CBA_XEH_FIRED|t=293.90|["Throw","SmokeShellMuzzle","SmokeShell","SmokeShell","SmokeShell"]
+ 7:47:46 "AGHT_MANUAL|p1|Give me 5 more test hooks"
+ 7:47:49 AGHT_THROW|ENGINE_FIREDMAN|t=299.85|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:47:49 AGHT_THROW|ENGINE_FIRED|t=299.85|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:47:49 AGHT_THROW|ACE_FIREDPLAYER|t=299.85|["Throw","AGHT_ammo_hook_grenadeSim"]
+ 7:47:49 AGHT_THROW|CBA_XEH_FIRED|t=299.85|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:47:49 AGHT_THROW|SCAN_FOUND|t=299.87|["AGHT_ammo_hook_grenadeSim",[1043.86,1047.35,6.38465],[1.60691,17.9275,-0.399887],true]
+ 7:49:36 AGHT_THROW|SCAN_FOUND|t=407.35|["AGHT_ammo_hook_grenadeSim",[1045.27,1066.23,6.47713],[0,0,0],true]
+ 7:49:37 AGHT_THROW|ACE_FIREDPLAYER|t=408.62|["Throw","AGHT_ammo_hook_grenadeSim"]
+ 7:49:37 AGHT_THROW|CBA_XEH_FIRED|t=408.62|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:49:37 AGHT_THROW|SCAN_FOUND|t=408.69|["AGHT_ammo_hook_grenadeSim",[1045.1,1066.25,6.40634],[0,0,-0.835],true]
+ 7:49:38 AGHT_THROW|ACE_THROWABLETHROWN|t=408.91|AGHT_ammo_hook_grenadeSim
+ 7:49:41 AGHT_THROW|PROJ_DELETED|t=412.70|AGHT_ammo_hook_grenadeSim
+ 7:53:08 AGHT_THROW|PROJ_DELETED|t=619.59|AGHT_ammo_hook_grenadeSim
+ 7:53:38 "AGHT_MANUAL|p1|Give me 5 more test hooks"
+ 7:53:42 AGHT_THROW|SCAN_FOUND|t=653.64|["AGHT_ammo_hook_grenadeSim",[1045.13,1086.46,6.4214],[0,0,0],true]
+ 7:53:44 AGHT_THROW|ACE_FIREDPLAYER|t=654.99|["Throw","AGHT_ammo_hook_grenadeSim"]
+ 7:53:44 AGHT_THROW|CBA_XEH_FIRED|t=654.99|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:53:44 AGHT_THROW|SCAN_FOUND|t=655.07|["AGHT_ammo_hook_grenadeSim",[1045.15,1086.46,6.35812],[0,0,-0.835],true]
+ 7:53:44 AGHT_THROW|ACE_THROWABLETHROWN|t=655.29|AGHT_ammo_hook_grenadeSim
+ 7:53:54 AGHT_THROW|ACE_THROWABLETHROWN|t=665.25|AGHT_ammo_hook_grenadeSim
+ 7:55:00 AGHT_THROW|ENGINE_FIREDMAN|t=731.76|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:55:00 AGHT_THROW|ENGINE_FIRED|t=731.76|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:55:00 AGHT_THROW|ACE_FIREDPLAYER|t=731.76|["Throw","AGHT_ammo_hook_grenadeSim"]
+ 7:55:00 AGHT_THROW|CBA_XEH_FIRED|t=731.76|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:55:01 AGHT_THROW|SCAN_FOUND|t=731.82|["AGHT_ammo_hook_grenadeSim",[1050.27,1109.21,6.19555],[8.67369,15.6717,-2.35104],true]
+ 7:55:06 AGHT_THROW|PROJ_DELETED|t=736.93|AGHT_ammo_hook_grenadeSim
+ 7:56:50 "AGHT_MANUAL|p1|Give me 5 more test hooks"
+ 7:56:52 AGHT_THROW|PROJ_DELETED|t=843.71|AGHT_ammo_hook_grenadeSim
+ 7:57:02 AGHT_THROW|SCAN_FOUND|t=853.47|["AGHT_ammo_hook_grenadeSim",[1058.99,1123.94,6.44795],[0,0,0],true]
+ 7:57:03 AGHT_THROW|ACE_FIREDPLAYER|t=854.65|["Throw","AGHT_ammo_hook_grenadeSim"]
+ 7:57:03 AGHT_THROW|CBA_XEH_FIRED|t=854.65|["Throw","AGHT_muzzle_hook_grenadeSim","AGHT_ammo_hook_grenadeSim","AGHT_mag_hook_grenadeSim","AGHT_ammo_hook_grenadeSim"]
+ 7:57:03 AGHT_THROW|SCAN_FOUND|t=854.69|["AGHT_ammo_hook_grenadeSim",[1058.99,1123.94,6.45726],[0,0,-0.59],true]
+ 7:57:04 AGHT_THROW|ACE_THROWABLETHROWN|t=854.95|AGHT_ammo_hook_grenadeSim
