@@ -2,7 +2,7 @@
 type: Research
 title: Proposed defaults and gaps in the spec
 description: "The defaults the research proposes for every tunable value, every hole it found in the client requirements and user stories with a recommendation, and the decisions the spec needs from the user."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T01:00:00+01:00 }
 sources:
   - { id: r01, resource: "research/01-advanced-grappling.md", read: 2026-10-31 }

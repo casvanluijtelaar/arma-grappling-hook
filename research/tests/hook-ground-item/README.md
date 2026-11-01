@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: a missed hook as an item on the ground"
 description: "Checks that a hook magazine put in a ground weapon holder by the server is seen by every client and by players who join later, can be picked up by any player through the inventory, and that the pickup and the empty holder can be detected."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }

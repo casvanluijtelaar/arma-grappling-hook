@@ -13,5 +13,8 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a mission maker, I want hooks, grapple rounds and the grapple gun to be normal equipment, so that I give them out as I give out anything else.
 
-- The thrown hook, the 40mm grapple round, the grapple gun and the placed hook all show in the Arsenal.
-- I can put them in crates and in unit loadouts, and each has an inventory weight.
+## Acceptance criteria
+
+1. The thrown hooks, the grapple rounds, the placed hooks and the grapple gun all show in the Arsenal, with names and pictures that say what they are.
+2. I can put each of them in a crate's equipment storage and in a unit's loadout, and each has its inventory weight.
+3. The grapple gun's hook magazine shows nowhere.

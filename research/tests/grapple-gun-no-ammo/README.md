@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: a grapple gun that uses no ammunition"
 description: "Compares a one-round magazine refilled by setAmmo with a magazine-less weapon fired by script, for a gun that holds one hook and cannot fire while it is out."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }

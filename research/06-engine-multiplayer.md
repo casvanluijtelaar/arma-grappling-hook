@@ -2,7 +2,7 @@
 type: Research
 title: "Engine: multiplayer, locality and authority"
 description: "How Arma 3 decides which machine runs what, how a client asks the server and is identified, how rope state reaches join-in-progress players, how disconnects and Zeus are detected, and how a server-authoritative design settles two players grabbing one rope."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: mps, resource: "https://web.archive.org/web/20250416054121/https://community.bistudio.com/wiki/Multiplayer_Scripting (oldid 370893)", read: 2026-10-30 }

@@ -1,0 +1,21 @@
+---
+type: User Story
+id: US-065
+role: server-admin
+title: Ropes do not slow my server
+kind: system fail
+requirements: [PERF-01, PERF-02, PERF-04, PERF-05, PERF-06, PLAT-05]
+description: "As a server admin, I want ropes to cost my server little, so that the mod does not drag down a full mission."
+generated: { by: "claude-code/writer", at: 2026-11-01T21:30:00+01:00 }
+---
+
+# US-065 Ropes do not slow my server
+
+As a server admin, I want ropes to cost my server little, so that the mod does not drag down a full mission.
+
+## Acceptance criteria
+
+1. Given 20 ropes up and two players climbing, then the server's and a client's average frame rate stay within 5% of the same mission without ropes.
+2. A rope nobody is on runs no per-frame script and sends nothing over the network.
+3. Deciding a catch or a miss costs the server under 1 ms, and a joining player receives each rope as one entry.
+4. A headless client runs none of the mod's player code.

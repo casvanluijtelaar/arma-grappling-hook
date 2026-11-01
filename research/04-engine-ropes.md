@@ -2,7 +2,7 @@
 type: Research
 title: "Engine: ropes and physics"
 description: "What Arma 3's rope commands do, what a rope can hang from, how long it can be, what breaks it, how it reaches other machines and what it costs, and whether a physics rope suits a rope players climb."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:51:00+01:00 }
 sources:
   - { id: cat, resource: "https://web.archive.org/web/20250526104635/https://community.bistudio.com/wiki/Category:Command_Group:_Ropes_and_Sling_Loading (oldid 139105)", read: 2026-10-30 }

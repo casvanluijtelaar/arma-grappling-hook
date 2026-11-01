@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: how a rope hangs, rests and collides"
 description: "Checks how a rope from a fixed anchor hangs and rests, whether it collides with roofs, walls, terrain and players, its length and segment limits, and which anchor set-ups work."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng04, resource: "research/04-engine-ropes.md", read: 2026-10-31 }

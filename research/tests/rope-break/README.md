@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: what breaks a rope"
 description: "Checks whether gunfire, explosions or overstretch break a vanilla rope, whether allowDamage false stops it, and which objects receive the RopeBreak event."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng04, resource: "research/04-engine-ropes.md", read: 2026-10-31 }

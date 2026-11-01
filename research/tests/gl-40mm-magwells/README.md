@@ -2,7 +2,7 @@
 type: Research
 title: "Mod test: 40mm magazine wells of vanilla, RHS, CUP and 3CB launchers"
 description: "Logs the magazine wells of every 40mm launcher muzzle with vanilla, RHS, CUP and 3CB loaded, and whether a single round in UGL_40x36 or CBA_40mm_M203 loads in each."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:55:00+01:00 }
 sources:
   - { id: r10, resource: "research/10-throw-mods-launchers-buildings.md", read: 2026-10-30 }

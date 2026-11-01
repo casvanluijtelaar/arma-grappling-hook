@@ -2,7 +2,7 @@
 type: Research
 title: "Mod test: an optional ACE addon on a server without ACE"
 description: "Starts a dedicated server and a client without ACE, once with an addon that requires ace_main without skipWhenMissingDependencies and once with it set, and records whether the server starts, what it logs and what the client sees."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:55:00+01:00 }
 sources:
   - { id: r09, resource: "research/09-cba-and-ace.md", read: 2026-10-30 }

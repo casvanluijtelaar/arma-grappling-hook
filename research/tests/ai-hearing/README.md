@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: what AI hear from scripted sounds, quiet shots and hook impacts"
 description: "Measures whether say3D and playSound3D alert AI at all, and how AI at 10 to 80 m react to a hook fired with audibleFire 0.5, 2 and 8, to suppressed and unsuppressed 6.5 mm shots, and to a hook impact with dangerRadiusHit."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }

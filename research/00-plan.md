@@ -2,7 +2,7 @@
 type: Research
 title: Research plan
 description: "The topics the research covers, the questions each must answer, the source a claim must trace back to, and the file each topic is written to."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:45:00+01:00 }
 sources:
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }

@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: which LOD and probe find edges on vanilla and modded objects"
 description: "Runs the proposed edge probe with each intersection LOD against a fixed set of vanilla, RHS, CUP and 3CB buildings, walls, containers, rocks, trees, vehicles and a terrain cliff, and logs hits, normals, the edge it finds, the room-to-climb result and the time each probe costs."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: edge07, resource: "research/07-engine-edge-detection.md", read: 2026-10-30 }

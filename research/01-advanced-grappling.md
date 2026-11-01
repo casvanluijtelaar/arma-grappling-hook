@@ -2,7 +2,7 @@
 type: Research
 title: The predecessor, Advanced Grappling
 description: "What Advanced Grappling (Workshop item 3123207499) offered, what its author said, every player report on it, why and when it was removed, and which Steam rules could have applied."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:35:00+01:00 }
 sources:
   - { id: ws-live, resource: "https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499", read: 2026-10-30 }

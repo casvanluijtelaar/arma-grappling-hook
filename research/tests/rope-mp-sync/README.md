@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: does a rope reach every client, and does it drift"
 description: "Checks on a dedicated server that a server-made rope shows on every client and on a player who joins in progress, who owns it, and whether it drifts between machines."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng04, resource: "research/04-engine-ropes.md", read: 2026-10-31 }

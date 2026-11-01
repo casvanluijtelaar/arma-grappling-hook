@@ -2,7 +2,7 @@
 type: Research
 title: "Engine: throwing, projectiles, sound and the hook in flight"
 description: "How Arma 3 throws and fires a projectile, reports where it lands, lets a gun fire without ammunition, puts a missed hook on the ground, gives items weight and Arsenal presence, and plays sounds that players and AI hear."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:58:00+01:00 }
 sources:
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }

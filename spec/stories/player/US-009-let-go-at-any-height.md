@@ -13,5 +13,7 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a player, I want to let go of the rope at any height, so that I can get off it fast when I have to.
 
-- On a rope, when I press let go, I drop off it.
-- I take the fall damage a fall from that height gives.
+## Acceptance criteria
+
+1. On a rope at any height, pressing let go drops me at once.
+2. Letting go 2 m above the ground does me no damage; from higher, I take the game's normal fall damage for that height, no more and no less.

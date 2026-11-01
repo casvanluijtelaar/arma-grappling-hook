@@ -2,7 +2,7 @@
 type: Research
 title: Player complaints about rope, rappelling and movement mods
 description: "The failure modes players report for Arma 3 rope, rappelling, fast-roping, climbing and grappling mods, grouped by kind, with setup, frequency, named cause, confirmation and the requirement or story that covers each."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:31:37+01:00 }
 sources:
   - { id: ws-ar, resource: "https://steamcommunity.com/sharedfiles/filedetails/comments/713709341", read: 2026-10-30 }

@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: letting go, falling unconscious and dying on a rope"
 description: "Measures fall damage after letting go at 2 to 30 m, and what happens to a held player who falls unconscious, dies or is hurt."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng05, resource: "research/05-engine-player-on-rope.md", read: 2026-10-31 }

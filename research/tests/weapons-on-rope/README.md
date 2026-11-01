@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: weapons while held on a rope"
 description: "Checks handgun selection, holstering and firing a pistol while held on a rope, and the weapon flags of the ladder animation states."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng05, resource: "research/05-engine-player-on-rope.md", read: 2026-10-31 }

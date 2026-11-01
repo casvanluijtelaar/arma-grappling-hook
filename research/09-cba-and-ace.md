@@ -2,7 +2,7 @@
 type: Research
 title: "Mod ecosystem: CBA and ACE3"
 description: "How the mod uses CBA settings, keybinds, events and magazine wells, and how it uses ACE3 interaction, unconsciousness, advanced throwing and advanced fatigue without failing on a server that has no ACE."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }

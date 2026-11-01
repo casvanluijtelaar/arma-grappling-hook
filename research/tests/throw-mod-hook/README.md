@@ -2,7 +2,7 @@
 type: Research
 title: "Mod test: which events a thrown hook raises under ACE and Animated Grenade Throwing"
 description: "Logs the engine, CBA XEH and ACE events and a projectile scan for a test throwable thrown the vanilla way, with ACE advanced throwing and with Animated Grenade Throwing, in singleplayer and on a dedicated server."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:55:00+01:00 }
 sources:
   - { id: r09, resource: "research/09-cba-and-ace.md", read: 2026-10-30 }

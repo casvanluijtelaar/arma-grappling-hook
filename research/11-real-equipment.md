@@ -2,7 +2,7 @@
 type: Research
 title: Real equipment
 description: "What real grappling hooks, ropes, launched grapnels, pneumatic launchers and powered ascenders weigh, reach and sound like, and how fast a soldier climbs a rope, as the basis for milsim defaults."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:45:00+01:00 }
 sources:
   - { id: apa5, resource: "https://cdn.shopify.com/s/files/1/0515/5127/3131/files/Atlas-Devices_APA-5_Fact-Sheet_2021.pdf", read: 2026-10-30 }

@@ -2,7 +2,7 @@
 type: Research
 title: "Engine: edge detection"
 description: "Which Arma 3 commands find surfaces and with which LODs and limits, how two public mods find ledges, a proposed definition of an edge and of room to climb over, how terrain and rocks differ from buildings, and how an editor or Zeus rope can snap to an edge or warn."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: lis, resource: "https://web.archive.org/web/20250321061948/https://community.bistudio.com/wiki/lineIntersectsSurfaces (oldid 373028)", read: 2026-10-30 }

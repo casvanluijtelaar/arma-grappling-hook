@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: what many ropes cost a server and its clients"
 description: "Measures server and client frame rates on a dedicated server with 0, 10, 25, 50 and 100 ropes up, to set the default rope limit."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng04, resource: "research/04-engine-ropes.md", read: 2026-10-31 }

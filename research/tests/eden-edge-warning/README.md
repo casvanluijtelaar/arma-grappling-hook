@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: an editor or Zeus rope snaps to an edge or warns"
 description: "Checks that a placeable helper object's Eden event handlers can snap it to an edge and show a warning banner when there is none, that it removes itself at mission start without an edge, and how a Zeus placement of it can be checked and refused."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: edge07, resource: "research/07-engine-edge-detection.md", read: 2026-10-30 }

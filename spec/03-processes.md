@@ -1,0 +1,147 @@
+---
+type: Specification
+title: Processes
+description: "Every process of arma-grappling-hook end to end, throw, fire, catch and miss, place, get on, climb, climb over, let go, retrieve, pick up, join in progress, disconnect, respawn, editor and Zeus, naming the machine for each step, what the server checks and what each player sees."
+status: stable
+generated: { by: "claude-code/writer", at: 2026-11-01T21:00:00+01:00 }
+verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
+---
+
+# Processes
+
+Each step names where it runs: **[player]** is what the person does, **[client]** the machine of the player acting, **[server]** the server, **[all]** every machine with a player on it. In singleplayer one machine is client and server; on a player-hosted server the host is both. The steps are the same in every setup (GEN-01).
+
+Every request from a client to the server carries the acting player's unit. The server first runs the request checks of AUTH-02 and AUTH-03 (`06-non-functional-requirements.md`) and drops a request that fails them without an answer. The checks listed in a step below come after those. A refusal answers the client with a reason, and the client shows that reason's hint (FB-03, `04-functional-requirements.md`).
+
+## PR-01 Throw a hook
+
+1. [player] Selects the hook with the game's throwable selection, or ACE's, and throws it, aiming as for a grenade (THR-01). With Animated Grenade Throwing, throws with its keys (CMP-02).
+2. [client] The engine, ACE or Animated Grenade Throwing launches the hook. The hook leaves the inventory.
+3. [client] The thrower's machine finds its own hook in flight by whichever path the throw raised (`05-integrations.md`, section 4) and records where it left the hand.
+4. [client] When the hook first touches a surface, the thrower's machine sends the server: the item class, the point it left the hand, the point it touched, the surface normal, and the object touched (none for terrain). Continue at PR-04.
+5. [all] Every machine draws the hook in flight. Only the thrower's report counts.
+
+## PR-02 Fire a 40mm grapple round
+
+1. [player] Loads the round into a launcher that takes it (GL-01) and fires at an edge.
+2. [client] The engine fires the round as any 40mm round, with the launcher's sound.
+3. [client] As PR-01 steps 3 to 5, with the muzzle as the origin. Continue at PR-04.
+
+## PR-03 Fire the grapple gun
+
+1. [player] Aims the grapple gun at an edge and pulls the trigger.
+2. [client] If the gun is not LOADED (`02-domain-model.md`, section 5), or the server has it switched off, nothing launches and the gun gives the dry click (ITM-04); a switched-off gun also shows its hint. Stop.
+3. [client] The engine fires the hook with the gun's shot sound (SIG-01). The gun is HOOK_OUT.
+4. [client] The shooter's machine follows its hook. Once the hook is further from the muzzle than the gun's maximum range, it is a miss (GUN-06): the machine reports a miss to the server. Otherwise, when the hook first touches a surface, it reports as in PR-01 step 4.
+5. [server] Decides as in PR-04, with the gun's maximum range in place of the rope length, and without the rope limit.
+6. [server] On a catch: creates the line from the lip to the player, sets the player as its holder, and answers the client. [client] The player is ON_LINE, hanging where they fired from. The key hint shows (FB-04).
+7. [server] On a miss: plays the miss sound and starts the reel-in (GUN-04). No item is left on the ground. [client] The gun is REELING; when the reel-in ends, the server tells the shooter's machine to load the hook back, and the gun is LOADED.
+
+## PR-04 Decide catch or miss
+
+Runs on the server for every reported landing of a thrown hook, a 40mm round and the grapple gun's hook.
+
+1. [server] Checks, in this order; the first that fails makes it a miss with that reason:
+   1. The item is switched on (CFG-02). Reason: switched off.
+   2. The reported origin is within the report tolerance of where the server last had the player, and the touched point is within the item's reach of the origin: its rope length (ROPE-02), or the gun's maximum range (GUN-06). Reason: out of reach; no hint, the miss itself shows it.
+   3. The server's own edge check at the touched point finds an edge (ROPE-03). Reason: no edge; no hint.
+   4. For a rope-leaving item, the rope count is below the limit (CFG-03). Reason: rope limit.
+2. [server] **Catch.** Creates the anchor on the lip found in step 1.3 and the rope (or the gun's line), plays the catch sound at the anchor for players within the sound distance (FB-02, SIG-01), and counts the rope.
+3. [all] Every player sees the rope hang from the lip, taut down the face, its spare length lying on the ground toward the thrower, in the same place for every player (FB-01, ROPE-01).
+4. [server] **Miss.** Plays the miss sound at the touched point. For a thrown hook or 40mm round, creates a ground holder with the item at the touched point; it falls under gravity and comes to rest (FB-01, THR-03, GL-02). For the grapple gun, reels in (PR-03 step 7).
+5. [client] For the reasons switched off and rope limit, the shooter sees the hint.
+
+## PR-05 Place a hook
+
+1. [player] Stands at an edge with a placed hook and chooses "Place hook" (CTL-02).
+2. [client] Sends the server the request with the item class.
+3. [server] Checks the item is in the player's inventory and switched on, runs the top-side edge check within reach of the player's feet (PLC-01), and checks the rope count. Refusals: no edge here; switched off; rope limit.
+4. [server] Removes the item from the player, creates the anchor on the lip and the rope hanging down the face below (PLC-02), plays the catch sound.
+5. [player] Can get on from the top (PR-06) and climb or slide down.
+
+## PR-06 Get on a rope
+
+1. [player] Near a rope, chooses "Get on rope" in the interaction menu or ACE interaction (CTL-02). Near the anchor on the top, the same action gets them on from the top.
+2. [client] Sends the server the request with the rope.
+3. [server] In one step that nothing else can interrupt (US-036): checks the player is alive and awake, not on another rope or line, within reach of the rope, and the rope is free (a null or dead holder counts as free). Refusals: rope taken; out of reach. On success, sets the player as the holder.
+4. [server] Answers the client. [client] Only then moves the player onto the rope (AUTH-06): HOLDING at the nearest point, or AT_TOP from the top. The weapon in hand stays in hand (CLB-09). The key hint shows (FB-04).
+5. [all] Every player sees who is on the rope (MP-01).
+
+## PR-07 Climb
+
+1. [player] Holds climb up, climb down or slide (CTL-01). Releasing the key holds still.
+2. [client] Each frame, moves its own player along the rope toward the target the key sets, at the speed of that movement (CLB-01, CLB-04), within the range the server granted: from the rope's bottom to the anchor. Other players see the movement smoothly (MP-06).
+3. [client] Stamina: climbing up drains as sprinting, holding still recovers as standing (CLB-04); climbing down drains as sprinting, and sliding neither drains nor recovers. At zero stamina, climbing up stops and shows the "out of stamina" hint; holding, climbing down, sliding and letting go still work.
+4. [client] Reaching the anchor stops at AT_TOP. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope.
+5. [client] Keeps the server informed of the player's height on the rope. [server] Keeps the rope drawn as running through the player's hands.
+6. Nothing but the player's own let go, unconsciousness or death, Zeus removing the rope, or the engine breaking it takes the player off (CLB-10).
+
+## PR-08 Climb over
+
+1. [player] At AT_TOP, presses climb over (CTL-01), or chooses it in the interaction menu where the menu is shown.
+2. [client] Sends the server the request.
+3. [server] Checks the player is the holder and at the top, and runs the room check above the lip (CLB-08). Refusal: no room; the player stays AT_TOP and can wait, go down or let go.
+4. [server] Grants and frees the rope. [client] Plays the climb-over movement and leaves the player crouched on the top, holding the weapon they held on the rope (CLB-09). The rope stays up for others (MP-03).
+5. For the grapple gun's line, the gun then reels in (GUN-03).
+
+## PR-09 Let go, and falling off
+
+1. [player] Presses let go (CTL-01), at any height (CLB-02).
+2. [client] Releases the player at once, with the velocity they had, and tells the server. The engine's fall and fall damage act; the mod deals no damage of its own.
+3. [server] Frees the rope, or reels in the gun's line (GUN-03).
+4. **Unconscious or dead (CLB-05).** [client] The holder's machine checks every frame whether its player is still alive and awake; ACE's unconscious state counts. The moment they are not, it releases them so the body falls whole, and tells the server. [server] Also frees the rope when it sees the holder dead or unconscious first. A player who wakes lies where they fell and is free to move.
+
+## PR-10 Retrieve a rope
+
+1. [player] Standing within reach of any point of a rope, at the anchor, at the bottom or along it, chooses "Retrieve rope" (CTL-02).
+2. [client] Sends the server the request.
+3. [server] Checks the rope is free (RET-02) and the player is within reach. Refusals: someone is on the rope; out of reach.
+4. [server] Deletes the anchor and rope, lowers the rope count, and puts the item the rope came from into the player's inventory (RET-01): the long placed hook for an editor or Zeus rope, nothing for a rope whose item is switched off. If it does not fit, the item goes on the ground at the player's feet as a missed hook does.
+
+## PR-11 Pick up a missed hook
+
+1. [player] Takes the hook from the ground with the game's "Take", in the scroll menu or the inventory, or with the mod's "Pick up hook" in ACE interaction (CTL-02).
+2. [client, server] The engine moves the item into the player's inventory; the empty ground holder disappears. The player has the item it was thrown or fired as (THR-03, GL-02).
+
+## PR-12 Join in progress
+
+1. [client] A player joins a running mission.
+2. [server] Before the player's own scripts run, the joining machine receives every rope that is up, with its current state (anchor, length, bottom, item, source, holder), one entry per rope; a removed rope sends nothing.
+3. [client] For each rope it receives, the joining machine adds the rope's actions, menu and ACE, and draws the rope from its anchor.
+4. [client] Every missed hook on the ground is there with its item, as for any ground item.
+5. [player] Sees every rope where it is and who is on each, and can use every action as a player who was there from the start (MP-01, CTL-03, US-030).
+
+## PR-13 Disconnect
+
+1. A player's game leaves the mission, or crashes.
+2. [server] When the server learns the player is gone, it frees any rope they held (MP-02) and removes their grapple gun's line if one was out. The rope they put up stays (MP-03).
+3. [server] A rope whose holder turns out to be gone or dead when another player asks for it counts as free, so a missed disconnect event never blocks it.
+4. A hook in flight from the player who left is lost (`02-domain-model.md`, section 3).
+
+## PR-14 Respawn
+
+1. [client] A player respawns.
+2. [client] The player's own actions (place hook) and keys are there for the new unit at once. Rope actions belong to the ropes and are already there (CTL-03).
+3. [server] If the player died on a rope, the rope was freed at the death (PR-09 step 4).
+
+## PR-15 Place a rope in the editor
+
+1. [player] The mission maker places the mod's "Hooked rope" in the editor near an edge.
+2. [editor] The rope snaps to the nearest edge within reach of where it was placed and faces out over the drop. If there is no edge, the editor shows a warning once, when the placement settles, not while dragging (MSN-03).
+3. [editor] Saving the mission checks every placed rope again and warns for each one without an edge.
+4. [server] At mission start, the server alone checks each placed rope's edge again. With an edge it creates the rope, once, whatever runs on the other machines (MSN-01). Without an edge the placed rope is removed and no rope appears (US-039).
+5. Editor ropes count toward the rope limit. Every editor rope goes up at mission start, even beyond the limit, and no new rope goes up until the count is below it. On save, the editor warns when the mission places more ropes than its rope limit setting.
+
+## PR-16 Zeus places a rope
+
+1. [player] Zeus aims at an edge and places the mod's "Hooked rope" from the Zeus interface.
+2. [client] The Zeus machine finds where the line from Zeus's camera through the cursor first touches a surface, and the lip within 1 m of it; the rope faces out over the drop at that lip.
+3. [client] The Zeus machine sends the server the place request with the point and the direction.
+4. [server] Checks the sender is a Zeus at the moment of the request (MSN-02, AUTH-05), runs the edge check and the rope limit. Refusals: no edge; rope limit; each shown to Zeus as a Zeus feedback message. A non-Zeus sender gets no answer.
+5. [server] Creates the rope. [all] Every player sees it at once and can use it.
+
+## PR-17 Zeus removes a rope
+
+1. [player] Zeus deletes a rope in the Zeus interface. Every rope, whatever made it, is editable for Zeus.
+2. [server] Checks the sender is a Zeus, deletes the anchor and rope, and lowers the count.
+3. [client] A player on it falls as if they let go (MSN-02).

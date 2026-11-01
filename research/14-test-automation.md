@@ -2,7 +2,7 @@
 type: Research
 title: "Running Arma 3 tests without a person"
 description: "What the Windows test machine needs installed, how a script starts Arma 3 in singleplayer and on a local dedicated server with clients and headless clients, and how it drives a test and reads its result, so the engine tests and the mod's own tests run unattended."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T05:50:00-07:00 }
 sources:
   - { id: startup, resource: "https://web.archive.org/web/20250409101407/https://community.bistudio.com/wiki/Arma_3:_Startup_Parameters (oldid 373124)", read: 2026-10-31 }

@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: rope state reaching a player who joins in progress"
 description: "Compares three ways a server hands rope state to a join-in-progress client (public setVariable on the rope object, a JIP queue entry tied to the object, and a server push on connect) for arrival, timing against postInit, order, and cleanup when the object is deleted."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }

@@ -13,6 +13,9 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a player, I want to see and hear when my hook misses, and get it back, so that I can try again.
 
-- Given I throw a hook or fire a 40mm round that does not catch, then the hook visibly falls to the ground with its rope.
-- I hear a miss sound that differs from the catch sound.
-- Any player can pick it up: a thrown hook comes back as the hook, a 40mm round's hook comes back as the 40mm grapple round.
+## Acceptance criteria
+
+1. Given my thrown hook or 40mm round does not catch, then it visibly falls from where it touched to the ground, with its rope.
+2. I hear the miss sound, which differs from the catch sound.
+3. Any player can take it with Take in the scroll menu or the inventory, or with Pick up hook in ACE interaction, and gets the item it was thrown or fired as.
+4. It lies there until someone takes it; it never explodes or disappears.

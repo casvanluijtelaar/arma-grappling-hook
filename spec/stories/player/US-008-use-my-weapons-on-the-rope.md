@@ -1,0 +1,20 @@
+---
+type: User Story
+id: US-008
+role: player
+title: Use my weapons on the rope
+kind: feature
+requirements: [CLB-03, CLB-09]
+description: "As a player, I want to use my primary weapon or my sidearm while I hang on a rope, so that I can defend myself on the way up."
+generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
+---
+
+# US-008 Use my weapons on the rope
+
+As a player, I want to use my primary weapon or my sidearm while I hang on a rope, so that I can defend myself on the way up.
+
+## Acceptance criteria
+
+1. When I get on a rope with my rifle in hand I still hold it, and the same with my sidearm in hand.
+2. On the rope I can switch between my primary weapon and my sidearm, and turn, aim down the sights, fire and reload the one in hand, and I stay on the rope.
+3. When I leave the rope I hold the weapon I last held on it.

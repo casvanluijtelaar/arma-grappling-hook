@@ -13,5 +13,8 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a player, I want to climb a rope up and down at my own pace, so that I control when I am exposed.
 
-- On a rope, I can climb up, stop, climb down or slide down fast with keys.
-- I can stop at any point and stay there.
+## Acceptance criteria
+
+1. On a rope, holding climb up moves me up at the climb-up speed, climb down at the climb-down speed, and slide at the slide speed.
+2. Releasing the key holds me still at that point for as long as I like.
+3. I can change between climbing up, climbing down, sliding and holding at any point without leaving the rope.

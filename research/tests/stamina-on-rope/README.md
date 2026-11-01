@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: stamina while held on a rope"
 description: "Reads the vanilla stamina values of the sprint, stand and ladder states and measures drain and recovery for a player held on a rope, with and without ACE fatigue."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T00:30:00+01:00 }
 sources:
   - { id: eng05, resource: "research/05-engine-player-on-rope.md", read: 2026-10-31 }

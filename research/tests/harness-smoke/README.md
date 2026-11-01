@@ -2,7 +2,7 @@
 type: Research
 title: "Harness test: a dedicated server, a headless client and a game client with no person"
 description: "Starts a local dedicated server with CBA, a headless client and a game client from one PowerShell script, checks that both join past the lobby, report to the server and that the server shuts itself down, and that the script stops every process it started."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T06:20:00-07:00 }
 sources:
   - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }

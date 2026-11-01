@@ -13,5 +13,9 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a player, I want to take a rope back from wherever I stand along it, so that I can reuse the hook.
 
-- Given nobody is on the rope, when I retrieve it at the anchor, at the bottom or anywhere along it, then the rope comes down.
-- The hook and its rope go into my inventory as the item they came from.
+## Acceptance criteria
+
+1. Given nobody is on a rope, when I stand within reach of its anchor, its bottom or any point along it and choose Retrieve rope, then it comes down on every machine.
+2. I get the item it came from, version included; if it does not fit in my inventory, it lies at my feet.
+3. The server's rope count is one lower.
+4. Retrieving an editor or Zeus rope gives me the long placed hook.

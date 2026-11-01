@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: a hook as a thrown and a fired projectile"
 description: "Measures which projectile events a harmless thrown hook (grenade and shell simulation) and a harmless 40mm round raise, where they report landing and surface, and on which machines, and holds the shared aght_t08 test addon."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }

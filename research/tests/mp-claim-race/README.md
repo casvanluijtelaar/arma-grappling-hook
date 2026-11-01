@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: two clients claim one rope in the same frame"
 description: "Checks that a server-side claim handler run by remoteExecCall grants a free rope to exactly one of two clients that ask in the same frame, and whether a scheduled handler with a gap between check and write opens a race."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }

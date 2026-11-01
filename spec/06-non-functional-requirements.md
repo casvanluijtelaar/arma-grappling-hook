@@ -1,0 +1,53 @@
+---
+type: Specification
+title: Non-functional requirements
+description: "The non-functional requirements of arma-grappling-hook: server authority and anti-cheat, multiplayer performance and the cost of a rope, and the platforms it runs on, Linux dedicated servers included."
+status: stable
+generated: { by: "claude-code/writer", at: 2026-11-01T21:00:00+01:00 }
+verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
+---
+
+# Non-functional requirements
+
+These requirements have their own IDs: AUTH for server authority and anti-cheat, PERF for performance, PLAT for platforms. The functional requirement each one serves is named beside it.
+
+## 1. Server authority and anti-cheat
+
+The threat is a player with a modified client who can run any script on their own machine and send any remote call the server allows. The mod must hold every rule in `04-functional-requirements.md` against such a player, and must never let them act for another player.
+
+- **AUTH-01** Every rule is decided on the server: who is on a rope, catch or miss, the rope count, whether an item is switched on, retrieve, place, climb over, Zeus place and remove. Only the server writes the state of a rope, a line or a missed hook (MP-04).
+- **AUTH-02** Every request names the unit it acts for. In multiplayer the server accepts it only when that unit is local to the machine that sent it. A request from a headless client, or with no sender, is refused. In singleplayer, where there is no sender, the check is not made.
+- **AUTH-03** The server checks every value a client reports before using it: types and counts of the arguments; that a named rope exists; that a reported origin is within the report tolerance of where the server has the player; that a touched point is within the item's reach of that origin; and it reruns the edge check and the room check itself. A request that fails is dropped without a script error and logged once.
+- **AUTH-04** The holder of a rope is read and written in one unscheduled step on the server, so two requests can never both be granted (ROPE-04, US-036).
+- **AUTH-05** A Zeus request is accepted only when, at that moment, the sending unit has a Zeus (curator) assigned to it. A client that is not Zeus, or that names the Zeus player's unit from another machine, is refused with no effect (MSN-02, US-045).
+- **AUTH-06** A client moves its player onto a rope or line only after the server's grant arrives, and only within the range the server granted, from the rope's bottom to its anchor. A client that moves its player elsewhere does not change any rope's state on any other machine.
+- **AUTH-07** Every function a client may call on the server is listed in the mod's remote-execution whitelist with the server as its only target, and takes one array of arguments, so a server's BattlEye remote-execution filter can name it. No client may call any of the mod's functions on another client. Calls from the server to clients are listed with clients as their only target (MP-05).
+- **AUTH-08** A switched-off item is refused on the server, whatever the client shows (CFG-02).
+- **AUTH-09** Nothing a client sends can make the server create more ropes than the limit (CFG-03), delete a rope another player is on (RET-02), or put a second player on a rope (ROPE-04).
+
+## 2. Multiplayer performance and the cost of a rope
+
+The test machine is the Windows machine in `research/14-test-automation.md`; frame rates measured there are compared with each other, not with players' machines. The targets in PERF-03, PERF-05 and PERF-06 are set without a source; the user confirms them on the first performance run.
+
+- **PERF-01** A rope nobody is on costs no per-frame script on any machine and sends nothing over the network. A rope costs its engine rope (up to 63 segments, never longer than 100 m), its anchor object and its foot object.
+- **PERF-02** A rope someone is on costs per-frame script on the climber's machine for the climb, and on the server for keeping the rope drawn through the climber's hands, and nothing on other machines beyond the engine's own sync of the climber and the rope.
+- **PERF-03** Rope state is sent only when it changes: a rope going up, coming down, or its holder changing. The climber's movement reaches others through the engine's own sync of the unit, not through the mod's broadcasts. The server sends a climber's height to other machines no more than 10 times a second.
+- **PERF-04** A player who joins in progress receives each rope as one entry, with its state; there is no broadcast of all ropes at once, and a removed rope leaves nothing in the join queue.
+- **PERF-05** With the rope limit's 20 ropes up and two players climbing, the server's and a client's average frame rate on the test machine stay within 5% of the same mission with no ropes.
+- **PERF-06** Deciding one catch or miss costs the server under 1 ms on the test machine, and a placement under 5 ms. The edge finder measured in research cost under 0.62 ms per call.
+- **PERF-07** The rope limit (CFG-03) bounds the total cost; its default is 20 and an admin can lower or raise it.
+
+## 3. Platforms
+
+- **PLAT-01** The mod runs in singleplayer, on a player-hosted server (the host is a client and the server at once) and on a dedicated server with game clients and headless clients. Server code runs wherever the mission's server is; player code runs wherever there is a player. No code relies on a dedicated server to tell server from client (GEN-01).
+- **PLAT-02** A Linux dedicated server starts with the mod and runs every process in `03-processes.md`. Every file and folder name in the mod is lower case and matches, in case, every path that refers to it.
+- **PLAT-03** The mod ships no extension (DLL or shared library); everything is script and config, so the same build runs on Windows and Linux servers.
+- **PLAT-04** The animation states the mod adds are new states of the mod's own. They change no state that AI or the game's own moves use, and log no skeleton or bone errors on start, on Windows or Linux.
+- **PLAT-05** A headless client runs none of the mod's player code and sends no request.
+- **PLAT-06** The mod requires Arma 3 2.22 or later and CBA_A3 v3.19.0 or later, and runs with ACE3 v3.21.2 or without ACE3.
+- **PLAT-07** Each machine's log shows no error from the mod on any supported setup: no script error, no missing file, no missing addon, no config error (CMP-05).
+
+## 4. What join in progress and disconnect must preserve
+
+- **PLAT-08** A player who joins in progress sees, before they can act: every rope up, with its anchor, length, bottom, item and holder; every missed hook on the ground; every grapple gun line out, with its holder; and the server's settings (MP-01, US-030).
+- **PLAT-09** A player who disconnects or crashes leaves: every rope they put up, unchanged; any rope they held, free; any grapple gun line of theirs, gone; any missed hook of theirs, on the ground. Nothing waits for them to come back (MP-02, MP-03).

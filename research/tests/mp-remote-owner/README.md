@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: who sent a remote-executed request"
 description: "Records what remoteExecutedOwner, isRemoteExecuted, clientOwner and owner return on the server in singleplayer, on a player-hosted server for the host and a client, and on a dedicated server for game clients and a headless client, and whether a forged unit argument is caught."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }

@@ -2,7 +2,7 @@
 type: Research
 title: Rules and licenses
 description: "What the GPL, Bohemia's EULAs and content rules and Steam's Workshop terms require of a new-built Arma 3 mod released under GPL-2.0 that requires CBA, uses ACE3 when present and compiles in their macros."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:55:00+01:00 }
 sources:
   - { id: cbalic, resource: "https://github.com/CBATeam/CBA_A3/blob/v3.19.0/LICENSE.md (tag v3.19.0, commit 1fb8cbcb1c81d6af09435f3cfa6d5989d1a2f5ac)", read: 2026-10-30 }

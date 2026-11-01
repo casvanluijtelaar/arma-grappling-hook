@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: vanilla config values for loudness, throwing and ground holders"
 description: "Dumps from the running game the vanilla config values the research could only read in community copies: audibleFire of 40mm HE, 6.5 mm and 5.56 mm rounds and hand grenades, the suppressors' AmmoCoef, the Throw weapon, the UGL magazine well and the ground weapon holders."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:40:00+01:00 }
 sources:
   - { id: r08, resource: "research/08-engine-projectiles-and-sound.md", read: 2026-10-30 }

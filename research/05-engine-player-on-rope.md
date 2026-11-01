@@ -2,7 +2,7 @@
 type: Research
 title: "Engine: the player on a rope"
 description: "How Arma 3 can hold and move a player on a rope, which vanilla animations fit, how weapons are put away and a sidearm used, how stamina, damage, unconsciousness and death are read, and how a fall after letting go deals damage."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:51:00+01:00 }
 sources:
   - { id: attachto, resource: "https://web.archive.org/web/20250419211229/https://community.bistudio.com/wiki/attachTo (oldid 364428)", read: 2026-10-30 }

@@ -2,7 +2,7 @@
 type: Research
 title: "Mod ecosystem: throw mods, launchers and buildings"
 description: "Which grenade-throw mods the hook must work with and how they throw, which magazine wells the 40mm launchers of vanilla, RHS, CUP and 3CB accept, and what is publicly known about their buildings."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:50:00+01:00 }
 sources:
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }

@@ -13,6 +13,8 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a player, I want to choose between a short and a long version of each hook, so that I trade weight for reach.
 
-- The thrown hook, the 40mm round and the placed hook each come in a short and a long version.
-- The long version has a longer rope and weighs more.
-- Every version can be picked in the Arsenal and carried in a loadout.
+## Acceptance criteria
+
+1. The thrown hook, the 40mm round and the placed hook each come as a short version with a 15 m rope and a long version with a 30 m rope, the length in the name, the long one heavier.
+2. Every version can be picked in the Arsenal and saved in a loadout.
+3. A long hook catches an edge 20 m from where it was thrown, where a short one misses.

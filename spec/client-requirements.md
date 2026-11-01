@@ -4,12 +4,14 @@ title: Client requirements
 description: "The product requirements for arma-grappling-hook: what the mod does, for whom, and the behaviour it must show, with an ID per requirement."
 status: stable
 generated: { by: "claude-code/writer", at: 2026-10-30T22:30:00+01:00 }
-verified: [{ by: "human:casvanluijtelaar", at: 2026-10-30T23:30:00+01:00 }]
+verified: [{ by: "human:casvanluijtelaar", at: 2026-10-30T23:30:00+01:00 }, { by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 ---
 
 # Client requirements
 
 arma-grappling-hook is an Arma 3 multiplayer mod that lets players get onto and off rooftops, walls and cliffs with a grappling hook and a rope. It is a new build of Advanced Grappling (Steam Workshop item 3123207499), and keeps what that mod did well: a hook you throw, a hook you fire from a 40mm grenade launcher, and a rope you climb.
+
+This file holds the ID of every functional requirement and the client's statement of it. `04-functional-requirements.md` states each one precisely, with its values. The non-functional requirements are in `06-non-functional-requirements.md`, and any decision still open is in `08-open-questions.md`.
 
 ## Who it is for
 
@@ -28,36 +30,38 @@ The players of Advanced Grappling reported these failures. Each one is a require
 - A missing logo file showed an error on every start (CMP-05).
 - Nobody knew whether they could modify and repack the mod (GEN-03).
 - The hook did not work with a mod that animates the grenade throw (CMP-02).
+- Players did not know how to select the hook for a throw (THR-01) and could not find it in the Arsenal (ITM-03).
 
 ## General
 
 - **GEN-01** The mod works the same in singleplayer, on a player-hosted server and on a dedicated server, Windows or Linux.
 - **GEN-02** The mod is milsim first. Defaults favour realistic, tactical use over speed and spectacle.
-- **GEN-03** The mod is released under the GNU General Public License version 2. Its own files are licensed GPL-2.0-or-later.
+- **GEN-03** The mod is released under the GNU General Public License version 2. Its own files are licensed GPL-2.0-or-later. Each release says what the license lets players and units do, repacking included.
+- **GEN-04** Nothing in the mod depends on its working name. The release name, logo and pictures do not read as an official product of Bohemia Interactive, CBA or ACE3.
 
 ## Items
 
 - **ITM-01** The mod has four ways to get a hook to an edge: a hook thrown by hand, a 40mm grapple round, a dedicated grapple gun, and a hook placed by hand at an edge the player stands on.
 - **ITM-02** Each item that leaves a rope comes in a short and a long version. The long version reaches further and weighs more.
-- **ITM-03** Every item is ordinary equipment. It shows in the Arsenal, can go in crates and loadouts, and has an inventory weight.
-- **ITM-04** The grapple gun uses no ammunition. It holds one hook on its line, and cannot fire again until that hook is back in the gun.
+- **ITM-03** Every item is ordinary equipment. It shows in the Arsenal, can go in crates and loadouts, and has an inventory weight. Each has a name and a picture a player recognises as a grappling hook, a grapple round or a grapple gun.
+- **ITM-04** The grapple gun uses no ammunition. It holds one hook on its line, and cannot fire again until that hook is back in the gun. Pulling the trigger while the hook is out launches nothing and gives the dry click of an empty weapon.
 
 ## Thrown hook
 
-- **THR-01** A player throws a hook the way they throw a grenade, and can aim the throw.
+- **THR-01** A player throws a hook the way they throw a grenade, and can aim the throw. The hook is selected the way any throwable is, with the game's own throwable selection and, with ACE loaded, with ACE's.
 - **THR-02** A thrown hook that lands on an edge it can catch, within its rope's length, catches and leaves a rope.
-- **THR-03** A thrown hook that does not catch falls to the ground with its rope. Any player can pick it up, and gets the hook back as the item it was thrown as.
+- **THR-03** A thrown hook that does not catch falls to the ground with its rope. Any player can pick it up, and gets the hook back as the item it was thrown as. On the ground it is a hook item, never a grenade, so no grenade pick-up of another mod takes it.
 
 ## 40mm grapple round
 
-- **GL-01** The 40mm grapple round fires from any 40mm grenade launcher that takes standard 40mm rounds, underbarrel or standalone.
+- **GL-01** The 40mm grapple round is a single round that fits the single-shot 40x46mm grenade launchers that take the `CBA_40mm_M203` or the `UGL_40x36` magazine well, underbarrel or standalone. Multi-shot launchers, such as the M32, and the GP-25 family, which fire a different round, are out.
 - **GL-02** A round that catches leaves a rope as a thrown hook does. A round that does not catch drops its hook and rope on the ground. Any player can pick them up, and gets the 40mm grapple round back.
 
 ## Grapple gun
 
 - **GUN-01** The grapple gun is a hand-held launcher that fires a hook on a line.
 - **GUN-02** When the hook catches, the player who fired it is on the line. They move up and down it as on a rope (CLB-01), but a motor moves them, much faster than climbing. They can stop anywhere along it. At the top they hang at the anchor, as CLB-06 describes.
-- **GUN-03** Getting off the line reels it into the gun: climbing over at the top, letting go, or stepping off at the bottom. The grapple gun leaves no rope behind.
+- **GUN-03** Getting off the line reels it into the gun: climbing over at the top, letting go, stepping off at the bottom, or falling off unconscious or dead (CLB-05). The grapple gun leaves no rope behind.
 - **GUN-04** When the hook does not catch, the line reels it back into the gun.
 - **GUN-05** The grapple gun's line is attached to the player who fired it. No other player can use it.
 - **GUN-06** There is one grapple gun. It has a maximum range that a server admin sets. A hook aimed at an edge beyond that range does not catch.
@@ -72,22 +76,25 @@ The players of Advanced Grappling reported these failures. Each one is a require
 
 - **ROPE-01** A rope runs from its anchor towards the place it was thrown or fired from, and hangs as gravity pulls it. Length beyond what it needs to reach the ground lies at the bottom, near where it was thrown or fired from. A rope is never attached to the player who threw or fired it.
 - **ROPE-02** Each item's rope has the fixed length of its version. A hook that reaches an edge further away than its rope's length does not catch.
-- **ROPE-03** A hook catches on building edges such as roofs, balconies, window sills and wall tops, on terrain and rock edges such as cliffs, and on static objects with an edge such as walls, containers and towers.
+- **ROPE-03** A hook catches on building edges such as roofs, balconies, window sills and wall tops, on terrain and rock edges such as cliffs, and on static objects with an edge such as walls, containers and towers. It does not catch on a flat face, open ground, a slope, a vehicle, a person, a tree, a bush or a fence.
 - **ROPE-04** Any player, of any side, can use a rope. One player is on a rope at a time.
 - **ROPE-05** Every player can see a rope, enemies included.
 - **ROPE-06** A rope cannot be cut, and gunfire and explosions do not break it.
+- **ROPE-07** If the game breaks or deletes a rope anyway, a player on it falls as if they let go, and nothing about that rope stays blocked.
+- **ROPE-08** No object the mod creates shows up as anything but a rope or a hook. None carries inventory, and none is of a kind other mods act on, such as a static weapon or a vehicle.
 
 ## Climbing
 
 - **CLB-01** A player on a rope can climb up, stop, climb down, or slide down fast, at any point.
 - **CLB-02** A player can let go at any height, and takes normal fall damage.
-- **CLB-03** A player on a rope can use a sidearm with one hand.
-- **CLB-04** Climbing drains stamina as sprinting does. Holding still on the rope recovers stamina as standing still does. A heavier load makes the climb slower. A player out of stamina cannot climb further, but can hold on, climb down or let go.
-- **CLB-05** A player who is hit and stays conscious and able to move stays on the rope. A player who falls unconscious or dies falls off.
+- **CLB-03** A player on a rope can use their primary weapon or their sidearm.
+- **CLB-04** Climbing drains stamina as sprinting does. Holding still on the rope recovers stamina as standing still does. A heavier load makes the climb slower. A player out of stamina cannot climb further, but can hold on, climb down or let go. With ACE advanced fatigue on, climbing costs no ACE reserve (see Later versions).
+- **CLB-05** A player who is hit and stays conscious and able to move stays on the rope. A player who falls unconscious or dies falls off at once, as a whole body, and wakes up free on the ground.
 - **CLB-06** At the top, the player hangs at the anchor and chooses when to climb over. Until then they can wait there or go back down.
 - **CLB-07** A player who reaches the bottom end of a rope that does not reach the ground stops there. They can climb back up or let go.
-- **CLB-08** When there is no room above the edge to climb over, such as under a low overhang, climbing over is refused. The player stays hanging at the top, and a hint says there is no room.
-- **CLB-09** While a player is on a rope, their primary weapon is put away as when they switch to their sidearm. It is back in hand when they leave the rope.
+- **CLB-08** A player climbs over into a crouch. When there is no room above the edge for a crouching player, such as under a low overhang, climbing over is refused. The player stays hanging at the top, and a hint says there is no room.
+- **CLB-09** A player keeps the weapon they held when they got on the rope, and can switch between their primary weapon and their sidearm on the rope. They hold the same weapon when they leave the rope.
+- **CLB-10** A conscious player who has not let go never leaves the rope: not when something touches their feet, not under server load, and not when another player gets on or off another rope.
 
 ## Retrieving a rope
 
@@ -96,18 +103,20 @@ The players of Advanced Grappling reported these failures. Each one is a require
 
 ## Signature
 
-- **SIG-01** A hook landing, and the grapple gun firing, make a sound that players and AI nearby can hear. It is quieter than a suppressed weapon.
+- **SIG-01** A hook landing, and the grapple gun firing, make a sound that players and AI nearby can hear. It is quieter than a suppressed weapon. Players hear it up to about 50 m away. AI hear the grapple gun's shot; a hook landing alerts no AI.
 
 ## Feedback
 
 - **FB-01** A hook that catches leaves a taut rope the player can see. A hook that misses visibly falls.
 - **FB-02** A catch and a miss each have their own sound.
+- **FB-03** Every refused action tells the player why with a short hint.
+- **FB-04** When a player gets on a rope or the grapple gun's line, a hint names the keys they have bound for it.
 
 ## Controls
 
-- **CTL-01** The frequent rope actions, climb up, climb down and let go, are on keys the player can rebind.
-- **CTL-02** The other actions, such as climb over, retrieve, place and pick up a hook that missed, are in the interaction menu. When ACE is loaded, they are also in ACE interaction.
-- **CTL-03** Every action is available to every player in multiplayer exactly when it is available in singleplayer.
+- **CTL-01** The rope actions a player needs while on a rope, climb up, climb down, slide down, let go and climb over, are on keys the player can rebind.
+- **CTL-02** The other actions, such as get on, retrieve, place and pick up a hook that missed, are in the interaction menu. When ACE is loaded, they are also in ACE interaction.
+- **CTL-03** Every action is available to every player in multiplayer exactly when it is available in singleplayer. That holds after a respawn, for a player who joins in progress, in a mission that removes all player actions, and in a mission that hides the commanding menu.
 
 ## Multiplayer
 
@@ -115,36 +124,47 @@ The players of Advanced Grappling reported these failures. Each one is a require
 - **MP-02** A rope frees up when the player on it disconnects.
 - **MP-03** A rope stays when the player who placed it leaves the mission.
 - **MP-04** The server decides who is on a rope and whether an action is allowed. A client cannot force an action these requirements refuse.
+- **MP-05** The mod runs on servers that whitelist remote execution or filter it with BattlEye, once the admin follows the mod's documentation. A blocked call never drops a player.
+- **MP-06** Other players see a climber move smoothly along the rope, without jumps.
 
 ## Mission tools
 
-- **MSN-01** A mission maker can place hooked ropes in the editor, on any edge a hook can catch.
-- **MSN-02** Zeus can place and remove ropes while a mission runs. Only Zeus can do this. A player on a rope Zeus removes falls, as if they let go.
+- **MSN-01** A mission maker can place hooked ropes in the editor, on any edge a hook can catch. Each editor rope is created once, by the server, however many machines run the mission, and is unaffected by respawn modules.
+- **MSN-02** Zeus can place and remove ropes while a mission runs. Only Zeus can do this. A player on a rope Zeus removes falls, as if they let go. A placement Zeus is refused is explained to Zeus.
+- **MSN-03** The editor tells a mission maker when a placed rope has no edge a hook can catch, once when the rope is placed or moved and again when the mission is saved, without repeating the warning while the rope is dragged.
 
 ## Server settings
 
-- **CFG-01** A server admin can tune ranges, rope lengths, the grapple gun's maximum range, and climbing and motor speeds. The research proposes the defaults.
+- **CFG-01** A server admin can tune ranges, rope lengths, the grapple gun's maximum range, climbing and motor speeds, and the numbers that define an edge and the room to climb over. The research proposes the defaults.
 - **CFG-02** A server admin can switch each item on or off. A switched-off item does nothing, however a player got it.
 - **CFG-03** A server admin can limit how many ropes are up on the server at once, to keep the server performing. The limit has a default. When it is reached, a new rope does not go up and the player is told why.
 
 ## Compatibility
 
-- **CMP-01** The mod works with and without ACE3. With ACE it uses ACE's unconscious state, ACE interaction and ACE's aimed throwing. It never stops a server without ACE from starting.
-- **CMP-02** A hook can be thrown with mods that change the grenade throw animation loaded.
-- **CMP-03** The 40mm grapple round fires from the 40mm launchers of RHS, CUP and 3CB, and hooks catch on the buildings of those mods.
-- **CMP-04** The mod works alongside CBA.
-- **CMP-05** The mod loads without errors or missing files, with or without any of the mods this section names.
+- **CMP-01** The mod works with and without ACE3. With ACE it uses ACE's unconscious state, ACE interaction and ACE's aimed throwing. It never stops a server or a client without ACE from starting.
+- **CMP-02** A hook can be thrown with ACE3 Advanced Throwing and with Animated Grenade Throwing loaded. For Animated Grenade Throwing the documented way is for the server admin to add the hook to its "External scripts for grenades" setting; without that entry the mod still finds the thrown hook.
+- **CMP-04** The mod requires CBA.
+- **CMP-05** The mod loads without errors or missing files, with or without any of the optional mods this section names.
+- **CMP-06** The mod works alongside Enhanced Movement Rework where it can: a rope is never a surface that mod walks or climbs on, and the mod's default keys do not take that mod's keys.
+
+## Documentation
+
+- **DOC-01** The documentation tells a server admin how to set the mod up: its settings, the remote-execution whitelist entries and BattlEye exclusion it needs, and the Animated Grenade Throwing setting.
+- **DOC-02** The documentation tells a player how to select and throw a hook, which keys the rope uses, and what the license lets them do.
 
 ## Later versions
 
 These are wanted, but not required for the first version.
 
+- **CMP-03** The 40mm grapple round fires from the 40mm launchers of RHS, CUP and 3CB, and hooks catch on the buildings of those mods. Deferred as DEF-01, `plan/deferred/01-rhs-cup-3cb-compatibility.md`.
+- Climbing drains ACE's advanced fatigue reserves when ACE fatigue is on, as climbing drains vanilla stamina (CLB-04). Deferred as DEF-02, `plan/deferred/02-ace-fatigue-on-the-rope.md`.
 - A rope falls when its anchor is destroyed, such as a building that collapses, and a player on it falls with it.
 - AI that notices hooks and ropes and reacts to them.
+- Climbing over into a standing, crouching or prone end pose, chosen by the room above the edge.
 
 ## Out of scope
 
 - Hooks on vehicles and ships.
 - AI using hooks or ropes, and AI climbing a rope on a player's order.
 - Cutting a rope or breaking it with damage (ROPE-06).
-
+- Compatibility with other rope, rappelling and zipline mods, and stretchers on ropes.

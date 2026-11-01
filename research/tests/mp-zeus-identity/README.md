@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: the server tells Zeus from a player"
 description: "Checks on a dedicated server that getAssignedCuratorLogic and allCurators identify the Zeus player's unit for a remote request, where curator event handlers fire, and that a non-Zeus client's Zeus request is refused."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }

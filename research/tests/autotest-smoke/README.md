@@ -2,7 +2,7 @@
 type: Research
 title: "Harness test: singleplayer test missions through -autotest"
 description: "Runs a passing and a failing singleplayer mission with CBA and ACE through the game's -autotest parameter and records whether the game closes by itself, the exit code it returns and what it writes to the RPT."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T06:30:00-07:00 }
 sources:
   - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }

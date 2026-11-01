@@ -2,7 +2,7 @@
 type: Research
 title: "Engine test: a player action survives respawn, join in progress and a locked-down server"
 description: "Compares an action added once to the player at client postInit with actions re-added on respawn and on a rope object, across singleplayer, hosted, dedicated, join in progress, respawn and a CfgRemoteExec whitelist."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
   - { id: mp06, resource: "research/06-engine-multiplayer.md", read: 2026-10-30 }

@@ -7,13 +7,13 @@
 * [US-005 Rappel down from the edge I stand on](US-005-rappel-down-from-the-edge-i-stand-on.md) - As a player, I want to place a hook at the edge I stand on and go down its rope, so that I can get off a roof or a cliff without a ladder.
 * [US-006 Climb a rope](US-006-climb-a-rope.md) - As a player, I want to climb a rope up and down at my own pace, so that I control when I am exposed.
 * [US-007 Climb over at the top when I choose](US-007-climb-over-at-the-top-when-i-choose.md) - As a player, I want to hang at the top of the rope until I decide to climb over, so that I can wait for the right moment.
-* [US-008 Use my sidearm on the rope](US-008-use-my-sidearm-on-the-rope.md) - As a player, I want to fire my sidearm while I hang on a rope, so that I can defend myself on the way up.
+* [US-008 Use my weapons on the rope](US-008-use-my-weapons-on-the-rope.md) - As a player, I want to use my primary weapon or my sidearm while I hang on a rope, so that I can defend myself on the way up.
 * [US-009 Let go at any height](US-009-let-go-at-any-height.md) - As a player, I want to let go of the rope at any height, so that I can get off it fast when I have to.
 * [US-010 Retrieve a rope from any point](US-010-retrieve-a-rope-from-any-point.md) - As a player, I want to take a rope back from wherever I stand along it, so that I can reuse the hook.
 * [US-011 Leave a rope for the squad](US-011-leave-a-rope-for-the-squad.md) - As a player, I want the rope I put up to stay for everyone, so that my squad can follow me up.
 * [US-012 Climbing tires me like sprinting](US-012-climbing-tires-me-like-sprinting.md) - As a player, I want climbing to cost stamina and to depend on my load, so that the rope feels like real effort.
 * [US-013 Keep my approach quiet](US-013-keep-my-approach-quiet.md) - As a player, I want a hook landing to make little noise, so that I can approach a building without announcing it.
-* [US-014 Rebind the rope keys](US-014-rebind-the-rope-keys.md) - As a player, I want to choose the keys for climbing up, climbing down and letting go, so that they fit my other controls.
+* [US-014 Rebind the rope keys](US-014-rebind-the-rope-keys.md) - As a player, I want to choose the keys for climbing up, climbing down, sliding, letting go and climbing over, so that they fit my other controls.
 * [US-015 Choose a short or a long hook](US-015-choose-a-short-or-a-long-hook.md) - As a player, I want to choose between a short and a long version of each hook, so that I trade weight for reach.
 * [US-016 A thrown hook misses](US-016-a-thrown-hook-misses.md) - As a player, I want to see and hear when my hook misses, and get it back, so that I can try again.
 * [US-017 The grapple gun misses](US-017-the-grapple-gun-misses.md) - As a player, I want a grapple gun shot that misses to reel its hook back, so that I am never left on a dangling line.
@@ -36,5 +36,16 @@
 * [US-036 Two players grab the rope at once](US-036-two-players-grab-the-rope-at-once.md) - As a player, I want exactly one of two players who grab a free rope at the same moment to get on, so that the one-at-a-time rule always holds.
 * [US-044 Throw a hook with an animated throw mod](US-044-throw-a-hook-with-an-animated-throw-mod.md) - As a player, I want my hook to work with the throw mods my unit runs, so that I do not have to pick one or the other.
 * [US-045 A player poses as Zeus](US-045-a-player-poses-as-zeus.md) - As a player, I want only Zeus to place and remove ropes from above the game rules, so that a player cannot fake it.
-* [US-047 Flooding the server with ropes](US-047-flooding-the-server-with-ropes.md) - As a player, I want new ropes refused once the server's rope limit is reached, so that nobody can drag the server down by putting up ropes without end.
 * [US-046 Rope actions on a dedicated server](US-046-rope-actions-on-a-dedicated-server.md) - As a player, I want every rope action to be there on a dedicated server just as in singleplayer, so that I am never stuck at a rope with no way to use it.
+* [US-047 Flooding the server with ropes](US-047-flooding-the-server-with-ropes.md) - As a player, I want new ropes refused once the server's rope limit is reached, so that nobody can drag the server down by putting up ropes without end.
+* [US-048 Something touches my feet while I climb](US-048-something-touches-my-feet-while-i-climb.md) - As a player, I want to stay on the rope when my feet touch a ledge or the server lags, so that I never fall to my death without letting go.
+* [US-049 Another player tries to grab my grapple line](US-049-another-player-tries-to-grab-my-grapple-line.md) - As a player, I want nobody else to get on my grapple gun's line, so that the line only ever carries me.
+* [US-050 The rope breaks anyway](US-050-the-rope-breaks-anyway.md) - As a player, I want a rope the game breaks or deletes to drop me as if I let go and free everything, so that no broken rope blocks the mission.
+* [US-051 Enhanced Movement Rework on our server](US-051-enhanced-movement-rework-on-our-server.md) - As a player, I want ropes to work on a server that runs Enhanced Movement Rework, so that my unit does not have to choose between them.
+* [US-053 Rope actions after I respawn](US-053-rope-actions-after-i-respawn.md) - As a player, I want every rope action and key back as soon as I respawn, so that I am not locked out of ropes for the rest of the mission.
+* [US-055 Nothing strange where a rope hangs](US-055-nothing-strange-where-a-rope-hangs.md) - As a player, I want the mod's hidden objects never to show up or act as something else, so that no stray launcher, missile or crate appears where a rope hangs.
+* [US-057 A climber does not jump about](US-057-a-climber-does-not-jump-about.md) - As a player, I want to see a squadmate climb smoothly, so that I can cover them and know where they are.
+* [US-058 A grenade pick-up does not take my hook](US-058-a-grenade-pick-up-does-not-take-my-hook.md) - As a player, I want a missed hook to stay a hook, so that no grenade pick-up takes it and leaves me without it.
+* [US-059 I do not know which key lets go](US-059-i-do-not-know-which-key-lets-go.md) - As a player, I want to be told the rope keys when I get on, so that I do not fall or get stuck because I did not know them.
+* [US-061 A modified client forges a hook landing](US-061-a-modified-client-forges-a-hook-landing.md) - As a player, I want the server to check every hook landing itself, so that a cheater cannot put a rope on an edge their hook never reached.
+* [US-064 I let go too high](US-064-i-let-go-too-high.md) - As a player, I want letting go high up to hurt as a fall from that height does, so that I think before I let go.

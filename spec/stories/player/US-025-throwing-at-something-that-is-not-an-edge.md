@@ -13,5 +13,8 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a player, I want a hook that lands on something it cannot hold to fall as a miss, so that I never climb a rope that holds on nothing.
 
-- Given I throw a hook at a flat wall face, a vehicle, a tree or open ground, then it does not catch.
-- It falls as a miss and I can pick it up.
+## Acceptance criteria
+
+1. Given I throw a hook at a flat wall face, open ground, a slope, a vehicle, a person, a tree, a bush or a wire fence, then it misses.
+2. It falls as a missed hook and I can pick it up.
+3. Thrown at a flat roof, a balcony, a window sill, a wall top, a container, a tower platform or a cliff edge within reach, it catches, from every side a hook can arrive, in singleplayer and on a dedicated server, every time.

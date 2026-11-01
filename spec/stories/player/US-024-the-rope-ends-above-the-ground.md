@@ -13,5 +13,7 @@ generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 
 As a player, I want to stop at the end of a rope that does not reach the ground, so that I do not slide off it by surprise.
 
-- Given a rope that ends above the ground, when I reach its end going down, then I stop there.
-- I can climb back up or let go.
+## Acceptance criteria
+
+1. Given a rope whose bottom end is above the ground, when I climb down or slide to its end, then I stop there, holding on.
+2. I can climb back up or let go; climbing down and sliding do nothing there.

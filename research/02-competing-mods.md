@@ -2,7 +2,7 @@
 type: Research
 title: Competing and overlapping mods
 description: "What each Arma 3 grappling, rappelling, fast-rope, zipline, ladder and climbing mod does, how it puts a player on a rope or an edge, how it behaves in multiplayer, its dependencies and license, and what our requirements should copy or avoid."
-status: draft
+status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:55:00+01:00 }
 sources:
   - { id: req, resource: "spec/client-requirements.md", read: 2026-10-30 }
