@@ -1,0 +1,138 @@
+---
+type: Plan
+title: Implementation plan
+description: "The phases and releases of arma-grappling-hook, the order of its milestones, the rules behind that order, the spikes that come before unproven work, and what is stubbed until when."
+generated: { by: "claude-code/backend", at: 2026-11-01T23:30:00+01:00 }
+---
+
+# Implementation plan
+
+The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them.
+
+## 1. Phases and releases
+
+Each phase ends in a release, made by `hemtt release` once gate G8 passes in the phase's last milestone. Publishing a release is the user's call.
+
+| Phase | Name | Milestones | Release | What a player gets |
+|---|---|---|---|---|
+| 1 | Up the wall | M00–M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun; climbing with the mod's own animations; ropes shared by a squad on a Windows or Linux dedicated server, with CBA alone. |
+| 2 | Every item, every mission | M07–M09 | 0.2.0 | The 40mm grapple round and every item as ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
+| 3 | The full first version | M10–M13 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; every story of the spec. |
+
+## 2. The order of the milestones
+
+| Order | Milestone | Phase | Spike before it | Demo |
+|---|---|---|---|---|
+| 0 | [M00 Walking skeleton](milestones/m00.md) | 1 | SPK-01, SPK-02 | A player places a hook, a second player gets on, climbs and lets go, and the first retrieves the rope, while both clients and a late joiner see the same rope. |
+| 1 | [M01 Throw a hook onto an edge](milestones/m01.md) | 1 | SPK-03 | A thrown hook catches on a roof edge and leaves a rope, and thrown at a wall face it falls as a missed hook. |
+| 2 | [M02 Climb a rope](milestones/m02.md) | 1 | — | A player places a hook, slides down, climbs back up, hangs at the top and climbs over into a crouch. |
+| 3 | [M03 Share a rope](milestones/m03.md) | 1 | SPK-04 | Two players race for one rope on a player-hosted server and on a dedicated server, and exactly one gets on while the other is told why. |
+| 4 | [M04 Ride the grapple gun](milestones/m04.md) | 1 | — | A player fires the grapple gun at a roof, rides the line up, climbs over, and the line reels in. |
+| 5 | [M05 The mod's own animations and models](milestones/m05.md) | 1 | SPK-05 | A player climbs, hangs, turns and fires a pistol on the rope, and climbs over, in the mod's own animation states. |
+| 6 | [M06 First release on a real server](milestones/m06.md) | 1 | SPK-06 | Release 0.1.0 runs on a Linux dedicated server with 20 ropes up and two players climbing, at the frame rate of the same mission without ropes. |
+| 7 | [M07 Fire a grapple round](milestones/m07.md) | 2 | — | A grapple round fired from an MX 3GL puts a rope on an edge beyond throwing reach. |
+| 8 | [M08 Server admin controls](milestones/m08.md) | 2 | — | An admin switches the thrown hook off and sets the rope limit to 2, and players see both rules hold. |
+| 9 | [M09 Ropes placed in the editor](milestones/m09.md) | 2 | — | A mission maker places ropes in the editor, is warned about one with no edge, and the mission starts with exactly one rope at each good one. |
+| 10 | [M10 ACE3](milestones/m10.md) | 3 | — | With ACE loaded, a player throws a hook with ACE's advanced throw, gets on through ACE interaction, and falls off when ACE knocks them out. |
+| 11 | [M11 Animated Grenade Throwing](milestones/m11.md) | 3 | — | With Animated Grenade Throwing loaded, a hook thrown with its animation catches, with and without the admin's entry. |
+| 12 | [M12 Zeus places and removes ropes](milestones/m12.md) | 3 | — | Zeus puts a rope on a cliff mid-mission and takes another down with a player on it. |
+| 13 | [M13 Enhanced Movement Rework](milestones/m13.md) | 3 | — | With Enhanced Movement Rework loaded, a player climbs a rope and cannot vault onto it, and release 1.0.0 is cut. |
+
+## 3. Rules behind the order
+
+- **ORD-01 Seen in game first.** Milestones are ordered by when the user can see and use the result in game. Throwing, climbing and the grapple gun come first, because they are the mod.
+- **ORD-02 CBA alone until a later mod is needed.** ACE3, Animated Grenade Throwing, Enhanced Movement Rework, the Linux dedicated server and Zeus each come in the first milestone that needs them. Every milestone before that milestone can be demoed with CBA alone, in singleplayer and on a dedicated server. ACE3 is loaded in gates G3 to G5 from M00 on, so nothing built before M10 breaks with ACE present.
+- **ORD-03 Stub, do not wait.** The order is not set by dependency depth. Where a feature looks like a dependency of another, it is stubbed (section 5) and the milestone that needs it goes ahead.
+- **ORD-04 A spike before the unproven.** Each milestone that depends on something no test has proven starts with a spike (section 4). The milestone's build starts once the spike passes, or once its fallback is in place and, where the fallback changes what the spec promises, the user has agreed the change.
+- **ORD-05 Infrastructure when first needed.** Folders, addons, settings, harness setups, hints and docs pages are built in the first milestone that needs them (section 6), never ahead.
+- **ORD-06 A story lands where all of it passes.** A story lands in the one milestone in which every one of its acceptance criteria passes. An earlier milestone that builds part of a story names the criteria it makes pass in its exit criteria, and those criteria are checked from then on.
+- **ORD-07 Linux is first needed at the first release.** Gate G8 runs the acceptance suite on a Linux dedicated server. The first milestone that needs Linux is therefore the last milestone of phase 1, M06.
+- **ORD-08 Own animations in the first release.** Placeholder vanilla states carry every milestone up to M05, which replaces them. Release 0.1.0 ships the mod's own animation states and models.
+- **ORD-09 Gate scope grows with the harness.** Gate G4 runs the dedicated setup from M00 and adds the player-hosted setup from M03, which reruns every earlier test mission on it. G8 runs at M06, M09 and M13.
+
+## 4. Spikes
+
+A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report of the milestone it comes before, `docs/milestones/mNN.md`. SPK-01 and SPK-02 run on the research runner `research/tests/run-test.ps1`, so they do not wait for M00's harness. Each polls for its outcome with a ceiling and stops every process it started.
+
+### SPK-01 A rope held at both ends is drawn alike on every machine
+
+- **Before:** M00. **Serves:** ROPE-01, MP-01, choice C4 of `spec/07-tech-stack.md`.
+- **Unproven:** test `rope-mp-sync` showed a free rope end lying up to 26 m apart between machines. A rope from a simulated, invisible anchor on the lip to an invisible foot on the ground is untested.
+- **Run:** a dedicated server, two clients, and a client that joins after the rope is up. The server hangs a 15 m and a 30 m rope from an anchor on a roof lip to a foot on the ground toward a thrower's position, with spare length to lie. A second run moves the rope's drawn point as the server does through a climber's hands (C4).
+- **Pass:** once the rope settles, every segment end on each client and on the late joiner is within 0.5 m of the server's, the spare length lies within 0.5 m of the same place, and both still hold five minutes later and while the drawn point moves. No machine draws a segment at the map origin. The user sees the same rope from two clients in manual mode.
+- **Fallback:** a static rope model posed from the anchor to the ground, with no sway and its spare length as a fixed coil (`spec/07-tech-stack.md`, section 8). It gives up what ROPE-01 says about a rope hanging as gravity pulls it, so it goes to the user as a spec change before M00 builds the rope.
+
+### SPK-02 Holding the climber with setVelocityTransformation
+
+- **Before:** M00. **Serves:** CLB-01, CLB-02, CLB-05, CLB-10, MP-06, choice C3.
+- **Unproven:** test `player-hold-methods` held and climbed with it, but only `attachTo` was shot at, and a fall unconscious, feet touching a ledge and a watcher who joined late were not tried with it.
+- **Run:** singleplayer, and a dedicated server with two clients and a late joiner. The climber's own machine moves the player every frame along a rope's line toward a target point.
+- **Pass:** held at 10 m for 60 s, the height stays within 0.05 m; climbing at 0.3 m/s and sliding at 3 m/s reach their targets; the player stays held when their feet touch a ledge on the way and when hit without falling unconscious; released while unconscious, the body falls whole on every machine; let go at 8 m, leg damage is within 0.05 of the 0.63 the research measured; a watcher's and a late joiner's sampled position of the climber never steps back by more than 0.1 m during a climb up. The user sees the climb as smooth from a second client in manual mode. Whether the held player can turn and keeps the scroll menu is recorded for M05.
+- **Fallback:** `attachTo` a helper the climber's machine moves, with a detach before any unconscious or dead state takes effect (`spec/07-tech-stack.md`, section 8). C3 is rewritten to name it, which needs no change to a requirement.
+
+### SPK-03 The reworked edge finder meets the bar of ROPE-03
+
+- **Before:** M01. **Serves:** ROPE-03, PLC-01, CLB-08, PERF-06.
+- **Unproven:** the finder proposed in research found 4 of 13 vanilla edges in test `edge-probe`.
+- **Run:** the reworked finder on the vanilla objects of `research/tests/edge-probe/`: the catch targets of ROPE-03 (flat roof, balcony, window sill, wall top, container, tower platform, terrain or rock cliff) and the miss targets (flat wall face, open ground, slope, vehicle, person, tree, bush, wire fence), with landings spread along each edge and arriving from every side a hook can arrive, on every LOD the game offers, in singleplayer and on a dedicated server. The placement scan runs on the same targets from the top.
+- **Pass:** every catch target catches and every miss target misses, with no exception; each landing decision costs under 1 ms and each placement scan under 5 ms on the test machine (PERF-06). The run names the class of each target, and confirms or replaces each value of `spec/04-functional-requirements.md` marked "finder rework", which is written into the spec with the run as its basis.
+- **Fallback:** first, the server runs the placement scan at a landing where the short probe fails, if that keeps the decision under 1 ms. If a target still fails, the spec is not changed: the targets, the readings and the options go to the user, and M01 waits on the answer.
+
+### SPK-04 The harness starts a player-hosted server with no person
+
+- **Before:** M03. **Serves:** GEN-01, PLAT-01, gate G4.
+- **Unproven:** research could not start a hosted server and its mission without a person in the lobby (`research/14-test-automation.md`).
+- **Run:** `harness/run.ps1 -Setup hosted -Clients 1` starts a game client with `-host`, which loads and starts the test mission with no input, and a second client joins it. The approaches tried, in order: a server config that names the mission with `persistent` and `-autoInit`; then the mission's `skipLobby` with a scripted host start.
+- **Pass:** M00's rope mission passes on the hosted setup and the result is collected, every process is stopped, and ten runs in a row finish within their ceilings with no hang.
+- **Fallback:** the harness drives the host's lobby by sending its keys from PowerShell. If that also fails, hosted runs move to the harness's manual mode at each release, which changes GEN-01's promise that the harness runs every setup by itself, so it goes to the user before M03 starts.
+
+### SPK-05 The animation toolchain run by script
+
+- **Before:** M05. **Serves:** CLB-03, CLB-08, PLAT-04, and the own animations and models of `spec/07-tech-stack.md`, section 2.
+- **Unproven:** nobody has driven Blender, the Arma 3 Object Builder add-on and Arma 3 Tools for this mod, headless or otherwise.
+- **Run:** a script installs Blender and the add-on at versions looked up at that time, builds one hold pose on the game's man skeleton from a script, exports it to `.rtm` headless, and HEMTT binarizes it with Arma 3 Tools. A test mission plays the state with `switchMove` in singleplayer and on a dedicated server. A step that needs a person, such as installing Arma 3 Tools through Steam, goes to the coordinator as numbered steps.
+- **Pass:** the state plays on every machine, no RPT logs a skeleton, bone or animation error, and rerunning the script makes the same file. The same chain makes and binarizes one model.
+- **Fallback:** first the ArmaRig and Armatoolbox route the research names (`research/05-engine-player-on-rope.md`). If neither runs by script, the mod's own states are defined in config over vanilla animation files: PLAT-04 holds, the look does not improve, and the gap goes to the user and into `deferred/`, since release 0.1.0 is to ship the mod's own animations.
+
+### SPK-06 The Linux dedicated server in WSL2
+
+- **Before:** M06. **Serves:** GEN-01, PLAT-02, PLAT-03, PLAT-04, gate G8.
+- **Unproven:** no test has run the Linux server. Research notes that SteamCMD needs an account logged in past Steam Guard.
+- **Run:** the harness installs the Linux dedicated server (Steam app 233780) with CBA and the mod in WSL2, starts it with the harness's `server.cfg`, and Windows game clients join it. The SteamCMD login goes to the coordinator as numbered steps.
+- **Pass:** `harness/run.ps1 -Setup linux -Clients 2 -LateClients 1` runs M00's rope mission to a pass, the server's RPT has no missing-file or missing-addon error, and every process in WSL2 and on Windows is stopped.
+- **Fallback:** a Hyper-V Linux virtual machine on the same machine, driven over SSH. If that also fails, the Linux step of G8 waits on the user's choice of a Linux host, and M06 does not close without it.
+
+## 5. Stubs
+
+| Stubbed | Stand-in | Until |
+|---|---|---|
+| The edge finder | The research probe's top-side finder, demoed only on a target it finds | M01 |
+| The mod's animation states | Vanilla placeholder states; climb over as a scripted move ending in a vanilla crouch | M05 |
+| Item models and pictures | Vanilla models and pictures | M05 for hooks and the gun, M07 for the round |
+| The item switches (CFG-02) | Every item on | M08 |
+| The rope limit (CFG-03) | No limit; the rope count is kept from M00 | M08 |
+| ACE interaction, unconscious state and throw | The interaction menu and the game's own life state and throw | M10 |
+| The player-hosted setup in G4 | Dedicated and singleplayer only | M03 |
+| The Linux setup | Windows dedicated only | M06 |
+
+## 6. Infrastructure, by the milestone that first needs it
+
+| Milestone | Built |
+|---|---|
+| M00 | The source folders of `spec/07-tech-stack.md`, section 3: `addons/` with `main`, `common`, `items`, `rope` and `climb`, `include/`, `tests/`, `harness/`, `.hemtt/`. The HEMTT build and gates G1 to G5. `harness/run.ps1` with `-Setup sp` and `dedicated`, clients, late clients, headless clients, mod sets `cba` and `cba,ace`, manual mode, `START` and `KILL`, and `harness/check-names.ps1`. The GPL-2.0-or-later notice on every source file. The remote-execution whitelist, the request checks of AUTH-02 and AUTH-03, the rope state and its join-in-progress entry, the rope count, the hint display, the settings for rope lengths and hand climb speeds, the keybinds climb up, climb down and let go. |
+| M01 | `addons/throw`, the catch and miss sounds, the missed hook's ground holder, the edge and thrown-reach settings. |
+| M02 | The keybinds slide and climb over, the key hint, stamina, the room check, the slide, load-floor and room settings, the player documentation in `docs/`. |
+| M03 | `-Setup hosted`, the disconnect handler, re-adding the player's actions on every unit change. |
+| M04 | `addons/gun`, the grapple gun's settings. |
+| M05 | `addons/anims`, the Blender and Object Builder scripts in `harness/`. |
+| M06 | `-Setup linux`, the performance run, the release contents of GEN-03, the signing key, the server admin documentation. |
+| M08 | The item switches and the rope limit. |
+| M09 | `addons/eden`. |
+| M10 | `addons/compat_ace`. |
+| M11 | Mod set `agt` in the harness. |
+| M12 | `addons/zeus`. |
+| M13 | Mod set `emr` in the harness. |
+
+## 7. What every milestone's exit criteria hold
+
+Besides its own criteria, a milestone closes when gates G1 to G5 pass for what it touched, on the setups ORD-09 names; the test developer's acceptance suite for it passes with its findings closed (G6); the user has signed off its in-game checks (G7); and `docs/milestones/mNN.md` reports what it built, with the docs of `docs/` and their indexes brought up to date. The last milestone of a phase also passes G8 and cuts the release.
