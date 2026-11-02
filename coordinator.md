@@ -141,3 +141,4 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 
 - 2026-11-02: Research, the spec and the plan are done and approved. No milestone has started. Next: M00, starting with SPK-01 and SPK-02.
 - 2026-11-02: SPK-01 failed (`aa4c20a`, readings in `docs/milestones/m00.md`). Its fallback changes ROPE-01, so it waits on the user, and nothing that depends on the rope is built. SPK-02 does not depend on it and runs next.
+- 2026-11-02: SPK-02 passed on every measured part (`856b68e`), so C3 stands. Its manual-mode check from a second client and the M05 turning and scroll-menu note wait on the user. Next: a backend round builds the M00 work that does not depend on how the rope is drawn, while SPK-01's decision waits on the user.
