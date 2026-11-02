@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// [anchor, unit] call agh_fnc_setHolder, on the server: writes the rope's holder (objNull frees it) and the
+// unit's agh_onRope, and raises agh_holderChanged on every machine with a player. While the rope is held,
+// the server checks the holder twice a second and frees the rope once the holder is gone, dead or down
+// (PR-09 step 4, C7).
+#include "..\script_component.hpp"
+
+params ["_anchor", "_unit"];
+
+private _old = _anchor getVariable ["agh_holder", objNull];
+if (!isNull _old && {(_old getVariable ["agh_onRope", objNull]) isEqualTo _anchor}) then {
+    _old setVariable ["agh_onRope", objNull, true];
+};
+_anchor setVariable ["agh_holder", _unit, true];
+if (!isNull _unit) then { _unit setVariable ["agh_onRope", _anchor, true] };
+["agh_rope_holder", [_anchor, _unit]] call CBA_fnc_globalEvent;
+
+private _watch = _anchor getVariable ["agh_rope_watch", -1];
+if (_watch >= 0) then {
+    [_watch] call CBA_fnc_removePerFrameHandler;
+    _anchor setVariable ["agh_rope_watch", -1];
+};
+if (!isNull _unit) then {
+    _watch = [{
+        (_this select 0) params ["_anchor", "_unit"];
+        if (isNull _anchor || {(_anchor getVariable ["agh_holder", objNull]) isNotEqualTo _unit}) exitWith {
+            [_this select 1] call CBA_fnc_removePerFrameHandler;
+        };
+        if (isNull _unit || {!alive _unit} || {!(lifeState _unit in ["HEALTHY", "INJURED"])}) then {
+            [_anchor, objNull] call agh_fnc_setHolder;
+        };
+    }, 0.5, [_anchor, _unit]] call CBA_fnc_addPerFrameHandler;
+    _anchor setVariable ["agh_rope_watch", _watch];
+};

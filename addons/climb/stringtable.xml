@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: GPL-2.0-or-later
+arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+NO WARRANTY; see the LICENSE file at the root of the repository.
+-->
+<Project name="agh">
+    <Package name="climb">
+        <Key ID="STR_agh_climb_keyClimbDown">
+            <English>Climb down the rope</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyClimbDownTip">
+            <English>Held: climbs down while on a rope. By default your move-back key.</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyClimbUp">
+            <English>Climb up the rope</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyClimbUpTip">
+            <English>Held: climbs up while on a rope. By default your move-forward key.</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyLetGo">
+            <English>Let go of the rope</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyLetGoTip">
+            <English>Drops you from the rope at once, at any height.</English>
+        </Key>
+    </Package>
+</Project>

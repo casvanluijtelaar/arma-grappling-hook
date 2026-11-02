@@ -107,7 +107,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
 
 1. [client] A player joins a running mission.
 2. [server] Before the player's own scripts run, the joining machine receives every rope that is up, with its current state (anchor, length, bottom, item, source, holder), one entry per rope; a removed rope sends nothing.
-3. [client] For each rope it receives, the joining machine adds the rope's actions, menu and ACE, and draws the rope from its anchor.
+3. [client] For each rope it receives, the joining machine lists the rope, so the player's get on and retrieve actions, menu and ACE, offer it in reach (`07-tech-stack.md`, C6), and draws the rope from its anchor.
 4. [client] Every missed hook on the ground is there with its item, as for any ground item.
 5. [player] Sees every rope where it is and who is on each, and can use every action as a player who was there from the start (MP-01, CTL-03, US-030).
 
@@ -121,7 +121,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
 ## PR-14 Respawn
 
 1. [client] A player respawns.
-2. [client] The player's own actions (place hook) and keys are there for the new unit at once. Rope actions belong to the ropes and are already there (CTL-03).
+2. [client] The player's actions (place hook, get on, retrieve) and keys are there for the new unit at once, and the ropes the machine lists are offered as before (CTL-03).
 3. [server] If the player died on a rope, the rope was freed at the death (PR-09 step 4).
 
 ## PR-15 Place a rope in the editor

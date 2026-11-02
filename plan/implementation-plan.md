@@ -110,6 +110,8 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 |---|---|---|
 | The edge finder | The research probe's top-side finder, demoed only on a target it finds | M01 |
 | The mod's animation states | Vanilla placeholder states; climb over as a scripted move ending in a vanilla crouch | M05 |
+| Slide (`agh_fnc_setClimbInput` with `slide`) | Holds still, as `none` does | M02 |
+| The default key of let go | Ctrl+X, until the user picks it in M00's in-game check (CTL-01) | M00's in-game check |
 | Item models and pictures | Vanilla models and pictures | M05 for hooks and the gun, M07 for the round |
 | The item switches (CFG-02) | Every item on | M08 |
 | The rope limit (CFG-03) | No limit; the rope count is kept from M00 | M08 |

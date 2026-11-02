@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: GPL-2.0-or-later
+arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+NO WARRANTY; see the LICENSE file at the root of the repository.
+-->
+<Project name="agh">
+    <Package name="items">
+        <Key ID="STR_agh_items_placedDescription">
+            <English>A hook and rope set by hand at the edge you stand on.</English>
+        </Key>
+        <Key ID="STR_agh_items_placedLong">
+            <English>Grappling hook to place (30 m)</English>
+        </Key>
+        <Key ID="STR_agh_items_placedShort">
+            <English>Grappling hook to place (15 m)</English>
+        </Key>
+    </Package>
+</Project>

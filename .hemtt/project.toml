@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# The HEMTT project of arma-grappling-hook (spec/07-tech-stack.md, section 4).
+name = "Grappling hooks"
+author = "arma-grappling-hook authors"
+prefix = "agh"
+mainprefix = "z"
+
+[version]
+path = "addons/main/script_version.hpp"
+git_hash = 0
+
+[files]
+include = ["LICENSE"]

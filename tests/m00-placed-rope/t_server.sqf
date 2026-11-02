@@ -1,0 +1,380 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// The M00 placed-rope test, driven by the server. See README.md.
+private _run = call compile preprocessFileLineNumbers "agh_run.sqf";
+private _mp = isMultiplayer;
+private _hcs = _run get "hcs";
+private _late = (_run get "lateClients") > 0;
+private _done = { params ["_ok"]; diag_log text format ["AGH_T|verdict|%1", ["FAIL", "PASS"] select _ok]; [_ok] call compile preprocessFileLineNumbers "agh_done.sqf" };
+
+// [unit, label, args, code, ceiling] call _on: runs the code on the unit's machine and returns its report.
+private _on = {
+    params ["_u", "_label", "_args", "_code", ["_ceiling", 30]];
+    private _res = [_u, [name _u], _label, _args, _code, _ceiling] call T_fnc_ask;
+    _res getOrDefault [name _u, "noReport"]
+};
+// [unit, posASL, dir] call _put: puts the unit there on its machine and waits, with a ceiling, until the
+// server has it there too, so a request after it is judged where the unit stands.
+private _put = {
+    params ["_u", "_pos", "_dir"];
+    [_u, "put", [_u, _pos, _dir], { _this call T_fnc_put }] call _on;
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; ((getPosASL _u) distance2D _pos < 0.3 && { abs ((((getDir _u) - _dir) + 540) mod 360 - 180) < 3 }) || { diag_tickTime - _t > 10 } };
+    (getPosASL _u) distance2D _pos < 0.3
+};
+// [label, anchor, names] call _agree: every machine with a player reads the rope as the server does, from
+// one join entry.
+private _agree = {
+    params ["_label", "_anchor", "_names"];
+    private _expected = [_anchor] call T_fnc_snap;
+    private _res = [_names call _unitsOf, _names, _label, [_expected, _anchor], { _this call T_fnc_agree }] call T_fnc_ask;
+    {
+        private _r = _res getOrDefault [_x, [false, [], 0, false]];
+        [format ["%1-%2", _label, _x], (_r select 0) && { (_r select 2) == 1 } && { _r select 3 },
+            ["agrees", _r select 0, "entries", _r select 2, "listed", _r select 3, "snap", _r select 1, "server", _expected]] call T_fnc_check;
+    } forEach _names;
+};
+// [anchor, ceiling] call _freed: waits for the server to have the rope free.
+private _freed = {
+    params ["_anchor", ["_ceiling", 5]];
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; isNull (_anchor getVariable ["agh_holder", objNull]) || { diag_tickTime - _t > _ceiling } };
+    isNull (_anchor getVariable ["agh_holder", objNull])
+};
+
+// --- players ------------------------------------------------------------------------------------
+private _t = diag_tickTime;
+private _manual = _run get "manual";
+waitUntil { sleep 0.5; (!isNil "p1" && { isPlayer p1 } && { !_mp || { _manual } || { !isNil "p2" && { isPlayer p2 } } }) || { diag_tickTime - _t > 180 } };
+private _unitsOf = { private _names = _this; allPlayers select { name _x in _names } };
+private _placer = p1;
+private _climber = [p1, missionNamespace getVariable ["p2", objNull]] select _mp;
+private _players = [["p1"], ["p1", "p2"]] select _mp;
+private _hcNames = [];
+for "_i" from 1 to _hcs do { _hcNames pushBack format ["hc%1", _i] };
+if (!_manual && { !(["players-in", isPlayer _placer && { isPlayer _climber }, _players] call T_fnc_check) }) exitWith { [false] call _done };
+
+if (!_manual) then {
+    private _ready = [_players call _unitsOf, _players, "ready", [], {
+        waitUntil { sleep 0.1; !isNull player && { alive player } && { !isNil "agh_rope_list" } };
+        true
+    }, 60] call T_fnc_ask;
+    ["players-ready", count _ready == count _players, _ready] call T_fnc_check;
+};
+
+// --- the scene: seven containers stacked 40 m north of the players, simulation off ---------------
+private _base = [0, 0, 0];
+private _h = 0;
+for "_i" from 0 to 6 do {
+    private _c = createVehicle ["Land_Cargo20_military_green_F", [1000, 1040 + _i * 30, 0], [], 0, "CAN_COLLIDE"];
+    _c enableSimulationGlobal false;
+    if (_i == 0) then {
+        _base = getPosASL _c;
+        private _bb = boundingBoxReal _c;
+        _h = ((_bb select 1) select 2) - ((_bb select 0) select 2);
+    };
+    _c setDir 0;
+    _c setPosASL (_base vectorAdd [0, 0, _i * _h]);
+};
+private _ground = getTerrainHeightASL [1000, 1035];
+private _topHit = lineIntersectsSurfaces [[1000, 1040, _ground + 40], [1000, 1040, _ground], objNull, objNull, true, 1, "GEOM", "VIEW"];
+private _topZ = if (_topHit isEqualTo []) then { -1 } else { ((_topHit select 0) select 0) select 2 };
+["scene", _topZ - _ground > 17, ["topAboveGround", (_topZ - _ground) call T_fnc_r, "containerHeight", _h call T_fnc_r]] call T_fnc_check;
+// The south lip of the top is at y = 1040 - 1.24. A player 0.6 m in from it, facing south, places a hook.
+private _edgeY = 1040 - 1.24 + 0.6;
+private _onTopA = [998, _edgeY, _topZ];
+private _onTopB = [1002.5, _edgeY, _topZ];
+private _belowA = [998, 1037.3, _ground];
+private _open = [1010, 1010, getTerrainHeightASL [1010, 1010]];
+
+// In manual mode the test drives nothing: each player in now gets a backpack with both placed hooks, for the
+// user's in-game check (README.md).
+if (_manual) exitWith {
+    {
+        [_x, "manual-kit", [_x], { params ["_u"]; if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" }; _u addItem "agh_placed_long"; _u addItem "agh_placed_short"; items _u }] call _on;
+    } forEach (allPlayers select { isPlayer _x && { !(_x isKindOf "HeadlessClient_F") } });
+    diag_log "AGH_T|manual: the scene is up and each player has both placed hooks";
+};
+
+// --- the player's side: actions, keys and the climb state ---------------------------------------
+private _side = [_players call _unitsOf, _players, "player-side", [], {
+    private _titles = (actionIDs player) apply { (player actionParams _x) select 0 };
+    private _key = { !isNil { ["Grappling hooks", _this] call CBA_fnc_getKeybind } };
+    [_titles, "agh_climbUp" call _key, "agh_climbDown" call _key, "agh_letGo" call _key, player getVariable ["agh_climbState", "nil"]]
+}] call T_fnc_ask;
+private _want = [localize "STR_agh_rope_actionPlaceShort", localize "STR_agh_rope_actionPlaceLong", localize "STR_agh_rope_actionGetOn", localize "STR_agh_rope_actionRetrieve"];
+{
+    (_side getOrDefault [_x, [[], false, false, false, ""]]) params ["_titles", "_up", "_down", "_letGo", "_state"];
+    [format ["actions-%1", _x], (_want findIf { !(_x in _titles) }) == -1, _titles] call T_fnc_check;
+    [format ["keybinds-%1", _x], _up && _down && _letGo, [_up, _down, _letGo]] call T_fnc_check;
+    [format ["climbstate-off-%1", _x], _state isEqualTo "OFF", _state] call T_fnc_check;
+} forEach _players;
+
+// --- PR-05: placing, refused on open ground, then at edge A --------------------------------------
+[_placer, "give", [_placer], { params ["_u"]; if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" }; _u addItem "agh_placed_long"; _u addItem "agh_placed_short"; items _u }] call _on;
+_t = diag_tickTime;
+waitUntil { sleep 0.1; ("agh_placed_long" in items _placer && { "agh_placed_short" in items _placer }) || { diag_tickTime - _t > 10 } };
+["placer-has-hooks", "agh_placed_long" in items _placer && { "agh_placed_short" in items _placer }, items _placer] call T_fnc_check;
+
+[_placer, _open, 0] call _put;
+private _noEdge = [_placer, "place-open", [_placer], {
+    params ["_u"];
+    T_ev set ["refused", []];
+    [_u, "agh_placed_long"] call agh_fnc_placeHook;
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; (T_ev get "refused") isNotEqualTo [] || { diag_tickTime - _t > 10 } };
+    [T_ev get "refused", "agh_placed_long" in items _u]
+}] call _on;
+["place-refused-noEdge", _noEdge isEqualTo [[[name _placer, "noEdge"]], true] && { agh_ropeCount == 0 }, [_noEdge, agh_ropeCount]] call T_fnc_check;
+
+["put-placer-on-top-a", [_placer, _onTopA, 180] call _put, getPosASL _placer] call T_fnc_check;
+[_placer, "place-a", [_placer], { params ["_u"]; [_u, "agh_placed_long"] call agh_fnc_placeHook; true }] call _on;
+_t = diag_tickTime;
+waitUntil { sleep 0.1; count (allMissionObjects "agh_anchor") == 1 || { diag_tickTime - _t > 10 } };
+private _a = (allMissionObjects "agh_anchor") param [0, objNull];
+if !(["place-a-rope-up", !isNull _a && { agh_ropeCount == 1 }, agh_ropeCount] call T_fnc_check) exitWith { [false] call _done };
+_t = diag_tickTime;
+waitUntil { sleep 0.1; !("agh_placed_long" in items _placer) || { diag_tickTime - _t > 10 } };
+["place-a-item-taken", !("agh_placed_long" in items _placer), items _placer] call T_fnc_check;
+private _snapA = [_a] call T_fnc_snap;
+["place-a-state", (_snapA select 2) == agh_ropeLengthLong && { (_snapA select 4) == "agh_placed_long" } && { (_snapA select 5) == "placed" }
+    && { abs ((_snapA select 6) - 180) < 1 } && { (_snapA select 7) == "" } && { abs (((_snapA select 3) select 2) - _ground) < 0.3 }
+    && { abs (((getPosASL _a) select 2) - _topZ) < 0.1 },
+    ["snap", _snapA, "ground", _ground call T_fnc_r, "top", _topZ call T_fnc_r]] call T_fnc_check;
+["agree-a-placed", _a, _players] call _agree;
+
+// A headless client runs no player code: it lists no rope, records no event, and its calls send nothing.
+private _hcCheck = {
+    params ["_label"];
+    if (_hcNames isEqualTo []) exitWith {};
+    private _res = [entities "HeadlessClient_F", _hcNames, _label, [_a, _climber], {
+        params ["_a", "_u"];
+        if (hasInterface || { isServer }) exitWith { "not a headless client" };
+        [_u, _a] call agh_fnc_getOn;
+        [_u, _a] call agh_fnc_retrieve;
+        [_u, "agh_placed_long"] call agh_fnc_placeHook;
+        [hasInterface, count agh_rope_list, count T_ev, isNil "agh_climb_hold"]
+    }] call T_fnc_ask;
+    {
+        private _r = _res getOrDefault [_x, []];
+        [format ["%1-%2", _label, _x], _r isEqualTo [false, 0, 0, true], _r] call T_fnc_check;
+    } forEach _hcNames;
+};
+["headless-no-player-code"] call _hcCheck;
+["headless-sent-nothing", isNull (_a getVariable ["agh_holder", objNull]) && { agh_ropeCount == 1 }, [_a] call T_fnc_snap] call T_fnc_check;
+
+// --- AUTH-02, AUTH-03: forged and malformed requests change nothing (US-034 2 and 3) --------------
+if (_mp) then {
+    [_placer, "forged", [_a, _climber], {
+        params ["_a", "_other"];
+        [_other, _a] remoteExecCall ["agh_fnc_srvGetOn", 2];
+        ["x"] remoteExecCall ["agh_fnc_srvGetOn", 2];
+        [player] remoteExecCall ["agh_fnc_srvRetrieve", 2];
+        [player, _a, 1] remoteExecCall ["agh_fnc_srvRetrieve", 2];
+        [player, 5] remoteExecCall ["agh_fnc_srvPlace", 2];
+        [_other, "letGo"] remoteExecCall ["agh_fnc_srvLeave", 2];
+        true
+    }] call _on;
+    // A dropped request shows nothing, so the check watches the rope for 5 s.
+    _t = diag_tickTime;
+    waitUntil { sleep 0.1; !isNull (_a getVariable ["agh_holder", objNull]) || { isNull _a } || { diag_tickTime - _t > 5 } };
+    ["forged-requests-dropped", !isNull _a && { isNull (_a getVariable ["agh_holder", objNull]) } && { agh_ropeCount == 1 }, [_a] call T_fnc_snap] call T_fnc_check;
+};
+
+// --- PR-06: getting on, refused out of reach, then from below ------------------------------------
+[_climber, _belowA vectorAdd [0, -12, 0], 0] call _put;
+private _far = [_climber, "get-on-far", [_climber, _a], {
+    params ["_u", "_a"];
+    T_ev set ["refused", []];
+    [_u, _a] call agh_fnc_getOn;
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; (T_ev get "refused") isNotEqualTo [] || { diag_tickTime - _t > 10 } };
+    T_ev get "refused"
+}] call _on;
+["get-on-refused-outOfReach", _far isEqualTo [[name _climber, "outOfReach"]], _far] call T_fnc_check;
+
+[_climber, "pack", [_climber], { params ["_u"]; if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" }; true }] call _on;
+["put-climber-below-a", [_climber, _belowA, 0] call _put, getPosASL _climber] call T_fnc_check;
+private _onA = [_climber, "get-on-a", [_climber, _a], {
+    params ["_u", "_a"];
+    [_u, _a] call agh_fnc_getOn;
+    [[_u, "HOLDING", 10] call T_fnc_waitState, (getPosASL _u) call T_fnc_rv]
+}] call _on;
+["get-on-a-holding", _onA param [0, false], _onA] call T_fnc_check;
+_t = diag_tickTime;
+waitUntil { sleep 0.1; (_a getVariable ["agh_holder", objNull]) isEqualTo _climber || { diag_tickTime - _t > 5 } };
+["get-on-a-holder", (_a getVariable ["agh_holder", objNull]) isEqualTo _climber && { (_climber getVariable ["agh_onRope", objNull]) isEqualTo _a }, [_a] call T_fnc_snap] call T_fnc_check;
+["agree-a-held", _a, _players] call _agree;
+private _evHolder = [_players call _unitsOf, _players, "ev-holder-a", [_a, name _climber], {
+    params ["_a", "_n"];
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; [netId _a, _n] in (T_ev getOrDefault ["holder", []]) || { diag_tickTime - _t > 10 } };
+    [netId _a, _n] in (T_ev getOrDefault ["holder", []])
+}] call T_fnc_ask;
+{ [format ["event-holderChanged-on-%1", _x], _evHolder getOrDefault [_x, false], _evHolder getOrDefault [_x, "none"]] call T_fnc_check } forEach _players;
+
+// The rope is taken: another player can neither get on nor retrieve it (ROPE-04, RET-02, US-034 1 and 2).
+if (_mp) then {
+    private _taken = [_placer, "taken", [_placer, _a], {
+        params ["_u", "_a"];
+        T_ev set ["refused", []];
+        [_u, _a] call agh_fnc_getOn;
+        [_u, _a] call agh_fnc_retrieve;
+        private _t = diag_tickTime;
+        waitUntil { sleep 0.1; count (T_ev get "refused") >= 2 || { diag_tickTime - _t > 10 } };
+        T_ev get "refused"
+    }] call _on;
+    ["taken-refused", _taken isEqualTo [[name _placer, "taken"], [name _placer, "taken"]], _taken] call T_fnc_check;
+    ["taken-rope-stays", !isNull _a && { (_a getVariable ["agh_holder", objNull]) isEqualTo _climber } && { agh_ropeCount == 1 }, [_a] call T_fnc_snap] call T_fnc_check;
+};
+
+// A late joiner sees the rope and its holder, from one entry (PR-12).
+if (_mp && _late) then {
+    diag_log "AGH_TEST|START|p3";
+    _t = diag_tickTime;
+    waitUntil { sleep 0.5; ((allPlayers findIf { name _x == "p3" }) >= 0) || { diag_tickTime - _t > 180 } };
+    private _in = [["p3"] call _unitsOf, ["p3"], "ready-p3", [], { waitUntil { sleep 0.1; !isNull player && { !isNil "agh_rope_list" } }; didJIP }, 120] call T_fnc_ask;
+    ["late-joiner-in", (_in getOrDefault ["p3", false]) isEqualTo true, _in] call T_fnc_check;
+    _players pushBack "p3";
+    ["agree-a-late", _a, ["p3"]] call _agree;
+};
+
+// --- PR-07: climbing up and down, then letting go 2 m up (US-009) --------------------------------
+private _climb = [_climber, "climb-a", [_climber], {
+    params ["_u"];
+    private _bottom = (getPosASL _u) select 2;
+    private _up = [_u, "up", 3, 20] call T_fnc_climb;
+    private _held = [_u, "HOLDING", 2] call T_fnc_waitState;
+    private _down = [_u, "down", 1, 10] call T_fnc_climb;
+    private _held2 = [_u, "HOLDING", 2] call T_fnc_waitState;
+    private _height = ((getPosASL _u) select 2) - _bottom;
+    [_u] call agh_fnc_letGo;
+    private _off = (_u getVariable ["agh_climbState", ""]) isEqualTo "OFF";
+    private _fell = [_u, 15] call T_fnc_waitLanded;
+    [_up, _held, _down, _held2, _height call T_fnc_r, _off, _fell call T_fnc_r, alive _u, (damage _u) call T_fnc_r, (_u getHitPointDamage "HitLegs") call T_fnc_r]
+}, 60] call _on;
+_climb params [["_up", []], ["_held", false], ["_down", []], ["_held2", false], ["_height", 0], ["_off", false], ["_fell", 0], ["_alive", false], ["_dmg", 1], ["_legs", 1]];
+private _upSecs = 3 / agh_speedUp;
+private _downSecs = 1 / agh_speedDown;
+["climb-up", (_up param [0, ""]) == "CLIMBING_UP" && { abs ((_up param [1, 0]) - _upSecs) < 1 } && { _held }, ["readings", _up, "expectedSecs", _upSecs call T_fnc_r]] call T_fnc_check;
+["climb-down", (_down param [0, ""]) == "CLIMBING_DOWN" && { abs ((_down param [1, 0]) - _downSecs) < 0.5 } && { _held2 }, ["readings", _down, "expectedSecs", _downSecs call T_fnc_r]] call T_fnc_check;
+["let-go-at-once", _off, ["height", _height]] call T_fnc_check;
+["let-go-2m-no-damage", abs (_height - 2) < 0.1 && { _alive } && { _dmg == 0 } && { _legs == 0 }, ["height", _height, "landedIn", _fell, "damage", _dmg, "legs", _legs]] call T_fnc_check;
+["let-go-frees-rope", ([_a] call _freed) && { isNull (_climber getVariable ["agh_onRope", objNull]) }, [_a] call T_fnc_snap] call T_fnc_check;
+["agree-a-freed", _a, _players] call _agree;
+private _evFree = [_players call _unitsOf, _players, "ev-freed-a", [_a], {
+    params ["_a"];
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; [netId _a, ""] in (T_ev getOrDefault ["holder", []]) || { diag_tickTime - _t > 10 } };
+    [netId _a, ""] in (T_ev getOrDefault ["holder", []])
+}] call T_fnc_ask;
+{ [format ["event-holderChanged-freed-on-%1", _x], _evFree getOrDefault [_x, false], _evFree getOrDefault [_x, "none"]] call T_fnc_check } forEach _players;
+
+// Getting on at the bottom and climbing down ends the climb on the ground (PR-07 step 4).
+private _gnd = [_climber, "ground-a", [_climber, _a], {
+    params ["_u", "_a"];
+    [_u, _a] call agh_fnc_getOn;
+    private _on = [_u, "HOLDING", 10] call T_fnc_waitState;
+    [_u, "down"] call agh_fnc_setClimbInput;
+    private _offState = [_u, "OFF", 5] call T_fnc_waitState;
+    [_on, _offState, alive _u]
+}] call _on;
+["climb-down-to-ground", _gnd isEqualTo [true, true, true] && { [_a] call _freed }, [_gnd, [_a] call T_fnc_snap]] call T_fnc_check;
+
+// --- PR-10: retrieving from the bottom (US-010 1 to 3) --------------------------------------------
+private _aId = netId _a;
+private _ret = [_climber, "retrieve-a", [_climber, _a], {
+    params ["_u", "_a"];
+    [_u, _a] call agh_fnc_retrieve;
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; "agh_placed_long" in items _u || { diag_tickTime - _t > 10 } };
+    "agh_placed_long" in items _u
+}] call _on;
+["retrieve-a-item", _ret isEqualTo true, _ret] call T_fnc_check;
+private _downA = [_players call _unitsOf, _players, "down-a", [_a, _aId], {
+    params ["_a", "_id"];
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; (isNull _a && { [_id, "retrieved"] in (T_ev getOrDefault ["down", []]) } && { agh_ropeCount == 0 }) || { diag_tickTime - _t > 15 } };
+    [isNull _a, [_id, "retrieved"] in (T_ev getOrDefault ["down", []]), agh_ropeCount, count (agh_rope_list select { !isNull _x })]
+}] call T_fnc_ask;
+{ [format ["retrieve-a-down-on-%1", _x], (_downA getOrDefault [_x, []]) isEqualTo [true, true, 0, 0], _downA getOrDefault [_x, []]] call T_fnc_check } forEach _players;
+_t = diag_tickTime;
+waitUntil { sleep 0.1; isNull _a || { diag_tickTime - _t > 10 } };
+["retrieve-a-count", agh_ropeCount == 0 && { isNull _a }, agh_ropeCount] call T_fnc_check;
+
+// --- a short rope at edge B that ends above the ground; on from the top; letting go 16 m up (US-064) --
+["put-placer-on-top-b", [_placer, _onTopB, 180] call _put, getPosASL _placer] call T_fnc_check;
+[_placer, "place-b", [_placer], { params ["_u"]; [_u, "agh_placed_short"] call agh_fnc_placeHook; true }] call _on;
+_t = diag_tickTime;
+waitUntil { sleep 0.1; count (allMissionObjects "agh_anchor") == 1 || { diag_tickTime - _t > 10 } };
+private _b = (allMissionObjects "agh_anchor") param [0, objNull];
+if !(["place-b-rope-up", !isNull _b && { agh_ropeCount == 1 }, agh_ropeCount] call T_fnc_check) exitWith { [false] call _done };
+private _snapB = [_b] call T_fnc_snap;
+private _bTopZ = ((getPosASL _b) select 2);
+["place-b-state", (_snapB select 2) == agh_ropeLengthShort && { (_snapB select 4) == "agh_placed_short" }
+    && { abs (((_snapB select 3) select 2) - (_bTopZ - agh_ropeLengthShort)) < 0.05 },
+    ["snap", _snapB, "expectedBottomZ", (_bTopZ - agh_ropeLengthShort) call T_fnc_r]] call T_fnc_check;
+["agree-b-placed", _b, _players] call _agree;
+
+private _topB = [_placer, "top-b", [_placer, _b], {
+    params ["_u", "_b"];
+    [_u, _b] call agh_fnc_getOn;
+    private _top = [_u, "AT_TOP", 10] call T_fnc_waitState;
+    private _h = (getPosATL _u) select 2;
+    [_u] call T_fnc_recordDamage;
+    [_u] call agh_fnc_letGo;
+    private _fell = [_u, 15] call T_fnc_waitLanded;
+    private _dmg = [_u] call T_fnc_stopDamage;
+    [_top, _h call T_fnc_r, _fell call T_fnc_r, _dmg]
+}, 45] call _on;
+_topB params [["_atTop", false], ["_hTop", 0], ["_fellTop", 0], ["_dmgTop", 0]];
+["get-on-b-from-top", _atTop isEqualTo true, _topB] call T_fnc_check;
+["let-go-16m-kills", _hTop >= 15 && { _dmgTop >= 1 }, ["height", _hTop, "landedIn", _fellTop, "mostDamage", _dmgTop]] call T_fnc_check;
+["let-go-b-frees-rope", [_b] call _freed, [_b] call T_fnc_snap] call T_fnc_check;
+
+// --- US-031 1 and 2: the player who put the rope up crashes; it stays, and anyone can use it -------
+private _taker = _placer;
+if (_mp) then {
+    private _placerName = name _placer;
+    diag_log format ["AGH_TEST|KILL|%1", _placerName];
+    _t = diag_tickTime;
+    waitUntil { sleep 0.2; isNull _placer || { !isPlayer _placer } || { diag_tickTime - _t > 60 } };
+    ["placer-gone", isNull _placer || { !isPlayer _placer }, (diag_tickTime - _t) call T_fnc_r] call T_fnc_check;
+    _players = _players - [_placerName];
+    _t = diag_tickTime;
+    waitUntil { sleep 0.1; isNull _b || { agh_ropeCount != 1 } || { diag_tickTime - _t > 5 } };
+    ["rope-stays-after-placer-left", !isNull _b && { agh_ropeCount == 1 } && { isNull (_b getVariable ["agh_holder", objNull]) }, [_b] call T_fnc_snap] call T_fnc_check;
+    ["agree-b-after-leave", _b, _players] call _agree;
+    _taker = _climber;
+};
+["put-taker-on-top-b", [_taker, _onTopB, 180] call _put, getPosASL _taker] call T_fnc_check;
+private _useB = [_taker, "use-b", [_taker, _b], {
+    params ["_u", "_b"];
+    [_u, _b] call agh_fnc_getOn;
+    private _top = [_u, "AT_TOP", 10] call T_fnc_waitState;
+    [_u] call T_fnc_recordDamage;
+    [_u] call agh_fnc_letGo;
+    private _off = (_u getVariable ["agh_climbState", ""]) isEqualTo "OFF";
+    [_u, 15] call T_fnc_waitLanded;
+    [_u] call T_fnc_stopDamage;
+    [_top, _off]
+}, 45] call _on;
+["anyone-gets-on-b", _useB isEqualTo [true, true], _useB] call T_fnc_check;
+["b-freed-again", [_b] call _freed, [_b] call T_fnc_snap] call T_fnc_check;
+["put-taker-on-top-b-again", [_taker, _onTopB, 180] call _put, getPosASL _taker] call T_fnc_check;
+private _retB = [_taker, "retrieve-b", [_taker, _b], {
+    params ["_u", "_b"];
+    [_u, _b] call agh_fnc_retrieve;
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; "agh_placed_short" in items _u || { diag_tickTime - _t > 10 } };
+    "agh_placed_short" in items _u
+}] call _on;
+["anyone-retrieves-b", _retB isEqualTo true, _retB] call T_fnc_check;
+_t = diag_tickTime;
+waitUntil { sleep 0.1; isNull _b || { diag_tickTime - _t > 10 } };
+["retrieve-b-count", isNull _b && { agh_ropeCount == 0 }, agh_ropeCount] call T_fnc_check;
+["headless-no-player-code-end"] call _hcCheck;
+
+[T_allOk] call _done;

@@ -1,0 +1,28 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// CBA's common macros, and the mod's own. Every addon's script_component.hpp includes this file.
+#include "\x\cba\addons\main\script_macros_common.hpp"
+#include "\x\cba\addons\xeh\script_xeh.hpp"
+
+// A function of the contract, spec/07-tech-stack.md section 6.5: agh_fnc_<name>.
+#define AFUNC(var1) TRIPLES(PREFIX,fnc,var1)
+#define QAFUNC(var1) QUOTE(AFUNC(var1))
+
+// A CfgFunctions entry whose file is functions\fn_<file>.sqf of the addon. The file name is written out in
+// lower case (PLAT-02), because the engine would build it from the class name's case.
+#define AGH_CFGFUNC(var1,file1) class var1 { file = QPATHTOF(functions\DOUBLES(fn,file1).sqf); }
+
+// The CfgPatches entries every addon of the mod shares.
+#define AGH_PATCH_COMMON \
+    author = "arma-grappling-hook authors"; \
+    requiredVersion = REQUIRED_VERSION; \
+    version = VERSION; \
+    versionStr = QUOTE(VERSION_STR); \
+    versionAr[] = {VERSION_AR}
+
+// The climber's feet run from the rope's bottom to this far below the anchor, where they hang at the top.
+#define AGH_TOP_DROP 1.8
+// The rope's line runs this far out from the lip, over the drop.
+#define AGH_LINE_OUT 0.4

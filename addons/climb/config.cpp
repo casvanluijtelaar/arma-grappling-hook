@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// Holding and moving the player on a rope, and the keys.
+#include "script_component.hpp"
+
+class CfgPatches {
+    class ADDON {
+        name = "Grappling hooks: climb";
+        units[] = {};
+        weapons[] = {};
+        requiredAddons[] = {"agh_common", "agh_rope"};
+        AGH_PATCH_COMMON;
+    };
+};
+
+class CfgFunctions {
+    class agh {
+        class climb {
+            AGH_CFGFUNC(setClimbInput,setclimbinput);
+            AGH_CFGFUNC(letGo,letgo);
+            AGH_CFGFUNC(srvHeight,srvheight);
+            AGH_CFGFUNC(srvLeave,srvleave);
+            AGH_CFGFUNC(clRelease,clrelease);
+            AGH_CFGFUNC(holdStart,holdstart);
+            AGH_CFGFUNC(holdFrame,holdframe);
+            AGH_CFGFUNC(holdEnd,holdend);
+            AGH_CFGFUNC(holdAnim,holdanim);
+        };
+    };
+};
+
+class Extended_PostInit_EventHandlers {
+    class ADDON {
+        init = "call compileScript ['\z\agh\addons\climb\xeh_postinit.sqf', true]";
+    };
+};

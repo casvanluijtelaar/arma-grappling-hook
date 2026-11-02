@@ -60,7 +60,7 @@ The backend developer owns these. The test developer and the frontend developer 
 ## 4. The build
 
 - `hemtt check` lints config and SQF; a warning fails the build gate.
-- `hemtt build` makes a development build; `hemtt release` makes a signed, versioned release with the key in `.hemtt/` (never committed).
+- `hemtt build` makes a development build; `hemtt release` makes a signed, versioned release with the key in `.hemtt/` (never committed). Until the mod has a model or an animation of its own, there is nothing to binarize, so the build runs as `hemtt build --no-bin`: binarizing needs Arma 3 Tools, which a person installs through Steam (section 2), and without it HEMTT warns. The build binarizes from the milestone that brings the first model or animation.
 - The mod's prefix and tag is `agh`, short for "advanced grappling hooks". It is internal: no release name depends on it (GEN-04). The research tests in `research/tests/` keep their own `aght` prefix, so their log lines never mix with the mod's.
 - The version is in `addons/main/script_version.hpp` and shows in `CfgPatches` and in one start line in the RPT.
 - Every release (GEN-03) contains `LICENSE` (the GPL-2.0 text), a copyright and no-warranty notice, the README of DOC-02 with the source location (the Workshop item, a written offer, and the repository at the release tag), and the vendored headers' license files. Every source file of the mod carries a GPL-2.0-or-later notice.
@@ -71,7 +71,7 @@ A change lands on `main` when the gates of what it touched pass. A milestone is 
 
 | Gate | What it runs | Passes when |
 |---|---|---|
-| G1 Build | `hemtt check`, `hemtt build` | No error, no warning. |
+| G1 Build | `hemtt check`, `hemtt build` (section 4) | No error, no warning. |
 | G2 Names | `harness/check-names.ps1` | Every file and folder under `addons/` is lower case and every path the config and scripts name matches a file in case (PLAT-02). |
 | G3 Unit | The touched area's test missions in singleplayer, through `-autotest`, with CBA, and with CBA and ACE | Every check passes; no script error in the RPT. |
 | G4 Integration | The touched area's test missions on a local dedicated server with two game clients, one headless client and one client joining late, and on a player-hosted server with one more client, with CBA and with CBA and ACE | As G3, on every machine. |
@@ -110,7 +110,7 @@ All CBA settings, global (the server's value overrides every client's), in the c
 
 ### 6.3 Keybinds
 
-CBA keybinds `agh_climbUp`, `agh_climbDown`, `agh_slide`, `agh_letGo`, `agh_climbOver` (CTL-01; defaults in `04-functional-requirements.md`).
+CBA keybinds `agh_climbUp`, `agh_climbDown`, `agh_slide`, `agh_letGo`, `agh_climbOver` (CTL-01; defaults in `04-functional-requirements.md`), registered under the CBA mod name `Grappling hooks`, so `["Grappling hooks", "agh_letGo"] call CBA_fnc_getKeybind` finds one.
 
 ### 6.4 State a check may read
 
@@ -204,7 +204,7 @@ From `research/14-test-automation.md`:
 | C3 The climber's own machine moves them each frame with `setVelocityTransformation` toward the server-granted range | ✔ | ✔ | · | ✔ | Smooth to watchers (MP-06); per-frame cost only on the climber's machine. |
 | C4 The rope is an engine rope of the mod's own class, held at both ends: a simulated, invisible anchor on the lip and an invisible foot on the ground; the server keeps it drawn through the climber's hands | · | ✔ | ✔ | ✔ | Seen by everyone (ROPE-05); at most 63 segments. |
 | C5 One join-in-progress entry per rope, tied to its anchor; functions compiled at pre-init | · | · | ✔ | ✔ | A joining player gets each rope once, nothing for removed ropes (test `mp-jip-state`). |
-| C6 Rope actions belong to the rope's classes; player actions are re-added on every unit change; keys are CBA keybinds; nothing in the commanding menu | · | ✔ | ✔ | ✔ | Survives respawn and `removeAllActions` (test `mp-action-presence`). |
+| C6 Every interaction-menu action is on the player's own unit, added by the player's machine and again on every unit change: get on and retrieve are offered while a rope the machine has from its join entry is in reach, place hook while the unit carries a placed hook; keys are CBA keybinds; nothing in the commanding menu | · | ✔ | ✔ | ✖ | Survives respawn (test `mp-action-presence`). An action on another object shows only while the crosshair is on it (the same test), and the anchor is invisible (ROPE-08), so the rope's actions cannot sit on the anchor. Cost: the menu's condition looks for a rope in reach at most five times a second on a machine with a player, one distance per rope up. A mission's `removeAllActions` (US-052) needs the actions added again, which M03 builds. |
 | C7 The server frees a rope on disconnect and treats a dead or null holder as free | ✔ | · | ✔ | · | A missed event never blocks a rope. |
 | C8 The shooter's machine reports a hook's first contact; the server reruns reach and edge checks | ✔ | ✔ | · | ✔ | Only the shooter's machine sees hits on buildings (test `hook-projectile`). |
 | C9 The grapple gun has one hidden one-hook magazine, refilled only on the server's word; spare copies are removed | ✔ | ✔ | · | · | Engine shot, sound, animation and AI hearing; dry click for free. |

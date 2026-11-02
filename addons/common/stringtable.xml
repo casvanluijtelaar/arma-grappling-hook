@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: GPL-2.0-or-later
+arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+NO WARRANTY; see the LICENSE file at the root of the repository.
+-->
+<Project name="agh">
+    <Package name="common">
+        <Key ID="STR_agh_common_hint_limit">
+            <English>The server's rope limit is reached.</English>
+        </Key>
+        <Key ID="STR_agh_common_hint_noEdge">
+            <English>No edge a hook can catch here.</English>
+        </Key>
+        <Key ID="STR_agh_common_hint_noRoom">
+            <English>No room to climb over here.</English>
+        </Key>
+        <Key ID="STR_agh_common_hint_noStamina">
+            <English>Too tired to climb.</English>
+        </Key>
+        <Key ID="STR_agh_common_hint_outOfReach">
+            <English>Too far from the rope.</English>
+        </Key>
+        <Key ID="STR_agh_common_hint_switchedOff">
+            <English>This item is switched off on this server.</English>
+        </Key>
+        <Key ID="STR_agh_common_hint_taken">
+            <English>Someone is on this rope.</English>
+        </Key>
+    </Package>
+</Project>

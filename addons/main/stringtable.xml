@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+SPDX-License-Identifier: GPL-2.0-or-later
+arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+NO WARRANTY; see the LICENSE file at the root of the repository.
+-->
+<Project name="agh">
+    <Package name="main">
+        <Key ID="STR_agh_main_category">
+            <English>Grappling hooks</English>
+        </Key>
+        <Key ID="STR_agh_main_categoryClimb">
+            <English>Climbing</English>
+        </Key>
+        <Key ID="STR_agh_main_categoryRope">
+            <English>Ropes</English>
+        </Key>
+        <Key ID="STR_agh_main_ropeLengthLong">
+            <English>Rope length, long version (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_ropeLengthLongTip">
+            <English>The length of the rope a long hook leaves.</English>
+        </Key>
+        <Key ID="STR_agh_main_ropeLengthShort">
+            <English>Rope length, short version (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_ropeLengthShortTip">
+            <English>The length of the rope a short hook leaves.</English>
+        </Key>
+        <Key ID="STR_agh_main_speedDown">
+            <English>Hand climb-down speed (m/s)</English>
+        </Key>
+        <Key ID="STR_agh_main_speedDownTip">
+            <English>How fast a player climbs down a rope by hand.</English>
+        </Key>
+        <Key ID="STR_agh_main_speedUp">
+            <English>Hand climb-up speed (m/s)</English>
+        </Key>
+        <Key ID="STR_agh_main_speedUpTip">
+            <English>How fast a player climbs up a rope by hand.</English>
+        </Key>
+    </Package>
+</Project>

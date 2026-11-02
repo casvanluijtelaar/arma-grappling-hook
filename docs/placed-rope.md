@@ -1,0 +1,70 @@
+---
+type: Documentation
+title: The placed rope
+description: "How a placed hook puts a rope up, how a player gets on, climbs, lets go and retrieves it, what the server checks, which state and events show it, and what is not built yet."
+---
+
+# The placed rope
+
+M00 builds the placed hook and the rope it leaves, through PR-05, PR-06, PR-07, PR-09 and PR-10 of `spec/03-processes.md`, under the server's authority. The rope is not drawn yet: how it is drawn waits on the user's decision after SPK-01 (`docs/milestones/m00.md`). Everything else about the rope, its state, who is on it, climbing it and taking it down, works and reads the same on every machine.
+
+## The items and the actions
+
+`agh_placed_short` and `agh_placed_long` are CBA miscellaneous items (`CBA_MiscItem`) with masses 35 and 66, a vanilla stand-in model and picture, and the version of the rope they leave in their config entry `agh_version` (`short`, `long`). The rope's length is the setting `agh_ropeLengthShort` (15 m) or `agh_ropeLengthLong` (30 m).
+
+Each machine with a player adds the interaction-menu actions to its player's unit, and again to each new unit it controls (C6):
+
+| Action | Offered while | Calls |
+|---|---|---|
+| Place hook (15 m), Place hook (30 m) | the unit is off any rope and carries that placed hook | `agh_fnc_placeHook [unit, itemClass]` |
+| Get on rope | the unit is off any rope and a free rope is in reach | `agh_fnc_getOn [unit, anchor]` |
+| Retrieve rope | the unit is off any rope and a free rope is in reach | `agh_fnc_retrieve [unit, anchor]` |
+
+A rope is in reach when the unit stands within 2.0 m of the nearest point of the rope's line, or on the top within 1.5 m of the anchor (`spec/04-functional-requirements.md`, section 1). The menu works the rope in reach out at most five times a second, from the ropes the machine has listed.
+
+The keys are CBA keybinds under the mod name `Grappling hooks`: `agh_climbUp` (default: the player's own move-forward key), `agh_climbDown` (the move-back key) and `agh_letGo` (Ctrl+X, until the user picks the default in the in-game check). A key acts only while the player is on a rope; otherwise it passes through to the game.
+
+## Placing
+
+`agh_fnc_placeHook` sends `agh_fnc_srvPlace [unit, itemClass]` to the server. After the request checks, the server checks that the item is a placed hook the unit carries, that the unit is alive and on no rope, and looks for an edge in front of the unit's feet with the stand-in finder: probes walk 0.2 m to 1.5 m out in the direction the unit faces, each from 0.5 m above the feet to 0.5 m below, until the surface ends; the last surface hit is the lip, and nothing may lie within 1.5 m below it, 0.3 m further out. The top must face up at least as level as a normal of 0.8, on terrain or a static object. Without an edge the server refuses with `noEdge`, and the item stays.
+
+With an edge, the server takes the item (the unit's machine removes it on the server's word), creates the anchor `agh_anchor` on the lip and writes the rope's state on it:
+
+| Variable on the anchor (public) | Value |
+|---|---|
+| `agh_holder` | `objNull` |
+| `agh_length` | the setting of the item's version |
+| `agh_bottomASL` | where the rope ends: the first surface below the rope's line within its length, else the line's top less the length |
+| `agh_item` | the item class |
+| `agh_source` | `placed` |
+| `agh_facing` | the direction out over the drop, the direction the unit faced, 0 to 360 |
+
+The rope's line runs straight down from 0.4 m out from the lip, in the facing direction, to the bottom. The server raises `agh_ropeCount` by one (public) and queues the rope's one join entry, `agh_fnc_clRopeAppeared [anchor]`, tied to the anchor, to every machine. A machine with a player lists the rope once its state has arrived and raises `agh_ropeUp [anchor]`; a player who joins later gets the same entry, once, before their own scripts run, and an anchor that is gone sends nothing.
+
+## Getting on, climbing and letting go
+
+`agh_fnc_getOn` sends `agh_fnc_srvGetOn [unit, anchor]`. In one unscheduled step the server checks the anchor is a rope still up, the unit is alive and awake (`lifeState` `HEALTHY` or `INJURED`) and holds no other rope, the unit is in reach (else `outOfReach`), and the rope is free, a null or dead holder counting as free (else `taken`). It then writes `agh_holder` on the anchor and `agh_onRope` on the unit (both public), raises `agh_holderChanged [anchor, unit]` on every machine with a player, and answers the unit's machine. While the rope is held, the server checks the holder twice a second and frees the rope once the holder is gone, dead or down.
+
+Only on the answer does the unit's machine move the unit (AUTH-06). One `EachFrame` handler holds the unit with `setVelocityTransformation`, facing the face, 0.3 m further out than the line, its feet between the rope's bottom and 1.8 m below the anchor. Getting on from below starts at the nearest height (`HOLDING`, or `AT_END` at the bottom of a rope that ends above the ground); getting on from the top starts at the top (`AT_TOP`). `agh_fnc_setClimbInput [unit, "up" | "down" | "none"]` moves the unit at `agh_speedUp` (0.3 m/s) or `agh_speedDown` (0.5 m/s) or holds it still; `slide` holds still until M02. The climb state, `agh_climbState` on the unit, local to its machine, is `CLIMBING_UP`, `CLIMBING_DOWN`, `HOLDING`, `AT_TOP` or `AT_END`, and `OFF` off the rope. Each state plays a vanilla placeholder animation state (`LadderCivilUpLoop`, `LadderCivilDownLoop`, `LadderCivilStatic`) until M05. The unit's machine tells the server the height above the rope's bottom, `agh_fnc_srvHeight`, at most four times a second.
+
+The hold ends:
+
+- **Let go**, `agh_fnc_letGo [unit]`: at once, with the velocity the unit had; the engine's fall and fall damage act. The machine sends `agh_fnc_srvLeave [unit, "letGo"]` and the server frees the rope.
+- **On the ground**: climbing down a rope that reaches the ground ends the climb there, standing; `srvLeave` with `ground`.
+- **Down**: the first frame the unit is dead or not awake, it is let go of so the engine takes the body; `srvLeave` with `down`.
+- **The rope comes down** while held: the server sends `agh_fnc_clRelease [unit]` and the unit falls as if it let go.
+
+Freeing the rope writes `agh_holder` and `agh_onRope` to `objNull` and raises `agh_holderChanged [anchor, objNull]`.
+
+## Retrieving
+
+`agh_fnc_retrieve` sends `agh_fnc_srvRetrieve [unit, anchor]`. The server checks reach (`outOfReach`) and that the rope is free (`taken`), then takes the rope down: it lowers `agh_ropeCount`, removes the join entry, raises `agh_ropeDown [anchor, "retrieved"]` on every machine with a player, and deletes the anchor 2 s later, once the event has gone out. The item goes to the unit's inventory if it fits, through the unit's machine; else the server lays it at the unit's feet in a ground weapon holder.
+
+## Requests and refusals
+
+Every server function above runs the request checks first (AUTH-02, AUTH-03): the arguments have the right count and types, the first is a unit, and in multiplayer the unit is local to the machine that sent the request. A headless client's request arrives with no sender and fails them, and the mod's client functions send nothing from a machine without a player. A request that fails, or names something that is not a rope, is dropped with no answer and one log line, `AGH|refused|<function>|<sender>`. A refusal for a rule answers the unit's machine, which raises `agh_refused [unit, reason]` and shows the reason's hint (FB-03). The server's answers and the join entry are whitelisted for clients, and a client function runs only when the server sent it (AUTH-07). On a player-hosted server the host's own request is accepted for the host's unit; M03 builds that setup.
+
+## Not built yet
+
+- The rope is not drawn on any machine, and the foot `agh_foot` and rope class `agh_rope` do not exist: both wait on the SPK-01 decision (ROPE-01, C4). The server's height of the holder is kept on the anchor for the rope's drawing.
+- The edge finder is the stand-in above until M01; there is no catch sound until M01, no key hint until M02, every item is switched on and there is no rope limit until M08.

@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// Pre-init on every machine: the rope list of a machine with a player, and the relays that raise the
+// server's rope events as local events on every machine with a player (07-tech-stack.md, section 6.6).
+#include "script_component.hpp"
+
+agh_rope_list = [];
+agh_rope_cache = [-1, objNull, objNull, objNull];
+
+["agh_rope_holder", {
+    if (hasInterface) then { ["agh_holderChanged", _this] call CBA_fnc_localEvent };
+}] call CBA_fnc_addEventHandler;
+
+["agh_rope_down", {
+    params ["_anchor"];
+    if (!hasInterface) exitWith {};
+    if (!isNull _anchor && {!(_anchor getVariable ["agh_rope_removed", false])}) exitWith {};
+    agh_rope_list = agh_rope_list - [_anchor, objNull];
+    agh_rope_cache = [-1, objNull, objNull, objNull];
+    ["agh_ropeDown", _this] call CBA_fnc_localEvent;
+}] call CBA_fnc_addEventHandler;
