@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPK-02. -Define SPK02_QUICK holds 10 s instead of 60 s, for trying the mission out; it does not count.
+#ifdef SPK02_QUICK
+spkQuick = 1;
+#endif
+// SPK02_NOSTATE plays no animation state while held, to see whether the scroll menu and turning come back.
+#ifdef SPK02_NOSTATE
+spkNoState = 1;
+#endif
