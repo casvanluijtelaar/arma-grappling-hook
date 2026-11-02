@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// SPK-01. -Define SPK01_MOVE runs B, the drawn point that moves; SPK01_SHOW_HELPERS leaves the helpers visible.
+#ifdef SPK01_MOVE
+spkMove = 1;
+#endif
+#ifdef SPK01_SHOW_HELPERS
+spkShowHelpers = 1;
+#endif
+// SPK01_QUICK holds run A for 30 s instead of 5 min, for trying the mission out; it does not count.
+#ifdef SPK01_QUICK
+spkHolds = 1;
+#endif
+// SPK01_VARIANTS hangs five ropes whose anchor and foot are attached or stand free, to tell set-ups apart.
+#ifdef SPK01_VARIANTS
+spkVariants = 1;
+#endif
+// SPK01_REATTACH attaches the attached helpers again after the ropes settle and after each join.
+#ifdef SPK01_REATTACH
+spkReattach = 1;
+#endif
