@@ -1,0 +1,39 @@
+---
+type: Finding
+title: "US-064 promises a 15 m let go kills, but with ACE the game's own 15 m fall does not always kill"
+description: "With ACE loaded, a 15 m fall leaves a unit dead or incapacitated at random, so US-064 criterion 2 and CLB-02 cannot both hold; the spec must say which one a let go with ACE is held to."
+id: M00-001
+milestone: M00
+raised_by: claude-code/tester
+for: claude-code/backend
+checks: [US-064-2]
+stories: [US-064]
+addressed: []
+verified: []
+---
+
+# US-064 promises a 15 m let go kills, but with ACE the game's own 15 m fall does not always kill
+
+## The promise
+
+US-064, criterion 2: "Given I let go 15 m up, then the fall kills me, as a 15 m fall does."
+
+CLB-02: "Let go releases the player at once with the velocity they had. The engine's fall damage applies; the mod adds or removes none."
+
+CMP-01 makes ACE3 a supported mod set, and gates G3 and G4 run with CBA and ACE.
+
+## What the game does
+
+Without ACE, a unit put at rest 15 m above the ground dies on landing every time, and so does a player who lets go 15 m up (check `US-064-2`, runs `sp-cba` and `dedicated-cba`).
+
+With ACE (v3.21.2 from the Workshop), the same fall with no rope involved ends at random. On a dedicated server, `p1` let go 15.01 m up and lay `INCAPACITATED`, alive; the same unit healed and put at rest at that point died. In singleplayer, a let go 15.01 m up died, while a rifleman of the same class put at rest at the same height lay `INCAPACITATED`. In a third run, a let go 15.01 m up landed `HEALTHY` with leg damage 0.95, while ten falls from that point ended `INCAPACITATED` or dead. ACE's medical, not the mod, decides between these ends.
+
+So with ACE, "the fall kills me" does not follow from "as a 15 m fall does": the second half and CLB-02 hold, the first half does not.
+
+## What it costs the player
+
+Nothing in play: a let go with ACE ends as ACE's own fall ends. The cost is that the story promises a death that a server running ACE does not give, so a player reading it, or a check holding the mod to it, expects what the game will not do.
+
+## The check
+
+`US-064-2` holds the reading that fits CLB-02 and the principle that the mod adds or removes no damage: without ACE the let go and the game's fall both kill; with ACE the let go does the leg damage one of up to ten of the game's own falls from the same point does, and the end state of each is logged, not judged, since no number of falls makes a random end comparable in one run. If the spec settles the other way, the check changes with it.

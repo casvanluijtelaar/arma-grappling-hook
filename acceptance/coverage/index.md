@@ -5,3 +5,5 @@ description: "The result of the last full acceptance run of each milestone."
 ---
 
 # Coverage
+
+* [M00 Walking skeleton](m00.md) - The last full acceptance run of M00: every check of US-009, US-064, CLB-02 and CTL-01 in singleplayer and on a dedicated server, with CBA and with CBA and ACE.

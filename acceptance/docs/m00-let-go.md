@@ -1,0 +1,38 @@
+---
+type: Documentation
+title: The let-go mission
+description: "How the acceptance mission m00-let-go puts a rope up, drives the climber and measures a let go against the game's own fall, and what building it learned about the game and the harness."
+---
+
+# The let-go mission
+
+`acceptance/missions/m00-let-go/` holds the checks of M00 (`acceptance/README.md`). It runs in singleplayer and on a dedicated server with clients `p1` and `p2`, the late client `p3` and the headless client `hc1`.
+
+## What runs where
+
+| Machine | File | Does |
+|---|---|---|
+| server | `initServer.sqf` | Creates the test building, a castle tower (`Land_Castle_01_tower_F`) at `[1300, 500]`; on a dedicated server logs `AGH_TEST|START|p3` once `agh_ropeCount` is above 0, waits for the climber and the watchers, and ends the run. |
+| `p1` (or the singleplayer machine) | `acc_climber.sqf` | The climber: every check but the watchers' lines of `US-009-1-freed`. |
+| `p2`, `p3` | `acc_watcher.sqf` | Record every `agh_holderChanged`; when the climber is done, log `US-009-1-freed` for what they saw. |
+| `hc1` | none | Runs nothing (`hasInterface` is false). |
+
+## The climber's run
+
+1. Reads the keybinds with `CBA_fnc_getKeybind` (`CTL-01-keys`, `CTL-01-defaults`). The default key mapping is `configFile >> "CfgDefaultKeysPresets" >> "Arma3" >> "Mappings"`, one entry per action; a key with one modifier is encoded as in `actionKeys`: the modifier's DIK code times 2^24 plus the key's DIK code.
+2. Finds the tower's east lip by rays down every 5 cm from the middle of its top (about 18.3 m above the ground), stands 0.3 m short of it facing east, gives itself a backpack and `agh_placed_long`, and places the hook with `agh_fnc_placeHook`. The anchor is the argument of the first `agh_ropeUp`.
+3. On a dedicated server, waits for `p2` before placing and for `p3` after, so both see every change of the holder.
+4. Each case: stands on the top again (`setPosASL`), gets on from the top with `agh_fnc_getOn` (`AT_TOP`, the feet about 16.4 m up), climbs down with `agh_fnc_setClimbInput` to the height, and lets go with `agh_fnc_letGo` or the let go key's handler. An `EachFrame` handler samples position, velocity and `agh_climbState` from the let go until the player is `OFF` and 5 cm lower.
+5. The game's own fall from the same point: the same unit, healed, put at rest at the point it let go from with `setPosASL` and `setVelocity [0, 0, 0]`; a unit that died is replaced by a rifleman of the same class. Without ACE the game's fall is the same every time and one fall is the reference. With ACE a fall's wound is random and a fall from 8 m now and then kills, so only the leg damage is compared and the unit falls again until one fall matches the let go, at most ten times.
+
+The height is the feet's height above the first surface below them (`lineIntersectsSurfaces`). A unit has settled when it is on a surface and slower than 0.2 m/s for 15 frames, with a 12 s ceiling. Cases that are not about damage run with `allowDamage false`.
+
+## What building it learned
+
+- A rifleman (`B_Soldier_F`) cannot carry a placed hook: its uniform and vest have no room for mass 35 or 66, so `addItem` adds nothing. The mission gives the climber a carryall.
+- Of the buildings tried, standing 0.3 m to 1 m short of the first drop found walking east from the top's middle, the stand-in edge finder found an edge on the east lips of `Land_Castle_01_tower_F` and `Land_Cargo_Tower_V1_F`, and none on `Land_Offices_01_V1_F`, `Land_i_Shop_02_V1_F`, `Land_Hospital_main_F`, `Land_Airport_Tower_F` or `Land_VR_Block_04_F` (refused `noEdge`).
+- A check calls the keybind's down and up handlers (indexes 3 and 4 of `CBA_fnc_getKeybind`'s result) with `[display, dik, shift, ctrl, alt]`, as CBA calls them on a key press; a handler that returns `false` passes the key through to the game.
+- On a dedicated server, a unit moved with `setPosASL` reaches the server a moment later; a placement sent in the same moment put no rope up. Before each request the climber asks the server, by public variables, where it has the unit, and polls until it is within 0.1 m and 3 degrees.
+- The game's `-autotest` ends a singleplayer mission the moment the player dies (`EndMode = KILLED`). Once a unit that may die has let go, the singleplayer machine's player becomes a spare rifleman on the ground with `selectPlayer`, so the falling unit lands as AI; afterwards the player is the climber again, or a new rifleman if the climber died. Without ACE an AI rifleman's fall damage is the player's (the 15 m fall kills both); with ACE the comparison stays within one kind of unit.
+- ACE's medical gives a fall a random wound: from 5 m the legs read 0, 0.45, 0.5 or 0.95 over a few falls from the same point, and a 15 m fall ends dead or `INCAPACITATED`. ACE's full heal (`ace_medical_treatment_fnc_fullHealLocal`) takes effect over a few frames; the mission polls `lifeState` after it.
+- The harness can end a game client before its last log lines are written out, so a line a client logs just before the end can be missing from `result.txt`. On a dedicated server every check line a client logs is therefore also sent to the server, which logs it with `reportedTo=server`, and the runner requires a line from each of `p1`, `p2` and `p3` for `US-009-1-freed` (`MultiplayerMachines` in the suite file).
