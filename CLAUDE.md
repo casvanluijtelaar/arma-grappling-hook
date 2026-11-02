@@ -11,6 +11,7 @@ Walk the `index.md` of a bundle root to the one file a task needs. Do not load w
 - **`spec/07-tech-stack.md`** names the source code folders, the build, the gates and the contract the tester and the code are held to. Needed before writing or running any code or check.
 - **`plan/index.md`** is the order of the work. `plan/milestones/mNN.md` holds a milestone's goal, demo, stories, exit criteria and `state`. `plan/deferred/` holds deferred work.
 - **`docs/index.md`** is how the built mod works. `docs/milestones/mNN.md` reports what each finished milestone built.
+- **`coordinator.md`** is the coordinator's playbook: how a coordinator session runs the build and test loop. Needed only by a coordinator.
 - **`acceptance/`** is the test developer's. `acceptance/findings/mNN/` holds the findings, `acceptance/coverage/mNN.md` the last full run of each milestone, `acceptance/docs/` how the harness works.
 
 ## Which role you are working in

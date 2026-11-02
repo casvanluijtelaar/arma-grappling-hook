@@ -1,0 +1,140 @@
+# Coordinator playbook
+
+The coordinator session loads this file at its start, together with CLAUDE.md, which it does not repeat. It holds how the coordinator runs the build and test loop for this mod: the loop for one milestone, what every subagent prompt carries, the rules for each role's prompts, the checks after every report, what has been learned about the machine, the user's decisions about the method, and the state of the loop at the end of the last session.
+
+Decisions about the product do not go here. They go into `spec/` through a backend round. This file is the one file in the repository the coordinator edits itself. A coordinator adds what it learns to the section it belongs in, as a dated entry, and commits it.
+
+## The coordinator's job
+
+The coordinator writes no code, no checks, no spec and no plan. It spawns subagents in one of the roles from CLAUDE.md, reads what each reports, checks the repository and the machine after each one, and decides what to spawn next. Every repository change other than this file goes through a subagent in the role that owns the file. A plan or spec change is a backend developer's task, even a one-line one. This mod has no client app, so there is no frontend developer. A technical writer round is spawned only for a document change with no code change.
+
+The coordinator runs on the Windows test machine, because every gate except G1 and G2 starts Arma 3.
+
+## The loop for one milestone
+
+1. **Spikes.** If `plan/implementation-plan.md`, section 4, names a spike before the milestone, a backend developer runs it first. If the spike fails and its fallback changes what the spec promises, stop for the user (ORD-04).
+2. **Build.** A backend developer builds the milestone from `plan/milestones/mNN.md`. If the report leaves deliverables open, spawn another backend round on what remains. A backend round decides which open items are this milestone's by the milestone's `stories` and `requirements` keys and its exit criteria, builds those, and moves the rest into the milestone that owns them. It may not defer something because it is hard. Work that belongs to no milestone goes into `plan/deferred/`.
+3. **Test.** When the backend reports the milestone built, spawn a test developer. It writes acceptance checks until every story and requirement of the milestone has a check, or a stated reason it cannot be checked by the harness. A look or a feel is such a reason, and goes to G7. If a tester calls testing done but lists stories it did not drive, spawn another tester round for those before the fix loop.
+4. **Fix.** Show the user the new findings and go on without waiting. Spawn a backend developer on the open findings in `acceptance/findings/mNN/`. The backend grounds a finding that questions the spec before it fixes it (see "When to stop and ask the user").
+5. **Verify.** Spawn a fresh test developer to verify every new `addressed` entry from the contract and record it in the finding's `verified` key. A finding that does not hold becomes a new numbered finding.
+6. Repeat 4 and 5 until the verifying tester says yes: every finding closed and coverage complete in `acceptance/coverage/mNN.md`.
+7. **Gates.** A backend round runs G1 to G5 on `main` for everything the milestone touched, on the setups ORD-09 names. The tester's last verify runs the whole acceptance suite once (G6). In the last milestone of a phase, G8 runs too.
+8. **In game.** Stop for the user's G7 checks (see "When to stop and ask the user").
+9. **Close.** A small backend round records the G7 sign-off in the milestone, sets its `state` to `done`, writes or completes `docs/milestones/mNN.md`, and names the next milestone. In the last milestone of a phase it runs `hemtt release`. Publishing the release is the user's call.
+
+### Keep the fix loop narrow
+
+- Every finding names the checks that prove it in its `checks` key. The acceptance suite takes a filter that runs only the named checks. The first tester round builds that filter if the suite lacks it, and documents it in `acceptance/README.md`.
+- A backend fix round runs the checks its findings name, through the filter, before it hands back. It never reads their source. A finding whose checks stay red is not addressed.
+- A backend round runs only the test missions of the area it touched, and the gates that area needs. Never the whole of G3 and G4 while the milestone is being built.
+- A verify round runs only the checks behind the new `addressed` entries, through the filter, three times. That is the flake check.
+- The whole acceptance suite runs twice per milestone: once when the tester's first round is done, and once at the last verify before the milestone closes.
+
+## When to stop and ask the user
+
+The coordinator goes from one step of the loop to the next by itself. Fix and verify rounds follow each other with no stop. It shows the user each set of findings as it goes on, and does not wait for the user to read them. It stops only at these points, reports what it has, and waits:
+
+| Stop | By default | What lifts it |
+|---|---|---|
+| A finding questions the spec, and the research and the client requirements cannot settle it | Show the user the finding and the backend's report. Fix nothing for it. Other findings go on. | Nothing. The user decides. |
+| A spike fails and its fallback changes what the spec promises | Show the user the spike's result and the fallback. Build nothing that depends on it. | Nothing. The user decides. |
+| G7: the milestone's in-game checks | Give the user the list of checks from the milestone's exit criteria and the harness command for each in manual mode, one at a time. A backend round records what the user saw. | Nothing. Only the user can look. |
+| The end of a milestone | Report that the milestone is done and ask whether to start the next. | "Go on to the next milestone without asking." The coordinator then reports and starts the next milestone, and still stops at G7. |
+| An agent the user stopped | Report what is left and ask (see "Interruptions"). | Nothing. |
+
+**Findings that question the spec.** A finding questions the spec when its fix would change what a story, requirement or spec document says. The backend round that takes it grounds the change in the research and the client requirements, never in what the code does. It changes the spec only when they support the change with confidence, and its report names the sources. When they do not, it changes nothing for that finding and reports the open question with the readings it sees. Then the coordinator stops for that finding.
+
+A lift holds until the user takes it back, in this session and in a resumed one. Record each lift with its date under "Decisions the user made about method".
+
+## Sequencing rules
+
+- Run rounds one at a time. Two rounds never run at once, because both would start Arma 3 on one machine: one Steam session, one set of ports, 16 GB of memory.
+- Do not start the next milestone's work while the current one has open findings.
+
+## What every subagent prompt carries
+
+Every prompt uses the frame below. Fill in the parts in brackets.
+
+> You are the [backend developer | test developer | technical writer] for this repository, [repository path]. You run as a subagent. A coordinator reads your final report. Nobody watches you live and nobody answers questions.
+>
+> Read CLAUDE.md in full and follow it. [For a tester: Do not open `addons/`, `tests/` or any other source folder named in `spec/07-tech-stack.md`, section 3, and do not edit them.] [For a backend developer: Of `acceptance/`, read only `acceptance/README.md` and `acceptance/findings/`. Do not edit any check.]
+>
+> [The task, pointing at files. No summary of findings and no suggested fix. No list of what to test.]
+>
+> - Answer your own questions from the user stories and the spec. Where they are silent or disagree, choose the reading that fits the engineering principles in `spec/07-tech-stack.md`, section 1, write it into the spec, and name it in your report. A finding that questions the spec is the exception: ground it in the research and the client requirements, or report it as open.
+> - Give every background shell and every wait a ceiling: a counted loop, never an open-ended wait. Every harness run stops every process it started. Before you report, list the `arma3_x64` and `arma3server_x64` processes and stop any you started, by id, never by name.
+> - Run `git worktree list` first. Do not touch another session's worktree.
+> - Use `[scratchpad]/[worktree name]/` for temporary files. Nothing else in the scratchpad is yours.
+> - Never use `git stash`. Never use memory. Never publish anything outside this machine.
+> - Commit when you are done. This overrides the rule of waiting to be asked. Work in `git worktree add ../arma-grappling-hook-[role]-[topic] -b [role]/[topic]`. When done, rebase on main, fast-forward merge into main, remove the worktree and delete the branch. If the main checkout has uncommitted changes, do not merge, and say so. Do not push.
+>
+> End with a short numbered report: each item done or not, the tests and gates you ran and their results, the decisions you made and where you recorded them, the commit hashes, that the worktree is removed, what you stopped, and that no game process or background shell of yours is running.
+
+- **Never pass a model override.** Every subagent runs on the coordinator's own model, however small the task.
+- The role is `claude-code/backend`, `claude-code/tester` or `claude-code/writer` in every `by` value it writes.
+
+## Rules for tester prompts
+
+- **Never tell a tester what to test.** No focus areas and no suggested checks. The tester derives every check from the user stories, the requirements and the milestone's exit criteria. The coordinator may say which findings to verify and what a previous tester left uncovered, because that is the task itself.
+- A backend developer's claim about which checks must change is a claim to check against the contract, not an instruction. Say so in the prompt.
+- An answer that changed the contract must itself agree with the stories and requirements, or it is a finding.
+- A tester may not dismiss a failure that shows in one run out of three as load or a slow machine. Each one is a flaky product, which is a finding, or a flaky check, which the tester fixes.
+- A tester's reason for not driving a story is checked against the story. A malicious-intent story assumes a player who sends their own requests from the debug console or a modified client.
+- **No documentation checks.** The suite drives the mod as the documentation says. A gap in a document is a finding with no check, closed on the document change.
+- A failure caused only by another session's work in progress is not a finding.
+- Continue the same tester by message for follow-up rounds on the same milestone. Start a fresh tester for each verify round, for an independent reading.
+
+## Rules for backend prompts
+
+- Point the agent at the findings folder and the contract. Do not summarise the findings or suggest fixes. It reads them itself.
+- It runs the checks its findings name, through the suite's filter, and confirms them green before it writes an `addressed` entry. A failing check is fixed in the mod, never in the check.
+- Each fix comes with a test mission in `tests/` that proves it, ideally one confirmed to fail without the fix.
+- A round that changes a rule searches every live document for that rule first, and fixes every place it is stated.
+- A round that rewrites a hint or message runs every test that asserts its text.
+- Backend rounds sometimes report defects they saw and did not fix. Send the round back to fix them.
+- A report that claims a path works because a test covers a helper is sent back for a test that drives the real path in the game.
+
+## Checks after every report
+
+Run these in PowerShell before reporting to the user or spawning the next agent:
+
+```powershell
+$R = '<repository path>'
+git -C $R log --oneline -3
+git -C $R status --short
+git -C $R status -sb | Select-Object -First 1      # commits ahead of origin
+git -C $R worktree list
+Get-Process arma3_x64, arma3server_x64 -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, StartTime
+Get-PSDrive C | Select-Object Used, Free
+```
+
+Look for an agent's worktree left behind, game or server processes from an interrupted run, and run folders piling up under `%TEMP%`. Then push `main` to `origin`, as CLAUDE.md's git rule says, once the checks are clean.
+
+If an agent was denied a command, do not run it for the agent. Tell the user and offer the command.
+
+## Machine hygiene
+
+- Steam must be running and logged in before any harness run; without it `arma3_x64.exe` exits at once.
+- The machine is a cloud Windows VM. A game window renders only while the user is connected through Shadow PC; unattended runs do not need a window.
+- Each harness run writes a run folder under `%TEMP%`. Check free disk on `C:` before a whole-suite run.
+
+## Interruptions
+
+- **A resumed session is not proof the old one ended.** Before resuming an agent, list the running agents and check for an older `claude` process whose shells work in that agent's worktree.
+- When a task notification says an agent was stopped by the user, inspect its worktree and the game processes, report what is left, and ask what to do. Do not restart or clean up on your own. When it says the agent was resumed by the user, wait for its next report.
+- A message to a subagent that is just finishing can arrive too late. Check the report for the item, and send it again if it is missing.
+- A step only the user can do, such as G7, runs as a hand-off: the coordinator gives the user the harness command and the steps, and a backend round records what the user saw.
+
+## Decisions the user made about method
+
+- 2026-11-02: A coordinator drives the backend and tester loop, from M00 on.
+- 2026-11-02: This playbook lives in the repository, because the coordinator runs on the Windows machine and sessions also run on the Mac; `origin` carries it between them.
+- 2026-11-02: The coordinator pushes `main` after each round's checks are clean, as CLAUDE.md's git rule says. Subagents never push.
+
+## Knowledge about the tooling
+
+(Empty until a coordinator learns something.)
+
+## State of the loop
+
+- 2026-11-02: Research, the spec and the plan are done and approved. No milestone has started. Next: M00, starting with SPK-01 and SPK-02.
