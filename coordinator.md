@@ -133,7 +133,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 
 ## Knowledge about the tooling
 
-- 2026-11-02: Steam is not running at the start of a session, and can stop again when a session ends. Before each round, check for a `steam` process. If none is running, start it with `Start-Process 'c:/program files (x86)/steam/steam.exe' -ArgumentList '-silent'`, then poll `HKCU:\Software\Valve\Steam\ActiveProcess` until `ActiveUser` is nonzero, with a ceiling. It logs in by itself.
+- 2026-11-02: Steam is not running at the start of a session, and can stop again when a session ends. Before each round, check for a `steam` process. If none is running, start it with `Start-Process 'c:/program files (x86)/steam/steam.exe' -ArgumentList '-silent'`, then poll `HKCU:\Software\Valve\Steam\ActiveProcess` until `ActiveUser` is nonzero, with a ceiling. It logs in by itself. Steam also stopped during the M00 build round, so check it again after every round, not only at the start of a session.
 - 2026-11-02: `research/tests/run-test.ps1` finds tests only under `research/tests/`. A spike in `tests/spk-NN-*` runs through a temporary directory junction there, which the round removes afterwards.
 - 2026-11-02: Git has no user identity on this machine. Subagents commit with the repository's existing author through per-command `-c user.name=... -c user.email=...`, and leave the git config unchanged.
 
@@ -142,3 +142,4 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 - 2026-11-02: Research, the spec and the plan are done and approved. No milestone has started. Next: M00, starting with SPK-01 and SPK-02.
 - 2026-11-02: SPK-01 failed (`aa4c20a`, readings in `docs/milestones/m00.md`). Its fallback changes ROPE-01, so it waits on the user, and nothing that depends on the rope is built. SPK-02 does not depend on it and runs next.
 - 2026-11-02: SPK-02 passed on every measured part (`856b68e`), so C3 stands. Its manual-mode check from a second client and the M05 turning and scroll-menu note wait on the user. Next: a backend round builds the M00 work that does not depend on how the rope is drawn, while SPK-01's decision waits on the user.
+- 2026-11-02: M00 is built except the rope's drawing (`e192e61`, `e096ed0`), and G1 to G5 pass. Next: the first tester round, which builds the acceptance suite and its filter.
