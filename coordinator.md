@@ -133,8 +133,11 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 
 ## Knowledge about the tooling
 
-(Empty until a coordinator learns something.)
+- 2026-11-02: Steam is not running at the start of a session, and can stop again when a session ends. Before each round, check for a `steam` process. If none is running, start it with `Start-Process 'c:/program files (x86)/steam/steam.exe' -ArgumentList '-silent'`, then poll `HKCU:\Software\Valve\Steam\ActiveProcess` until `ActiveUser` is nonzero, with a ceiling. It logs in by itself.
+- 2026-11-02: `research/tests/run-test.ps1` finds tests only under `research/tests/`. A spike in `tests/spk-NN-*` runs through a temporary directory junction there, which the round removes afterwards.
+- 2026-11-02: Git has no user identity on this machine. Subagents commit with the repository's existing author through per-command `-c user.name=... -c user.email=...`, and leave the git config unchanged.
 
 ## State of the loop
 
 - 2026-11-02: Research, the spec and the plan are done and approved. No milestone has started. Next: M00, starting with SPK-01 and SPK-02.
+- 2026-11-02: SPK-01 failed (`aa4c20a`, readings in `docs/milestones/m00.md`). Its fallback changes ROPE-01, so it waits on the user, and nothing that depends on the rope is built. SPK-02 does not depend on it and runs next.
