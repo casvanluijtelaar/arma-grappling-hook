@@ -8,7 +8,8 @@ raised_by: claude-code/tester
 for: claude-code/backend
 checks: [US-064-2]
 stories: [US-064]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-11-03T10:05:00+01:00, note: "By the user's decision (human:casvanluijtelaar, 2026-11-03) a let go takes the game's own fall damage, ACE's medical with ACE, which the mod does not define, and is promised to kill at no height. Changed: spec/04-functional-requirements.md CLB-02, spec/stories/player/US-064-i-let-go-too-high.md criterion 2, tests/m00-placed-rope (let-go-16m-fall-damage), docs/milestones/m00.md. tests/m00-let-go-falls holds a 15 m let go to the game's own fall from that point. US-064-2 passes in sp-cba, sp-cba-ace, dedicated-cba and dedicated-cba-ace." }
 verified: []
 ---
 
