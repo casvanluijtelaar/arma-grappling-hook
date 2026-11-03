@@ -1,18 +1,18 @@
 ---
 type: Documentation
-title: The let-go mission
-description: "How the acceptance mission m00-let-go puts a rope up, drives the climber and measures a let go against the game's own fall, and what building it learned about the game and the harness."
+title: The M00 missions
+description: "How the acceptance missions m00-keys, m00-let-go and m00-falls put a rope up, drive the climber and measure a let go against the game's own fall, and what building them learned about the game and the harness."
 ---
 
-# The let-go mission
+# The M00 missions
 
-`acceptance/missions/m00-let-go/` holds the checks of M00 (`acceptance/README.md`). It runs in singleplayer and on a dedicated server with clients `p1` and `p2`, the late client `p3` and the headless client `hc1`.
+Three missions hold the checks of M00 (`acceptance/README.md`): `m00-keys` (the keybinds), `m00-let-go` (let go at the top and while climbing) and `m00-falls` (let go while holding, against the game's own fall). Each is `missions/common/` plus its own `acc_climber.sqf`, which includes `acc_base.inc.sqf` and `acc_rope.inc.sqf`, so the steps below are shared. Each runs in singleplayer and on a dedicated server with clients `p1` and `p2`, the late client `p3` and the headless client `hc1`; several run in one game start.
 
 ## What runs where
 
 | Machine | File | Does |
 |---|---|---|
-| server | `initServer.sqf` | Creates the test building, a castle tower (`Land_Castle_01_tower_F`) at `[1300, 500]`; on a dedicated server logs `AGH_TEST|START|p3` once `agh_ropeCount` is above 0, waits for the climber and the watchers, and ends the run. |
+| server | `initServer.sqf` | Creates the test building, a castle tower (`Land_Castle_01_tower_F`) at `[1300, 500]`; on a dedicated server logs `AGH_TEST|START|p3` once `agh_ropeCount` is above 0, waits for the climber and, if a rope went up, the watchers, and ends the mission. |
 | `p1` (or the singleplayer machine) | `acc_climber.sqf` | The climber: every check but the watchers' lines of `US-009-1-freed`. |
 | `p2`, `p3` | `acc_watcher.sqf` | Record every `agh_holderChanged`; when the climber is done, log `US-009-1-freed` for what they saw. |
 | `hc1` | none | Runs nothing (`hasInterface` is false). |
@@ -22,7 +22,7 @@ description: "How the acceptance mission m00-let-go puts a rope up, drives the c
 1. Reads the keybinds with `CBA_fnc_getKeybind` (`CTL-01-keys`, `CTL-01-defaults`). The default key mapping is `configFile >> "CfgDefaultKeysPresets" >> "Arma3" >> "Mappings"`, one entry per action; a key with one modifier is encoded as in `actionKeys`: the modifier's DIK code times 2^24 plus the key's DIK code.
 2. Finds the tower's east lip by rays down every 5 cm from the middle of its top (about 18.3 m above the ground), stands 0.3 m short of it facing east, gives itself a backpack and `agh_placed_long`, and places the hook with `agh_fnc_placeHook`. The anchor is the argument of the first `agh_ropeUp`.
 3. On a dedicated server, waits for `p2` before placing and for `p3` after, so both see every change of the holder.
-4. Each case: stands on the top again (`setPosASL`) and rests there for 15 frames, gets on from the top with `agh_fnc_getOn` (`AT_TOP`, the feet about 16.4 m up), climbs down with `agh_fnc_setClimbInput` to the height, and lets go with `agh_fnc_letGo` or the let go key's handler. An `EachFrame` handler samples position, velocity and `agh_climbState` and the game's `time` from the let go until the player is `OFF` and 5 cm lower, or 0.5 s of game time has passed, with a 10 s ceiling. "At once" is measured in game time: in a frame hitch at 13 frames a second, game time ran at a third of real time, and the player fell 5 cm in 0.14 s of game time but 0.40 s of real time.
+4. Each case: stands on the top again (`setPosASL`) and rests there for 15 frames, gets on from the top with `agh_fnc_getOn` (`AT_TOP`, the feet about 16.4 m up), climbs down with `agh_fnc_setClimbInput` to the height (in `m00-falls`, for 2, 3 and 5 m, stands on the ground 0.8 m out from the line, gets on from below and climbs up instead), and lets go with `agh_fnc_letGo` or the let go key's handler. An `EachFrame` handler samples position, velocity and `agh_climbState` and the game's `time` from the let go until the player is `OFF` and 5 cm lower, or 1 s of game time has passed, with a 10 s ceiling. The player must be 5 cm lower within 0.2 s of when a free fall from its velocity would be: 0.3 s from rest, 0.63 s climbing up at 2 m/s, since a player who keeps the velocity they had rises for a moment first. "At once" is measured in game time: in a frame hitch at 13 frames a second, game time ran at a third of real time, and the player fell 5 cm in 0.14 s of game time but 0.40 s of real time.
 5. The game's own fall from the same point: the same unit, healed, put at rest at the point it let go from with `setPosASL` and `setVelocity [0, 0, 0]`; a unit that died is replaced by a rifleman of the same class. Without ACE the game's fall is the same every time and one fall is the reference. With ACE a fall's wound is random and a fall from 8 m now and then kills, so only the leg damage is compared and the unit falls again until one fall matches the let go, at most ten times. A let go that none of the ten matches still passes when its leg damage lies within what they did: no more than the worst of them, and no wound only if one of them did none. From 8 m ACE gives the legs 0.95 nearly every time and 0.45 now and then, and ten falls can all miss the rare draw. A fall is compared only when both the let go and the game's fall have settled on the ground: two units left in the air both read no damage.
 
 The height is the feet's height above the first surface below them (`lineIntersectsSurfaces`). A unit has settled when it is on a surface and slower than 0.2 m/s for 15 frames, with a 12 s ceiling. Cases that are not about damage run with `allowDamage false`.

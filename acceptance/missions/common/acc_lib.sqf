@@ -4,8 +4,8 @@ if (fileExists "acc_checks.sqf") then { call compile preprocessFileLineNumbers "
 acc_machine = if (!isMultiplayer) then { "sp" } else { if (isServer) then { "server" } else { profileName } };
 acc_ace = isClass (configFile >> "CfgPatches" >> "ace_medical");
 
-// [ids] call acc_fnc_want: true when the filter is empty or names one of the ids.
-acc_fnc_want = { (acc_only isEqualTo []) || { (_this findIf { _x in acc_only }) >= 0 } };
+// [ids] call acc_fnc_want: true when the filter is empty or names one of the ids, alone or with a case ("<id>#<case>").
+acc_fnc_want = { (acc_only isEqualTo []) || { (_this findIf { private _id = _x; (acc_only findIf { _x == _id || { (_x find (_id + "#")) == 0 } }) >= 0 }) >= 0 } };
 
 // [id, ok, detail] call acc_fnc_log
 acc_fnc_log = {
@@ -98,4 +98,11 @@ if (isServer) then {
         if !([_id] call acc_fnc_want) exitWith {};
         diag_log text format ["AGH_CHECK|%1|%2|%3 machine=%4 reportedTo=server ace=%5", _id, ["FAIL", "PASS"] select _ok, _detail, _who, acc_ace];
     };
+};
+
+// [ids, case] call acc_fnc_wantCase: true when the filter is empty, names one of the ids with no case, or names
+// "<id>#<case>" for one of them. A case is one height or one way of letting go, so one case can be run again alone.
+acc_fnc_wantCase = {
+    params ["_ids", "_case"];
+    (acc_only isEqualTo []) || { (_ids findIf { (_x in acc_only) || { (_x + "#" + _case) in acc_only } }) >= 0 }
 };

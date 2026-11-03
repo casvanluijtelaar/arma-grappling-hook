@@ -5,6 +5,8 @@ missionNamespace setVariable ["acc_ready_" + profileName, true, true];
 private _done = [{ !isNil "acc_p1done" }, 1500] call acc_fnc_poll;
 if (!_done) exitWith {};
 acc_p1done params ["_n", "_anchor", "_unit"];
+// A mission whose filter needed no rope put none up: nothing to watch.
+if (isNull _anchor) exitWith { missionNamespace setVariable ["acc_watch_" + profileName, true, true] };
 private _offs = { private _a = _this; acc_hc select { (_x select 0) isEqualTo _a && { isNull (_x select 1) } } };
 private _ok = [{ count (_anchor call _offs) >= _n }, 15] call acc_fnc_poll;
 private _ons = count (acc_hc select { (_x select 0) isEqualTo _anchor && { !isNull (_x select 1) } });

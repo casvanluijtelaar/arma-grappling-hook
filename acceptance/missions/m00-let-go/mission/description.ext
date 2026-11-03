@@ -1,3 +1,5 @@
 onLoadName = "acceptance m00-let-go";
 author = "claude-code/tester";
 respawn = "NONE";
+// The mission's cba_settings.sqf sets the climb speeds (CBA mission settings).
+cba_settings_hasSettingsFile = 1;

@@ -7,43 +7,72 @@ The test developer's checks of arma-grappling-hook, written from the contract: `
 From the repository root, in a PowerShell started with `powershell -ExecutionPolicy Bypass`, with Steam running and logged in:
 
 ```powershell
-.\acceptance\run.ps1 -Milestone m00                                   # every check of M00, in every run
-.\acceptance\run.ps1 -Finding acceptance\findings\m00\001-<name>.md   # only the checks the finding names
+.\acceptance\run.ps1 -Milestone m00                                   # each check in the setups its promise needs
+.\acceptance\run.ps1 -Milestone m00 -Quick                            # the quick runs: singleplayer, CBA
+.\acceptance\run.ps1 -Milestone m00 -Full                             # every check in every setup, before a milestone closes
+.\acceptance\run.ps1 -Finding acceptance\findings\m00\002-<name>.md   # only the checks the finding names
 .\acceptance\run.ps1 -Milestone m00 -Checks US-009-1,CTL-01-hold      # only these checks
+.\acceptance\run.ps1 -Milestone m00 -Checks US-009-2#5                # one case of a check: the let go 5 m up
 .\acceptance\run.ps1 -Milestone m00 -Checks US-009-2@sp-cba           # one check in one run
-.\acceptance\run.ps1 -Milestone m00 -Runs sp-cba,dedicated-cba        # every check, in these runs
 .\acceptance\run.ps1 -Milestone m00 -List                             # what would run; nothing starts
 ```
 
 | Parameter | Meaning |
 |---|---|
-| `-Milestone mNN` | The milestone whose suite file, `acceptance/suite/mNN.psd1`, says which missions hold which checks and in which runs. |
+| `-Milestone mNN` | The milestone whose suite file, `acceptance/suite/mNN.psd1`, says which missions hold which checks and cases, and which runs need which checks. |
 | `-Finding <file>` | Runs the checks in the finding's `checks:` list, in the milestone of its `milestone:` key. |
-| `-Checks a,b` | Runs only these checks. `<check>@<run>` names one run. |
+| `-Checks a,b` | Runs only these checks, each in the runs its setup rule gives it. `<check>#<case>` runs one case; `<check>@<run>` runs a check in that run, even one its setup rule leaves out. |
 | `-Runs a,b` | Runs only these runs of the suite file. |
+| `-Quick` | Only the runs the suite file lists as quick, with their checks. For M00 that is `sp-cba`, every check but the ACE runs and the multiplayer one, in one game start: about 2 minutes. A fix round runs it first. |
+| `-Full` | Every check of every mission, in every run, whatever its setup rule. The whole-suite run before a milestone closes. |
 | `-NoBuild` | Uses the last build in `.hemttout\build`. Without it, the first run builds the mod and the others reuse that build. |
-| `-List` | Prints each mission, run and the checks it would run, and starts nothing. |
+| `-List` | Prints each run, mission and the checks and cases it would run, and starts nothing. |
 
-The filter reaches the mission as `acc_checks.sqf`, written into a temporary copy of it; a mission runs only the steps the named checks need and logs only their lines. The runner prints one row per check and run, `PASS`, `FAIL` or `MISSING` (no line logged), then the path of each run's `result.txt`, and exits 0 only when every row passed and every run's verdict is `PASS`. Every run stops every process it started, as the harness does; the runner deletes its temporary copies.
+All the missions of a run go to one game start (`harness/run.ps1 -Mission a,b,...`). Each mission is a temporary copy: the shared files of `missions/common/`, then the mission's own, then `acc_checks.sqf` with the filter, `acc_only = [...]`. A mission runs only the steps the named checks and cases need, and logs only their lines. The runner prints one row per check and run, `PASS`, `FAIL`, `MISSING` (no line logged) or `MISSING <machine>` (a machine of `MultiplayerMachines` logged none), one verdict row per mission with its seconds, and each run's seconds. It then prints the path of each mission's `result.txt` and the suite's seconds, and exits 0 only when every row passed. Every run stops every process it started, as the harness does, and the runner deletes its temporary copies.
 
-A run of all of M00 takes about 20 minutes: four runs of `m00-let-go`, each with a 900 s ceiling. A suite file can name, per check, the machines that must each log a line on a dedicated server (`MultiplayerMachines`); a check missing one shows `MISSING <machine>`.
+## Which setup each check needs
 
-## Runs of M00
+The rule of 2026-11-03 (`coordinator.md`): a check runs in singleplayer unless its promise needs more than one machine, and with ACE only when its promise concerns ACE. `-Full` runs everything everywhere, before a milestone closes.
 
-| Run | Harness setup |
-|---|---|
-| `sp-cba` | `-Setup sp -Mods cba` |
-| `sp-cba-ace` | `-Setup sp -Mods cba,ace` |
-| `dedicated-cba` | `-Setup dedicated -Clients 2 -LateClients 1 -HeadlessClients 1 -Mods cba` |
-| `dedicated-cba-ace` | the same with `-Mods cba,ace` |
+| Check | Runs | Why |
+|---|---|---|
+| `CTL-01-keys`, `CTL-01-defaults`, `CTL-01-hold` | `sp-cba` | A keybind and what it does act on the player's own machine. CTL-01 names no ACE behaviour. |
+| `US-009-1` | `sp-cba` | Letting go drops the player on the player's own machine (PR-09 step 2). Nothing in "at once" concerns another machine or ACE. |
+| `US-009-1-freed` | `dedicated-cba`, cases `top`, `down`, `up`; `sp-cba` for the local part | That the rope reads free on every other machine, the late joiner included, needs a server, other players and a late client (PR-09 step 3, PR-12). One let go of each kind is enough; heights add nothing to it. |
+| `CLB-02-velocity` | `sp-cba` | The velocity is the climber's own machine's. |
+| `US-009-2`, `US-064-1`, `US-064-2` | `sp-cba`, `sp-cba-ace` | The fall damage is the game's, and with ACE the game's is ACE's medical (CLB-02, finding M00-001), so the promise concerns ACE. The damage is dealt on the unit's own machine, so one machine is enough. |
+
+| Run | Harness setup | Missions in its game start |
+|---|---|---|
+| `sp-cba` | `-Setup sp -Mods cba` | `m00-keys`, `m00-let-go`, `m00-falls` |
+| `sp-cba-ace` | `-Setup sp -Mods cba,ace` | `m00-falls` |
+| `dedicated-cba` | `-Setup dedicated -Clients 2 -LateClients 1 -HeadlessClients 1 -Mods cba` | `m00-let-go` |
+| `dedicated-cba-ace` | the same with `-Mods cba,ace` | none but with `-Full` |
+
+## Cases
+
+A case is one height or one way of letting go, so a fix round can run one again alone: `-Checks US-009-1#5`, `-Checks US-009-2#5,US-064-1#5`. A check with no case runs all of its cases.
+
+| Mission | Cases | Checks |
+|---|---|---|
+| `m00-keys` | `key`: the let go key at `HOLDING` | `CTL-01-keys`, `CTL-01-defaults` (no case), `CTL-01-hold`, `US-009-1`, `US-009-1-freed` |
+| `m00-let-go` | `top` (at `AT_TOP`), `down` (while `CLIMBING_DOWN`), `up` (while `CLIMBING_UP`) | `US-009-1`, `US-009-1-freed`, `CLB-02-velocity` (`down`, `up`) |
+| `m00-falls` | `2`, `3`, `5`, `8`, `10`, `15`: holding that many metres up | `US-009-1`, `US-009-1-freed`, `US-009-2` (2 to 10), `US-064-1` (3 to 10), `US-064-2` (15) |
+
+## Time
+
+Each mission places its own rope on the castle tower, so a mission does not depend on another and one can run alone. `m00-let-go` sets the climb speeds to their highest, 2 m/s, in its `cba_settings.sqf`, so its climber reaches 12 m in two seconds. No check of it is about a climb speed: a let go while climbing keeps a larger velocity, which `CLB-02-velocity` and `US-009-1` measure against free fall from that velocity. `m00-falls` keeps the default speeds, since its let gos start from the hold a player meets, and it saves the travel instead: it gets on from below and climbs up for 2, 3 and 5 m, and from the top and climbs down for 8, 10 and 15 m, the shorter climb each time. `m00-keys` keeps the default speeds. A let go that is not about damage does not wait for the player to land, but the last one of a mission does, before damage counts again.
+
+The suite's time before and after this shape is in `coverage/m00.md`, "Time".
 
 ## Layout
 
 | Path | Holds |
 |---|---|
 | `run.ps1` | The runner above. |
-| `suite/mNN.psd1` | A milestone's missions, their checks and their runs. |
-| `missions/<name>/mission/` | One test mission. `acc_lib.sqf` is the shared helpers. |
+| `suite/mNN.psd1` | A milestone's missions with their checks and cases, its runs with the checks each needs, `MultiplayerMachines` and the quick runs. |
+| `missions/common/` | What every mission shares: `initServer.sqf`, `initPlayerLocal.sqf`, `acc_lib.sqf` (helpers, the filter), `acc_watcher.sqf` (the other players' view), `acc_base.inc.sqf` (the climber and the keybinds) and `acc_rope.inc.sqf` (the tower, the hook and the helpers on the rope), which a mission's `acc_climber.sqf` includes. |
+| `missions/<name>/mission/` | One mission's `acc_climber.sqf`, and its `description.ext` and `cba_settings.sqf` where it has its own. |
 | `findings/mNN/` | The findings, one `Finding` concept per file. |
 | `coverage/mNN.md` | The last full run of each milestone. |
 | `docs/` | How the harness of this suite works and what it learned. |
@@ -52,14 +81,14 @@ A run of all of M00 takes about 20 minutes: four runs of `m00-let-go`, each with
 
 A check is named by the ID it holds the mod to: a story's criterion (`US-009-1`), or a requirement (`CLB-02-velocity`, `CTL-01-defaults`). It logs `AGH_CHECK|<check>|PASS|<detail>` or `AGH_CHECK|<check>|FAIL|<detail>`, one line per case it tries, with the machine it ran on.
 
-| Check | Holds | Mission |
+| Check | Holds | Missions |
 |---|---|---|
-| `CTL-01-keys` | CTL-01: `agh_climbUp`, `agh_climbDown` and `agh_letGo` are CBA keybinds under `Grappling hooks`, so a player can rebind them in the addon controls. | `m00-let-go` |
-| `CTL-01-defaults` | CTL-01: climb up defaults to a move-forward key and climb down to a move-back key; let go is not V, Shift+V, Alt+V or Shift+X and has no binding in the game's default key mapping. | `m00-let-go` |
-| `CTL-01-hold` | CTL-01: on a rope, climb down and climb up act while held and hold still on release, and let go drops the player; off a rope, each key passes through to the game. The keys' handlers are called, as the engine calls them on a press. | `m00-let-go` |
-| `US-009-1` | US-009 criterion 1: letting go at the top, while climbing down, while climbing up and while holding at 2 m to 15 m drops the player at once: off the rope within two frames (or 0.1 s) and 5 cm lower within 0.3 s, both in game time. Each line also logs the real time, the frame rate and the engine's view of the unit after the wait. | `m00-let-go` |
-| `US-009-1-freed` | US-009 criterion 1, PR-09 step 3: after each let go the rope is free on the climber's machine and on every other machine with a player, the late joiner included: `agh_holder` and `agh_onRope` are `objNull`, and each machine had one `agh_holderChanged` to the climber and one to `objNull` per let go. | `m00-let-go` |
-| `US-009-2` | US-009 criterion 2: a let go 2 m up does no damage; from 3 m, 5 m, 8 m and 10 m the damage and the leg damage are the game's own fall from the same point, the same unit at rest there, within 0.05, and both falls landed. With ACE, whose falls are random, the let go's leg damage matches one of up to ten of the game's falls from that point, or lies within what they did: no more than the worst, and no wound only if one of them did none. | `m00-let-go` |
-| `US-064-1` | US-064 criterion 1: from 3 m, 5 m, 8 m and 10 m, the leg damage is the game's own fall from the same point, within 0.05 (with ACE, as in `US-009-2`). | `m00-let-go` |
-| `US-064-2` | US-064 criterion 2 and CLB-02: a let go 15 m up does what the game's own fall from that point does, and both land. Without ACE: alive or dead alike, damage and leg damage within 0.05. With ACE, whose 15 m falls end healthy, incapacitated or dead at random, the let go's leg damage is held to up to ten of the game's falls from that point as in `US-009-2`; the end states are logged. | `m00-let-go` |
+| `CTL-01-keys` | CTL-01: `agh_climbUp`, `agh_climbDown` and `agh_letGo` are CBA keybinds under `Grappling hooks`, so a player can rebind them in the addon controls. | `m00-keys` |
+| `CTL-01-defaults` | CTL-01: climb up defaults to a move-forward key and climb down to a move-back key; let go is not V, Shift+V, Alt+V or Shift+X and has no binding in the game's default key mapping. | `m00-keys` |
+| `CTL-01-hold` | CTL-01: on a rope, climb down and climb up act while held and hold still on release, and let go drops the player; off a rope, each key passes through to the game. The keys' handlers are called, as the engine calls them on a press. | `m00-keys` |
+| `US-009-1` | US-009 criterion 1: letting go with the key, at the top, while climbing down, while climbing up and while holding at 2 m to 15 m drops the player at once: off the rope within two frames (or 0.1 s), and 5 cm lower within 0.2 s of when a free fall from the velocity the player had would be (0.3 s from rest), both in game time. Each line also logs the real time, the frame rate and the engine's view of the unit after the wait. | all three |
+| `US-009-1-freed` | US-009 criterion 1, PR-09 step 3: after each let go the rope is free on the climber's machine and on every other machine with a player, the late joiner included: `agh_holder` and `agh_onRope` are `objNull`, and each machine had one `agh_holderChanged` to the climber and one to `objNull` per let go. | all three |
+| `US-009-2` | US-009 criterion 2: a let go 2 m up does no damage; from 3 m, 5 m, 8 m and 10 m the damage and the leg damage are the game's own fall from the same point, the same unit at rest there, within 0.05, and both falls landed. With ACE, whose falls are random, the let go's leg damage matches one of up to ten of the game's falls from that point, or lies within what they did: no more than the worst, and no wound only if one of them did none. | `m00-falls` |
+| `US-064-1` | US-064 criterion 1: from 3 m, 5 m, 8 m and 10 m, the leg damage is the game's own fall from the same point, within 0.05 (with ACE, as in `US-009-2`). | `m00-falls` |
+| `US-064-2` | US-064 criterion 2 and CLB-02: a let go 15 m up does what the game's own fall from that point does, and both land. Without ACE: alive or dead alike, damage and leg damage within 0.05. With ACE, whose 15 m falls end healthy, incapacitated or dead at random, the let go's leg damage is held to up to ten of the game's falls from that point as in `US-009-2`; the end states are logged. | `m00-falls` |
 | `CLB-02-velocity` | CLB-02: a let go while climbing down or up keeps the velocity the player had: the first frame off the rope is within 0.35 m/s of that velocity under gravity. | `m00-let-go` |

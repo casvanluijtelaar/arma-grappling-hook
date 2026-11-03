@@ -1,11 +1,14 @@
 <#
-  The acceptance suite's runner. Runs the checks of a milestone through harness\run.ps1 and reports each check per run.
+  The acceptance suite's runner. Runs the checks of a milestone through harness\run.ps1, all missions of a run in one
+  game start, and reports each check per run.
 
-  .\acceptance\run.ps1 -Milestone m00                          # every check of M00, in every run of its suite file
+  .\acceptance\run.ps1 -Milestone m00                          # each check in the setups its promise needs
+  .\acceptance\run.ps1 -Milestone m00 -Quick                   # the quick runs only (singleplayer, CBA)
+  .\acceptance\run.ps1 -Milestone m00 -Full                    # every check in every setup, before a milestone closes
   .\acceptance\run.ps1 -Milestone m00 -Checks US-009-1,CTL-01-hold
+  .\acceptance\run.ps1 -Milestone m00 -Checks US-009-2#5       # one case of a check
   .\acceptance\run.ps1 -Finding acceptance\findings\m00\001-....md
-  .\acceptance\run.ps1 -Milestone m00 -Runs sp-cba,dedicated-cba
-  .\acceptance\run.ps1 -Milestone m00 -List                    # the checks and runs, nothing started
+  .\acceptance\run.ps1 -Milestone m00 -List                    # what would run; nothing starts
 
   See acceptance\README.md.
 #>
@@ -14,6 +17,8 @@ param(
     [string[]]$Checks,
     [string]$Finding,
     [string[]]$Runs,
+    [switch]$Quick,
+    [switch]$Full,
     [switch]$NoBuild,
     [switch]$List
 )
@@ -43,32 +48,53 @@ $suiteFile = Join-Path $acc "suite\$Milestone.psd1"
 if (-not (Test-Path $suiteFile)) { throw "No suite file $suiteFile" }
 $suite = Import-PowerShellDataFile $suiteFile
 
-# Which mission and run serve which checks. A check may be written "<check>@<run>" to name one run.
-$wanted = @{}
-foreach ($c in $Checks) {
-    $id, $run = $c -split '@', 2
-    if (-not $wanted.ContainsKey($id)) { $wanted[$id] = @() }
-    if ($run) { $wanted[$id] += $run }
+# A token is "<check>[#<case>][@<run>]".
+function Parse-Token([string]$t) {
+    $rest, $run = $t -split '@', 2
+    $id, $case = $rest -split '#', 2
+    [pscustomobject]@{ Id = $id; Case = $case; Run = $run; Text = $(if ($case) { "$id#$case" } else { $id }) }
 }
+$asked = @($Checks | ForEach-Object { Parse-Token $_ })
+$allIds = @($suite.Missions | ForEach-Object { $_.Checks } | Select-Object -Unique)
+$unknown = @($asked | Where-Object { $allIds -notcontains $_.Id })
+if ($unknown.Count -gt 0) { throw "Unknown checks for ${Milestone}: $(($unknown | ForEach-Object { $_.Text }) -join ', ')" }
+$runNames = @($suite.Runs | ForEach-Object { $_.Name })
+$badRun = @($asked | Where-Object { $_.Run -and $runNames -notcontains $_.Run } | ForEach-Object { $_.Run }) + @($Runs | Where-Object { $runNames -notcontains $_ })
+if ($badRun.Count -gt 0) { throw "Unknown runs: $($badRun -join ', ')" }
+
 $plan = @()
-foreach ($m in $suite.Missions) {
-    $ids = @($m.Checks)
-    if ($wanted.Count -gt 0) { $ids = @($ids | Where-Object { $wanted.ContainsKey($_) }) }
-    if ($ids.Count -eq 0) { continue }
-    foreach ($r in $m.Runs) {
-        if ($Runs.Count -gt 0 -and $Runs -notcontains $r.Name) { continue }
-        $runIds = @($ids | Where-Object { -not $wanted.ContainsKey($_) -or $wanted[$_].Count -eq 0 -or $wanted[$_] -contains $r.Name })
-        if ($r.Args -contains 'sp') { $runIds = @($runIds | Where-Object { @($m.MultiplayerOnly) -notcontains $_ }) }
-        if ($runIds.Count -eq 0) { continue }
-        $plan += [pscustomobject]@{ Mission = $m.Mission; Ceiling = $m.CeilingSec; Run = $r.Name; Args = $r.Args; Checks = $runIds; Machines = $(if ($r.Args -contains "sp") { @{} } elseif ($m.MultiplayerMachines) { $m.MultiplayerMachines } else { @{} }); Filtered = ($wanted.Count -gt 0) }
+foreach ($r in $suite.Runs) {
+    if ($Runs.Count -gt 0 -and $Runs -notcontains $r.Name) { continue }
+    if ($Quick -and @($suite.Quick) -notcontains $r.Name) { continue }
+    $runTokens = if ($Full) { @($allIds | ForEach-Object { Parse-Token $_ }) } else { @($r.Checks | ForEach-Object { Parse-Token $_ }) }
+    if ($asked.Count -gt 0) {
+        $tokens = @()
+        foreach ($a in $asked) {
+            if ($a.Run) { if ($a.Run -eq $r.Name) { $tokens += $a }; continue }
+            # An asked check runs where the setup rules (or -Full) put it, and only for the cases the run holds it for.
+            $held = @($runTokens | Where-Object { $_.Id -eq $a.Id })
+            if ($held.Count -eq 0) { continue }
+            if ($a.Case) {
+                if (@($held | Where-Object { -not $_.Case -or $_.Case -eq $a.Case }).Count -gt 0) { $tokens += $a }
+            } elseif (@($held | Where-Object { -not $_.Case }).Count -gt 0) { $tokens += $a } else { $tokens += $held }
+        }
+    } else { $tokens = $runTokens }
+    if ($tokens.Count -eq 0) { continue }
+    $missions = @()
+    foreach ($m in $suite.Missions) {
+        $mt = @($tokens | Where-Object { $m.Checks -contains $_.Id -and (-not $_.Case -or @($m.Cases) -contains $_.Case) })
+        if ($mt.Count -gt 0) { $missions += [pscustomobject]@{ Mission = $m.Mission; Ceiling = $m.CeilingSec; Tokens = $mt } }
     }
+    if ($missions.Count -eq 0) { continue }
+    $machines = if ($r.Args -contains 'sp') { @{} } elseif ($suite.MultiplayerMachines) { $suite.MultiplayerMachines } else { @{} }
+    $plan += [pscustomobject]@{ Run = $r.Name; Args = $r.Args; Missions = $missions; Machines = $machines }
 }
-$unknown = @($wanted.Keys | Where-Object { $id = $_; -not ($suite.Missions | Where-Object { $_.Checks -contains $id }) })
-if ($unknown.Count -gt 0) { throw "Unknown checks for ${Milestone}: $($unknown -join ', ')" }
 if ($plan.Count -eq 0) { throw 'Nothing to run.' }
 
+function Token-List($m) { ($m.Tokens | ForEach-Object { $_.Text } | Select-Object -Unique) -join ',' }
+
 if ($List) {
-    $plan | ForEach-Object { '{0,-24} {1,-20} {2}' -f $_.Mission, $_.Run, ($_.Checks -join ',') }
+    foreach ($p in $plan) { foreach ($m in $p.Missions) { '{0,-18} {1,-22} {2}' -f $p.Run, $m.Mission, (Token-List $m) } }
     return
 }
 
@@ -77,42 +103,58 @@ $work = Join-Path $env:TEMP "agh-acceptance-$Milestone-$stamp"
 New-Item -ItemType Directory -Path $work | Out-Null
 $rows = @()
 $built = [bool]$NoBuild
+$t0 = Get-Date
 foreach ($p in $plan) {
-    # A copy of the mission, with the filter of the checks to run, so the suite's source is never changed by a run.
-    $leaf = Split-Path -Leaf $p.Mission
-    $copy = Join-Path $work "$($p.Run)\$leaf"
-    New-Item -ItemType Directory -Path $copy | Out-Null
-    Copy-Item -Path (Join-Path $acc "$($p.Mission)\*") -Destination $copy -Recurse
-    $missionDir = if (Test-Path (Join-Path $copy 'mission')) { Join-Path $copy 'mission' } else { $copy }
-    $only = if ($p.Filtered) { ($p.Checks | ForEach-Object { '"' + $_ + '"' }) -join ', ' } else { '' }
-    Set-Content -LiteralPath (Join-Path $missionDir 'acc_checks.sqf') -Value "acc_only = [$only];" -Encoding ASCII
-
-    $hargs = @('-Mission', $copy) + $p.Args + @('-CeilingSec', [string]$p.Ceiling)
+    # A copy of each mission, the shared files of missions\common first, with the filter of the checks to run, so the
+    # suite's source is never changed by a run. All of a run's missions go to one game start.
+    $copies = @()
+    foreach ($m in $p.Missions) {
+        $leaf = Split-Path -Leaf $m.Mission
+        $missionDir = Join-Path $work "$($p.Run)\$leaf\mission"
+        New-Item -ItemType Directory -Path $missionDir | Out-Null
+        Copy-Item -Path (Join-Path $acc 'missions\common\*') -Destination $missionDir -Recurse
+        Copy-Item -Path (Join-Path $acc "$($m.Mission)\mission\*") -Destination $missionDir -Recurse -Force
+        $only = ($m.Tokens | ForEach-Object { '"' + $_.Text + '"' } | Select-Object -Unique) -join ', '
+        Set-Content -LiteralPath (Join-Path $missionDir 'acc_checks.sqf') -Value "acc_only = [$only];" -Encoding ASCII
+        $copies += (Split-Path -Parent $missionDir)
+    }
+    $ceiling = ($p.Missions | ForEach-Object { $_.Ceiling } | Measure-Object -Maximum).Maximum
+    $hargs = @('-Mission', ($copies -join ',')) + $p.Args + @('-CeilingSec', [string]$ceiling)
     if ($built) { $hargs += '-NoBuild' }
-    Write-Host "== $($p.Mission) $($p.Run): $($p.Checks -join ',')"
+    Write-Host "== $($p.Run): $(($p.Missions | ForEach-Object { "$(Split-Path -Leaf $_.Mission)[$(Token-List $_)]" }) -join ' ')"
+    $rs = Get-Date
     $out = & powershell -NoProfile -ExecutionPolicy Bypass -File $harness @hargs 2>&1 | ForEach-Object { "$_" }
     $exit = $LASTEXITCODE
     $built = $true
-    $resLine = $out | Where-Object { $_ -match '^result: ' } | Select-Object -Last 1
-    $result = if ($resLine) { $resLine.Substring(8).Trim() } else { $null }
-    $lines = if ($result -and (Test-Path $result)) { Get-Content -LiteralPath $result } else { @() }
-    $verdict = ($lines | Where-Object { $_ -match '^verdict=' } | Select-Object -First 1)
-    foreach ($id in $p.Checks) {
+    $secs = [int]((Get-Date) - $rs).TotalSeconds
+    $results = @($out | Where-Object { $_ -match '^result: ' } | ForEach-Object { $_.Substring(8).Trim() })
+    $lines = @()
+    for ($i = 0; $i -lt $p.Missions.Count; $i++) {
+        $res = if ($i -lt $results.Count) { $results[$i] } else { $null }
+        $ml = if ($res -and (Test-Path $res)) { @(Get-Content -LiteralPath $res) } else { @() }
+        $lines += $ml
+        $verdict = ($ml | Where-Object { $_ -match '^verdict=' } | Select-Object -First 1)
+        $mSecs = if ($ml.Count -gt 0 -and $ml[0] -match 'seconds=(\d+)') { $Matches[1] } else { '?' }
+        $rows += [pscustomobject]@{ Check = "(verdict $(Split-Path -Leaf $p.Missions[$i].Mission))"; Run = $p.Run; State = $(if ($verdict) { "$verdict seconds=$mSecs" } else { "no result (exit $exit)" }); Lines = 0; Result = $res }
+    }
+    $ids = @($p.Missions | ForEach-Object { $_.Tokens } | ForEach-Object { $_.Id } | Select-Object -Unique)
+    foreach ($id in $ids) {
         $pat = '"?AGH_CHECK\|' + [regex]::Escape($id) + '\|(PASS|FAIL)\|'
         $hits = @($lines | Where-Object { $_ -match $pat })
         $fails = @($hits | Where-Object { $_ -match ('AGH_CHECK\|' + [regex]::Escape($id) + '\|FAIL\|') })
         $state = if ($hits.Count -eq 0) { 'MISSING' } elseif ($fails.Count -gt 0) { 'FAIL' } else { 'PASS' }
-        if ($state -eq "PASS" -and $p.Machines.ContainsKey($id)) {
-            $absent = @($p.Machines[$id] | Where-Object { $mm = $_; -not ($hits | Where-Object { $_ -match ("machine=" + [regex]::Escape($mm) + "( |$)") }) })
-            if ($absent.Count -gt 0) { $state = "MISSING " + ($absent -join ",") }
+        if ($state -eq 'PASS' -and $p.Machines.ContainsKey($id)) {
+            $absent = @($p.Machines[$id] | Where-Object { $mm = $_; -not ($hits | Where-Object { $_ -match ('machine=' + [regex]::Escape($mm) + '( |$)') }) })
+            if ($absent.Count -gt 0) { $state = 'MISSING ' + ($absent -join ',') }
         }
-        $rows += [pscustomobject]@{ Check = $id; Run = $p.Run; State = $state; Lines = $hits.Count; Result = $result }
+        $rows += [pscustomobject]@{ Check = $id; Run = $p.Run; State = $state; Lines = $hits.Count; Result = $null }
     }
-    $rows += [pscustomobject]@{ Check = '(run verdict)'; Run = $p.Run; State = $(if ($verdict) { $verdict } else { "no result (exit $exit)" }); Lines = 0; Result = $result }
+    $rows += [pscustomobject]@{ Check = '(run seconds)'; Run = $p.Run; State = "$secs"; Lines = 0; Result = $null }
 }
 Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction SilentlyContinue
 
-$rows | Format-Table Check, Run, State, Lines -AutoSize | Out-String -Width 200 | Write-Host
-$rows | Where-Object { $_.Check -eq '(run verdict)' } | ForEach-Object { Write-Host "result $($_.Run): $($_.Result)" }
-$bad = @($rows | Where-Object { ($_.Check -ne '(run verdict)' -and $_.State -ne 'PASS') -or ($_.Check -eq '(run verdict)' -and $_.State -ne 'verdict=PASS') })
+$rows | Format-Table Check, Run, State, Lines -AutoSize | Out-String -Width 220 | Write-Host
+$rows | Where-Object { $_.Result } | ForEach-Object { Write-Host "result $($_.Run): $($_.Result)" }
+Write-Host "suite seconds: $([int]((Get-Date) - $t0).TotalSeconds)"
+$bad = @($rows | Where-Object { $_.Check -ne '(run seconds)' -and (($_.Check -like '(verdict*' -and $_.State -notlike 'verdict=PASS*') -or ($_.Check -notlike '(verdict*' -and $_.State -ne 'PASS')) })
 if ($bad.Count -gt 0) { exit 1 } else { exit 0 }
