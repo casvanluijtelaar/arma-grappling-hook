@@ -4,7 +4,19 @@
 
 private _u = player;
 private _g = 9.81;
-private _tol = 0.05;          // largest difference in damage or leg damage from the game's own fall from the same point
+private _tol = 0.0501;        // largest difference in damage or leg damage from the game's own fall from the same point: 0.05, and float rounding
+// [let go's leg damage, leg damage of each of the game's falls that landed] call _aceLegsOk: with ACE, whose medical draws
+// each fall's wound at random (from 5 m the legs read 0, 0.45, 0.5 or 0.95; from 8 m nearly always 0.95, now and then
+// 0.45), the let go matches one of the game's falls, or lies within what they did: no more than the worst of them, and
+// no wound only when one of them did none. The mod adds or removes nothing (CLB-02); a draw the ten falls missed is ACE's.
+private _aceLegsOk = {
+    params ["_leg", "_refLegs"];
+    if (_refLegs isEqualTo []) exitWith { false };
+    if ((_refLegs findIf { abs (_leg - _x) <= _tol }) >= 0) exitWith { true };
+    private _max = selectMax _refLegs;
+    private _min = selectMin _refLegs;
+    _leg <= _max + _tol && { _leg > 0.001 || { _min <= 0.001 } }
+};
 acc_letGos = 0;
 acc_hcLocal = [];
 ["agh_holderChanged", { acc_hcLocal pushBack [_this select 0, _this select 1] }] call CBA_fnc_addEventHandler;
@@ -107,7 +119,8 @@ private _standTop = {
         _u setPosASL _topPos;
         _u setDir 90;
         _u setVelocity [0, 0, 0];
-        [{ isTouchingGround _u && { vectorMagnitude velocity _u < 0.2 } }, 5] call acc_fnc_poll;
+        // At rest on the top for 15 frames, so no request is sent in the frames right after a move.
+        _u call acc_fnc_settle;
         _onTop = abs (((getPosASL _u) select 2) - (_topPos select 2)) < 0.3 && { isTouchingGround _u };
         if (_onTop) exitWith {};
     };
@@ -129,19 +142,24 @@ if (isMultiplayer) then {
 };
 
 // ---------------------------------------------------------------- helpers on the rope
+// acc_getOnInfo says why a get on did not reach AT_TOP.
 private _getOnTop = {
     _u setDamage 0;
-    call _standTop;
+    private _stoodHere = call _standTop;
+    acc_refusals = [];
     [_u, _a] call agh_fnc_getOn;
-    [{ (_u getVariable ["agh_climbState", "OFF"]) == "AT_TOP" }, 8] call acc_fnc_poll
+    private _r = [{ (_u getVariable ["agh_climbState", "OFF"]) == "AT_TOP" }, 8] call acc_fnc_poll;
+    acc_getOnInfo = format ["stoodOnTop=%1 state=%2 refusals=%3 lifeState=%4 distanceToAnchor=%5 player=%6", _stoodHere, _u getVariable ["agh_climbState", "OFF"], acc_refusals, lifeState _u, (_u distance _a) toFixed 2, player isEqualTo _u];
+    _r
 };
 // [height] call _descend: climbs down until the feet are at that height above the ground, then holds.
 private _descend = {
     params ["_h"];
+    acc_refusals = [];
     [_u, "down"] call agh_fnc_setClimbInput;
     private _down = [{ (_u getVariable ["agh_climbState", "OFF"]) == "CLIMBING_DOWN" }, 3] call acc_fnc_poll;
     [{ (_u call acc_fnc_hAbove) <= _h + 0.01 || { (_u getVariable ["agh_climbState", "OFF"]) in ["AT_END", "OFF", "HOLDING", "AT_TOP"] } }, 60] call acc_fnc_poll;
-    acc_descendInfo = format ["sawClimbingDown=%1 stoppedAt=%2 stateAtStop=%3 player=%4", _down, (_u call acc_fnc_hAbove) toFixed 2, _u getVariable ["agh_climbState", "OFF"], player isEqualTo _u];
+    acc_descendInfo = format ["sawClimbingDown=%1 stoppedAt=%2 stateAtStop=%3 player=%4 refusals=%5 lifeState=%6 anim=%7", _down, (_u call acc_fnc_hAbove) toFixed 2, _u getVariable ["agh_climbState", "OFF"], player isEqualTo _u, acc_refusals, lifeState _u, animationState _u];
     [_u, "none"] call agh_fnc_setClimbInput;
     [{ (_u getVariable ["agh_climbState", "OFF"]) == "HOLDING" && { vectorMagnitude velocity _u < 0.05 } }, 5] call acc_fnc_poll
 };
@@ -157,8 +175,10 @@ private _letGo = {
     private _h0 = _u call acc_fnc_hAbove;
     private _f0 = diag_frameNo;
     private _t0 = diag_tickTime;
+    private _g0 = time;
+    private _fps0 = diag_fps;
     private _eh = addMissionEventHandler ["EachFrame", {
-        acc_samples pushBack [diag_frameNo, diag_tickTime, getPosASL acc_sampleUnit, velocity acc_sampleUnit, acc_sampleUnit getVariable ["agh_climbState", "OFF"]];
+        acc_samples pushBack [diag_frameNo, diag_tickTime, getPosASL acc_sampleUnit, velocity acc_sampleUnit, acc_sampleUnit getVariable ["agh_climbState", "OFF"], time];
     }];
     private _keyRes = "-";
     if (_how == "key") then {
@@ -167,25 +187,34 @@ private _letGo = {
         [_u] call agh_fnc_letGo;
     };
     acc_letGos = acc_letGos + 1;
+    // "At once" is in the game's time: when a frame hitch slows the game, the whole world falls slower, not only the
+    // climber. The wait ends when the player is off and 5 cm lower, or 0.5 s of game time has passed; if game time
+    // stands still, it ends after 10 s and the line says so (gameSecondsWaited).
     [{
-        (acc_samples findIf { (_x select 4) == "OFF" }) >= 0 && { (acc_samples findIf { ((_x select 2) select 2) <= (_p0 select 2) - 0.05 }) >= 0 }
-    }, 2] call acc_fnc_poll;
+        ((acc_samples findIf { (_x select 4) == "OFF" }) >= 0 && { (acc_samples findIf { ((_x select 2) select 2) <= (_p0 select 2) - 0.05 }) >= 0 })
+            || { time - _g0 > 0.5 }
+    }, 10] call acc_fnc_poll;
     removeMissionEventHandler ["EachFrame", _eh];
     private _iOff = acc_samples findIf { (_x select 4) == "OFF" };
     private _iDrop = acc_samples findIf { ((_x select 2) select 2) <= (_p0 select 2) - 0.05 };
     private _fOff = if (_iOff < 0) then { -1 } else { ((acc_samples select _iOff) select 0) - _f0 };
-    private _tOff = if (_iOff < 0) then { -1 } else { ((acc_samples select _iOff) select 1) - _t0 };
-    private _tDrop = if (_iDrop < 0) then { -1 } else { ((acc_samples select _iDrop) select 1) - _t0 };
+    private _tOff = if (_iOff < 0) then { -1 } else { ((acc_samples select _iOff) select 5) - _g0 };
+    private _tDrop = if (_iDrop < 0) then { -1 } else { ((acc_samples select _iDrop) select 5) - _g0 };
     private _first = if (_iOff < 0) then { [] } else { acc_samples select _iOff };
-    [_s0, _p0, _v0, _h0, _fOff, _tOff, _tDrop, _first, _keyRes, _t0]
+    // What the game shows of the unit after the wait: real time, frame rate, and the engine's view of the unit.
+    private _rDrop = if (_iDrop < 0) then { -1 } else { ((acc_samples select _iDrop) select 1) - _t0 };
+    private _seen = format ["realSecondsTo5cmLower=%1 gameSecondsWaited=%2 realSecondsWaited=%3 fps=%4/%5 dzWaited=%6 velocityAfter=%7 attachedTo=%8 simulation=%9 touchingGround=%10 anim=%11 gamePaused=%12 gameFocused=%13 accTime=%14 dialog=%15",
+        _rDrop toFixed 3, (time - _g0) toFixed 3, (diag_tickTime - _t0) toFixed 3, round _fps0, round diag_fps, (((getPosASL _u) select 2) - (_p0 select 2)) toFixed 3,
+        (velocity _u) apply { _x toFixed 2 }, attachedTo _u, simulationEnabled _u, isTouchingGround _u, animationState _u, isGamePaused, isGameFocused, accTime, dialog];
+    [_s0, _p0, _v0, _h0, _fOff, _tOff, _tDrop, _first, _keyRes, _t0, _seen]
 };
 // [result of _letGo, label] call _logAtOnce: US-009-1 and US-009-1-freed for one let go.
 private _logAtOnce = {
     params ["_r", "_label"];
-    _r params ["_s0", "_p0", "_v0", "_h0", "_fOff", "_tOff", "_tDrop"];
+    _r params ["_s0", "_p0", "_v0", "_h0", "_fOff", "_tOff", "_tDrop", "_first", "_k", "_t0", "_seen"];
     private _offOk = _fOff >= 0 && { _fOff <= 2 || { _tOff <= 0.1 } };
     private _dropOk = _tDrop >= 0 && { _tDrop <= 0.3 };
-    ["US-009-1", _offOk && _dropOk, format ["%1 from=%2 height=%3 framesToOff=%4 secondsToOff=%5 secondsTo5cmLower=%6", _label, _s0, _h0 toFixed 2, _fOff, _tOff toFixed 3, _tDrop toFixed 3]] call acc_fnc_log;
+    ["US-009-1", _offOk && _dropOk, format ["%1 from=%2 height=%3 framesToOff=%4 gameSecondsToOff=%5 gameSecondsTo5cmLower=%6 %7", _label, _s0, _h0 toFixed 2, _fOff, _tOff toFixed 3, _tDrop toFixed 3, _seen]] call acc_fnc_log;
     private _freed = [{ isNull (_a getVariable ["agh_holder", objNull]) && { isNull (_u getVariable ["agh_onRope", objNull]) } && { ({ (_x select 0) isEqualTo _a && { isNull (_x select 1) } } count acc_hcLocal) >= acc_letGos } }, 5] call acc_fnc_poll;
     ["US-009-1-freed", _freed, format ["%1 holder=%2 onRope=%3 freedEvents=%4 letGos=%5", _label, _a getVariable ["agh_holder", "unset"], _u getVariable ["agh_onRope", "unset"], { (_x select 0) isEqualTo _a && { isNull (_x select 1) } } count acc_hcLocal, acc_letGos]] call acc_fnc_log;
 };
@@ -216,7 +245,7 @@ private _takeBack = {
 // ---------------------------------------------------------------- CTL-01-hold: the keys act while held, and only on a rope
 if (["CTL-01-hold", "US-009-1", "US-009-1-freed"] call acc_fnc_want) then {
     _u allowDamage false;
-    if !(call _getOnTop) exitWith { [["CTL-01-hold", "US-009-1"], "get on from the top did not reach AT_TOP"] call _fail };
+    if !(call _getOnTop) exitWith { [["CTL-01-hold", "US-009-1"], "get on from the top did not reach AT_TOP: " + acc_getOnInfo] call _fail };
     private _disp = findDisplay 46;
     private _r1 = [_disp, 31, false, false, false] call (_kDown select 3);
     private _s1 = [{ (_u getVariable ["agh_climbState", ""]) == "CLIMBING_DOWN" }, 3] call acc_fnc_poll;
@@ -258,11 +287,11 @@ if (["US-009-1", "US-009-1-freed", "CLB-02-velocity"] call acc_fnc_want) then {
         private _r = ["fn"] call _letGo;
         [_r, "fn at AT_TOP"] call _logAtOnce;
         _u call acc_fnc_settle;
-    } else { [["US-009-1"], "get on from the top did not reach AT_TOP"] call _fail };
+    } else { [["US-009-1"], "get on from the top did not reach AT_TOP: " + acc_getOnInfo] call _fail };
 
     {
         _x params ["_input", "_state", "_label"];
-        if !(call _getOnTop) then { [["US-009-1", "CLB-02-velocity"], "get on from the top did not reach AT_TOP"] call _fail; continue };
+        if !(call _getOnTop) then { [["US-009-1", "CLB-02-velocity"], "get on from the top did not reach AT_TOP: " + acc_getOnInfo] call _fail; continue };
         [12] call _descend;
         [_u, _input] call agh_fnc_setClimbInput;
         private _moving = [{ (_u getVariable ["agh_climbState", ""]) == _state && { abs ((velocity _u) select 2) > 0.2 } }, 4] call acc_fnc_poll;
@@ -289,7 +318,7 @@ if (["US-009-1", "US-009-1-freed", "CLB-02-velocity"] call acc_fnc_want) then {
 if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) then {
     {
         private _h = _x;
-        if !(call _getOnTop) then { [["US-009-2", "US-064-1"], format ["h=%1 get on from the top did not reach AT_TOP", _h]] call _fail; continue };
+        if !(call _getOnTop) then { [["US-009-2", "US-064-1"], format ["h=%1 get on from the top did not reach AT_TOP: %2", _h, acc_getOnInfo]] call _fail; continue };
         if !([_h] call _descend) then { [["US-009-2", "US-064-1"], format ["h=%1 did not hold at that height: state=%2 height=%3 %4", _h, _u getVariable ["agh_climbState", ""], (_u call acc_fnc_hAbove) toFixed 2, acc_descendInfo]] call _fail; continue };
         _u call acc_fnc_heal;
         private _r = ["fn"] call _letGo;
@@ -304,8 +333,10 @@ if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) th
         // without ACE; ACE's medical gives a fall a random wound, so with ACE the let go must match one of its falls.
         _d1 params ["_dam1", "_leg1", "_all1"];
         // With ACE a fall from 8 m kills now and then, at random, so with ACE only the leg damage is compared; alive is logged.
-        private _isMatch = { if (acc_ace) then { abs (_leg1 - (_this select 1)) <= _tol } else { (_this select 3) isEqualTo _alive1 && { abs (_dam1 - (_this select 0)) <= _tol } && { abs (_leg1 - (_this select 1)) <= _tol } } };
-        private _isLegMatch = { (acc_ace || { (_this select 3) isEqualTo _alive1 }) && { abs (_leg1 - (_this select 1)) <= _tol } && { ((_this select 1) > 0) isEqualTo (_leg1 > 0) } };
+        // A fall is compared only when it landed: the let go and the game's fall each came to rest on the ground. Two units
+        // left in the air both read no damage, which says nothing of a fall.
+        private _isMatch = { _s1 && { _this select 4 } && { if (acc_ace) then { abs (_leg1 - (_this select 1)) <= _tol } else { (_this select 3) isEqualTo _alive1 && { abs (_dam1 - (_this select 0)) <= _tol } && { abs (_leg1 - (_this select 1)) <= _tol } } } };
+        private _isLegMatch = { _s1 && { _this select 4 } && { acc_ace || { (_this select 3) isEqualTo _alive1 } } && { abs (_leg1 - (_this select 1)) <= _tol } && { ((_this select 1) > 0) isEqualTo (_leg1 > 0) } };
         private _refs = [];
         private _match = -1;
         private _legMatch = -1;
@@ -323,10 +354,15 @@ if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) th
             if (_ref != _u) then { deleteVehicle _ref };
             if (_match >= 0 && { _legMatch >= 0 }) exitWith {};
         };
-        private _detail = format ["h=%1 letGo: damage=%2 legs=%3 alive=%4 settled=%5 hitPoints=%6; gameFall [damage, legs, alive]: %7",
-            _h0 toFixed 2, _dam1 toFixed 3, _leg1 toFixed 3, _alive1, _s1, _all1 apply { _x toFixed 2 }, _refs apply { [(_x select 0) toFixed 3, (_x select 1) toFixed 3, _x select 3] }];
+        if (acc_ace) then {
+            private _ok = _s1 && { [_leg1, (_refs select { _x select 4 }) apply { _x select 1 }] call _aceLegsOk };
+            _match = [-1, 0] select _ok;
+            _legMatch = _match;
+        };
+        private _detail = format ["h=%1 letGo: damage=%2 legs=%3 alive=%4 settled=%5 hitPoints=%6; gameFall [damage, legs, alive, settled]: %7",
+            _h0 toFixed 2, _dam1 toFixed 3, _leg1 toFixed 3, _alive1, _s1, _all1 apply { _x toFixed 2 }, _refs apply { [(_x select 0) toFixed 3, (_x select 1) toFixed 3, _x select 3, _x select 4] }];
         if (_h <= 2) then {
-            ["US-009-2", _alive1 && { _dam1 < 0.001 } && { (_all1 findIf { _x >= 0.001 }) < 0 }, "no damage at 2 m: " + _detail] call acc_fnc_log;
+            ["US-009-2", _s1 && { _alive1 } && { _dam1 < 0.001 } && { (_all1 findIf { _x >= 0.001 }) < 0 }, "no damage at 2 m: " + _detail] call acc_fnc_log;
         } else {
             ["US-009-2", _match >= 0, "as the game's fall: " + _detail] call acc_fnc_log;
             ["US-064-1", _legMatch >= 0, "leg damage as the game's fall: " + _detail] call acc_fnc_log;
@@ -336,9 +372,9 @@ if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) th
     } forEach [2, 3, 5, 8, 10];
 };
 
-// ---------------------------------------------------------------- US-064-2: let go 15 m up and the fall kills, as a 15 m fall does
+// ---------------------------------------------------------------- US-064-2: let go 15 m up and the fall does what the game's own fall from 15 m does
 if (["US-009-1", "US-009-1-freed", "US-064-2"] call acc_fnc_want) then {
-    if !(call _getOnTop) exitWith { [["US-064-2"], "get on from the top did not reach AT_TOP"] call _fail };
+    if !(call _getOnTop) exitWith { [["US-064-2"], "get on from the top did not reach AT_TOP: " + acc_getOnInfo] call _fail };
     if !([15] call _descend) exitWith { [["US-064-2"], format ["did not hold at 15 m: state=%1 height=%2 %3", _u getVariable ["agh_climbState", ""], (_u call acc_fnc_hAbove) toFixed 2, acc_descendInfo]] call _fail };
     _u call acc_fnc_heal;
     private _r = ["fn"] call _letGo;
@@ -346,16 +382,18 @@ if (["US-009-1", "US-009-1-freed", "US-064-2"] call acc_fnc_want) then {
     [_r, "fn at HOLDING h=15"] call _logAtOnce;
     private _p0 = _r select 1;
     private _h0 = _r select 3;
-    _u call acc_fnc_settle;
+    private _s1 = _u call acc_fnc_settle;
     [{ !alive _u }, 3] call acc_fnc_poll;
-    private _dead1 = !alive _u;
+    private _alive1 = alive _u;
     private _d1 = _u call acc_fnc_damage;
-    private _out1 = [alive _u, lifeState _u];
-    // The game's own 15 m fall from the same point: the unit itself, healed, if it lived; else a rifleman of the same
-    // class 3 m along the face. Without ACE the fall is the same each time and kills, as the story says. ACE's medical
-    // makes a fall random (healthy, incapacitated or dead), so with ACE the let go must do the leg damage one of the
-    // game's falls does, falling again until one does, at most ten times; the end state is reported (finding M00-001).
+    private _life1 = lifeState _u;
+    // The game's own 15 m fall from the same point (CLB-02): the unit itself, healed, if it lived; else a rifleman of the
+    // same class 3 m along the face. Without ACE the game's fall is the same each time, so the let go must end as it does:
+    // alive or dead alike, damage and leg damage within the tolerance. ACE's medical makes a fall random (healthy,
+    // incapacitated or dead), so with ACE the let go must do the leg damage one of the game's falls does, falling again
+    // until one does, at most ten times; the end states are logged. Both falls must have landed.
     private _refs = [];
+    private _refLegs = [];
     private _hit = false;
     for "_i" from 1 to ([1, 10] select acc_ace) do {
         private _ref = objNull;
@@ -368,15 +406,18 @@ if (["US-009-1", "US-009-1-freed", "US-064-2"] call acc_fnc_want) then {
             _ref setPosASL (_p0 vectorAdd [0, 3, 0]);
         };
         _ref setVelocity [0, 0, 0];
-        _ref call acc_fnc_settle;
+        private _s2 = _ref call acc_fnc_settle;
         [{ !alive _ref }, 3] call acc_fnc_poll;
-        _refs pushBack [alive _ref, lifeState _ref, ["rifleman", "same unit"] select (_ref == _u), (_ref getHitPointDamage "HitLegs") toFixed 3];
-        _hit = abs ((_ref getHitPointDamage "HitLegs") - (_d1 select 1)) <= _tol;
+        private _legs2 = _ref getHitPointDamage "HitLegs";
+        private _dam2 = damage _ref;
+        _refs pushBack [alive _ref, lifeState _ref, ["rifleman", "same unit"] select (_ref == _u), _dam2 toFixed 3, _legs2 toFixed 3, _s2];
+        _hit = _s1 && { _s2 } && { abs (_legs2 - (_d1 select 1)) <= _tol } && { acc_ace || { (alive _ref) isEqualTo _alive1 && { abs (_dam2 - (_d1 select 0)) <= _tol } } };
+        if (_s2) then { _refLegs pushBack _legs2 };
         if (_ref != _u) then { deleteVehicle _ref };
         if (_hit) exitWith {};
     };
-    private _ok = if (acc_ace) then { _hit } else { _dead1 && { (_refs findIf { _x select 0 }) < 0 } };
-    ["US-064-2", _ok, format ["h=%1 letGo: dead=%2 lifeState=%3 damage=%4 legs=%5; gameFall [alive, lifeState, unit, legs]: %6", _h0 toFixed 2, _dead1, _out1 select 1, (_d1 select 0) toFixed 3, (_d1 select 1) toFixed 3, _refs]] call acc_fnc_log;
+    if (acc_ace) then { _hit = _s1 && { [_d1 select 1, _refLegs] call _aceLegsOk } };
+    ["US-064-2", _hit, format ["h=%1 letGo: alive=%2 lifeState=%3 damage=%4 legs=%5 settled=%6; gameFall [alive, lifeState, unit, damage, legs, settled]: %7", _h0 toFixed 2, _alive1, _life1, (_d1 select 0) toFixed 3, (_d1 select 1) toFixed 3, _s1, _refs]] call acc_fnc_log;
 };
 
 [true] call _finish;

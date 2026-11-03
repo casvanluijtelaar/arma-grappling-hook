@@ -10,7 +10,8 @@ checks: [US-064-2]
 stories: [US-064]
 addressed:
   - { by: "claude-code/backend", at: 2026-11-03T10:05:00+01:00, note: "By the user's decision (human:casvanluijtelaar, 2026-11-03) a let go takes the game's own fall damage, ACE's medical with ACE, which the mod does not define, and is promised to kill at no height. Changed: spec/04-functional-requirements.md CLB-02, spec/stories/player/US-064-i-let-go-too-high.md criterion 2, tests/m00-placed-rope (let-go-16m-fall-damage), docs/milestones/m00.md. tests/m00-let-go-falls holds a 15 m let go to the game's own fall from that point. US-064-2 passes in sp-cba, sp-cba-ace, dedicated-cba and dedicated-cba-ace." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-11-03T11:10:00-08:00 }
 ---
 
 # US-064 promises a 15 m let go kills, but with ACE the game's own 15 m fall does not always kill
@@ -38,3 +39,5 @@ Nothing in play: a let go with ACE ends as ACE's own fall ends. The cost is that
 ## The check
 
 `US-064-2` holds the reading that fits CLB-02 and the principle that the mod adds or removes no damage: without ACE the let go and the game's fall both kill; with ACE the let go does the leg damage one of up to ten of the game's own falls from the same point does, and the end state of each is logged, not judged, since no number of falls makes a random end comparable in one run. If the spec settles the other way, the check changes with it.
+
+The spec settled it: CLB-02 and US-064 criterion 2 hold a let go to the game's own fall, with ACE's medical where ACE is loaded, and promise a death at no height. `US-064-2` holds that: without ACE the let go ends alive or dead as the game's fall from the same point does, with the same damage and leg damage within 0.05; with ACE its leg damage is one of the game's falls from that point or within what they did. It passed in all four runs three times on 2026-11-03.
