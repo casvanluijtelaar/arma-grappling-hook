@@ -135,6 +135,12 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 - 2026-11-03: A check runs in singleplayer only, unless its promise needs more than one machine (multiplayer, a late joiner, a headless client, the server's authority). The CBA-and-ACE mod set runs only for checks whose promise concerns ACE, and in the whole-suite runs before a milestone closes.
 - 2026-11-03: A defect that does not reproduce gets a budget of 5 game starts per round. If it still does not show, the round stops chasing it and reports the evidence, and the coordinator takes it to the user.
 - 2026-11-03: From M01 on, the time spent testing is to be at most about twice the time spent writing code (a 1:2 ratio). M00 spent about 7 hours, almost all of it waiting on game starts. Every round reports its time split between writing and running. When a round runs over the ratio, the coordinator looks for the cause and fixes it in the method or the harness before the next round.
+- 2026-11-03, for the night of 2026-11-03 to 04: the user asked the coordinator to run on its own through the rest of M00 and all of M01. Lifts, until the user takes them back:
+  - **End of a milestone:** go on to the next milestone without asking.
+  - **G7:** go on past M00's G7. The user does M00's and M01's G7 checks together in the morning, and M00 is set `done` only after its G7.
+  - **SPK-01 follow-up fails:** take the fixed-rope fallback and go on. The backend changes ROPE-01 to name it, and records a reimplementation of dynamic ropes as a possible extra milestone in `plan/deferred/`.
+  - **SPK-03 misses some targets:** build M01 on the targets that pass. The failing targets and their readings wait for the user, with no spec change for them.
+- 2026-11-03: Product decision for the backend to write into the spec: a rope is drawn alike on every machine when every point is within 1 m of the server's, it hangs the same way, still and while moving, the late joiner included, and no point is ever at the map origin. A rope that hangs another way on one machine fails. A dynamic, moving rope is preferred over a fixed one.
 
 ## Knowledge about the tooling
 
