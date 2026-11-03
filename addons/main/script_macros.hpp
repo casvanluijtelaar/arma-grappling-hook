@@ -26,3 +26,11 @@
 #define AGH_TOP_DROP 1.8
 // The rope's line runs this far out from the lip, over the drop.
 #define AGH_LINE_OUT 0.4
+// The drawn rope (C4): the game's own rope segment model, AGH_ROPE_SEG long along its model z axis from its
+// origin, one from each point of the rope to the next.
+#define AGH_ROPE_MODEL "\A3\Data_F\proxies\Rope\rope.p3d"
+#define AGH_ROPE_SEG 0.3
+// A held rope is drawn through the holder's hands: this far out from the rope's line toward the holder,
+// and this far above the holder's feet.
+#define AGH_ROPE_HANDS_OUT 0.15
+#define AGH_ROPE_HANDS_UP 1.6

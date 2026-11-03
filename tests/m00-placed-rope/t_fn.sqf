@@ -156,3 +156,53 @@ T_fnc_stopDamage = {
     waitUntil { sleep 0.1; lifeState _u in ["HEALTHY", "INJURED"] || { diag_tickTime - _t > 15 } };
     T_dmg call T_fnc_r
 };
+
+// The drawn rope (ROPE-01, ROPE-05, MP-01, C4).
+// [point, polyline] call T_fnc_distLine: the distance from the point to the nearest point of the line.
+T_fnc_distLine = {
+    params ["_p", "_line"];
+    if (count _line < 2) exitWith { if (_line isEqualTo []) then { 1e9 } else { _p distance (_line select 0) } };
+    private _best = 1e9;
+    for "_i" from 0 to (count _line - 2) do {
+        private _a = _line select _i;
+        private _ab = (_line select (_i + 1)) vectorDiff _a;
+        private _l2 = _ab vectorDotProduct _ab;
+        private _f = if (_l2 < 1e-6) then { 0 } else { (((_p vectorDiff _a) vectorDotProduct _ab) / _l2) max 0 min 1 };
+        _best = _best min (_p distance (_a vectorAdd (_ab vectorMultiply _f)));
+    };
+    _best
+};
+// [lineA, lineB] call T_fnc_apart: the furthest any point of either line lies from the other.
+T_fnc_apart = {
+    params ["_a", "_b"];
+    if (_a isEqualTo [] || { _b isEqualTo [] }) exitWith { 1e9 };
+    private _m = 0;
+    { _m = _m max ([_x, _b] call T_fnc_distLine) } forEach _a;
+    { _m = _m max ([_x, _a] call T_fnc_distLine) } forEach _b;
+    _m
+};
+// [points, bottomZ] call T_fnc_coil: how many points lie within 0.1 m of the bottom's height, and their centre.
+T_fnc_coil = {
+    params ["_pts", "_z"];
+    private _on = _pts select { abs ((_x select 2) - _z) < 0.1 };
+    if (_on isEqualTo []) exitWith { [0, []] };
+    private _sum = [0, 0, 0];
+    { _sum = _sum vectorAdd _x } forEach _on;
+    [count _on, _sum vectorMultiply (1 / count _on)]
+};
+// [anchor, wait] call T_fnc_drawn, on a machine with a player: the rope as this machine draws it, waiting
+// up to the given seconds for it to be drawn. Returns [points, objects, worst object off its point, points
+// within 100 m of the map origin, distance from the line to the hands this machine sees, or -1].
+T_fnc_drawn = {
+    params ["_a", ["_wait", 10]];
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.05; !isNil { _a getVariable "agh_ropeDrawn" } || { diag_tickTime - _t > _wait } };
+    private _pts = _a getVariable ["agh_ropeDrawn", []];
+    (agh_rope_drawn getOrDefault [netId _a, [objNull, [], [], 0, 0]]) params ["", "_hang", "_coilObjs", "", "_coil"];
+    private _objs = _hang + (_coilObjs select [0, _coil]);
+    private _off = 0;
+    { _off = _off max ((getPosWorld _x) distance (_pts select _forEachIndex)) } forEach _objs;
+    private _hands = [_a] call agh_fnc_ropeHands;
+    [_pts apply { _x call T_fnc_rv }, count _objs, _off call T_fnc_r, { (_x select 0) ^ 2 + (_x select 1) ^ 2 < 10000 } count _pts,
+        if (_hands isEqualTo []) then { -1 } else { ([_hands, _pts] call T_fnc_distLine) call T_fnc_r }]
+};

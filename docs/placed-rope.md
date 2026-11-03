@@ -1,12 +1,12 @@
 ---
 type: Documentation
 title: The placed rope
-description: "How a placed hook puts a rope up, how a player gets on, climbs, lets go and retrieves it, what the server checks, which state and events show it, and what is not built yet."
+description: "How a placed hook puts a rope up, how every machine draws it, how a player gets on, climbs, lets go and retrieves it, what the server checks, which state and events show it, and what is not built yet."
 ---
 
 # The placed rope
 
-M00 builds the placed hook and the rope it leaves, through PR-05, PR-06, PR-07, PR-09 and PR-10 of `spec/03-processes.md`, under the server's authority. The rope is not drawn yet: how it is drawn waits on the user's decision after SPK-01 (`docs/milestones/m00.md`). Everything else about the rope, its state, who is on it, climbing it and taking it down, works and reads the same on every machine.
+M00 builds the placed hook and the rope it leaves, through PR-05, PR-06, PR-07, PR-09 and PR-10 of `spec/03-processes.md`, under the server's authority. The rope, its state, who is on it, climbing it and taking it down, read the same on every machine, and every machine with a player draws the rope alike (MP-01, C4).
 
 ## The items and the actions
 
@@ -41,6 +41,15 @@ With an edge, the server takes the item (the unit's machine removes it on the se
 
 The rope's line runs straight down from 0.4 m out from the lip, in the facing direction, to the bottom. The server raises `agh_ropeCount` by one (public) and queues the rope's one join entry, `agh_fnc_clRopeAppeared [anchor]`, tied to the anchor, to every machine. A machine with a player lists the rope once its state has arrived and raises `agh_ropeUp [anchor]`; a player who joins later gets the same entry, once, before their own scripts run, and an anchor that is gone sends nothing.
 
+## How the rope is drawn
+
+No machine shares a rope object: every machine with a player draws each rope it lists itself, from the rope's state, so the rope lies in the same place on every machine, a late joiner's included (ROPE-01, MP-01, C4). A dedicated server and a headless client draw nothing.
+
+- **The pose.** `[anchor, hands] call agh_fnc_ropePose` gives the points the rope runs through, ASL: from the top of the rope's line straight down to its bottom, in pieces of at most 0.3 m; through the hands on the way when someone holds it; and, for a rope that reaches its bottom, the length left over as a flat coil there, a spiral from the bottom outward on the facing side, 4.5 cm further out each turn. A rope that ends above the ground hangs its whole length, from the hands when held. The coil's points (`agh_fnc_ropeCoil`) are computed once per rope on each machine. The pose depends on the state and the hands alone; on the server, with the hands of `[anchor] call agh_fnc_ropeHands`, it is the server's rope that MP-01 measures every machine against.
+- **The hands.** `agh_fnc_ropeHands [anchor]` is where this machine draws the rope through its holder: 0.15 m out from the line toward the holder, 1.6 m above the holder's feet as this machine draws them (`getPosASLVisual`), or `[]` when nobody holds it.
+- **The objects.** Each point to the next is one local simple object of the game's own rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d` (0.3 m along its model z axis from its origin), made with `createSimpleObject` on that machine alone: 100 for the 30 m rope. The coil's objects are laid once, when the rope is listed, and shown as far as the coil reaches; the hanging part's objects are put where the pose says. The points drawn are in the anchor's local variable `agh_ropeDrawn`.
+- **When it is drawn.** The join entry draws the rope as it lists it. A rope nobody is on is drawn once and costs no script after that (PERF-01). While some listed rope is held, one `EachFrame` handler on the machine draws each held rope again once its hands have moved 2 cm, at most 20 times a second (PERF-02); it goes once no listed rope is held, and the rope a holder left is drawn straight again. `agh_holderChanged` starts and ends it, and looks again a second later, in case the holder's public variable arrives after the event. `agh_ropeDown` deletes what the machine drew, and that of any rope whose anchor is gone.
+
 ## Getting on, climbing and letting go
 
 `agh_fnc_getOn` sends `agh_fnc_srvGetOn [unit, anchor]`. In one unscheduled step the server checks the anchor is a rope still up, the unit is alive and awake (`lifeState` `HEALTHY` or `INJURED`) and holds no other rope, the unit is in reach (else `outOfReach`), and the rope is free, a null or dead holder counting as free (else `taken`). It then writes `agh_holder` on the anchor and `agh_onRope` on the unit (both public), raises `agh_holderChanged [anchor, unit]` on every machine with a player, and answers the unit's machine. While the rope is held, the server checks the holder twice a second and frees the rope once the holder is gone, dead or down.
@@ -66,5 +75,5 @@ Every server function above runs the request checks first (AUTH-02, AUTH-03): th
 
 ## Not built yet
 
-- The rope is not drawn on any machine, and the foot `agh_foot` and rope class `agh_rope` do not exist: both wait on the SPK-01 decision (ROPE-01, C4). The server's height of the holder is kept on the anchor for the rope's drawing.
+- The rope does not sway or swing (`plan/deferred/03-dynamic-ropes.md`). The server's height of the holder, `agh_rope_height` on the anchor, is kept for later milestones; the drawing reads the holder as each machine sees them.
 - The edge finder is the stand-in above until M01; there is no catch sound until M01, no key hint until M02, every item is switched on and there is no rope limit until M08.

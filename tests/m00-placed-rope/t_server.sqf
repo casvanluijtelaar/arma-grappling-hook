@@ -44,6 +44,28 @@ private _freed = {
     isNull (_anchor getVariable ["agh_holder", objNull])
 };
 
+// [label, anchor, names, wait] call _drawn: every machine with a player draws the rope within 1 m of the
+// rope the server's state poses (agh_fnc_ropePose, through the holder's hands as the server sees them),
+// hangs it the same way (a coil at the bottom or none, its centre within 1 m), has no point at the map
+// origin, puts an object from each point to the next, and runs it within a segment of the hands it sees
+// (MP-01, C4). Returns the server's points.
+private _drawn = {
+    params ["_label", "_anchor", "_names", ["_wait", 10]];
+    private _ref = [_anchor, [_anchor] call agh_fnc_ropeHands] call agh_fnc_ropePose;
+    private _bz = (_anchor getVariable ["agh_bottomASL", [0, 0, 0]]) select 2;
+    ([_ref, _bz] call T_fnc_coil) params ["_rn", "_rc"];
+    private _res = [_names call _unitsOf, _names, _label, [_anchor, _wait], { _this call T_fnc_drawn }] call T_fnc_ask;
+    {
+        (_res getOrDefault [_x, [[], 0, 1e9, 1e9, 1e9]]) params ["_pts", "_nObj", "_off", "_org", "_hd"];
+        private _apart = [_pts, _ref] call T_fnc_apart;
+        ([_pts, _bz] call T_fnc_coil) params ["_n", "_c"];
+        private _coilOk = ((_n == 0) isEqualTo (_rn == 0)) && { _n == 0 || { (_c distance _rc) <= 1 } };
+        [format ["%1-%2", _label, _x], _apart <= 1 && { _coilOk } && { _org == 0 } && { _nObj == count _pts - 1 } && { _off < 0.05 } && { _hd < 0.35 },
+            ["apart", _apart call T_fnc_r, "coil", [_n, _rn], "points", count _pts, "objects", _nObj, "objectOff", _off, "atOrigin", _org, "handsOff", _hd]] call T_fnc_check;
+    } forEach _names;
+    _ref
+};
+
 // --- players ------------------------------------------------------------------------------------
 private _t = diag_tickTime;
 private _manual = _run get "manual";
@@ -144,6 +166,10 @@ private _snapA = [_a] call T_fnc_snap;
     && { abs (((getPosASL _a) select 2) - _topZ) < 0.1 },
     ["snap", _snapA, "ground", _ground call T_fnc_r, "top", _topZ call T_fnc_r]] call T_fnc_check;
 ["agree-a-placed", _a, _players] call _agree;
+private _refA = ["drawn-a-placed", _a, _players] call _drawn;
+([_refA, (_snapA select 3) select 2] call T_fnc_coil) params ["_coilA"];
+["drawn-a-shape", abs ((count _refA - 1) * 0.3 - agh_ropeLengthLong) <= 0.3 && { _coilA > 10 } && { ((_refA select 0) distance (([_a] call agh_fnc_ropeLine) select 0)) < 0.01 },
+    ["points", count _refA, "onTheGround", _coilA, "first", _refA select 0]] call T_fnc_check;
 
 // A headless client runs no player code: it lists no rope, records no event, and its calls send nothing.
 private _hcCheck = {
@@ -155,11 +181,11 @@ private _hcCheck = {
         [_u, _a] call agh_fnc_getOn;
         [_u, _a] call agh_fnc_retrieve;
         [_u, "agh_placed_long"] call agh_fnc_placeHook;
-        [hasInterface, count agh_rope_list, count T_ev, isNil "agh_climb_hold"]
+        [hasInterface, count agh_rope_list, count T_ev, isNil "agh_climb_hold", count agh_rope_drawn]
     }] call T_fnc_ask;
     {
         private _r = _res getOrDefault [_x, []];
-        [format ["%1-%2", _label, _x], _r isEqualTo [false, 0, 0, true], _r] call T_fnc_check;
+        [format ["%1-%2", _label, _x], _r isEqualTo [false, 0, 0, true, 0], _r] call T_fnc_check;
     } forEach _hcNames;
 };
 ["headless-no-player-code"] call _hcCheck;
@@ -207,6 +233,7 @@ _t = diag_tickTime;
 waitUntil { sleep 0.1; (_a getVariable ["agh_holder", objNull]) isEqualTo _climber || { diag_tickTime - _t > 5 } };
 ["get-on-a-holder", (_a getVariable ["agh_holder", objNull]) isEqualTo _climber && { (_climber getVariable ["agh_onRope", objNull]) isEqualTo _a }, [_a] call T_fnc_snap] call T_fnc_check;
 ["agree-a-held", _a, _players] call _agree;
+["drawn-a-held", _a, _players] call _drawn;
 private _evHolder = [_players call _unitsOf, _players, "ev-holder-a", [_a, name _climber], {
     params ["_a", "_n"];
     private _t = diag_tickTime;
@@ -239,9 +266,18 @@ if (_mp && _late) then {
     ["late-joiner-in", (_in getOrDefault ["p3", false]) isEqualTo true, _in] call T_fnc_check;
     _players pushBack "p3";
     ["agree-a-late", _a, ["p3"]] call _agree;
+    ["drawn-a-late", _a, ["p3"]] call _drawn;
 };
 
 // --- PR-07: climbing up and down, then letting go 2 m up (US-009) --------------------------------
+// While the climber climbs up, every machine draws the rope through the hands it sees (PR-07 step 5).
+private _during = [_drawn, _a, +_players, _unitsOf] spawn {
+    params ["_drawn", "_a", "_names", "_unitsOf"];
+    sleep 3;
+    ["drawn-a-climbing-1", _a, _names, 2] call _drawn;
+    sleep 2;
+    ["drawn-a-climbing-2", _a, _names, 2] call _drawn;
+};
 private _climb = [_climber, "climb-a", [_climber], {
     params ["_u"];
     private _bottom = (getPosASL _u) select 2;
@@ -255,6 +291,8 @@ private _climb = [_climber, "climb-a", [_climber], {
     private _fell = [_u, 15] call T_fnc_waitLanded;
     [_up, _held, _down, _held2, _height call T_fnc_r, _off, _fell call T_fnc_r, alive _u, (damage _u) call T_fnc_r, (_u getHitPointDamage "HitLegs") call T_fnc_r]
 }, 60] call _on;
+_t = diag_tickTime;
+waitUntil { sleep 0.1; scriptDone _during || { diag_tickTime - _t > 30 } };
 _climb params [["_up", []], ["_held", false], ["_down", []], ["_held2", false], ["_height", 0], ["_off", false], ["_fell", 0], ["_alive", false], ["_dmg", 1], ["_legs", 1]];
 private _upSecs = 3 / agh_speedUp;
 private _downSecs = 1 / agh_speedDown;
@@ -264,6 +302,7 @@ private _downSecs = 1 / agh_speedDown;
 ["let-go-2m-no-damage", abs (_height - 2) < 0.1 && { _alive } && { _dmg == 0 } && { _legs == 0 }, ["height", _height, "landedIn", _fell, "damage", _dmg, "legs", _legs]] call T_fnc_check;
 ["let-go-frees-rope", ([_a] call _freed) && { isNull (_climber getVariable ["agh_onRope", objNull]) }, [_a] call T_fnc_snap] call T_fnc_check;
 ["agree-a-freed", _a, _players] call _agree;
+["drawn-a-freed", _a, _players] call _drawn;
 private _evFree = [_players call _unitsOf, _players, "ev-freed-a", [_a], {
     params ["_a"];
     private _t = diag_tickTime;
@@ -303,6 +342,13 @@ private _downA = [_players call _unitsOf, _players, "down-a", [_a, _aId], {
 _t = diag_tickTime;
 waitUntil { sleep 0.1; isNull _a || { diag_tickTime - _t > 10 } };
 ["retrieve-a-count", agh_ropeCount == 0 && { isNull _a }, agh_ropeCount] call T_fnc_check;
+private _gone = [_players call _unitsOf, _players, "drawn-a-gone", [_aId], {
+    params ["_id"];
+    private _t = diag_tickTime;
+    waitUntil { sleep 0.1; !(_id in agh_rope_drawn) || { diag_tickTime - _t > 10 } };
+    [_id in agh_rope_drawn, count agh_rope_drawn, agh_rope_drawEh]
+}] call T_fnc_ask;
+{ [format ["drawn-a-gone-%1", _x], (_gone getOrDefault [_x, []]) isEqualTo [false, 0, -1], _gone getOrDefault [_x, []]] call T_fnc_check } forEach _players;
 
 // --- a short rope at edge B that ends above the ground; on from the top; letting go 16 m up (US-064) --
 ["put-placer-on-top-b", [_placer, _onTopB, 180] call _put, getPosASL _placer] call T_fnc_check;
@@ -317,6 +363,9 @@ private _bTopZ = ((getPosASL _b) select 2);
     && { abs (((_snapB select 3) select 2) - (_bTopZ - agh_ropeLengthShort)) < 0.05 },
     ["snap", _snapB, "expectedBottomZ", (_bTopZ - agh_ropeLengthShort) call T_fnc_r]] call T_fnc_check;
 ["agree-b-placed", _b, _players] call _agree;
+private _refB = ["drawn-b-placed", _b, _players] call _drawn;
+["drawn-b-shape", (([_refB, (_snapB select 3) select 2] call T_fnc_coil) select 0) <= 1 && { abs (((_refB select -1) select 2) - (_bTopZ - agh_ropeLengthShort)) <= 0.3 },
+    ["points", count _refB, "last", _refB select -1, "expectedBottomZ", (_bTopZ - agh_ropeLengthShort) call T_fnc_r]] call T_fnc_check;
 
 private _topB = [_placer, "top-b", [_placer, _b], {
     params ["_u", "_b"];
@@ -347,6 +396,7 @@ if (_mp) then {
     waitUntil { sleep 0.1; isNull _b || { agh_ropeCount != 1 } || { diag_tickTime - _t > 5 } };
     ["rope-stays-after-placer-left", !isNull _b && { agh_ropeCount == 1 } && { isNull (_b getVariable ["agh_holder", objNull]) }, [_b] call T_fnc_snap] call T_fnc_check;
     ["agree-b-after-leave", _b, _players] call _agree;
+    ["drawn-b-after-leave", _b, _players] call _drawn;
     _taker = _climber;
 };
 ["put-taker-on-top-b", [_taker, _onTopB, 180] call _put, getPosASL _taker] call T_fnc_check;

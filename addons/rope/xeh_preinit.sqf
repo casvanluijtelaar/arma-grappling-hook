@@ -2,21 +2,32 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// Pre-init on every machine: the rope list of a machine with a player, and the relays that raise the
-// server's rope events as local events on every machine with a player (07-tech-stack.md, section 6.6).
+// Pre-init on every machine: the rope list and the drawn ropes of a machine with a player, and the relays
+// that raise the server's rope events as local events on every machine with a player (07-tech-stack.md,
+// section 6.6).
 #include "script_component.hpp"
 
 agh_rope_list = [];
 agh_rope_cache = [-1, objNull, objNull, objNull];
+// The ropes this machine draws, by the anchor's netId: [anchor, objects, hands drawn through]; and the
+// EachFrame handler that keeps the held ones drawn, or -1.
+agh_rope_drawn = createHashMap;
+agh_rope_drawEh = -1;
 
 ["agh_rope_holder", {
-    if (hasInterface) then { ["agh_holderChanged", _this] call CBA_fnc_localEvent };
+    if (hasInterface) then {
+        call agh_fnc_ropeDrawHeld;
+        // The holder's public variable can reach this machine after the event; look again once it has.
+        [{ call agh_fnc_ropeDrawHeld }, [], 1] call CBA_fnc_waitAndExecute;
+        ["agh_holderChanged", _this] call CBA_fnc_localEvent;
+    };
 }] call CBA_fnc_addEventHandler;
 
 ["agh_rope_down", {
     params ["_anchor"];
     if (!hasInterface) exitWith {};
     if (!isNull _anchor && {!(_anchor getVariable ["agh_rope_removed", false])}) exitWith {};
+    [_anchor] call agh_fnc_ropeUndraw;
     agh_rope_list = agh_rope_list - [_anchor, objNull];
     agh_rope_cache = [-1, objNull, objNull, objNull];
     ["agh_ropeDown", _this] call CBA_fnc_localEvent;

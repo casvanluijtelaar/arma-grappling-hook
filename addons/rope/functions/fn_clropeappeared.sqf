@@ -4,7 +4,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [anchor] remoteExecCall ["agh_fnc_clRopeAppeared", 0, anchor], from the server: the rope's one entry on a
 // machine with a player, the join-in-progress queue included (C5, PR-12). It lists the rope for the rope
-// actions and raises agh_ropeUp once the rope's state has arrived.
+// actions, draws it (C4), and raises agh_ropeUp once the rope's state has arrived.
 #include "..\script_component.hpp"
 
 if (!hasInterface || {!(call agh_fnc_fromServer)}) exitWith {};
@@ -17,6 +17,7 @@ if (isNull _anchor) exitWith {};
         params ["_anchor"];
         if (isNull _anchor) exitWith {};
         agh_rope_list pushBackUnique _anchor;
+        call agh_fnc_ropeDrawHeld;
         ["agh_ropeUp", [_anchor]] call CBA_fnc_localEvent;
     },
     [_anchor], 30

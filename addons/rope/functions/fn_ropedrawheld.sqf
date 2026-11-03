@@ -1,0 +1,22 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// [] call agh_fnc_ropeDrawHeld, on a machine with a player: keeps every held rope this machine lists drawn
+// through its holder's hands, with one EachFrame handler that runs only while some listed rope is held
+// (PERF-01, PERF-02). Called whenever a rope's holder changes or a rope is listed.
+#include "..\script_component.hpp"
+
+if (!hasInterface) exitWith {};
+private _held = agh_rope_list select { !isNull _x && {!isNull (_x getVariable ["agh_holder", objNull])} };
+{ [_x] call agh_fnc_ropeDraw } forEach (agh_rope_list select { !isNull _x });
+if (_held isEqualTo []) exitWith {
+    if (agh_rope_drawEh >= 0) then { removeMissionEventHandler ["EachFrame", agh_rope_drawEh]; agh_rope_drawEh = -1 };
+};
+if (agh_rope_drawEh < 0) then {
+    agh_rope_drawEh = addMissionEventHandler ["EachFrame", {
+        private _held = agh_rope_list select { !isNull _x && {!isNull (_x getVariable ["agh_holder", objNull])} };
+        { [_x] call agh_fnc_ropeDraw } forEach _held;
+        if (_held isEqualTo []) then { call agh_fnc_ropeDrawHeld };
+    }];
+};

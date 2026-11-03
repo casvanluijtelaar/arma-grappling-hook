@@ -41,6 +41,14 @@ class CfgFunctions {
             AGH_CFGFUNC(ropeCreate,ropecreate);
             AGH_CFGFUNC(ropeRemove,roperemove);
             AGH_CFGFUNC(ropeLine,ropeline);
+            AGH_CFGFUNC(ropePose,ropepose);
+            AGH_CFGFUNC(ropeParts,ropeparts);
+            AGH_CFGFUNC(ropeCoil,ropecoil);
+            AGH_CFGFUNC(ropeSegment,ropesegment);
+            AGH_CFGFUNC(ropeHands,ropehands);
+            AGH_CFGFUNC(ropeDraw,ropedraw);
+            AGH_CFGFUNC(ropeUndraw,ropeundraw);
+            AGH_CFGFUNC(ropeDrawHeld,ropedrawheld);
             AGH_CFGFUNC(ropeReach,ropereach);
             AGH_CFGFUNC(ropeIsFree,ropeisfree);
             AGH_CFGFUNC(setHolder,setholder);
