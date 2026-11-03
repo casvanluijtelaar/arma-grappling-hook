@@ -2,6 +2,7 @@
 // SPK-01, functions every machine needs. See README.md.
 // Positions are ASL, rounded to the centimetre, so a snapshot is small enough to send.
 
+SPK_local = createHashMap;
 SPK_fnc_round = { _this apply { round (_x * 100) / 100 } };
 
 // [rope] call SPK_fnc_segs: the ASL position of every segment of the rope, as this machine has it.

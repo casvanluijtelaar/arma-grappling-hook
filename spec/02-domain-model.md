@@ -18,8 +18,7 @@ The words used here are defined in `01-overview-and-scope.md`. The values (speed
 | Item | One of eight carried classes: thrown hook short and long, 40mm grapple round short and long, placed hook short and long, the grapple gun, and the gun's hidden one-hook magazine. | Any inventory, crate or ground holder. | The engine, as for any equipment. | Consumed by a throw, a shot or a placement, or deleted with its container. |
 | Hook in flight | The projectile of a thrown hook, a 40mm round or the grapple gun. | Simulated on every machine that sees the shot; only the shooter's copy is trusted for where it lands. | The engine. | It lands, or flies beyond its range (grapple gun). |
 | Anchor | An invisible object of the mod's own class on the lip of an edge, from which one rope hangs. It carries the rope's state. | Every machine. | The server only. | The rope is removed. |
-| Foot | An invisible object of the mod's own class on the ground toward where the hook was thrown or fired from, holding the rope's bottom end, so the spare length lies in the same place on every machine (ROPE-01). | Every machine. | The server only. | The rope is removed. |
-| Rope | The engine rope hanging from an anchor, and the state the server keeps for it. | Every machine. | The server only. | Retrieved, removed by Zeus, broken by the engine, or the mission ends. |
+| Rope | The state the server keeps for a rope on its anchor, and the rope each machine with a player draws from that state: local simple objects posed from the lip down the face, coiled at the bottom, and through the holder's hands (ROPE-01). | The state on every machine; the drawn rope on each machine with a player. | The server only, for the state; each machine draws its own. | Retrieved, removed by Zeus, its anchor deleted by the engine, or the mission ends. |
 | Line | The grapple gun's cord between its hook on the lip and the player who fired it. | Every machine. | The server only. | The gun reels it in. |
 | Holder | The one player on a rope or a line. | Every machine reads it from the rope's or line's state. | The server only. | The player gets off, falls, or disconnects. |
 | Missed hook | A hook item lying on the ground in a ground holder, with its rope. | Every machine, a player who joins later included. | The server. | A player picks it up, or the mission ends. |
@@ -28,10 +27,9 @@ The words used here are defined in `01-overview-and-scope.md`. The values (speed
 
 Rules that hold for every thing above:
 
-- The server creates and deletes every anchor, rope, line and missed hook. A client never creates one, so nothing a player put up depends on that player's machine (MP-03).
+- The server creates and deletes every anchor, line and missed hook, and with the anchor the rope's state. A client never creates one, so nothing a player put up depends on that player's machine (MP-03). A machine with a player draws each rope from its state and deletes what it drew when the rope comes down.
 - A player's unit is moved only by that player's own machine, and only within what the server has granted (`06-non-functional-requirements.md`, AUTH-06).
-- Every object the mod creates is of the mod's own class, shows as nothing but a rope or a hook, carries no inventory except a missed hook's own ground holder, and is not a static weapon, vehicle or other class other mods act on (ROPE-08).
-- The anchor is simulated or attached to what it stands on. A rope hung from an anchor with simulation off is drawn on no machine.
+- Every object the mod creates is of the mod's own class, or a local simple object of the drawn rope, shows as nothing but a rope or a hook, carries no inventory except a missed hook's own ground holder, and is not a static weapon, vehicle or other class other mods act on (ROPE-08).
 
 ## 2. The rope
 
@@ -84,7 +82,7 @@ Invariants:
 
 - A rope has at most one holder. A player holds at most one rope or line.
 - The holder is written only by the server, in one step that reads and writes it together (US-036).
-- Every machine reads the same anchor, foot, length, bottom, holder and source for a rope, and draws its spare length in the same place.
+- Every machine reads the same anchor, length, bottom, holder and source for a rope, and draws it, its coil included, in the same place (MP-01).
 
 ## 3. The hook
 

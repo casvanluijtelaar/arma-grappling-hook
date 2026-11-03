@@ -100,7 +100,7 @@ These are needed for checks. They follow from arm's reach and network lag, not f
 
 ## 8. The rope
 
-- **ROPE-01** A rope hangs from its anchor on the lip, out over the drop, and runs taut down toward where it was thrown or fired from. Length beyond what reaches the ground lies at its bottom. A rope is never attached to a player. The rope is held at both ends: its bottom end rests on the ground toward the thrower, so the spare length lies in the same place on every machine.
+- **ROPE-01** A rope hangs from its anchor on the lip, out over the drop, and runs taut straight down the face to the ground below; a rope shorter than the drop hangs its whole length. Length beyond what reaches the ground lies at its bottom as a coil, on the side the rope was thrown, fired or placed from. While a player is on the rope, it runs through their hands. A rope is never attached to a player. Every machine with a player draws the rope itself, posed from the rope's state the server keeps, so it lies in the same place on every machine (MP-01). The rope does not sway or swing: no engine rope is drawn alike on every machine, and a rope that swings costs too much on every machine (SPK-01 and its follow-up, `docs/milestones/m00.md`; `plan/deferred/03-dynamic-ropes.md`).
 - **ROPE-02** A rope's length is the length of its item's version; an editor or Zeus rope has the long length. A hook whose touched point is further from its origin, in a straight line, than that length is a miss.
 - **ROPE-03** An edge is where a top surface meets a drop, and a hook catches only on one. All four parts hold:
   1. **Top.** A surface that faces up, at least as level as the top-normal setting, and at least the top-depth setting deep back from the lip.
@@ -109,10 +109,10 @@ These are needed for checks. They follow from arm's reach and network lag, not f
   4. **Reach.** The lip is within the item's reach (ROPE-02, GUN-06).
   The setting values are in section 1. The edge check is core to the mod and is held to a bar with no exceptions: on the acceptance targets, every catch target catches and every miss target misses, from every side a hook can arrive, on every LOD the game offers, in singleplayer and on a dedicated server, within the time of PERF-06. The catch targets are a flat roof, a balcony, a window sill, a wall top, a container, a tower platform and a terrain or rock cliff; the miss targets are a flat wall face, open ground, a slope, a vehicle, a person, a tree, a bush and a wire fence. The reworked finder's run on the vanilla objects of `research/tests/edge-probe/` names the class of each target.
 - **ROPE-04** Any player of any side can get on a free rope. A rope has at most one holder.
-- **ROPE-05** A rope is drawn on every machine from its anchor, for every player of every side, a player who joined in progress included.
+- **ROPE-05** A rope is drawn on every machine with a player from its anchor, for every player of every side, a player who joined in progress included.
 - **ROPE-06** No player action cuts a rope. Gunfire and explosions at a rope leave it up.
 - **ROPE-07** When the engine breaks or deletes a rope or its anchor, a holder falls as if they let go, the rope's state is cleared, the rope count drops, and every action on that rope is gone from every machine. The rope stays down, and its hook lies at the anchor's foot as a missed hook of the item it came from.
-- **ROPE-08** The anchor and any other object the mod creates is of a class of the mod's own, invisible, with no inventory, and not a static weapon, vehicle, unit or other class ACE or other mods act on. Only the rope and the hook model show.
+- **ROPE-08** The anchor and any other object the mod creates is of a class of the mod's own, invisible, with no inventory, and not a static weapon, vehicle, unit or other class ACE or other mods act on. The drawn rope is local simple objects of the game's rope segment model, which have no class to act on. Only the rope and the hook model show.
 
 ## 9. Climbing
 
@@ -167,7 +167,7 @@ These are needed for checks. They follow from arm's reach and network lag, not f
 
 ## 14. Multiplayer
 
-- **MP-01** Every machine shows the same ropes with the same anchor, length, bottom, spare length and holder, a joining player included.
+- **MP-01** Every machine shows the same ropes with the same anchor, length, bottom, spare length and holder, a joining player included. A rope is drawn alike on every machine when every point of it lies within 1 m of the server's rope, it hangs the same way (down the face, with its coil on the ground or none), still and while a climber moves on it, on a player who joined in progress too, and no point of it is ever at the map origin. A rope that hangs another way on one machine fails. The server's rope is the rope the server's state poses (`07-tech-stack.md`, C4 and section 6.5). The bar is the user's decision of 2026-11-03 (`human:casvanluijtelaar`).
 - **MP-02** A rope whose holder disconnects or crashes is free as soon as the server learns of it, and at the latest when the next player asks for it.
 - **MP-03** A rope stays when the player who put it up leaves, and anyone can use and retrieve it.
 - **MP-04** Every rule in this file is decided on the server; `06-non-functional-requirements.md` (AUTH) says how.

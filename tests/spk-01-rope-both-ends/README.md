@@ -43,3 +43,19 @@ finally { (Get-Item research\tests\spk-01-rope-both-ends).Delete() }
 ```
 
 In the same PowerShell. Add `-Define SPK01_MOVE` to watch the moving drawn point. p1 and p2 start, and the server hangs the ropes once p1 is in, from the two shops ahead of the players. The scroll actions are "start the late client p3", "mark the server's rope" (a small sphere at each segment where the server has it), "remove the marks" and "compare my rope with the server's" (the result shows in chat). `run-test.ps1 -Stop`, or closing every game window, ends the run.
+
+## The follow-up (`-Define SPK01_FOLLOW`)
+
+The follow-up spike measures ways of drawing the rope against the user's bar of 2026-11-03 (`spec/04-functional-requirements.md`, MP-01): every point of a client's rope within 1 m of the server's, the same hang (spare length on the ground or not, its centre within 1 m), still and while the drawn point moves, the late joiner included, and no point within 100 m of the map origin. Its result is in `docs/milestones/m00.md`, beside SPK-01's.
+
+The server builds one shop per rope, 25 m apart, and publishes the inputs (`SPK_defs`): the shop, the lip, the foot, the length and, for a moving rope, a hidden global marker it moves down the face to 1.5 m above the ground and back at 0.5 m/s, as a climber's hands would go. Every machine, the server and a joining client included, then draws its own copy of every rope from those inputs (`spk_fn2.sqf`, `spk_chain.sqf`). A comparison sends the server's points to each client, which measures the furthest any point of either line lies from the other (`SPK_fnc_hausdorff`). The run: the ropes settle, p1 and p2 compare until they agree (ceiling 90 s), p3 joins and compares (150 s), all three compare every 15 s for a minute, the markers move and all compare 20 times, p3 is restarted while they move and compares (120 s), all compare 10 more times, the markers stop and all compare once more. The server logs `AGHT_SPK|check|<label>|pass|fail|<reasons>` and `AGHT_SPK|verdict`; `AGHT_SPK|ropesSeen` lines give each machine's count of engine ropes and, for the scripted ropes, the per-frame cost.
+
+- Without `SPK01_CHAIN`: every machine hangs its own engine ropes from local helpers (`createVehicleLocal`): `L15` and `L30` as SPK-01's, `L30s` with 30 segments, `L30u` made 9 m long and unwound to 30 m, and `LM15` and `LM30` split at a local helper that follows the marker, with `ropeUnwind`.
+- With `SPK01_CHAIN`: every machine draws each rope as local simple objects of the game's rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d` (0.3 m along its model z axis). `P15` and `P30` are posed straight down from the lip and coiled on the ground; `PM15` and `PM30` are posed through the marker's hands every frame; `VM15` and `VM30` start from the same pose as a Verlet chain at a fixed 50 Hz step, pinned at the top and at the hands, with a floor at the bottom.
+
+```powershell
+.\harness\run.ps1 -Mission tests\spk-01-rope-both-ends -Setup dedicated -Clients 2 -LateClients 1 -Mods cba -Define SPK01_FOLLOW -CeilingSec 900
+.\harness\run.ps1 -Mission tests\spk-01-rope-both-ends -Setup dedicated -Clients 2 -LateClients 1 -Mods cba -Define SPK01_FOLLOW,SPK01_CHAIN -CeilingSec 900
+```
+
+Each takes about 11 minutes. In a PowerShell started from another shell, pass the two defines through `-Command`, as `-File` hands `-Define` one string.

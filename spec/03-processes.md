@@ -47,7 +47,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
    3. The server's own edge check at the touched point finds an edge (ROPE-03). Reason: no edge; no hint.
    4. For a rope-leaving item, the rope count is below the limit (CFG-03). Reason: rope limit.
 2. [server] **Catch.** Creates the anchor on the lip found in step 1.3 and the rope (or the gun's line), plays the catch sound at the anchor for players within the sound distance (FB-02, SIG-01), and counts the rope.
-3. [all] Every player sees the rope hang from the lip, taut down the face, its spare length lying on the ground toward the thrower, in the same place for every player (FB-01, ROPE-01).
+3. [all] Every player sees the rope hang from the lip, taut down the face, its spare length coiled on the ground on the thrower's side, in the same place for every player (FB-01, ROPE-01, MP-01).
 4. [server] **Miss.** Plays the miss sound at the touched point. For a thrown hook or 40mm round, creates a ground holder with the item at the touched point; it falls under gravity and comes to rest (FB-01, THR-03, GL-02). For the grapple gun, reels in (PR-03 step 7).
 5. [client] For the reasons switched off and rope limit, the shooter sees the hint.
 
@@ -56,7 +56,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
 1. [player] Stands at an edge with a placed hook and chooses "Place hook" (CTL-02).
 2. [client] Sends the server the request with the item class.
 3. [server] Checks the item is in the player's inventory and switched on, runs the top-side edge check within reach of the player's feet (PLC-01), and checks the rope count. Refusals: no edge here; switched off; rope limit.
-4. [server] Removes the item from the player, creates the anchor on the lip and the rope hanging down the face below (PLC-02), plays the catch sound.
+4. [server] Removes the item from the player, creates the anchor on the lip with the rope's state, plays the catch sound. [all] Every machine with a player draws the rope hanging down the face below (PLC-02, ROPE-01).
 5. [player] Can get on from the top (PR-06) and climb or slide down.
 
 ## PR-06 Get on a rope
@@ -73,7 +73,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
 2. [client] Each frame, moves its own player along the rope toward the target the key sets, at the speed of that movement (CLB-01, CLB-04), within the range the server granted: from the rope's bottom to the anchor. Other players see the movement smoothly (MP-06).
 3. [client] Stamina: climbing up drains as sprinting, holding still recovers as standing (CLB-04); climbing down drains as sprinting, and sliding neither drains nor recovers. At zero stamina, climbing up stops and shows the "out of stamina" hint; holding, climbing down, sliding and letting go still work.
 4. [client] Reaching the anchor stops at AT_TOP. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope.
-5. [client] Keeps the server informed of the player's height on the rope. [server] Keeps the rope drawn as running through the player's hands.
+5. [client] Keeps the server informed of the player's height on the rope. [all] Every machine with a player draws the rope running through the player's hands, as that machine sees the player (ROPE-01, MP-01).
 6. Nothing but the player's own let go, unconsciousness or death, Zeus removing the rope, or the engine breaking it takes the player off (CLB-10).
 
 ## PR-08 Climb over

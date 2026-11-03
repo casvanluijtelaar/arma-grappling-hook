@@ -63,6 +63,7 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 - **Run:** a dedicated server, two clients, and a client that joins after the rope is up. The server hangs a 15 m and a 30 m rope from an anchor on a roof lip to a foot on the ground toward a thrower's position, with spare length to lie. A second run moves the rope's drawn point as the server does through a climber's hands (C4).
 - **Pass:** once the rope settles, every segment end on each client and on the late joiner is within 0.5 m of the server's, the spare length lies within 0.5 m of the same place, and both still hold five minutes later and while the drawn point moves. No machine draws a segment at the map origin. The user sees the same rope from two clients in manual mode.
 - **Fallback:** a static rope model posed from the anchor to the ground, with no sway and its spare length as a fixed coil (`spec/07-tech-stack.md`, section 8). It gives up what ROPE-01 says about a rope hanging as gravity pulls it, so it goes to the user as a spec change before M00 builds the rope.
+- **Result:** failed; the follow-up of 2026-11-03 measured three ways of drawing against the user's bar of 1 m (MP-01), and the fallback, posed on every machine from the server's state and through the climber's hands, is the rope (C4; `docs/milestones/m00.md`). A rope that swings waits in `deferred/03-dynamic-ropes.md`.
 
 ### SPK-02 Holding the climber with setVelocityTransformation
 

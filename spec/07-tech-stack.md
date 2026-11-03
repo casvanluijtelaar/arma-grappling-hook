@@ -13,11 +13,11 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 
 **P1 Server authority.** The server decides every rule and writes all shared state: ropes, lines, holders, missed hooks, the rope count. A client asks, and acts on its own player only after the server's answer. A client's report (where a hook landed, where it was thrown from) is evidence the server checks, never a decision (MP-04, AUTH-01 to AUTH-09).
 
-**P2 Locality.** Each thing lives where the engine puts it and is changed only there. Ropes, anchors, lines and ground holders are created by the server and stay local to it. A player's unit is local to the player's machine, which alone moves it; the server never takes ownership of a unit and the mod never moves an object's locality. Code that acts on a local-argument command runs where the object is local. Server code is chosen by `isServer`, player code by `hasInterface`; never by `isDedicated`, and never with `-2` alone as "all players" (PLAT-01).
+**P2 Locality.** Each thing lives where the engine puts it and is changed only there. Anchors, lines and ground holders are created by the server and stay local to it; the rope a machine draws is that machine's own, drawn from the state on the anchor. A player's unit is local to the player's machine, which alone moves it; the server never takes ownership of a unit and the mod never moves an object's locality. Code that acts on a local-argument command runs where the object is local. Server code is chosen by `isServer`, player code by `hasInterface`; never by `isDedicated`, and never with `-2` alone as "all players" (PLAT-01).
 
 **P3 Join in progress and disconnect lose nothing.** A player who joins sees the mission as it is (PLAT-08): every rope with its anchor, length, bottom, item, source and holder; every missed hook; every grapple line and its holder; the server's settings; and every action that applies. A player who leaves or crashes (PLAT-09) leaves their ropes up and unchanged, frees any rope they held, takes their grapple line with them, and leaves their missed hooks on the ground. State therefore lives on server-owned objects, never on a client, and is delivered to a joining player with the object that carries it.
 
-**P4 A bounded cost per rope.** A rope that nobody is on costs one engine rope (at most 63 segments, at most 100 m, 60 segments for the long 30 m rope), one anchor object, and nothing else: no per-frame script on any machine and no network traffic (PERF-01). A rope someone is on adds one per-frame handler on the climber's machine and one on the server, and nothing on other machines beyond the engine's own sync (PERF-02). The rope limit (CFG-03) caps the total.
+**P4 A bounded cost per rope.** A rope that nobody is on costs one anchor object and, on each machine with a player, the simple objects it is drawn with (one for every 0.3 m, 100 for the long 30 m rope), and nothing else: no per-frame script on any machine and no network traffic (PERF-01). A rope someone is on adds one per-frame handler on the climber's machine, and on each machine with a player one that draws the rope through the climber's hands, posing it again at most 20 times a second; nothing goes over the network beyond the engine's own sync of the climber (PERF-02). The rope limit (CFG-03) caps the total.
 
 ## 2. The stack
 
@@ -94,9 +94,8 @@ The code and the acceptance suite are held to this section and to the spec. A ch
 | 40mm grapple round | magazines `agh_40mm_short`, `agh_40mm_long` in `CBA_40mm_M203` and `UGL_40x36`; ammunition `agh_ammo_40mm` | GL-01. |
 | Placed hook | items `agh_placed_short`, `agh_placed_long` | PLC-01. |
 | Grapple gun | weapon `agh_gun`; hidden one-hook magazine `agh_gun_hook` (scope 1); ammunition `agh_ammo_gun` | GUN-01, ITM-04. |
-| Foot | `agh_foot` | The object on the ground that holds the rope's bottom end; invisible, no inventory. |
 | Anchor | `agh_anchor` | The object a rope hangs from and carries its state; invisible, no inventory, not a vehicle other mods act on (ROPE-08). |
-| Rope | `agh_rope`, inheriting the game's rope class, with stretch limits no load reaches | ROPE-06. |
+| Rope | No class: local simple objects of the game's rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d`, that each machine with a player makes, one from each point of the rope's pose to the next (C4) | ROPE-01, ROPE-08. No engine rope, so nothing breaks it (ROPE-06). |
 | Grapple line | `agh_line_anchor` | The line's anchor; never offers get on or retrieve. |
 | Missed hook | `agh_hook_holder`, a falling ground holder | THR-03, GL-02. |
 | Editor and Zeus rope | `agh_editor_rope`, in an editor category the game defines | MSN-01, MSN-02. |
@@ -122,6 +121,7 @@ CBA keybinds `agh_climbUp`, `agh_climbDown`, `agh_slide`, `agh_letGo`, `agh_clim
 | Anchor, public | `agh_item` | string | The item class a retrieval gives. |
 | Anchor, public | `agh_source` | string | `thrown`, `40mm`, `placed`, `editor`, `zeus`. |
 | Anchor, public | `agh_facing` | number | Direction out over the drop, in degrees. |
+| Anchor, local to each machine with a player | `agh_ropeDrawn` | array of positions | The points, ASL, this machine draws the rope through, from the top along the rope to its free end. |
 | Mission, public | `agh_ropeCount` | number | Ropes up, as the server counts them. |
 | Unit, public | `agh_onRope` | object | The anchor or line anchor the unit holds, or `objNull`. |
 | Unit, local to its machine | `agh_climbState` | string | `OFF`, `HOLDING`, `CLIMBING_UP`, `CLIMBING_DOWN`, `SLIDING`, `AT_TOP`, `AT_END`, `CLIMBING_OVER` (`02-domain-model.md`, section 4). |
@@ -145,6 +145,8 @@ Client functions, which the actions and keys call and a check may call on the ma
 | `agh_fnc_zeusRemove` | `[unit, anchor]` | PR-17 |
 
 Throwing and firing are done with the engine's own commands (`forceWeaponFire`, `fire`), as a player's input would.
+
+One query a check may call on any machine, the server included: `[anchor, hands] call agh_fnc_ropePose` returns the points, ASL, that the rope's state poses, through `hands` (an ASL point, or `[]` for none). With `[anchor] call agh_fnc_ropeHands` on the server as `hands`, it is the server's rope, against which MP-01 measures every machine's `agh_ropeDrawn`.
 
 Server functions, the only ones a client may remote-execute, each whitelisted for the server alone (AUTH-07). A malicious-intent check calls them directly with forged arguments:
 
@@ -200,10 +202,10 @@ From `research/14-test-automation.md`:
 
 | Choice | P1 Authority | P2 Locality | P3 JIP and disconnect | P4 Cost per rope | Note |
 |---|---|---|---|---|---|
-| C1 The server creates every rope, anchor, line and ground holder; state is public variables on the anchor | ✔ | ✔ | ✔ | ✔ | State arrives with the object and goes with it. |
+| C1 The server creates every anchor, line and ground holder, and with the anchor the rope's state as public variables on it | ✔ | ✔ | ✔ | ✔ | State arrives with the object and goes with it. |
 | C2 Requests go to the server by `remoteExecCall` to named functions; the claim is one unscheduled step; the sender is checked against the unit's owner | ✔ | ✔ | · | · | Two grabs in one frame give one holder (test `mp-claim-race`). |
 | C3 The climber's own machine moves them each frame with `setVelocityTransformation` toward the server-granted range | ✔ | ✔ | · | ✔ | Smooth to watchers (MP-06); per-frame cost only on the climber's machine. |
-| C4 The rope is an engine rope of the mod's own class, held at both ends: a simulated, invisible anchor on the lip and an invisible foot on the ground; the server keeps it drawn through the climber's hands | · | ✔ | ✔ | ✔ | Seen by everyone (ROPE-05); at most 63 segments. |
+| C4 Every machine with a player draws each rope itself, as local simple objects of the game's rope segment model, posed from the rope's state: straight down from the lip to the bottom, the spare length a fixed coil there, and through the holder's hands as that machine sees them | · | ✔ | ✔ | ✔ | Drawn alike on every machine, a late joiner included, and never at the map origin (MP-01; SPK-01 and its follow-up, `docs/milestones/m00.md`). Seen by everyone (ROPE-05). No per-frame script while nobody is on it; while held, posed again at most 20 times a second. It does not sway (`plan/deferred/03-dynamic-ropes.md`). |
 | C5 One join-in-progress entry per rope, tied to its anchor; functions compiled at pre-init | · | · | ✔ | ✔ | A joining player gets each rope once, nothing for removed ropes (test `mp-jip-state`). |
 | C6 Every interaction-menu action is on the player's own unit, added by the player's machine and again on every unit change: get on and retrieve are offered while a rope the machine has from its join entry is in reach, place hook while the unit carries a placed hook; keys are CBA keybinds; nothing in the commanding menu | · | ✔ | ✔ | ✖ | Survives respawn (test `mp-action-presence`). An action on another object shows only while the crosshair is on it (the same test), and the anchor is invisible (ROPE-08), so the rope's actions cannot sit on the anchor. Cost: the menu's condition looks for a rope in reach at most five times a second on a machine with a player, one distance per rope up. A mission's `removeAllActions` (US-052) needs the actions added again, which M03 builds. |
 | C7 The server frees a rope on disconnect and treats a dead or null holder as free | ✔ | · | ✔ | · | A missed event never blocks a rope. |
@@ -230,7 +232,8 @@ From `research/14-test-automation.md`:
 | An action added once to the player | Lost on respawn (test `mp-action-presence`; CTL-03). |
 | ACE actions added to single objects from one machine | They exist only on that machine; a joining player lacks them (CTL-03). |
 | One public variable holding every rope | Resent whole on every change, to every machine (P4). |
-| A static rope model instead of an engine rope | Gives up sway and the rope lying on the ground (ROPE-01). If a rope held at both ends is not drawn alike on every machine, this is the fallback, and it comes back to the spec as a finding. |
+| An engine rope (`ropeCreate`), made by the server or by each machine | Each machine simulates it apart. In SPK-01 and its follow-up no client drew the server's shape (2.2 m to 3.8 m off), a late joiner drew the rope of an attached anchor at the map origin, `ropeUnwind` put points at the origin, and a rope a client makes from its own local helpers still reaches every machine (MP-01). |
+| A scripted chain that swings (Verlet), drawn by every machine | Drawn alike within 0.83 m in SPK-01's follow-up, a margin of 17 cm, at 2.0 ms a frame for each held rope on every machine with a player (P4, PERF-05). Kept in `plan/deferred/03-dynamic-ropes.md`. |
 | A rope with a free bottom end | Each machine simulates the free end itself; in test `rope-mp-sync` it lay up to about 26 m apart between machines (MP-01). |
 | A grapple gun with no magazine that fires by script | No sound, animation, recoil or AI hearing, and other clients barely saw its hook (test `grapple-gun-no-ammo`). |
 | A thrown hook with a grenade's fuse and bounce | Raises no single first-contact event and explodes on its fuse (test `hook-projectile`). |

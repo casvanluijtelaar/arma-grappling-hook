@@ -18,3 +18,11 @@ spkVariants = 1;
 #ifdef SPK01_REATTACH
 spkReattach = 1;
 #endif
+// SPK01_FOLLOW runs the follow-up: every machine draws its own copy of each rope (spk_follow.sqf).
+#ifdef SPK01_FOLLOW
+spkFollow = 1;
+#endif
+// SPK01_CHAIN: with SPK01_FOLLOW, the scripted ropes of spk_chain.sqf instead of local engine ropes.
+#ifdef SPK01_CHAIN
+spkChain = 1;
+#endif
