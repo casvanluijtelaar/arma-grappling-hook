@@ -5,25 +5,28 @@
 #
 # Runs gates G1 to G5 of spec/07-tech-stack.md, section 5, on this machine, and says which pass.
 #
-#   harness/gates.ps1 [-Gate G1,G2,G3,G4,G5] [-Mission tests/<folder>,...]
+#   harness/gates.ps1 [-Gate G1,G2,G3,G4,G5] [-Mission tests/<folder>,...] [-Mods cba|cba,ace]
 #
 # G1  hemtt check and hemtt build (without binarizing while the mod has nothing to binarize); a warning fails.
 # G2  harness/check-names.ps1.
-# G3  each mission in singleplayer, with CBA, and with CBA and ACE.
-# G4  each mission on a local dedicated server with two game clients, one headless client and one client
-#     joining late, with CBA, and with CBA and ACE.
+# G3  the missions in singleplayer, all in one game start, with CBA, and with CBA and ACE.
+# G4  the missions on a local dedicated server with two game clients, one headless client and one client
+#     joining late, all in one server start, with CBA, and with CBA and ACE.
 # G5  tests/g5-start on a dedicated server with one game client, with CBA, and with CBA and ACE; then every
 #     machine's log is read for a warning box or a warning or error naming the mod.
-# The missions default to every folder in tests/ but the spikes (spk-*) and g5-start. The mod is built once,
-# first. Every run stops every process it started. Exits 0 when every gate run passes, 1 otherwise.
+# -Mods names one mod set, as harness/run.ps1 takes it, and runs G3 to G5 with that set alone. The missions
+# default to every folder in tests/ but the spikes (spk-*) and g5-start. The mod is built once, first. Every run
+# stops every process it started. Exits 0 when every gate run passes, 1 otherwise.
 param(
     [string[]]$Gate = @('G1', 'G2', 'G3', 'G4', 'G5'),
-    [string[]]$Mission = @()
+    [string[]]$Mission = @(),
+    [string[]]$Mods = @()
 )
 $ErrorActionPreference = 'Stop'
-# powershell -File hands a list over as one string, so both lists are split on commas.
+# powershell -File hands a list over as one string, so the lists are split on commas; a mod set keeps its commas.
 $Gate = @($Gate | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
 $Mission = @($Mission | ForEach-Object { $_ -split ',' } | Where-Object { $_ })
+$ModSets = if ($Mods) { @(($Mods | Where-Object { $_ }) -join ',') } else { @('cba', 'cba,ace') }
 if ($Gate | Where-Object { $_ -notin 'G1', 'G2', 'G3', 'G4', 'G5' }) { throw "unknown gate in $($Gate -join ',')" }
 $Here = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root = Split-Path -Parent $Here
@@ -52,13 +55,17 @@ function Invoke-Hemtt($argList) {
     }
     finally { Pop-Location }
 }
-# Runs one mission through the harness; returns whether it passed and the run folder.
-function Invoke-Mission($argList) {
-    $out = & powershell -ExecutionPolicy Bypass -File $Run @argList -NoBuild 2>&1 | ForEach-Object { "$_" }
-    $code = $LASTEXITCODE
-    $folder = ($out | Where-Object { $_ -like 'result: *' } | Select-Object -Last 1) -replace '^result: ', ''
-    $verdict = ($out | Where-Object { $_ -like 'verdict=*' } | Select-Object -Last 1)
-    [pscustomobject]@{ Ok = ($code -eq 0); Folder = $(if ($folder) { Split-Path -Parent $folder } else { '' }); Detail = "$verdict $folder" }
+# Runs missions through the harness in one game start; returns, per mission, whether it passed and its folder.
+function Invoke-Missions($argList) {
+    $out = @(& powershell -ExecutionPolicy Bypass -File $Run @argList -NoBuild 2>&1 | ForEach-Object { "$_" })
+    $heads = @($out | Where-Object { $_ -like 'mission=*' })
+    $verdicts = @($out | Where-Object { $_ -like 'verdict=*' })
+    $paths = @($out | Where-Object { $_ -like 'result: *' } | ForEach-Object { $_ -replace '^result: ', '' })
+    if ($paths.Count -eq 0) { return [pscustomobject]@{ Mission = '?'; Ok = $false; Folder = ''; Detail = ($out | Select-Object -Last 3) -join ' ' } }
+    for ($i = 0; $i -lt $paths.Count; $i++) {
+        $name = $heads[$i] -replace '^mission=(\S+).*', '$1'
+        [pscustomobject]@{ Mission = $name; Ok = ($verdicts[$i] -eq 'verdict=PASS'); Folder = (Split-Path -Parent $paths[$i]); Detail = "$($verdicts[$i]) $($paths[$i])" }
+    }
 }
 
 if ('G1' -in $Gate) {
@@ -73,19 +80,18 @@ if ('G2' -in $Gate) {
     $out = & powershell -ExecutionPolicy Bypass -File (Join-Path $Here 'check-names.ps1') 2>&1 | ForEach-Object { "$_" }
     Add-Result 'G2 names' ($LASTEXITCODE -eq 0) ($out | Select-Object -Last 1)
 }
-foreach ($mods in 'cba', 'cba,ace') {
-    foreach ($m in $Mission) {
-        if ('G3' -in $Gate) {
-            $r = Invoke-Mission @('-Mission', $m, '-Setup', 'sp', '-Mods', $mods, '-CeilingSec', '600')
-            Add-Result "G3 $m sp $mods" $r.Ok $r.Detail
-        }
-        if ('G4' -in $Gate) {
-            $r = Invoke-Mission @('-Mission', $m, '-Setup', 'dedicated', '-Clients', '2', '-LateClients', '1', '-HeadlessClients', '1', '-Mods', $mods, '-CeilingSec', '900')
-            Add-Result "G4 $m dedicated $mods" $r.Ok $r.Detail
+$list = $Mission -join ','
+foreach ($mods in $ModSets) {
+    if ('G3' -in $Gate) {
+        foreach ($r in Invoke-Missions @('-Mission', $list, '-Setup', 'sp', '-Mods', $mods, '-CeilingSec', '600')) { Add-Result "G3 $($r.Mission) sp $mods" $r.Ok $r.Detail }
+    }
+    if ('G4' -in $Gate) {
+        foreach ($r in Invoke-Missions @('-Mission', $list, '-Setup', 'dedicated', '-Clients', '2', '-LateClients', '1', '-HeadlessClients', '1', '-Mods', $mods, '-CeilingSec', '900')) {
+            Add-Result "G4 $($r.Mission) dedicated $mods" $r.Ok $r.Detail
         }
     }
     if ('G5' -in $Gate) {
-        $r = Invoke-Mission @('-Mission', 'tests/g5-start', '-Setup', 'dedicated', '-Clients', '1', '-Mods', $mods, '-CeilingSec', '300')
+        $r = @(Invoke-Missions @('-Mission', 'tests/g5-start', '-Setup', 'dedicated', '-Clients', '1', '-Mods', $mods, '-CeilingSec', '300'))[0]
         $bad = @()
         if ($r.Folder -and (Test-Path $r.Folder)) {
             foreach ($rpt in Get-ChildItem $r.Folder -Recurse -Filter *.rpt) {
