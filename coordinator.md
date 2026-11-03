@@ -130,6 +130,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 - 2026-11-02: A coordinator drives the backend and tester loop, from M00 on.
 - 2026-11-02: This playbook lives in the repository, because the coordinator runs on the Windows machine and sessions also run on the Mac; `origin` carries it between them.
 - 2026-11-02: The coordinator pushes `main` after each round's checks are clean, as CLAUDE.md's git rule says. Subagents never push.
+- 2026-11-03: Testing is to be as fast and efficient as it can be. Every round keeps its wall-clock time and its game starts to the fewest that prove the work: many checks or tests per game start, `-NoBuild` when the mod is unchanged, singleplayer when a promise does not need a dedicated server, and no rerun that adds no new information. Every subagent prompt says so, and each round reports where its time went and any speed-up it sees. Where the harness or the suite can start faster, that is worth a round of its own.
 
 ## Knowledge about the tooling
 
