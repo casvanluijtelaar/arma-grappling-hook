@@ -117,7 +117,7 @@ These are needed for checks. They follow from arm's reach and network lag, not f
 ## 9. Climbing
 
 - **CLB-01** On a rope a player can climb up at the climb-up speed, climb down at the climb-down speed, slide down at the slide speed, or hold still, and change between them at any point.
-- **CLB-02** Let go releases the player at once with the velocity they had. The engine's fall damage applies; the mod adds or removes none.
+- **CLB-02** Let go releases the player at once with the velocity they had. The game's own fall damage applies, with ACE's medical where ACE is loaded; the mod adds or removes none and does not define it, so a let go is promised to kill at no height. This is the user's decision (human:casvanluijtelaar, 2026-11-03): the game's own fall decides, and with ACE a 15 m fall can leave a player alive.
 - **CLB-03** On a rope a player can switch between their primary weapon and their sidearm, and aim and fire the one in hand. With the mod's own animations they can turn, use the sights and reload as standing still allows; until those animations are in, placeholder states allow less, as `02-domain-model.md` says.
 - **CLB-04** Without ACE advanced fatigue:
   - Climbing up drains stamina at the rate sprinting does on the ground. Climbing down drains it at the same rate. Holding still, AT_TOP and AT_END recover it at the rate standing still does. Sliding neither drains nor recovers it.

@@ -16,4 +16,4 @@ As a player, I want letting go high up to hurt as a fall from that height does, 
 ## Acceptance criteria
 
 1. Given I let go 3 m or more above the ground, then I take the game's leg damage for a fall from that height.
-2. Given I let go 15 m up, then the fall kills me, as a 15 m fall does.
+2. Given I let go 15 m up, then the fall does what the game's own fall from 15 m does, no more and no less. Whether it kills me is the game's, with ACE's medical where ACE is loaded; the mod promises a death at no height (CLB-02).

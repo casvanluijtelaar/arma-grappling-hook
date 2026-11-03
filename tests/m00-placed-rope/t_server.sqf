@@ -331,7 +331,7 @@ private _topB = [_placer, "top-b", [_placer, _b], {
 }, 45] call _on;
 _topB params [["_atTop", false], ["_hTop", 0], ["_fellTop", 0], ["_dmgTop", 0]];
 ["get-on-b-from-top", _atTop isEqualTo true, _topB] call T_fnc_check;
-["let-go-16m-kills", _hTop >= 15 && { _dmgTop >= 1 }, ["height", _hTop, "landedIn", _fellTop, "mostDamage", _dmgTop]] call T_fnc_check;
+["let-go-16m-fall-damage", _hTop >= 15 && { _dmgTop > 0 }, ["height", _hTop, "landedIn", _fellTop, "mostDamage", _dmgTop]] call T_fnc_check;
 ["let-go-b-frees-rope", [_b] call _freed, [_b] call T_fnc_snap] call T_fnc_check;
 
 // --- US-031 1 and 2: the player who put the rope up crashes; it stays, and anyone can use it -------

@@ -14,7 +14,7 @@ The server stacks seven containers (`Land_Cargo20_military_green_F`, simulation 
 6. (dedicated) While the climber holds it, `p1` is refused `taken` for getting on and for retrieving, and the rope stays. The late client `p3` joins and reads rope A with its holder, from one entry.
 7. The climber climbs up 3 m in 10 s, down 1 m in 2 s, and lets go 2 m up: at once, with no damage. The rope is free on every machine. Getting on again and climbing down ends the climb on the ground.
 8. The climber retrieves rope A from below and gets the long hook; it comes down on every machine, `agh_ropeDown` with `retrieved` reaches each, and the count is 0.
-9. The placer puts rope B up with the short hook: 15 m, ending above the ground. The placer gets on from the top (`AT_TOP`) and lets go 16.7 m up; the most damage the engine deals is at least 1, a fall that kills (the test keeps the unit alive to go on, and heals it, ACE's medical included).
+9. The placer puts rope B up with the short hook: 15 m, ending above the ground. The placer gets on from the top (`AT_TOP`) and lets go 16.7 m up; the engine deals fall damage, which the mod does not define (CLB-02; the test keeps the unit alive to go on, and heals it, ACE's medical included).
 10. (dedicated) `p1`'s process is ended as a crash. Rope B stays, free, read alike by the machines left; the climber gets on it from the top, lets go, and retrieves it.
 
 ## How to run it
