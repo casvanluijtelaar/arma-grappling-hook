@@ -27,7 +27,7 @@ The coordinator runs on the Windows test machine, because every gate except G1 a
 - Every finding names the checks that prove it in its `checks` key. The acceptance suite takes a filter that runs only the named checks. The first tester round builds that filter if the suite lacks it, and documents it in `acceptance/README.md`.
 - A backend fix round runs the checks its findings name, through the filter, before it hands back. It never reads their source. A finding whose checks stay red is not addressed.
 - A backend round runs only the test missions of the area it touched, and the gates that area needs. Never the whole of G3 and G4 while the milestone is being built.
-- A verify round runs only the checks behind the new `addressed` entries, through the filter, three times. That is the flake check.
+- A verify round runs only the checks behind the new `addressed` entries, through the filter. It runs them three times on each setup where the finding showed (the flake check), and once on every other setup the checks run on.
 - The whole acceptance suite runs twice per milestone: once when the tester's first round is done, and once at the last verify before the milestone closes.
 
 ## When to stop and ask the user
@@ -131,6 +131,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 - 2026-11-02: This playbook lives in the repository, because the coordinator runs on the Windows machine and sessions also run on the Mac; `origin` carries it between them.
 - 2026-11-02: The coordinator pushes `main` after each round's checks are clean, as CLAUDE.md's git rule says. Subagents never push.
 - 2026-11-03: Testing is to be as fast and efficient as it can be. Every round keeps its wall-clock time and its game starts to the fewest that prove the work: many checks or tests per game start, `-NoBuild` when the mod is unchanged, singleplayer when a promise does not need a dedicated server, and no rerun that adds no new information. Every subagent prompt says so, and each round reports where its time went and any speed-up it sees. Where the harness or the suite can start faster, that is worth a round of its own.
+- 2026-11-03: The flake check runs three times only on the setups where a finding showed, and once on the others. After the first M00 verify round, a backend harness round makes runs faster before any more testing: several missions or checks in one game start (singleplayer test mode with a list of missions, and a dedicated server that rotates missions while its clients stay connected), start flags that cut load time, and a stall detector that ends a run once the game has logged nothing for about 60 s.
 
 ## Knowledge about the tooling
 
