@@ -8,7 +8,8 @@ raised_by: claude-code/tester
 for: claude-code/writer
 checks: []
 stories: [US-009, US-064]
-addressed: []
+addressed:
+  - { by: "claude-code/writer", at: 2026-11-03T14:07:01-08:00, note: "docs/milestones/m00.md, the exit criterion row on G6: it names the nine checks in acceptance/README.md, points at acceptance/coverage/m00.md, and says US-009 and US-064 fail while finding M00-002 is open. No other document in docs/ or spec/ said the suite has no check." }
 verified: []
 ---
 
