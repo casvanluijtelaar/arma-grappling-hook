@@ -41,6 +41,8 @@ The check below, run once at 15:56 in a second game start at the default climb s
 AGH_CHECK|US-064-1|FAIL|leg damage as the game's fall: h=8.01 letGo: damage=0.034 legs=0.683 alive=true settled=true ... velocityBefore=["0.00","0.00","0.00"] velocityFirstFrameOff=["0.00","0.00","-0.07"] anim=laddercivilstatic; gameFall [damage, legs, alive, settled]: [["0.031","0.625",true,true]] machine=sp ace=false
 ```
 
+The full run of 2026-11-04 00:01 (`acceptance/coverage/m00.md`) showed it on its one 8 m let go in `sp-cba`: legs 0.683 against 0.625. The other three runs passed at 8 m.
+
 ## What it costs the player
 
 A player who lets go 8 m up is often hurt more than the same fall would hurt them without the rope, by about a tenth of the leg damage. The story promises the game's damage, no more: a player who has learned what an 8 m drop costs cannot rely on it from the rope.
