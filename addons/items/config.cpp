@@ -47,7 +47,7 @@ class CfgAmmo {
 
 class CfgMagazines {
     class HandGrenade;
-    // The thrown hook, short and long (ITM-02). initSpeed is the speed of a throw at 45 degrees with the default
+    // The thrown hook, short and long (ITM-02). initSpeed is the speed of a throw up to 45 degrees with the default
     // reach settings; the thrower's machine sets each throw's speed from the settings (agh_fnc_thrown).
     class agh_hook_short: HandGrenade {
         author = "arma-grappling-hook authors";
@@ -61,7 +61,7 @@ class CfgMagazines {
         // A rope coil, the hook's rope coiled with it, which a missed hook shows on the ground (THR-03).
         model = "\A3\Structures_F_Heli\Items\Tools\Rope_01_F.p3d";
         ammo = "agh_ammo_hook";
-        initSpeed = 12.3;
+        initSpeed = 12.13;
         mass = 35;
         // The version of the rope it leaves, "short" or "long" (ITM-02).
         agh_version = "short";

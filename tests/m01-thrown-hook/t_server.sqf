@@ -51,6 +51,13 @@ private _fence = ["Land_New_WiredFence_5m_F", [1090, 1000], 0] call _mk;
 private _tree = createSimpleObject ["a3\plants_f\tree\t_ficusb1s_f.p3d", [1105, 1006, _z0]];
 sleep 1;
 
+// The user's check (manual mode): the scene, and hooks for every player present; nothing more is driven.
+if (_run get "manual") exitWith {
+    {
+        [_x, "give", [_x], { params ["_u"]; if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" }; for "_i" from 1 to 4 do { _u addMagazine "agh_hook_short"; _u addMagazine "agh_hook_long" }; true }] call _on;
+    } forEach (allPlayers - entities "HeadlessClient_F");
+};
+
 private _sTop = ([[998, 1040], _z0 + 20] call T_fnc_topAt) param [2, -1];
 private _sSouth = (([_s1, [998, 1020], [998, 1060], _z0 + 4] call T_fnc_faceAt) param [0, [0, 0, 0]]) select 1;
 private _sNorth = (([_s1, [1002, 1060], [1002, 1020], _z0 + 4] call T_fnc_faceAt) param [0, [0, 0, 0]]) select 1;
@@ -168,6 +175,7 @@ private _farFrom = [_sEast + 20.5, 1040];
 ["far-long", "agh_hook_long", _farFrom, 270, [_sEast - 1, 1040, _sTop], 45, "catch", "", [_sEast, 1040, _sTop]] call _throw;
 
 // --- US-061: forged landings, sent by the thrower's machine for its own unit ------------------------------
+_watchers = (allPlayers - entities "HeadlessClient_F") select { _x != _thrower };
 [_thrower, [998, _sSouth - 9, _z0], 0] call _put;
 private _forge = {
     params ["_label", "_args", "_expect", ["_reason", ""]];
