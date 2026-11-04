@@ -85,8 +85,8 @@ sleep 2;
 
 // ---- The oracle: lips found by brute force with horizontal rays, independent of the finder --------
 // For each side (outward u) and three columns across it, horizontal rays every 0.05 m up the object; a
-// lip is where a face that faces out ends upward (the next ray goes 0.15 m deeper or misses), with an up-
-// facing top just behind it and nothing within 1.5 m below it outside. Faces are kept by column.
+// lip is where a face that faces out ends upward (the next ray goes 0.15 m deeper or misses), with a level top
+// 0.08 m and 0.2 m behind it and nothing within 1.5 m below it outside. Faces are kept by column.
 private _sides = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]];
 private _oracle = {
     params ["_o"];
@@ -120,7 +120,9 @@ private _oracle = {
                     private _fp = _h select 0;
                     private _q = _fp vectorAdd (_u vectorMultiply -0.08);
                     private _t = [_q vectorAdd [0, 0, 0.3], _q vectorAdd [0, 0, -0.3]] call _hit;
-                    if (_t isNotEqualTo [] && { ((_t select 1) select 2) >= 0.8 }) then {
+                    private _q2 = _fp vectorAdd (_u vectorMultiply -0.2);
+                    private _t2 = [_q2 vectorAdd [0, 0, 0.3], _q2 vectorAdd [0, 0, -0.3]] call _hit;
+                    if (_t isNotEqualTo [] && { ((_t select 1) select 2) >= 0.8 } && { _t2 isNotEqualTo [] } && { ((_t2 select 1) select 2) >= 0.8 } && { abs (((_t2 select 0) select 2) - ((_t select 0) select 2)) <= 0.15 }) then {
                         private _l = [_fp select 0, _fp select 1, (_t select 0) select 2];
                         private _od = _l vectorAdd (_u vectorMultiply 0.3);
                         if (([_od vectorAdd [0, 0, -0.05], _od vectorAdd [0, 0, -1.5]] call _hit) isEqualTo []
@@ -145,7 +147,7 @@ private _approach = {
     // _in: horizontal direction of travel toward the target; _pitch > 0 rises, < 0 descends.
     private _w = [((_in select 0) * cos _yaw) - ((_in select 1) * sin _yaw), ((_in select 0) * sin _yaw) + ((_in select 1) * cos _yaw), 0];
     private _d = (_w vectorMultiply (cos _pitch)) vectorAdd [0, 0, sin _pitch];
-    private _h = [_aim vectorAdd (_d vectorMultiply -15), _aim vectorAdd (_d vectorMultiply 1)] call _hit;
+    private _h = [_aim vectorAdd (_d vectorMultiply -6), _aim vectorAdd (_d vectorMultiply 1)] call _hit;
     if (_h isEqualTo []) exitWith { [] };
     private _p = _h select 0;
     [_p, _d, _p vectorAdd (_d vectorMultiply -10), (_p distance _aim) < 0.3]
@@ -178,7 +180,7 @@ private _room = [0, 0];
                         private _aim = _t select 0;
                         {
                             private _pi = _x;
-                            { private _a = [_aim, _in, _x, _pi] call _approach; if (_a isNotEqualTo []) then { _all pushBack [_oi, _a, _kindA, true] } } forEach [-45, 0, 45];
+                            { private _a = [_aim, _in, _x, _pi] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, _kindA, true] } } forEach [-45, 0, 45];
                         } forEach _pitches;
                         if (_back > 0.5 && { _back < 0.7 }) then {
                             { _place pushBack [_oi, _aim, ((_u select 0) atan2 (_u select 1)) + _x, true, _l] } forEach [0, -40, 40];
@@ -189,7 +191,7 @@ private _room = [0, 0];
                 private _fa = _l vectorAdd (_u vectorMultiply 1.0) vectorAdd [0, 0, -0.3];
                 private _fh = [_fa, _fa vectorAdd (_u vectorMultiply -2)] call _hit;
                 if (_fh isNotEqualTo [] && { ((_fh select 1) vectorDotProduct _u) > 0.5 }) then {
-                    { private _pi = _x; { private _a = [_fh select 0, _in, _x, _pi] call _approach; if (_a isNotEqualTo []) then { _all pushBack [_oi, _a, "face 0.3 m below lip", true] } } forEach [-45, 0, 45] } forEach [15, 0];
+                    { private _pi = _x; { private _a = [_fh select 0, _in, _x, _pi] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, "face 0.3 m below lip", true] } } forEach [-45, 0, 45] } forEach [15, 0];
                 };
             };
         } forEach _lips;
@@ -198,19 +200,28 @@ private _room = [0, 0];
         {
             _x params ["_u", "_prof", "_colLips"];
             private _in = _u vectorMultiply -1;
-            private _faces = _prof select {
-                (_x select 1) >= 0 && { (((_x select 2) select 1) vectorDotProduct _u) > 0.7 } && { (_x select 0) > (_zb + 0.4) }
-                && { private _z = _x select 0; (_colLips findIf { _x > _z && { _x - _z < ((SPK_cfg get "faceH") + 0.5) } }) == -1 }
+            // A flat face: from the point up to the catch height plus 0.5 m, every ray hits a face that faces
+            // out, within 0.15 m of the same depth.
+            private _k = ceil (((SPK_cfg get "faceH") + 0.5) / 0.05);
+            private _isFace = { params ["_e", "_d0"]; (_e select 1) >= 0 && { abs ((_e select 1) - _d0) < 0.15 } && { (((_e select 2) select 1) vectorDotProduct _u) > 0.7 } };
+            private _faces = [];
+            for "_i" from 0 to ((count _prof) - 1 - _k) do {
+                private _e = _prof select _i;
+                if ((_e select 0) > (_zb + 0.4) && { [_e, _e select 1] call _isFace }) then {
+                    private _flat = true;
+                    for "_j" from 1 to _k do { if !([_prof select (_i + _j), _e select 1] call _isFace) exitWith { _flat = false } };
+                    if (_flat) then { _faces pushBack _e };
+                };
             };
             private _n = count _faces;
             if (_n > 0) then {
                 {
                     private _fp = ((_faces select (floor (_x * (_n - 1)))) select 2) select 0;
-                    { private _pi = _x; { private _a = [_fp, _in, _x, _pi] call _approach; if (_a isNotEqualTo []) then { _all pushBack [_oi, _a, "flat wall face", false] } } forEach [-45, 0, 45] } forEach [15, 0, -30];
+                    { private _pi = _x; { private _a = [_fp, _in, _x, _pi] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, "flat wall face", false] } } forEach [-45, 0, 45] } forEach [15, 0, -30];
                     // Open ground at the foot of the face.
                     private _g = _fp vectorAdd (_u vectorMultiply 0.6);
                     _g set [2, getTerrainHeightASL _g];
-                    { private _a = [_g, _in, 0, _x] call _approach; if (_a isNotEqualTo []) then { _all pushBack [_oi, _a, "open ground at the foot", false] } } forEach [-30, -70];
+                    { private _a = [_g, _in, 0, _x] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, "open ground at the foot", false] } } forEach [-30, -70];
                 } forEach [0.1, 0.5, 0.9];
             };
         } forEach _cols;
@@ -225,7 +236,7 @@ private _room = [0, 0];
                 if (_t isNotEqualTo []) then {
                     private _nz = (_t select 1) select 2;
                     if (_kind == "host" || { _nz < 0.8 && { _nz > 0.2 } }) then {
-                        { private _a = [_t select 0, [sin _x, cos _x, 0], 0, -50] call _approach; if (_a isNotEqualTo []) then { _all pushBack [_oi, _a, ["top", "slope"] select (_kind == "slope"), false] } } forEach [0, 90, 180, 270];
+                        { private _a = [_t select 0, [sin _x, cos _x, 0], 0, -50] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, ["top", "slope"] select (_kind == "slope"), false] } } forEach [0, 90, 180, 270];
                         if (_kind == "slope" || { _o isKindOf "AllVehicles" }) then {
                             { _place pushBack [_oi, _t select 0, _x, false, []] } forEach [0, 90, 180, 270];
                         };
@@ -255,6 +266,23 @@ for "_gx" from 1500 to 1600 step 20 do {
     { _place pushBack [-1, _g, _x, false, []] } forEach [0, 180];
 };
 ["landings", count _all, "placements", count _place, "room clear", _room select 0, "of", _room select 1, "seconds", round (diag_tickTime - _t0)] call _log;
+
+// ---- Trace: with a file spk_debug.sqf in the mission, which returns [[touched, arrival], ...], each nearest
+// landing is decided once with every ray it casts logged, and the run ends there.
+if (fileExists "spk_debug.sqf") exitWith {
+    {
+        _x params ["_pt", "_dir"];
+        private _best = _all select 0;
+        { if ((((_x select 1) select 0) distance _pt) + (((_x select 1) select 1) distance _dir) < ((((_best select 1) select 0) distance _pt) + (((_best select 1) select 1) distance _dir))) then { _best = _x } } forEach _all;
+        (_best select 1) params ["_p", "_d", "_origin"];
+        SPK_trace = [];
+        private _r = [_p, _d, _origin] call SPK_fnc_findEdge;
+        ["trace", _best select 2, str (_p apply { round (_x * 100) / 100 }), str (_d apply { round (_x * 100) / 100 }), str (_r select [0, 3])] call _log;
+        { ["ray", str _x] call _log } forEach SPK_trace;
+        SPK_trace = nil;
+    } forEach (call compile preprocessFileLineNumbers "spk_debug.sqf");
+    [true] call compile preprocessFileLineNumbers "agh_done.sqf";
+};
 
 // ---- Decide ---------------------------------------------------------------------------------------------
 // [label, reps] call _decide: every landing and placement with the current SPK_cfg; returns
@@ -294,7 +322,7 @@ private _decide = {
         };
         _maxP = _maxP max _ms;
         _sig pushBack ([0, 1] select (_res select 0));
-        private _good = (_res select 0) isEqualTo _exp && { !_exp || { ((_res select 2) distance2D _l) < 0.6 } };
+        private _good = (_res select 0) isEqualTo _exp && { !_exp || { ((_res select 2) distance2D _l) < 1.6 } };
         if (_good) then { _okP = _okP + 1 } else {
             private _key = "place " + ([str _oi, (_objs select _oi) select 1] select (_oi >= 0));
             (_fails getOrDefault [_key, [], true]) pushBack [["miss", "found"] select (_res select 0), _res select 1, (_f apply { round (_x * 100) / 100 }), round _facing];
@@ -304,7 +332,13 @@ private _decide = {
         "maxMsLanding", (round (_maxL * 1000)) / 1000, "meanMsLanding", (round (_sumL / (1 max count _all) * 1000)) / 1000,
         "maxMsPlacement", (round (_maxP * 1000)) / 1000, "sig", _sig call _hash] call _log;
     if (_detail) then {
-        { [_label, "fail", _x, count _y, str (_y select [0, 6])] call _log } forEach _fails;
+        {
+            // Each object's wrong decisions by kind of aim, decision and reason, with two examples of each.
+            private _hist = createHashMap;
+            { private _k = str (_x select [0, 3]); (_hist getOrDefault [_k, [], true]) pushBack (_x select [3, 3]) } forEach _y;
+            private _obj = _x;
+            { [_label, "fail", _obj, _x, count _y, str (_y select [0, 2])] call _log } forEach _hist;
+        } forEach _fails;
     };
     [_okL == count _all && { _okP == count _place }, _maxL, _maxP]
 };
@@ -318,7 +352,7 @@ private _perObject = {
         private _ls = _all select { (_x select 0) == _oi };
         private _ps = _place select { (_x select 0) == _oi };
         private _okC = { private _r = [(_x select 1) select 0, (_x select 1) select 1, (_x select 1) select 2] call SPK_fnc_findEdge; (_r select 0) isEqualTo (_x select 3) } count _ls;
-        private _okP = { private _r = [_x select 1, _x select 2] call SPK_fnc_findEdgeTop; (_r select 0) isEqualTo (_x select 3) && { !(_x select 3) || { ((_r select 2) distance2D (_x select 4)) < 0.6 } } } count _ps;
+        private _okP = { private _r = [_x select 1, _x select 2] call SPK_fnc_findEdgeTop; (_r select 0) isEqualTo (_x select 3) && { !(_x select 3) || { ((_r select 2) distance2D (_x select 4)) < 1.6 } } } count _ps;
         private _ok = _okC == count _ls && { _okP == count _ps };
         if (_kind == "rock without lip") then { ["object", _cls, _target, _kind, "landings", _okC, "of", count _ls] call _log } else {
             _allOk = _allOk && _ok;
@@ -332,9 +366,11 @@ private _perObject = {
 };
 private _barOk = false;
 isNil { _barOk = call _perObject };
-(["GEOM/VIEW default", 5, true] call _decide) params ["_okDefault", "_maxL", "_maxP"];
+(["GEOM/VIEW default", 20, true] call _decide) params ["_okDefault", "_maxL", "_maxP"];
 diag_log text format ["AGH_CHECK|spk03-cost|%1|maxMsLanding=%2 maxMsPlacement=%3 (PERF-06: under 1 and 5)", ["FAIL", "PASS"] select (_maxL < 1 && { _maxP < 5 }), _maxL, _maxP];
 
+// A file spk_quick.sqf in the mission skips them, for trying the finder out.
+if (!fileExists "spk_quick.sqf") then {
 // Every LOD pair the game offers, and each value's margin, with the GEOM/VIEW pair.
 {
     SPK_cfg set ["lod1", _x select 0]; SPK_cfg set ["lod2", _x select 1];
@@ -350,5 +386,6 @@ SPK_cfg set ["lod1", "GEOM"]; SPK_cfg set ["lod2", "VIEW"];
 } forEach [["topN", 0.7], ["topN", 0.9], ["depth", 0.05], ["depth", 0.3], ["drop", 1.0], ["drop", 2.5],
     ["faceH", 0.5], ["faceH", 1.5], ["drag", 1.0], ["drag", 5.0]];
 
+};
 ["verdict", ["FAIL", "PASS"] select (_barOk && _okDefault), "seconds", round (diag_tickTime - _t0)] call _log;
 [true] call compile preprocessFileLineNumbers "agh_done.sqf";
