@@ -52,6 +52,24 @@ The rule of 2026-11-03 (`coordinator.md`): a check runs in singleplayer unless i
 | `dedicated-cba` | `-Setup dedicated -Clients 2 -LateClients 1 -HeadlessClients 1 -Mods cba` | `m00-let-go` (`US-009-1-freed`, `MP-01-drawn`) |
 | `dedicated-cba-ace` | the same with `-Mods cba,ace` | none but with `-Full` |
 
+### M01
+
+| Check | Runs | Why |
+|---|---|---|
+| `THR-01`, `US-001-1`, `US-001-3`, `US-001-4`, `US-025-1`, `US-025-2`, `FB-01`, `FB-02`, `ROPE-02` | `sp-cba` | A throw and what it leaves are decided by the server and shown on each machine alike; one machine that is both shows them. None of these names ACE: ACE's throw and its pick-up are M10's. |
+| `US-001-2` | `sp-cba`; `dedicated-cba` | "In the same place for every player" needs other players and a late joiner. |
+| `US-025-3`, `US-025-3-spk03` | `sp-cba`, `dedicated-cba` | The criterion itself names singleplayer and a dedicated server. |
+| `US-061-1` to `US-061-4`, `AUTH-03-malformed`, `AUTH-03-logged` | `dedicated-cba` | The server's authority over a client's report needs a server apart from the client. |
+
+| Run | Harness setup | Missions in its game start |
+|---|---|---|
+| `sp-cba` | `-Setup sp -Mods cba` | `m01-throws`, `m01-reach` |
+| `sp-cba-ace` | `-Setup sp -Mods cba,ace` | none but with `-Full` |
+| `dedicated-cba` | `-Setup dedicated -Clients 2 -LateClients 1 -HeadlessClients 1 -Mods cba` | `m01-throws` (`US-001-2`, `US-025-3`, `US-025-3-spk03`), `m01-forged` |
+| `dedicated-cba-ace` | the same with `-Mods cba,ace` | none but with `-Full` |
+
+`US-025-3-spk03` is US-025 criterion 3 on the catch targets SPK-03 left failing in part (the flat roof, the tower platform and the rock cliff, `docs/milestones/m01.md`), kept apart from `US-025-3` on the targets it passed, as M01 is built on those by the user's word until the user answers SPK-03.
+
 ## Cases
 
 A case is one height or one way of letting go, so a fix round can run one again alone: `-Checks US-009-1#5`, `-Checks US-009-2#5,US-064-1#5`. A check with no case runs all of its cases.
@@ -62,9 +80,13 @@ A case is one height or one way of letting go, so a fix round can run one again 
 | `m00-let-go` | `top` (at `AT_TOP`), `down` (while `CLIMBING_DOWN`), `up` (while `CLIMBING_UP`) | `US-009-1`, `US-009-1-freed`, `MP-01-drawn`, `CLB-02-velocity` (`down`, `up`) |
 | `m00-falls` | `2`, `3`, `5`, `8`, `10`, `15`: holding that many metres up; `8x10`: ten let gos 8 m up in place of the five heights, run only when a filter names it (finding M00-004) | `US-009-1`, `US-009-1-freed`, `US-009-2` (2 to 10, `8x10`), `US-064-1` (3 to 10, `8x10`), `US-064-2` (15) |
 
+In `m01-throws` a case is a target, so `-Checks US-025-3#milwall` throws at the military wall alone, and `-Checks US-025-1#ground` makes only the throw on open ground that every run starts with. The catch targets SPK-03 passed: `container20`, `container40` (`Land_Cargo20_military_green_F`, `Land_Cargo40_military_green_F`), `cncwall`, `milwall` (`Land_CncWall4_F`, `Land_Mil_WallBig_4m_F`), `house02`, `house01` (balconies, sills and roofs of `Land_i_House_Big_02_V1_F`, `Land_i_House_Big_01_V1_F`) and `stonehouse` (`Land_i_Stone_HouseBig_V1_F`). The catch targets it left failing in part: `shop`, `hq` (the flat roofs `Land_i_Shop_01_V1_F`, `Land_Cargo_HQ_V1_F`), `patrol`, `cargotower` (the tower platforms `Land_Cargo_Patrol_V1_F`, `Land_Cargo_Tower_V1_F`), `rockwall`, `monolith` (`Land_BluntRock_wallH`, `Land_SharpRock_monolith`). The miss targets: `ground`, `face` (a face of `Land_Mil_WallBig_4m_F` 3 m below its top), `slope` (`Land_VR_Slope_01_F`), `pitched` (the roof of `Land_i_House_Small_01_V1_F`), `mrap`, `truck`, `person`, `ficus`, `pine` (trees), `bushficus`, `nerium` (bushes), `wiredfence`, `wirefence`. `m01-reach` and `m01-forged` have no cases.
+
 ## Time
 
-Each mission places its own rope on the castle tower, so a mission does not depend on another and one can run alone. `m00-let-go` sets the climb speeds to their highest, 2 m/s, in its `cba_settings.sqf`, so its climber reaches 12 m in two seconds. No check of it is about a climb speed: a let go while climbing keeps a larger velocity, which `CLB-02-velocity` and `US-009-1` measure against free fall from that velocity. `m00-falls` keeps the default speeds, since its let gos start from the hold a player meets, and it saves the travel instead: it gets on from below and climbs up for 2, 3 and 5 m, and from the top and climbs down for 8, 10 and 15 m, the shorter climb each time. `m00-keys` keeps the default speeds. A let go that is not about damage does not wait for the player to land, but the last one of a mission does, before damage counts again.
+The M01 missions build their own targets and need no rope of M00. A throw comes about every 3.3 s, as the game throws nothing for about 3 s after a throw, so `m01-throws` spends most of its time throwing (`docs/m01-missions.md`).
+
+Each M00 mission places its own rope on the castle tower, so a mission does not depend on another and one can run alone. `m00-let-go` sets the climb speeds to their highest, 2 m/s, in its `cba_settings.sqf`, so its climber reaches 12 m in two seconds. No check of it is about a climb speed: a let go while climbing keeps a larger velocity, which `CLB-02-velocity` and `US-009-1` measure against free fall from that velocity. `m00-falls` keeps the default speeds, since its let gos start from the hold a player meets, and it saves the travel instead: it gets on from below and climbs up for 2, 3 and 5 m, and from the top and climbs down for 8, 10 and 15 m, the shorter climb each time. `m00-keys` keeps the default speeds. A let go that is not about damage does not wait for the player to land, but the last one of a mission does, before damage counts again.
 
 The suite's time before and after this shape is in `coverage/m00.md`, "Time".
 

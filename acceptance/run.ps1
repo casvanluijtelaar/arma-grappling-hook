@@ -129,10 +129,23 @@ foreach ($p in $plan) {
     $secs = [int]((Get-Date) - $rs).TotalSeconds
     $results = @($out | Where-Object { $_ -match '^result: ' } | ForEach-Object { $_.Substring(8).Trim() })
     $lines = @()
+    $logStates = @{}
     for ($i = 0; $i -lt $p.Missions.Count; $i++) {
         $res = if ($i -lt $results.Count) { $results[$i] } else { $null }
         $ml = if ($res -and (Test-Path $res)) { @(Get-Content -LiteralPath $res) } else { @() }
         $lines += $ml
+        # A check the suite file judges from the log (LogChecks): the lines matching its pattern in the mission's
+        # result.txt number what the mission's own line says.
+        if ($suite.LogChecks) {
+            foreach ($lc in $suite.LogChecks.Keys) {
+                if (-not (@($p.Missions[$i].Tokens | ForEach-Object { $_.Id }) -contains $lc)) { continue }
+                $rule = $suite.LogChecks[$lc]
+                $got = @($ml | Where-Object { $_ -match $rule.Pattern }).Count
+                $exp = $ml | Where-Object { $_ -match $rule.Expected } | Select-Object -First 1
+                $want = if ($exp -and ($exp -match $rule.Expected)) { [int]$Matches[1] } else { -1 }
+                $logStates[$lc] = if ($want -lt 0) { 'MISSING' } elseif ($got -eq $want) { 'PASS' } else { "FAIL (logged $got, expected $want)" }
+            }
+        }
         $verdict = ($ml | Where-Object { $_ -match '^verdict=' } | Select-Object -First 1)
         $mSecs = if ($ml.Count -gt 0 -and $ml[0] -match 'seconds=(\d+)') { $Matches[1] } else { '?' }
         $rows += [pscustomobject]@{ Check = "(verdict $(Split-Path -Leaf $p.Missions[$i].Mission))"; Run = $p.Run; State = $(if ($verdict) { "$verdict seconds=$mSecs" } else { "no result (exit $exit)" }); Lines = 0; Result = $res }
@@ -143,6 +156,7 @@ foreach ($p in $plan) {
         $hits = @($lines | Where-Object { $_ -match $pat })
         $fails = @($hits | Where-Object { $_ -match ('AGH_CHECK\|' + [regex]::Escape($id) + '\|FAIL\|') })
         $state = if ($hits.Count -eq 0) { 'MISSING' } elseif ($fails.Count -gt 0) { 'FAIL' } else { 'PASS' }
+        if ($logStates.ContainsKey($id)) { $state = $logStates[$id]; $hits = @($lines | Where-Object { $_ -match $suite.LogChecks[$id].Pattern }) }
         if ($state -eq 'PASS' -and $p.Machines.ContainsKey($id)) {
             $absent = @($p.Machines[$id] | Where-Object { $mm = $_; -not ($hits | Where-Object { $_ -match ('machine=' + [regex]::Escape($mm) + '( |$)') }) })
             if ($absent.Count -gt 0) { $state = 'MISSING ' + ($absent -join ',') }
