@@ -7,7 +7,7 @@ description: "What is known about the domain: competing mods, player complaints,
 # Research
 
 * [Research plan](00-plan.md) - The topics the research covers, the questions each must answer, the source a claim must trace back to, and the file each topic is written to.
-* [The predecessor, Advanced Grappling](01-advanced-grappling.md) - What Advanced Grappling (Workshop item 3123207499) offered, what its author said, every player report on it, why and when it was removed, and which Steam rules could have applied.
+* [The predecessor, Advanced Grappling](01-advanced-grappling.md) - What Advanced Grappling (Workshop item 3123207499) offered, what its author said, every player report on it, why and when it was removed, which Steam rules could have applied, and how its climber swings on the rope, as a reference for ideas and never for code.
 * [Competing and overlapping mods](02-competing-mods.md) - What each Arma 3 grappling, rappelling, fast-rope, zipline, ladder and climbing mod does, how it puts a player on a rope or an edge, how it behaves in multiplayer, its dependencies and license, and what our requirements should copy or avoid.
 * [Player complaints about rope, rappelling and movement mods](03-player-complaints.md) - The failure modes players report for Arma 3 rope, rappelling, fast-roping, climbing and grappling mods, grouped by kind, with setup, frequency, named cause, confirmation and the requirement or story that covers each.
 * [Engine: ropes and physics](04-engine-ropes.md) - What Arma 3's rope commands do, what a rope can hang from, how long it can be, what breaks it, how it reaches other machines and what it costs, and whether a physics rope suits a rope players climb.

@@ -1,9 +1,9 @@
 ---
 type: Research
 title: The predecessor, Advanced Grappling
-description: "What Advanced Grappling (Workshop item 3123207499) offered, what its author said, every player report on it, why and when it was removed, and which Steam rules could have applied."
+description: "What Advanced Grappling (Workshop item 3123207499) offered, what its author said, every player report on it, why and when it was removed, which Steam rules could have applied, and how its climber swings on the rope, as a reference for ideas and never for code."
 status: stable
-generated: { by: "claude-code/research", at: 2026-10-30T23:35:00+01:00 }
+generated: { by: "claude-code/research", at: 2026-11-04T05:24:56-08:00 }
 sources:
   - { id: ws-live, resource: "https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499", read: 2026-10-30 }
   - { id: ws-wb, resource: "https://web.archive.org/web/20251229000600/https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499&searchtext=", read: 2026-10-30 }
@@ -18,6 +18,21 @@ sources:
   - { id: steam-conduct, resource: "https://store.steampowered.com/online_conduct/", read: 2026-10-30 }
   - { id: ssa, resource: "https://store.steampowered.com/subscriber_agreement/ (revision date September 10, 2026)", read: 2026-10-30 }
   - { id: search, resource: "Web search (WebSearch), GitHub code and repository search for the mod's class names, Wayback CDX for steamcommunity.com URLs containing 3123207499", read: 2026-10-30 }
+  - { id: ag-code, resource: "https://github.com/casvanluijtelaar/Advanced-Grappling at commit 54fcf86819f7220c3f55dd362ff3f648a6295767, the latest on master (addons/grappling/functions/*.sqf, all ten; addons/grappling/XEH_postInitClient.sqf; addons/compat_ace/functions/*.sqf; the git log)", read: 2026-11-04 }
+  - { id: aur-code, resource: "https://github.com/sethduda/AdvancedUrbanRappelling/blob/b58e701ed90bacf9289a71bd8be4e769faf3c2f1/addons/AUR_AdvancedUrbanRappelling/functions/fn_advancedUrbanRappellingInit.sqf (commit b58e701 of 2017-07-21, the latest on master, MIT)", read: 2026-11-04 }
+  - { id: aur-readme, resource: "https://github.com/sethduda/AdvancedUrbanRappelling/blob/b58e701ed90bacf9289a71bd8be4e769faf3c2f1/README.md (Features and Directions)", read: 2026-11-04 }
+  - { id: wiki-hog, resource: "https://web.archive.org/web/20250417154627/https://community.bistudio.com/wiki/hideObjectGlobal (oldid 369350)", read: 2026-11-04 }
+  - { id: wiki-spw, resource: "https://web.archive.org/web/20250420073247/https://community.bistudio.com/wiki/setPosWorld (oldid 319694)", read: 2026-11-04 }
+  - { id: wiki-es, resource: "https://web.archive.org/web/20250420193709/https://community.bistudio.com/wiki/enableSimulation (oldid 353139)", read: 2026-11-04 }
+  - { id: user-1104, resource: "human:casvanluijtelaar, the user's words of 2026-11-04, relayed by the coordinator", read: 2026-11-04 }
+  - { id: r03, resource: "research/03-player-complaints.md", read: 2026-11-04 }
+  - { id: r04, resource: "research/04-engine-ropes.md", read: 2026-11-04 }
+  - { id: r05, resource: "research/05-engine-player-on-rope.md", read: 2026-11-04 }
+  - { id: r06, resource: "research/06-engine-multiplayer.md", read: 2026-11-04 }
+  - { id: r07, resource: "research/07-engine-edge-detection.md", read: 2026-11-04 }
+  - { id: r12, resource: "research/12-rules-and-licenses.md", read: 2026-11-04 }
+  - { id: m00, resource: "docs/milestones/m00.md (SPK-01, its follow-up, and SPK-02)", read: 2026-11-04 }
+  - { id: frs, resource: "spec/04-functional-requirements.md (ROPE-01, ROPE-09, ROPE-10, CLB-02, CLB-11, CLB-12, CLB-13 and the values of section 1)", read: 2026-11-04 }
 ---
 
 # The predecessor, Advanced Grappling
@@ -202,6 +217,116 @@ What the new mod must avoid to stay listed (inference): ship only assets it made
 - A different mod, "Grappling Hook/Zipline Gun" (Workshop 2109344540), turns up in searches. It is not a copy and belongs in topic 2[^search].
 - No copy claims a license, because no copy was found. The only license text is the GPL v2 file in the repository[^repo].
 
+## 8. How the climber moves on the rope
+
+The user wants the climber on the rope to behave as in this mod: "imagine hanging off a rope, with its point fixed at the top, we need to have tension between the top and the player hanging on it, and then slack from the player to the bottom, the player can move around, but gravity is going to want to keep it centered under the top." The user also decides that "the old repo's code is trash, we should not reuse it, but it can serve as reference for ideation", and names what the model allows: "swinging through a window, reaching a balcony to the side mid climb, ..."[^user-1104] (2026-11-04).
+
+So this section reads the code as a description of a behaviour and its ideas. **Nothing of it is reused, by the user's decision**[^user-1104]: no line, no structure, no value taken as a default. Where it fails or is poorly built, that is written down where it teaches something. Every script that puts a player on the rope, moves them, or draws the rope was read at the latest commit, `54fcf86`, which is the commit section 1 read[^ag-code]. The motion is not the mod's own: `fnc_rappel.sqf` is Advanced Urban Rappelling's `AUR_Rappel`, changed in a few places, and its animation, actions and helpers are AUR's functions, so AUR was read beside it[^ag-code][^aur-code]. Line numbers below are of `addons/grappling/functions/fnc_rappel.sqf` unless another file is named.
+
+### 8.1 What runs where
+
+- **Getting on.** "Climb rope" is a player action, added once on the client (`XEH_postInitClient.sqf` 6–17). It finds any of the mod's anchors within 20 m that is not in use, and the nearest rope segment within 2 m of the player (`fnc_getClosestRope.sqf` 14–38), and calls `fnc_rappel` with the anchor's position, its stored facing and its rope length, starting at that segment (`fnc_rappelAction.sqf` 11–20)[^ag-code]. A player can take the rope anywhere along it.
+- **Which machine.** Everything runs on the climber's own client, in one scheduled loop: `while {true}` with `sleep 0.01` (124–227). The physics, the keys, the ropes and the helpers are all made and moved there[^ag-code]. The server runs nothing of the climb (inference from the code: no server call but hiding objects and sounds).
+- **How often.** At most once a frame and often less. The step is measured with `diag_tickTime`, and a step longer than 1 s counts as no time (126–131)[^ag-code]. Scheduled scripts share 3 ms a frame and can be paused at any point[^r06], so the step rate depends on the load on that client (inference).
+- **Who may climb.** The client sets `AG_is_Being_Used` on the anchor as a public variable and hides the rope (18–19)[^ag-code]. No server check stands behind it, so two players who press at the same moment can both get on (inference). Research found that the claim has to be one unscheduled function on the server[^r06].
+
+### 8.2 How the player is held
+
+- Each step puts the player at a computed point with `setPosWorld`, 0.6 m below it, and sets their velocity to zero (219–221)[^ag-code]. `setPosWorld` places an object by its model centre and has a global effect[^wiki-spw].
+- The ropes hang from a hidden helper, not from the player: a `B_UAV_01_F`, the Darter drone, put at the computed point plus 0.1 s of its velocity and turned the way the player faces (36–41, 216–217). AUR uses a hidden static AA launcher for the same job (`AUR_Rappel`)[^ag-code][^aur-code].
+- The player faces the wall once, at the start (62). After that the loop reads the player's own facing and does not set it[^ag-code].
+- AUR's `AUR_Enable_Rappelling_Animation` plays AUR's own hanging states (`AUR_01_Idle`, `AUR_01_Aim` and their pistol versions), keeps them with an `AnimChanged` handler, and writes the state to a public variable. **On every other machine it switches the climber's simulation off** and plays that state again every 0.1 s, under the comment "Temp work around to avoid seeing other player as standing"[^aur-code]. `enableSimulation` acts only on the machine it runs on[^wiki-es].
+
+What it teaches: a velocity of zero gives other machines nothing to predict with. Research found a hold by a position each frame "jittery and glitchy" to a watcher on a dedicated server, and `setVelocityTransformation`, which carries the velocity, smooth[^r05][^m00]. Hiding a remote unit's simulation and forcing its animation is the sign that the state did not reach other machines by itself (inference).
+
+### 8.3 The model: a weight on a rope that can go slack
+
+In plain words: the climber is a single point with a velocity. Each step adds gravity, the drag of the air and any push from the keys, and moves the point. A rope from the anchor cannot be longer than its length, so the point may fall toward the anchor or sit closer to it, but never get further away. A ball of 0.85 m around the point keeps it out of walls. Nothing else holds the climber. Swinging, and coming back to hang under the anchor, are what such a point does under gravity on a rope; the code writes no swing.
+
+- **Gravity and drag.** Acceleration = gravity `[0, 0, -9.8]` + (wind − velocity) × 9.8/53 + the wall-walk push (64, 133–139)[^ag-code]. The middle term is a drag in proportion to the speed through the air, 0.185 per second. It gives a fall that tops out at 53 m/s, and it lets the wind push the climber (inference from the numbers). It is the only damping. A swing loses half its speed in about 3.7 s (ln 2 / 0.185, inference).
+- **The rope.** When the new point is further from the anchor than the top rope's length plus 1 m, it is put back on that sphere, and the part of the velocity along the rope is removed (142–146)[^ag-code]. That is a rope that goes slack when the climber moves toward the anchor and pulls tight when they move away, with 1 m of give. With the rope tight, the climber is a pendulum. On a 10 m rope one swing out and back takes about 6.3 s, and on 20 m about 9 s (2π√(L/g), inference).
+- **Keeping out of walls.** Thirty-three rays 0.85 m long go out from the point, eleven round each of three circles at right angles, in the `FIRE` LOD. Ropes, rope segments, and objects whose name has ` t_` or ` b_` in it (trees and bushes) are skipped. A hit moves the point back to 0.85 m from it along the ray, and the part of the velocity along the surface's normal is removed (148–170)[^ag-code]. A climber who swings into the wall stops dead against it and does not bounce (inference).
+- **Is there a wall?** Walking and pushing off act only when a ray 1.15 m long, in the direction the player faces, hits something in the `GEOM` LOD that is not a rope, tree or bush (180–191)[^ag-code].
+- **Walking the wall.** While A or D is held against a wall, a push of 1 m/s² acts sideways to the way the player faces (199–207)[^ag-code][^aur-readme]. Gravity pulls back toward the point under the anchor against it. With the rope tight, 1 m/s² against 9.8 m/s² holds the climber only about 6° off straight down, about 0.1 m sideways for each metre of rope (atan(1/9.8), inference). They get further only by swinging.
+- **Pushing off.** Pressing and letting go of Sprint (Left Shift) against a wall adds a speed straight back from the way the player faces. A tap gives 2.5 m/s and holding it for 1.5 s gives up to 4.5 m/s (194–198)[^ag-code][^aur-readme]. With no drag, 2.5 m/s lifts the swing 0.32 m and 4.5 m/s lifts it 1.03 m (v²/2g). On a 10 m rope that takes the climber about 2.5 m and 4.5 m out from under the anchor (inference). They swing back and stop against the wall.
+- **Climbing up and down.** The climber's point is joined to the anchor by the top rope, and a bottom rope hangs from them. W shortens the top rope by 0.3 m with `ropeUnwind` at 1 m/s and lengthens the bottom by as much. S lengthens the top by 0.1 m at 1.5 m/s and shortens the bottom (72–95)[^ag-code]. The rope sphere then pulls the climber up as the top rope shortens, and lets them fall as it grows (inference). Each step is a `KeyDown` event, so the climb speed depends on how often the key repeats on that machine (inference). AUR's own steps are 0.1 m at 0.3 m/s for W[^aur-code]. Climbing up is not slowed by load, and has no stamina.
+- **Getting off.** AUR's "Climb To Top" shows when the top rope is 1 m long or less, and teleports the player to the point the climb began from. In this mod that is the anchor's position at the lip, not a point over it (260–263)[^ag-code][^aur-code]. AUR's "Detach Rappel Device" stops the loop. If there is a surface within 5 m below, the player is teleported onto it with damage off for 2 s, so they take no fall damage. If not, they fall (229–258, 285–287)[^ag-code]. This mod removed AUR's end on reaching the ground and when the bottom rope runs out (225, against AUR's 589)[^ag-code][^aur-code], so a climber at the bottom stays held until they use the action (inference).
+
+### 8.4 How the rope is drawn
+
+- **The rope nobody is on** is an engine rope, made on the thrower's client. It runs from a hidden drone at the lip to a hidden can at the thrower, and the can is then deleted, so the bottom hangs free. It is the distance to the thrower plus 5 m long (`fnc_spawnRope.sqf` 52–94)[^ag-code]. A hook that does not catch makes its drone fall by damaging it and taking its fuel (`fnc_spawnRope.sqf` 79–84)[^ag-code].
+- **While someone climbs**, that rope is hidden (19) and two new engine ropes are made on the climber's client: the **taut part**, from the climber's helper to a hidden can at the lip with simulation off, as long as the distance from the lip to where they got on; and the **slack part**, from the helper down, with a free end, for the rest of the length (45–51). Climbing moves length from one to the other with `ropeUnwind`. At the end both are destroyed and the first rope is shown again (265–271)[^ag-code]. The taut part is straight only while the climber is at the full length plus the 1 m give. Closer in, it sags (inference).
+- **What other machines see.** `ropeCreate` has a global effect, so both ropes reach every machine[^r04]. Every machine, however, simulates a free end itself: in this repository's tests two clients and the server put it up to about 25 m apart[^r04]. No engine rope was drawn alike on every machine, and `ropeUnwind` put rope points at the map origin, on the server and on clients[^m00]. The first rope is hidden by sending `hideObjectGlobal` for each segment to every machine (`fnc_setRopeVisibility.sqf` 13–22)[^ag-code]. That command is listed as running on the server[^wiki-hog], so only the server's call counts (inference). The author's own known issue after this release is "duplictae rope visible when climbing"[^ws-notes]. The code does not show which of these causes it.
+- **Helpers.** Each rope and each climber has a hidden drone, and each anchor a hidden can[^ag-code]. AUR's hidden launcher helper tripped BattlEye and was picked up by ACE as a real static weapon[^r03]. A drone is a vehicle of a side as well (inference).
+
+### 8.5 Values
+
+| What | Value | Where[^ag-code] |
+|---|---|---|
+| Gravity | 9.8 m/s² | 64 |
+| Drag, in proportion to speed through the air | 9.8/53 = 0.185 per s (top speed 53 m/s) | 136 |
+| Give in the rope beyond the top rope's length | 1 m | 142 |
+| Keep-out ball round the climber's point | 0.85 m radius, 33 rays, `FIRE` LOD | 148–170 |
+| Wall needed for walking and pushing off | a `GEOM` surface within 1.15 m ahead | 182–183 |
+| Wall-walk push | 1 m/s² sideways | 200, 203 |
+| Push off | 2.5 m/s for a tap, up to 4.5 m/s for a 1.5 s hold | 195 |
+| Climb up | 0.3 m a key event, `ropeUnwind` at 1 m/s | 89–94 |
+| Climb down | 0.1 m a key event, `ropeUnwind` at 1.5 m/s | 78–83 |
+| Climber below the computed point | 0.6 m | 219 |
+| Helper's lead | 0.1 s of velocity | 216 |
+| Loop | `sleep 0.01`, a step over 1 s counts as none | 129–131, 226 |
+| Reach to grab a rope | 2 m from a segment, anchors within 20 m | `fnc_getClosestRope.sqf` 14, 22 |
+| Rope length | distance to the thrower + 5 m; the engine caps a rope at 100 m[^r04] | `fnc_spawnRope.sqf` 52 |
+| Teleport down on detach | a surface within 5 m below; damage off 2 s | 232–247, 285–287 |
+
+### 8.6 Where it fails or is poorly built
+
+From the reports in section 3, and from reading the code:
+
+- **A second rope while climbing** (the author's known issue)[^ws-notes]: the rope nobody is on is hidden and a pair of new ropes is made. One rope, drawn the same from the same state on every machine, has no second rope to hide (inference).
+- **No way off, no climb over** (2025-04-06)[^ws-comments]. The actions are AUR's player actions, which AUR's client loop adds again every 5 s[^aur-code]. Reaching the ground does not end the climb in this mod (225)[^ag-code]. "Climb To Top" teleports to the lip, not over it[^ag-code]. Research found that actions added only to the player are lost on respawn[^r06].
+- **Climb speed from the key repeat.** One step per key event (72–95)[^ag-code], where the spec sets speeds[^frs].
+- **The wall push is not cleared when the wall is lost.** With A or D still held after swinging off the wall, the last push stays on, because the push is cleared only when no key is down (199–214)[^ag-code]. The climber keeps speeding sideways through the air.
+- **Only one handler is removed.** The `KeyDown` handler is removed at the end, the `KeyUp` handler never is, so each climb leaves one more behind (281–283)[^ag-code]. AUR has the same fault[^aur-code].
+- **Damage is switched off to land.** Detaching within 5 m teleports the player to the ground with damage off for 2 s (245–247, 285–287)[^ag-code], where CLB-02 keeps the game's own fall[^frs].
+- **Names decide what is a wall.** Trees, bushes and ropes are told apart by their names as text (162, 188)[^ag-code]; a building whose name holds ` t_` or ` b_` is walked through (inference).
+- **The keep-out ball is 1.7 m across.** No opening narrower than that lets the climber's point through, so the climber cannot swing in through a window (inference from 148–170). It uses `FIRE` geometry, and `lineIntersectsSurfaces` checks one LOD only[^r07], so what is a wall to it depends on each model's fire geometry (inference).
+- **Everything on the client.** The claim, the hold and the ropes are the climber's machine's, with no check on the server[^ag-code], against what research found the mod needs[^r06].
+- **A position with no velocity** each step, and other machines that turn the climber's simulation off[^ag-code][^aur-code]: what a watcher sees is the step, not the motion (inference)[^r05].
+
+### 8.7 What fits this repository's constraints
+
+| Idea | Fits? |
+|---|---|
+| The climber as a point under gravity and drag, on a rope that can go slack but not longer, kept out of walls | **Fits, as a model.** It is what the user describes[^user-1104]. Its output is a position and a velocity each frame, which is what `setVelocityTransformation` takes; SPK-02 held a climber with it on their own machine, smooth to watchers and a late joiner[^m00][^r05]. The step would run each frame, unscheduled, with the frame's time, not in a scheduled loop with `sleep` (inference). |
+| Moving the climber with `setPosWorld` and zero velocity | **Does not fit.** A position each frame looked "jittery and glitchy" to a watcher[^r05]. |
+| Running it on the climber's own client | **Fits.** The unit is local there; research recommends the climber's machine move its own unit within a range the server grants[^r05][^r06]. The claim and the range stay with the server[^r06]. |
+| A wall kept out by script | **Needed.** A body held by `setVelocityTransformation` passes through a ledge; the hold does not keep it out of a surface[^m00]. The 0.85 m ball and the name filters are the predecessor's way, not a need (inference). |
+| Two engine ropes, taut and slack, made by the climber's client | **Does not fit.** No engine rope is drawn alike on every machine, and `ropeUnwind` puts points at the map origin[^m00][^r04]. |
+| Taut from the anchor to the hands, slack below them | **Fits the drawn rope.** The posed rope of ROPE-01 already runs taut from the lip to the hands and hangs from the hands down[^frs][^m00]. Posed from the hands each machine sees, a swinging climber holds a slanted rope on every machine (inference). The slack part swinging is ROPE-09, M14's work[^frs]. |
+| Gravity keeping the climber under the anchor | **Not in the spec as written.** CLB-11 moves the climber sideways at a set speed and keeps them where they stop, within 30° of straight down; CLB-12 swings them out to 1.5 m and back in 2 s[^frs]. Both are movements the script sets, not the result of a swing. A climber who lets go of the keys does not drift back under the anchor (inference). |
+| Hidden vehicles as helpers | **Not needed.** The drawn rope needs no helper vehicle[^m00], and a hidden vehicle helper drew BattlEye and ACE faults in AUR[^r03]. |
+
+### 8.8 What the model allows, and what the engine makes easy or hard
+
+The user's two cases come first[^user-1104]. Each says what the research already holds.
+
+| Use | What the swing gives | What the engine and the research say |
+|---|---|---|
+| **Swinging in through a window** | Push off, swing back, and let go at the window, or swing until the climber's body is in the opening and step off. | Letting go ends the hold and the engine's own physics carries the body on with the velocity it has, with the game's own fall damage[^r05][^frs] (CLB-02), so a let-go in mid-swing is the engine's jump. The keep-out test must see the window as an opening: glass and wire are found by `GEOM`, not by every LOD[^r07], and a keep-out wider than the opening blocks it (8.6). The rope from the lip to the hands runs through the wall above the window once the climber is inside. The posed rope does not collide with buildings (ROPE-01), and engine ropes do not collide with buildings either[^r04][^frs]. |
+| **Reaching a balcony or ledge to the side mid-climb** | Walking the wall and pushing off build up a swing that reaches further sideways than the walk alone. | CLB-11 caps the sideways reach at 30° from straight down, 0.58 m for each metre below the lip, and the server grants that range[^frs]. A ledge further out is out of reach as the spec stands. Stepping off onto it needs the room check that the climb over at the top uses: a clear space above the lip for a crouching player, which research proposes as 1.0 m high, 0.8 m deep and 0.6 m wide[^r07][^frs] (CLB-08). CLB-13 already stops a climber on a lower top the rope lies over[^frs]. A top to the side is not one. Railings, and whether roofs and balconies are thick enough to find, are open in research[^r07]. |
+| **Bounding down the face** | Push off and climb down at once. | CLB-12 already says this[^frs]. The swing needs no extra part for it. |
+| **Swinging round a corner or along a face** | A swing that starts against one face carries on past its end. | The keep-out test has to cover more than the one face, as the predecessor's rays all round do[^ag-code]. The server's range would then include the corner (inference). |
+| **Swinging under an overhang onto the lower roof below it** | Drop below the lip of a lower roof, swing in under or over it. | ROPE-10 lays the rope over lower lips[^frs], and the rope then pivots at that lip, not at the anchor (inference). |
+| **Hanging still, then the wind or a hit** | A weight on a rope sways with the wind and settles. | The predecessor's drag carries the wind[^ag-code]. A hit is taken while held[^m00]. Neither is in the spec (inference). |
+
+For locality, every case is the same: the swing runs on the climber's own machine and reaches the others as the unit's motion, which `setVelocityTransformation` keeps smooth[^m00][^r05]. The rope is posed on each machine from the hands that machine sees, so it follows[^m00]. Getting off into a building is a let-go or a step off, and the server sees it as the climber leaving the rope (inference).
+
+### 8.9 License and reuse
+
+- The repository holds the GNU GPL v2 text in `LICENSE` and names no license in its files[^repo]. Its author is the user, as the coordinator's brief of 2026-11-04 states; open question 1 below reached the same from the repository's owner[^repo-meta]. `fnc_rappel.sqf` is Advanced Urban Rappelling's `AUR_Rappel`, which is MIT, "Copyright (c) 2016 Seth Duda"; the copy carries no MIT notice[^ag-code][^aur-code]. The hanging states are AUR's, made by Mcruppert[^aur-readme], and live in AUR, which the predecessor required[^repo].
+- The law would allow it: MIT code may go into the mod's GPL code with its notice kept[^r12], and the user may reuse their own code (inference). The rules say no: the mod is built new apart from the CBA and ACE3 macros, and other mods' code is read, not copied[^r12]. The user's decision of 2026-11-04 says the same of this code[^user-1104]. So none of it is copied, and the mod's code says in its own words what this section describes (inference from[^r12]).
+
 ## What this means for the spec
 
 - **ITM-01:** The predecessor had two of the four ways, the thrown hook and the 40mm round; the grapple gun and the placed hook are new[^ws-live][^repo].
@@ -227,6 +352,13 @@ What the new mod must avoid to stay listed (inference): ship only assets it made
 - **CFG-01, CFG-02:** The predecessor had no settings at all[^repo].
 - **US-013, SIG-01:** The predecessor had its own launch and impact sounds[^repo]; their origin is unknown, and the new sounds must be made new (see section 6).
 - **Not covered:** compatibility with Advanced Zipline and AUR Rework, and permission to repack in modpacks[^ws-comments]. The spec should decide whether to name them, even as out of scope.
+- **CLB-11, CLB-12, US-067:** The behaviour the user wants is a swing: a weight on a rope that goes slack toward the anchor, pulls tight away from it, is kept out of walls, and that gravity brings back under the anchor (section 8)[^user-1104]. CLB-11 and CLB-12 set the sideways move and the push off as fixed movements, out to 1.5 m and back in 2 s, staying where the player stops[^frs]. The two do not agree. The spec needs the user's choice between them (inference).
+- **CLB-11:** The 30° sideways reach rules out a balcony or ledge further to the side, which the user names as a use (section 8.8)[^frs][^user-1104].
+- **CLB-02, CLB-10:** Letting go mid-swing, with the velocity the climber has, is how a swing ends in a window or on a ledge. The predecessor's teleport to the ground with damage off is the case CLB-02 excludes[^ag-code][^frs].
+- **CLB-08, CLB-13:** Stepping off the rope onto a ledge or into a window to the side needs the room check of the climb over, at a lip that is not the anchor's. No requirement offers it yet (section 8.8).
+- **ROPE-01, ROPE-09, MP-01:** The predecessor's taut part and slack part are two engine ropes made by the climber's client. They do not meet MP-01 (SPK-01); the posed rope through the hands already gives the taut and slack parts on every machine[^m00].
+- **CLB-01, MP-06:** The predecessor's hold, a position each step with zero velocity, is the one research found jittery to a watcher. The swing's position and velocity go into `setVelocityTransformation` each frame instead[^r05][^m00].
+- **ROPE-04, AUTH-06:** The predecessor's claim is a public variable set by the client, with no server check[^ag-code].
 
 ## Open questions
 
@@ -238,6 +370,11 @@ What the new mod must avoid to stay listed (inference): ship only assets it made
 6. Which "animated grenade throw mod" did the player mean (2025-08-28)[^ws-comments]? Topic 10 must name it.
 7. Are there re-uploads on the Workshop? A Workshop search could not run because steamcommunity.com rate-limited the requests (unconfirmed).
 8. Did the author ever answer the two repack and license requests outside the comments? Nothing public shows it.
+9. Which drag, give and keep-out size make a swing feel right, and how far out a push off should take the climber? The predecessor's values (section 8.5) are AUR's guesses, not measured. Only an in-game check by the user can settle them.
+10. What does a keep-out test of 30 or more rays cost each frame, on the climber's machine, with two climbers? Nothing measured it. PERF-05 bounds it.
+11. Which LOD finds a window as an opening and a wall as a wall on vanilla, RHS, CUP and 3CB buildings, for a body swinging in? Research names `GEOM` for glass and wire[^r07]; no test has swung a player through a window.
+12. Does a unit let go of mid-swing with `setVelocityTransformation`'s velocity carry on with that velocity under the engine's physics, as a let-go while sliding does? Test `player-leaves-rope` measured a downward velocity only[^r05].
+13. Why does AUR switch the climber's simulation off on other machines and force their animation every 0.1 s? Its comment says other players saw the climber standing[^aur-code]. Whether a climber held by `setVelocityTransformation` in a custom state needs anything like it is open.
 
 [^ws-live]: https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499
 [^ws-wb]: https://web.archive.org/web/20251229000600/https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499&searchtext=
@@ -252,3 +389,18 @@ What the new mod must avoid to stay listed (inference): ship only assets it made
 [^steam-conduct]: https://store.steampowered.com/online_conduct/
 [^ssa]: https://store.steampowered.com/subscriber_agreement/
 [^search]: Web search, GitHub code search and Wayback CDX queries, 2026-10-30
+[^ag-code]: https://github.com/casvanluijtelaar/Advanced-Grappling at commit 54fcf86819f7220c3f55dd362ff3f648a6295767, addons/grappling/functions/ and XEH_postInitClient.sqf
+[^aur-code]: https://github.com/sethduda/AdvancedUrbanRappelling/blob/b58e701ed90bacf9289a71bd8be4e769faf3c2f1/addons/AUR_AdvancedUrbanRappelling/functions/fn_advancedUrbanRappellingInit.sqf (`AUR_Rappel` 365–651, `AUR_Enable_Rappelling_Animation` 666–779, the actions 254–278 and 801–838)
+[^aur-readme]: https://github.com/sethduda/AdvancedUrbanRappelling/blob/b58e701ed90bacf9289a71bd8be4e769faf3c2f1/README.md
+[^wiki-hog]: https://web.archive.org/web/20250417154627/https://community.bistudio.com/wiki/hideObjectGlobal (oldid 369350)
+[^wiki-spw]: https://web.archive.org/web/20250420073247/https://community.bistudio.com/wiki/setPosWorld (oldid 319694)
+[^wiki-es]: https://web.archive.org/web/20250420193709/https://community.bistudio.com/wiki/enableSimulation (oldid 353139)
+[^user-1104]: human:casvanluijtelaar, 2026-11-04, relayed by the coordinator
+[^r03]: research/03-player-complaints.md, F6 and F7
+[^r04]: research/04-engine-ropes.md, sections 2 and 5
+[^r05]: research/05-engine-player-on-rope.md, sections 1 and 8
+[^r06]: research/06-engine-multiplayer.md, sections 2 and 5
+[^r07]: research/07-engine-edge-detection.md
+[^r12]: research/12-rules-and-licenses.md, "Other licenses with GPL-2.0" and "Licenses on the reference material the research reads"
+[^m00]: docs/milestones/m00.md, SPK-01, its follow-up, and SPK-02
+[^frs]: spec/04-functional-requirements.md

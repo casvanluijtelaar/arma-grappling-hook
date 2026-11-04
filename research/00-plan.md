@@ -9,6 +9,7 @@ sources:
   - { id: stories, resource: "spec/stories/", read: 2026-10-30 }
   - { id: roles, resource: "spec/roles/", read: 2026-10-30 }
   - { id: user, resource: "human:casvanluijtelaar, answers to the plan's questions", read: 2026-10-30 }
+  - { id: user-1104, resource: "human:casvanluijtelaar, 2026-11-04, relayed by the coordinator: the predecessor's code is a reference for ideas and is not reused", read: 2026-11-04 }
 ---
 
 # Research plan
@@ -35,7 +36,7 @@ Where the Bohemia wiki is silent, vague or contradicted by players, an engine cl
 
 **Output:** `research/01-advanced-grappling.md`
 
-**Source of record:** the Workshop page for item 3123207499, live or as an archived snapshot, and the author's own words on it, its change notes, or its forum thread. Its repository, https://github.com/casvanluijtelaar/Advanced-Grappling, is a source for what the mod offered (items, settings, actions, dependencies, license) only. Its code is known to be unstructured and full of bugs[^user], so it is never a source for how anything should work. A comment counts as a player's report, quoted with its date. For the removal, the text of the Steam rule itself.
+**Source of record:** the Workshop page for item 3123207499, live or as an archived snapshot, and the author's own words on it, its change notes, or its forum thread. Its repository, https://github.com/casvanluijtelaar/Advanced-Grappling, is a source for what the mod offered (items, settings, actions, dependencies, license), and its rope scripts for how its climber moved, as a reference for the behaviour the user wants and its ideas[^user-1104]. Its code is known to be unstructured and full of bugs[^user], so it is never a source for how anything should be built, and none of it is reused[^user-1104]. A comment counts as a player's report, quoted with its date. For the removal, the text of the Steam rule itself.
 
 Questions:
 
@@ -282,4 +283,5 @@ Topics run as parallel agents where they do not depend on each other[^user]: 1, 
 
 [^req]: spec/client-requirements.md
 [^stories]: spec/stories/
+[^user-1104]: The user's words of 2026-11-04, relayed by the coordinator: the old repository's code is not reused, and serves as a reference for ideas.
 [^user]: The user's answers to this plan's questions, 2026-10-30.
