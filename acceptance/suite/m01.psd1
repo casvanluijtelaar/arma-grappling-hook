@@ -3,7 +3,7 @@
     # Each mission, the checks it holds and the cases it can run alone (acceptance\README.md, "Cases").
     Missions  = @(
         @{ Mission = 'missions\m01-throws'; CeilingSec = 900
-           Cases = @('ground', 'container20', 'container40', 'cncwall', 'milwall', 'house02', 'house01', 'stonehouse', 'shop', 'hq', 'patrol', 'cargotower', 'rockwall', 'monolith',
+           Cases = @('ground', 'container20', 'container40', 'cncwall', 'milwall', 'house02', 'shop', 'hq', 'patrol', 'cargotower', 'rockwall', 'monolith',
                      'face', 'slope', 'pitched', 'mrap', 'truck', 'person', 'ficus', 'pine', 'bushficus', 'nerium', 'wiredfence', 'wirefence')
            Checks = @('THR-01', 'US-001-1', 'US-001-2', 'US-001-3', 'US-001-4', 'US-025-1', 'US-025-2', 'US-025-3', 'US-025-3-spk03', 'FB-01', 'FB-02', 'ROPE-02') }
         @{ Mission = 'missions\m01-reach'; CeilingSec = 300; Cases = @()

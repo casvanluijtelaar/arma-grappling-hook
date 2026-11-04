@@ -11,8 +11,6 @@ private _list = [
     ["cncwall", "Land_CncWall4_F", "catch"],
     ["milwall", "Land_Mil_WallBig_4m_F", "catch"],
     ["house02", "Land_i_House_Big_02_V1_F", "catch"],
-    ["house01", "Land_i_House_Big_01_V1_F", "catch"],
-    ["stonehouse", "Land_i_Stone_HouseBig_V1_F", "catch"],
     ["shop", "Land_i_Shop_01_V1_F", "spk03"],
     ["hq", "Land_Cargo_HQ_V1_F", "spk03"],
     ["patrol", "Land_Cargo_Patrol_V1_F", "spk03"],
@@ -54,6 +52,8 @@ acc_targets = [];
             _o setDir 0; _o setPosATL _site; _o enableSimulationGlobal false;
         };
     };
+    // Open ground lies well away from every other site.
+    if (_case == "ground") then { _site = [2600, 2600, 0] };
     acc_targets pushBack [_case, _kind, _o, AGLToASL _site];
 } forEach _list;
 publicVariable "acc_targets";

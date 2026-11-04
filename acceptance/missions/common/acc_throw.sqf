@@ -229,7 +229,9 @@ acc_fnc_throw = {
     private _srv = _u call acc_fnc_serverHasMe;
     _R set ["stood", _stood && _srv];
     _R set ["feet", getPosASL _u];
-    if (({ _x == _item } count magazines _u) == 0) then { _u addItemToBackpack _item };
+    // Two of the item, and no other hook, so the throw leaves one and the backpack never fills with hooks taken back.
+    _u removeMagazines "agh_hook_short"; _u removeMagazines "agh_hook_long";
+    _u addItemToBackpack _item; _u addItemToBackpack _item;
     private _mags0 = { _x == _item } count magazines _u;
     private _nDec0 = count acc_decs;
     private _nSnd0 = count acc_snds;
@@ -246,17 +248,17 @@ acc_fnc_throw = {
     private _tk = diag_tickTime;
     // Right after a mission starts, and for some seconds after a throw of the same muzzle, the game throws nothing, and
     // a throw asked for then can still come later, as a second hook. So the first throw waits for the game's clock to
-    // pass 8 s, a throw waits until 5 s after the last of its muzzle, and it is asked again only after 2 s.
+    // pass 8 s, a throw waits until 5 s after the last of its muzzle, and it is asked again only after 1 s, up to 8 times.
     [{ time > 8 }, 30] call acc_fnc_poll;
     private _last = acc_lastThrow getOrDefault [_muzzle, -1e9];
     [{ time > _last + 5 }, 8] call acc_fnc_poll;
     private _tries = 0;
     private _thrown = false;
-    while { !_thrown && { _tries < 4 } } do {
+    while { !_thrown && { _tries < 8 } } do {
         _tries = _tries + 1;
         _u selectWeapon _muzzle;
         _u forceWeaponFire [_muzzle, _muzzle];
-        _thrown = [{ !isNull acc_proj }, 2] call acc_fnc_poll;
+        _thrown = [{ !isNull acc_proj }, 1] call acc_fnc_poll;
     };
     acc_lastThrow set [_muzzle, time];
     _R set ["tries", _tries];
@@ -338,8 +340,10 @@ acc_fnc_hangs = {
     private _origin = { ((_x#0) ^ 2 + (_x#1) ^ 2) < 10000 } count _pts;
     // Where the rope ends and what is there: ROPE-01 has it run down to the ground, through what sticks out below the lip.
     private _bot = _a getVariable ["agh_bottomASL", [0, 0, 0]];
-    private _under = [_bot vectorAdd [0, 0, 0.3], _bot vectorAdd [0, 0, -0.5]] call acc_fnc_ray;
-    private _botOn = if (_under isEqualTo []) then { "nothing" } else { if (isNull (_under#2)) then { "terrain" } else { typeOf (_under#2) } };
+    // The first surface under the bottom that is not the drawn rope itself.
+    private _hits = lineIntersectsSurfaces [_bot vectorAdd [0, 0, 0.3], _bot vectorAdd [0, 0, -0.5], objNull, objNull, true, 6, "GEOM", "VIEW"];
+    private _hi = _hits findIf { isNull (_x#2) || { !("rope.p3d" in ((getModelInfo (_x#2)) select 0)) } };
+    private _botOn = if (_hi < 0) then { "nothing" } else { private _o = (_hits#_hi)#2; if (isNull _o) then { "terrain" } else { (typeOf _o) + "|" + ((getModelInfo _o) select 0) } };
     private _botAbove = (_bot#2) - (getTerrainHeightASL _bot);
     private _hang = count _pts > 1 && { _offLine <= 0.6 } && { _dz <= 1.05 } && { _faOff <= 75 } && { (_top distance _ap) <= 1 } && { _across <= 1 } && { abs _low <= 0.3 } && { _origin == 0 };
     private _side = 0;

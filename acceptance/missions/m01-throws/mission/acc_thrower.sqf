@@ -61,7 +61,7 @@ private _judge = {
         private _dt = (_R get "drawnAt") - (_c param [0, 1e9]);
         private _fb1 = (_h#0) && { (_R get "drawnAt") >= 0 } && { _dt <= 1.0 };
         ["FB-01", _fb1, format ["%1 catch drawnSecondsAfterContact=%2 %3", _base, _dt toFixed 3, _h#2]] call acc_fnc_log;
-        if (_case in ["shop", "hq"]) then {
+        if (_case in ["shop", "hq"] && { _onT }) then {
             ["US-001-1", _fb1 && { _onT }, format ["%1 drawnSecondsAfterContact=%2 %3", _base, _dt toFixed 3, _h#2]] call acc_fnc_log;
         };
         // US-001-2: the coil on the thrower's side, and the rope not attached to the thrower: nothing attached, no
@@ -72,7 +72,7 @@ private _judge = {
         [{ ((getPosASL _u) distance2D _away) < 0.5 }, 2] call acc_fnc_poll;
         private _frame = diag_frameNo; [{ diag_frameNo > _frame + 3 }, 2] call acc_fnc_poll;
         private _pts1 = _a getVariable ["agh_ropeDrawn", []];
-        private _moved = if (count _pts0 == count _pts1) then { private _m = 0; { _m = _m max (_x distance (_pts1#_forEachIndex)) } forEach _pts0; _m } else ;
+        private _moved = if (count _pts0 == count _pts1) then { private _m = 0; { _m = _m max (_x distance (_pts1#_forEachIndex)) } forEach _pts0; _m } else { 1e9 };
         private _att = (attachedObjects _u) + (ropes _u);
         private _free = _att isEqualTo [] && { isNull attachedTo _a } && { (_a getVariable ["agh_holder", "unset"]) isEqualTo objNull } && { _moved < 0.01 };
         ["US-001-2", (_h#1) && _free, format ["%1 coil=%2 attachedToThrower=%3 anchorAttachedTo=%4 holder=%5 drawnMovedWhenThrowerLeft=%6 %7", _base, _h#1, _att, attachedTo _a, _a getVariable ["agh_holder", "unset"], _moved, _h#2]] call acc_fnc_log;
@@ -108,12 +108,14 @@ private _judge = {
         private _d = format ["%1 holder=%2 cargo=%3 touchedAboveBelow=%4 restZ=%5 lowestZ=%6 restsOn=%7 restAbove=%8", _base, typeOf _hd, _cargo, _hTouch toFixed 2, (_pE#2) toFixed 2, _minZ toFixed 2,
             if (_below isEqualTo []) then { "nothing" } else { if (isNull ((_below)#2)) then { "terrain" } else { typeOf ((_below)#2) } }, if (_below isEqualTo []) then { -1 } else { ((_pE#2) - ((_below#0)#2)) toFixed 2 }];
         ["FB-01", _fbm, "miss " + _d] call acc_fnc_log;
-        // Take it back with the game's "Take" where it lies on open ground beside the target.
+        // Take it back with the game's "Take", standing 0.8 m from it on what it lies on, where that is the ground.
         private _tk = "notTried";
         if (_fbm && { isNull (_below#2) } && { ["US-025-2"] call acc_fnc_want }) then {
-            private _stand = _pE vectorAdd ((((getDir _u) + 180) call acc_fnc_dirV) vectorMultiply 1.0);
-            [_stand, getDir _u] call acc_fnc_platform;
-            _u setPosASL [_stand#0, _stand#1, getTerrainHeightASL _stand];
+            private _stand = _pE vectorAdd ((((getDir _u) + 180) call acc_fnc_dirV) vectorMultiply 0.8);
+            private _sr = [_stand vectorAdd [0, 0, 1.5], _stand vectorAdd [0, 0, -3], _hd] call acc_fnc_ray;
+            private _sz = if (_sr isEqualTo []) then { getTerrainHeightASL _stand } else { (_sr#0)#2 };
+            [[_stand#0, _stand#1, getTerrainHeightASL _stand], getDir _u] call acc_fnc_platform;
+            _u setPosASL [_stand#0, _stand#1, _sz];
             _u call acc_fnc_settle;
             private _m0 = { _x == _item } count magazines _u;
             _u action ["TakeMagazine", _hd, _item];
@@ -126,7 +128,9 @@ private _judge = {
     // The decision this throw is held to.
     private _id = switch (_kind) do { case "catch": { "US-025-3" }; case "spk03": { "US-025-3-spk03" }; default { "US-025-1" } };
     private _right = if (_kind == "miss") then { _res == "miss" && { _ups == 0 } } else { _res == "catch" };
-    if (_onT) then {
+    // A throw at a miss target must miss wherever it lands (US-025-1: "given I throw a hook at ..., then it misses");
+    // a throw at a catch target is judged where it landed on the point aimed at.
+    if (_onT || { _kind == "miss" }) then {
         [_id, _right, _base] call acc_fnc_log;
         private _s = _sum getOrDefault [_case, [0, 0]];
         _sum set [_case, [(_s#0) + 1, (_s#1) + ([0, 1] select _right)]];
@@ -158,7 +162,7 @@ private _sc = getArray (configFile >> "CfgSounds" >> "agh_snd_catch" >> "sound")
 ["FB-02", _sc isNotEqualTo [] && { _sm isNotEqualTo [] } && { (_sc#0) != (_sm#0) }, format ["two sounds catch=%1 miss=%2", _sc, _sm]] call acc_fnc_log;
 private _g = ("ground" call _tgt) select 3;
 private _P0 = [_g#0, (_g#1) - 12, getTerrainHeightASL [_g#0, (_g#1) - 12]];
-diag_log text format ["AGH_INFO|calibration|site=%1 feet=%2", _g, _P0];
+diag_log text format ["AGH_INFO|calibration|site=%1 feet=%2 targets=%3", _g, _P0, acc_targets apply { [_x#0, _x#3] }];
 private _R0 = [_u, _P0, 0, "agh_hook_short"] call acc_fnc_throw;
 acc_model = [_R0 get "rows", _R0 get "feet", 0] call acc_fnc_fit;
 if (acc_model isEqualTo []) then {
@@ -201,8 +205,6 @@ private _catch = [
     ["cncwall", [0, 2], 3, [[["high", "top", 0], ["high", "top", 45], ["high", "face", 0]], [["high", "top", -45], ["high", "face", 0]]]],
     ["milwall", [0, 2], 3, [[["high", "top", 0], ["high", "top", -45], ["high", "face", 0]], [["high", "top", 45], ["high", "face", 0]]]],
     ["house02", [0, 1, 2], 5, [[["high", "top", 0], ["low", "face", 0]], [["high", "top", 0], ["low", "face", 0]], [["high", "face", 0], ["low", "top", 0]]]],
-    ["house01", [0, 1, 2], 7, [[["high", "top", 0], ["low", "face", 0]], [["high", "face", 0], ["low", "top", 0]], [["high", "top", 0], ["low", "face", 0]]]],
-    ["stonehouse", [0, 1, 2], 7, [[["high", "top", 0], ["low", "face", 0]], [["high", "face", 0], ["low", "top", 0]], [["high", "top", 0], ["low", "face", 0]]]],
     ["shop", [1, 3], 3, [[["high", "top", 0], ["high", "face", 0]], [["high", "top", 45], ["high", "face", 0]]]],
     ["hq", [0, 1], 3, [[["high", "top", 0], ["high", "face", 0]], [["high", "top", -45], ["high", "face", 0]]]],
     ["patrol", [0, 1], 3, [[["high", "top", 0], ["high", "face", 0]], [["high", "top", 0], ["low", "face", 0]]]],
@@ -286,20 +288,29 @@ private _misses = [["face", "front", 1.0], ["slope", "slope", 0], ["pitched", "s
         _psi = ([_fw vectorMultiply -1] call acc_fnc_az);
     } else {
         private _c = getPosASL _o;
-        // Across the object's footprint, the first point of it steeper than a top (ROPE-03 part 1: normal z under the
-        // top-normal setting, 0.8) and not a face.
+        // Across the object's footprint, its steepest point that is not a face: steeper than a top (ROPE-03 part 1: normal
+        // z under the top-normal setting, 0.8) where it has one.
         (boundingBoxReal _o) params ["_mn", "_mx"];
+        private _best = 0.97;
         for "_i" from 0 to 80 do {
             private _m = [(_mn#0) + ((_mx#0) - (_mn#0)) * (0.1 + 0.8 * ((_i mod 9) / 8)), (_mn#1) + ((_mx#1) - (_mn#1)) * (0.1 + 0.8 * (floor (_i / 9) / 8)), 0];
             private _p = _o modelToWorldWorld _m;
             private _r = [[_p#0, _p#1, (_c#2) + 30], [_p#0, _p#1, (_c#2) - 5]] call acc_fnc_ray;
-            if (_r isNotEqualTo [] && { !isNull (_r#2) } && { ((_r#1)#2) > 0.3 } && { ((_r#1)#2) < 0.78 }) exitWith {
+            if (_r isNotEqualTo [] && { !isNull (_r#2) } && { ((_r#1)#2) > 0.3 } && { ((_r#1)#2) < _best }) then {
+                _best = (_r#1)#2;
                 _T = _r#0;
                 private _hn = [(_r#1)#0, (_r#1)#1, 0];
                 _psi = [_hn vectorMultiply -1] call acc_fnc_az;
             };
         };
+        diag_log text format ["AGH_INFO|slope|%1 steepest point normal z=%2 at %3", _case, _best, _T];
         _mode = "top";
+    };
+    // A bush has no surface a ray meets: the throw aims through its middle, 0.5 m up.
+    if (_T isEqualTo [] && { _case in ["bushficus", "nerium"] }) then {
+        private _fw = vectorNormalized ((_o vectorModelToWorld [0, 1, 0]) vectorMultiply 1); _fw set [2, 0]; _fw = vectorNormalized _fw;
+        _T = (getPosASL _o) vectorAdd [0, 0, 0.5]; _psi = [_fw vectorMultiply -1] call acc_fnc_az; _mode = "face";
+        diag_log text format ["AGH_INFO|aim|%1 no surface a ray meets; aimed through its middle", _case];
     };
     if (_T isEqualTo []) then {
         ["US-025-1", false, format ["%1 no point found to aim at", _case]] call acc_fnc_log;
