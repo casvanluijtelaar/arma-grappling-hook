@@ -28,6 +28,8 @@ From the repository root, in a PowerShell started with `powershell -ExecutionPol
 | `-NoBuild` | Uses the last build in `.hemttout\build`. Without it, the first run builds the mod and the others reuse that build. |
 | `-List` | Prints each run, mission and the checks and cases it would run, and starts nothing. |
 
+A run counts only while the test machine's remote stream (Shadow) is connected for its whole length. While the stream is cut, the game drops to about 19 frames a second and its clock, `time`, stands still, so nothing falls, the game's own fall included (finding M00-002). A `US-009-1` line with `gameSecondsWaited=0.000` after about 10 s of real time shows that, and the run is started again with the stream connected.
+
 All the missions of a run go to one game start (`harness/run.ps1 -Mission a,b,...`). Each mission is a temporary copy: the shared files of `missions/common/`, then the mission's own, then `acc_checks.sqf` with the filter, `acc_only = [...]`. A mission runs only the steps the named checks and cases need, and logs only their lines. The runner prints one row per check and run, `PASS`, `FAIL`, `MISSING` (no line logged) or `MISSING <machine>` (a machine of `MultiplayerMachines` logged none), one verdict row per mission with its seconds, and each run's seconds. It then prints the path of each mission's `result.txt` and the suite's seconds, and exits 0 only when every row passed. Every run stops every process it started, as the harness does, and the runner deletes its temporary copies.
 
 ## Which setup each check needs

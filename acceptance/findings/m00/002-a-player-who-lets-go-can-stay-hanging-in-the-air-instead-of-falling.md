@@ -10,7 +10,8 @@ checks: [US-009-1, US-009-2, US-064-1]
 stories: [US-009, US-064]
 addressed:
   - { by: "claude-code/backend", at: 2026-11-04T03:30:00-08:00, note: "No change to the mod. The user (human:casvanluijtelaar) answered on 2026-11-04 that the Shadow PC stream to this test machine was disconnected at both times the finding showed, 2026-11-02 13:31 and 2026-11-03 10:45 Pacific, probably for inactivity. That holds against the evidence: in both runs the game's own clock, time, stood still for minutes while frames dropped from 150-170 to 19 a second, and the game's own fall, the same unit put at rest at the same point with no rope, stood still with it (settled=false at 2, 3 and 5 m), so the whole game stopped stepping, not the mod's let go; the rope was freed and the climb state read OFF on the next frame each time. tests/m00-let-go-clock, with the stream connected, made 222 let gos in four game starts on 2026-11-03, one of them with the game minimised and unfocused, and the clock never stopped and every let go dropped the player at once. What it means for the mod: US-009-1 and CLB-02 hold wherever the game steps its simulation; a game that stops stepping while its machine's stream is cut stops every fall, the mod's and the game's alike, which no mod code can change and a player on their own machine does not meet. A run of US-009-1 that is to count needs the test machine's stream connected for its whole length." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-11-04T03:35:00-08:00 }
 ---
 
 # A player who lets go can stay hanging in the air instead of falling
@@ -64,3 +65,7 @@ In both runs where it showed, the first of the three was the first let go of the
 What it costs the player is as above, and more: in singleplayer the game itself stands still for minutes after a let go, while the player can still get on and climb.
 
 The checks hold it better now. `US-009-1` measures "at once" in game time, so a frame hitch that slows the whole game does not fail it, and a game whose clock stops does: the wait ends after 0.5 s of game time or 10 s of real time. `US-009-2` and `US-064-1` compare a let go with the game's fall only when both landed, so two units left in the air no longer pass as a match, which they did at 2 m and 3 m on 2026-11-02. Each `US-009-1` line also logs `isGamePaused`, `isGameFocused`, `accTime` and `dialog`, so the next time it shows the line will say whether the game counted itself paused or unfocused.
+
+## 2026-11-04: verified
+
+The `addressed` entry holds against what the runs recorded, with no new game run. US-009-1 is read in the game's time (`acceptance/coverage/m00.md`, "Decisions"), and in both runs where it showed the game's own clock did not advance for minutes while the frame rate fell from 150 to 170 to 19 a second. The game's own fall, the same unit at rest at the same point with no rope, stood still with it (`settled=false` at 2, 3 and 5 m), and the climb state read `OFF` on the next frame with the rope freed each time. A whole game that stops stepping stops every fall, and the mod is not what decides whether the game steps; the user's answer, that the test machine's stream was cut at both times, names why it stopped. The mod's M00 code has not changed since `b328d95`, under which the full run and every rerun of 2026-11-04 dropped the player on every let go. `acceptance/README.md` says that a run counts only with the stream connected, and how a `US-009-1` line shows one that was not.

@@ -10,7 +10,8 @@ checks: [US-009-2#8x10, US-064-1#8x10]
 stories: [US-009, US-064]
 addressed:
   - { by: "claude-code/backend", at: 2026-11-04T02:00:00-08:00, note: "No change to the mod was needed. The section '2026-11-04: the check did not hold, and is fixed' finds the 0.683 came from the check handing the falling unit to an AI 40 m off, which the engine steps coarsely; as the player a let go 8 m up matches the game's own fall within 0.006 on the legs, 30 of 30. That agrees with tests/m00-let-go-damage, where every let go in the backend's own missions matched the game's fall from its point within 0.011, and the game's own fall from rest, stepped coarsely, jumps from 0.625 to 0.693 on the legs between 8.08 m and 8.10 m." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-11-04T03:28:00-08:00 }
 ---
 
 # A let go 8 m up now and then does more leg damage than the game's own fall from there
@@ -72,3 +73,7 @@ Measured in `m00-falls`, singleplayer, CBA, no ACE, the mod at `b328d95` unchang
 As the player, the engine moves the unit every frame and the let go does what the game's own fall from the same point does, within 0.006 on the legs in 30 of 30. As AI far from the camera, the engine moves it about one frame in ten, and the leg damage of a fall jumps with where those steps land: the backend's report of the same (coarse steps, a jump between 8.08 m and 8.10 m from rest, the let go moved every frame for about 0.11 s before the hand-off) agrees with the frame counts above, the let gos of 0.683 moving 21 times where the others moved 20. The extra 0.058 came from the check's hand-off, and a player who lets go 8 m up is not hurt more than the same fall would hurt them.
 
 The check is fixed: a let go whose fall cannot kill, below 15 m without ACE, and its game's fall land as the player; only a fall that may kill, 15 m up or any height with ACE, lands as AI, the let go and its game's fall alike (`acceptance/docs/m00-missions.md`). Each line of `US-009-2` and `US-064-1` logs `asPlayer` and `simMoved`. With the fix, the finding's check passed in three game starts of `sp-cba` and the `sp-cba` and `sp-cba-ace` runs passed (`acceptance/coverage/m00.md`). Nothing is left for the backend; this finding has no `addressed` entry because the mod was never at fault.
+
+## 2026-11-04: verified
+
+The `addressed` entry agrees with this finding's own measurements: as the player, the unit the promise is about, a let go 8 m up did what the game's own fall from the same point does within 0.006 on the legs, 30 of 30 in three `sp-cba` game starts, and the `sp-cba` and `sp-cba-ace` runs passed every row (`acceptance/coverage/m00.md`, "Runs after the full run"). The mod's M00 code has not changed since `b328d95`, the build those runs used, so no new game run was needed. With ACE, and 15 m up without it, the check's falls still land as AI, the let go and its game's fall alike; if a far AI's coarse steps make that case flaky, it is the check's to fix, not the mod's.
