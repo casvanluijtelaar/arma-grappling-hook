@@ -7,6 +7,21 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
 -->
 <Project name="agh">
     <Package name="items">
+        <Key ID="STR_agh_items_hookDescription">
+            <English>A hook and rope to throw onto an edge.</English>
+        </Key>
+        <Key ID="STR_agh_items_hookLong">
+            <English>Grappling hook (30 m)</English>
+        </Key>
+        <Key ID="STR_agh_items_hookLongShort">
+            <English>Hook 30 m</English>
+        </Key>
+        <Key ID="STR_agh_items_hookShort">
+            <English>Grappling hook (15 m)</English>
+        </Key>
+        <Key ID="STR_agh_items_hookShortShort">
+            <English>Hook 15 m</English>
+        </Key>
         <Key ID="STR_agh_items_placedDescription">
             <English>A hook and rope set by hand at the edge you stand on.</English>
         </Key>

@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// [touchedASL, arrival, originASL, ignore] call agh_fnc_findEdge, on the server: the edge check of a hook's
+// landing (PR-04 step 1.3, ROPE-03). The hook touched a surface at touchedASL moving along arrival; its rope
+// runs back toward originASL; ignore is the thrower, whom no ray hits. Returns [found, reason, lipASL,
+// facing, host], facing being the direction out over the drop in degrees.
+//
+// The touched surface is found again with a ray along arrival. On a top, the hook is dragged back across it
+// toward the origin, up to the catch depth. On a face, the finder looks up the face to where it ends, up to the
+// catch height; the hook goes over it onto the first surface 0.05 m, 0.4 m or 1 m behind, and is dragged back
+// out from there. agh_fnc_edgeWalk and agh_fnc_edgeJudge decide the lip (docs/thrown-hook.md).
+#include "..\script_component.hpp"
+
+params ["_p", "_a", "_origin", ["_ignore", objNull]];
+agh_edge_ignore = _ignore;
+private _res = call {
+    _a = vectorNormalized _a;
+    private _h = [_p vectorAdd (_a vectorMultiply -0.25), _p vectorAdd (_a vectorMultiply 0.25)] call agh_fnc_edgeRay;
+    if (_h isEqualTo []) exitWith { [false, "no surface", [], 0, objNull] };
+    private _host = [_h select 3, _h select 2] select (isNull (_h select 3));
+    if !([_host] call agh_fnc_isEdgeHost) exitWith { [false, "host", [], 0, _host] };
+    _h params ["_hp", "_n"];
+    private _nz = _n select 2;
+    private _u = _origin vectorDiff _hp;
+    _u set [2, 0];
+    if (vectorMagnitude _u < 0.01) then { _u = [-(_a select 0), -(_a select 1), 0] };
+    _u = vectorNormalized _u;
+    if (_nz < -0.5) exitWith { [false, "underside", [], 0, objNull] };
+    private _r = [];
+    if (_nz >= agh_edgeTopNormal) then {
+        _r = [_hp, _u, agh_edgeCatchDepth, true] call agh_fnc_edgeWalk;
+    } else {
+        // A face or a slope: the rope's side is out from it.
+        private _f = [_n select 0, _n select 1, 0];
+        if (vectorMagnitude _f > 0.2) then { _u = vectorNormalized _f };
+        // Up the face in steps of 0.1 m, rays from 0.5 m out to the top-depth setting behind it, until one goes
+        // through: there the face has ended.
+        private _end = -1;
+        for "_k" from 1 to (round (agh_edgeCatchHeight / 0.1)) do {
+            private _o = _hp vectorAdd (_u vectorMultiply 0.5) vectorAdd [0, 0, _k * 0.1];
+            if (([_o, _o vectorAdd (_u vectorMultiply -(0.6 + agh_edgeTopDepth))] call agh_fnc_edgeRay) isEqualTo []) exitWith { _end = (_hp select 2) + _k * 0.1 };
+        };
+        // Behind where the face ended, each surface up to the catch height below is a place the hook may lie,
+        // and it is dragged back out from the first one that holds.
+        _r = [false, "no top within reach", [], objNull];
+        if (_end >= 0) then {
+            {
+                private _q = _hp vectorAdd (_u vectorMultiply -_x);
+                private _t = [[_q select 0, _q select 1, _end + 0.05], [_q select 0, _q select 1, _end - agh_edgeCatchHeight]] call agh_fnc_edgeRay;
+                if (_t isNotEqualTo [] && { ((_t select 1) select 2) > 0 }) then {
+                    private _w = [_t select 0, _u, _x + 0.5, ((_t select 1) select 2) >= agh_edgeTopNormal] call agh_fnc_edgeWalk;
+                    if ((_w select 0) || { !(_r select 0) && { (_r select 1) == "no top within reach" } }) then { _r = _w };
+                };
+                if (_r select 0) exitWith {};
+            } forEach [0.05, 0.4, 1.0];
+        };
+    };
+    _r params ["_ok", "_why", "_lip", "_h2"];
+    [_ok, _why, _lip, (((_u select 0) atan2 (_u select 1)) + 360) mod 360, _h2]
+};
+agh_edge_ignore = objNull;
+_res

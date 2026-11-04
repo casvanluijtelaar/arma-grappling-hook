@@ -13,8 +13,44 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_main_categoryClimb">
             <English>Climbing</English>
         </Key>
+        <Key ID="STR_agh_main_categoryEdge">
+            <English>Edges</English>
+        </Key>
         <Key ID="STR_agh_main_categoryRope">
             <English>Ropes</English>
+        </Key>
+        <Key ID="STR_agh_main_categoryThrow">
+            <English>Throwing</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeCatchDepth">
+            <English>Edge: catch depth (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeCatchDepthTip">
+            <English>How far back across a touched top the lip may be.</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeCatchHeight">
+            <English>Edge: catch height (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeCatchHeightTip">
+            <English>How far above a touched face the lip may be, and how high a railing, parapet or sill a hook is dragged over.</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeDrop">
+            <English>Edge: drop below the lip (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeDropTip">
+            <English>How far below the lip nothing may lie on the outer side.</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeTopDepth">
+            <English>Edge: top depth (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeTopDepthTip">
+            <English>How deep the top behind a lip must be.</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeTopNormal">
+            <English>Edge: top normal (z)</English>
+        </Key>
+        <Key ID="STR_agh_main_edgeTopNormalTip">
+            <English>How level a top must be for a hook to hold on it: 1 is level.</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthLong">
             <English>Rope length, long version (m)</English>
@@ -39,6 +75,18 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         </Key>
         <Key ID="STR_agh_main_speedUpTip">
             <English>How fast a player climbs up a rope by hand.</English>
+        </Key>
+        <Key ID="STR_agh_main_throwReachHorizontal">
+            <English>Thrown hook reach, horizontal (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_throwReachHorizontalTip">
+            <English>How far a hook thrown at 45 degrees flies over flat ground.</English>
+        </Key>
+        <Key ID="STR_agh_main_throwReachVertical">
+            <English>Thrown hook reach, vertical (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_throwReachVerticalTip">
+            <English>How high a hook thrown straight up rises above the hand.</English>
         </Key>
     </Package>
 </Project>

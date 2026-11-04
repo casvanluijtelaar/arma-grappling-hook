@@ -1,0 +1,37 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// CBA's fired handler of every man, on every machine (05-integrations.md, section 4): finds the mod's own
+// thrown hook. The server notes where it saw the thrower throw, for the report tolerance of agh_fnc_srvLanding.
+// The thrower's machine alone records where the hook left the hand, gives the throw its speed from the reach
+// settings (THR-01, agh_fnc_throwSpeed), and follows the hook to its first contact (agh_fnc_hookContact).
+#include "..\script_component.hpp"
+
+params ["_unit", "", "", "", "_ammo", "_magazine", "_projectile"];
+if (_ammo != "agh_ammo_hook" || { isNull _projectile }) exitWith {};
+
+if (isServer) then {
+    private _seen = (_unit getVariable ["agh_throw_seen", []]) select { time - (_x select 0) < 60 };
+    _seen pushBack [time, getPosASL _unit];
+    _unit setVariable ["agh_throw_seen", _seen];
+};
+if (!local _unit) exitWith {};
+
+private _dir = vectorNormalized (velocity _projectile);
+_projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
+_projectile setVariable ["agh_throw", [_unit, _magazine, getPosASL _projectile]];
+_projectile addEventHandler ["HitPart", {
+    params ["_projectile", "_object", "", "_pos", "", "_normal"];
+    [_projectile, _pos, _normal, _object] call agh_fnc_hookContact;
+}];
+// A hook that glances off the ground touched it there.
+_projectile addEventHandler ["Deflected", {
+    params ["_projectile", "_pos", "", "_object"];
+    [_projectile, _pos, [surfaceNormal _pos, [0, 0, 1]] select (!isNull _object), _object] call agh_fnc_hookContact;
+}];
+// A hook that goes without touching anything (into water, out of the world) still lands where it was last.
+_projectile addEventHandler ["Deleted", {
+    params ["_projectile"];
+    [_projectile, getPosASL _projectile, [0, 0, 1], objNull] call agh_fnc_hookContact;
+}];

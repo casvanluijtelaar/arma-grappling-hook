@@ -35,3 +35,53 @@ private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categ
     [localize "STR_agh_main_speedDown", localize "STR_agh_main_speedDownTip"],
     _climb, [0.05, 2, 0.5, 2], 1
 ] call CBA_fnc_addSetting;
+
+private _throw = [localize "STR_agh_main_category", localize "STR_agh_main_categoryThrow"];
+
+[
+    "agh_throwReachHorizontal", "SLIDER",
+    [localize "STR_agh_main_throwReachHorizontal", localize "STR_agh_main_throwReachHorizontalTip"],
+    _throw, [5, 40, 15, 1], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_throwReachVertical", "SLIDER",
+    [localize "STR_agh_main_throwReachVertical", localize "STR_agh_main_throwReachVerticalTip"],
+    _throw, [2, 20, 8, 1], 1
+] call CBA_fnc_addSetting;
+
+// The edge values of ROPE-03, which the server's edge finder reads (spec/04-functional-requirements.md, section 1).
+private _edge = [localize "STR_agh_main_category", localize "STR_agh_main_categoryEdge"];
+
+[
+    "agh_edgeTopNormal", "SLIDER",
+    [localize "STR_agh_main_edgeTopNormal", localize "STR_agh_main_edgeTopNormalTip"],
+    _edge, [0.5, 1, 0.8, 2], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_edgeTopDepth", "SLIDER",
+    [localize "STR_agh_main_edgeTopDepth", localize "STR_agh_main_edgeTopDepthTip"],
+    _edge, [0.05, 1, 0.15, 2], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_edgeDrop", "SLIDER",
+    [localize "STR_agh_main_edgeDrop", localize "STR_agh_main_edgeDropTip"],
+    _edge, [0.5, 5, 1.5, 1], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_edgeCatchHeight", "SLIDER",
+    [localize "STR_agh_main_edgeCatchHeight", localize "STR_agh_main_edgeCatchHeightTip"],
+    _edge, [0.3, 2, 1.0, 1], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_edgeCatchDepth", "SLIDER",
+    [localize "STR_agh_main_edgeCatchDepth", localize "STR_agh_main_edgeCatchDepthTip"],
+    _edge, [0.5, 10, 3.0, 1], 1
+] call CBA_fnc_addSetting;
+
+// The unit the edge finder's rays skip while it decides (agh_fnc_edgeRay).
+agh_edge_ignore = objNull;

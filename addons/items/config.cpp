@@ -2,8 +2,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// The items. The placed hook (PLC-01) is a CBA miscellaneous item, and carries vanilla stand-in models and
-// pictures until M05.
+// The items. The thrown hook (THR-01) is a throwable of the game's Throw weapon; the placed hook (PLC-01) is a
+// CBA miscellaneous item. Both carry vanilla stand-in models and pictures until M05.
 #include "script_component.hpp"
 
 class CfgPatches {
@@ -11,12 +11,82 @@ class CfgPatches {
         name = "Grappling hooks: items";
         units[] = {};
         weapons[] = {"agh_placed_short", "agh_placed_long"};
+        magazines[] = {"agh_hook_short", "agh_hook_long"};
+        ammo[] = {"agh_ammo_hook"};
         requiredAddons[] = {"agh_common", "cba_common", "A3_Weapons_F"};
         AGH_PATCH_COMMON;
     };
 };
 
+class CfgAmmo {
+    class G_40mm_HE;
+    // The thrown hook in flight: an impact projectile of the grenade family, harmless, that raises one HitPart
+    // on first contact (research/tests/hook-projectile); the thrower's machine deletes it there and reports
+    // the contact (PR-01 step 4). No air friction, so its reach follows from its speed alone (THR-01).
+    class agh_ammo_hook: G_40mm_HE {
+        model = "\A3\Weapons_f\ammo\Handgrenade_throw";
+        hit = 0;
+        indirectHit = 0;
+        indirectHitRange = 0;
+        explosive = 0;
+        explosionEffects = "";
+        CraterEffects = "";
+        airFriction = 0;
+        timeToLive = 60;
+        // Armed from the hand, so a short throw onto the ground raises its HitPart too.
+        fuseDistance = 0;
+        dangerRadiusHit = -1;
+        suppressionRadiusHit = -1;
+        audibleFire = 0.5;
+        visibleFire = 0.5;
+        visibleFireTime = 1;
+        soundFly[] = {"", 1, 1};
+        whistleDist = 0;
+    };
+};
+
+class CfgMagazines {
+    class HandGrenade;
+    // The thrown hook, short and long (ITM-02). initSpeed is the speed of a throw at 45 degrees with the default
+    // reach settings; the thrower's machine sets each throw's speed from the settings (agh_fnc_thrown).
+    class agh_hook_short: HandGrenade {
+        author = "arma-grappling-hook authors";
+        scope = 2;
+        scopeArsenal = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(hookShort);
+        displayNameShort = CSTRING(hookShortShort);
+        descriptionShort = CSTRING(hookDescription);
+        picture = "\A3\Weapons_F\Data\UI\gear_M67_CA.paa";
+        // A rope coil, the hook's rope coiled with it, which a missed hook shows on the ground (THR-03).
+        model = "\A3\Structures_F_Heli\Items\Tools\Rope_01_F.p3d";
+        ammo = "agh_ammo_hook";
+        initSpeed = 12.3;
+        mass = 35;
+        // The version of the rope it leaves, "short" or "long" (ITM-02).
+        agh_version = "short";
+    };
+    class agh_hook_long: agh_hook_short {
+        displayName = CSTRING(hookLong);
+        displayNameShort = CSTRING(hookLongShort);
+        mass = 66;
+        agh_version = "long";
+    };
+};
+
 class CfgWeapons {
+    class GrenadeLauncher;
+    class Throw: GrenadeLauncher {
+        muzzles[] += {"agh_muzzle_hook_short", "agh_muzzle_hook_long"};
+        class ThrowMuzzle;
+        class agh_muzzle_hook_short: ThrowMuzzle {
+            magazines[] = {"agh_hook_short"};
+        };
+        class agh_muzzle_hook_long: ThrowMuzzle {
+            magazines[] = {"agh_hook_long"};
+        };
+    };
+
     class CBA_MiscItem;
     class CBA_MiscItem_ItemInfo;
 

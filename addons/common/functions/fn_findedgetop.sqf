@@ -2,41 +2,26 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [unit] call agh_fnc_findEdgeTop: the edge in front of a player standing on a top, for a placed hook
-// (PLC-01). Returns [found, lipASL, facing], facing being the direction out over the drop in degrees.
-//
-// This is the stand-in of plan/implementation-plan.md, section 5, until M01: the top-side finder of
-// research/tests/edge-probe/fn/fn_findEdgeFromTop.sqf, demoed only on a target it finds. It walks downward
-// probes out from the player's feet in the direction they face, 0.2 m to 1.5 m, each from 0.5 m above the
-// feet to 0.5 m below, until the surface ends; the last surface hit is the lip. Beyond the lip nothing may
-// lie within 1.5 m below.
+// [unit] call agh_fnc_findEdgeTop, on the server: the placement scan of a placed hook (PR-05 step 3, PLC-01):
+// an edge whose lip is within 1.5 m horizontally and 0.5 m above or below the unit's feet, looking the way the
+// unit faces and 30 and 60 degrees to each side. It walks from the top under the feet as agh_fnc_findEdge
+// drags a hook (agh_fnc_edgeWalk). Returns [found, lipASL, facing], facing being the direction out over the
+// drop in degrees.
 #include "..\script_component.hpp"
 
 params ["_unit"];
-
-private _pos = getPosASL _unit;
-private _dir = vectorDir _unit;
-_dir set [2, 0];
-_dir = vectorNormalized _dir;
-
-private _last = [];
-private _endFound = false;
-for "_s" from 0.2 to 1.5 step 0.1 do {
-    private _p = _pos vectorAdd (_dir vectorMultiply _s) vectorAdd [0, 0, 0.5];
-    private _ix = lineIntersectsSurfaces [_p, _p vectorAdd [0, 0, -1], _unit, objNull, true, 1, "GEOM", "VIEW"];
-    if (_ix isEqualTo []) exitWith { _endFound = true };
-    _last = _ix select 0;
+agh_edge_ignore = _unit;
+private _f = getPosASL _unit;
+private _facing = getDir _unit;
+private _h = [_f vectorAdd [0, 0, 0.2], _f vectorAdd [0, 0, -0.5]] call agh_fnc_edgeRay;
+private _best = [false, [], 0];
+if (_h isNotEqualTo []) then {
+    private _level = ((_h select 1) select 2) >= agh_edgeTopNormal;
+    {
+        private _d = _facing + _x;
+        private _r = [_h select 0, [sin _d, cos _d, 0], 1.5, _level] call agh_fnc_edgeWalk;
+        if ((_r select 0) && { abs (((_r select 2) select 2) - (_f select 2)) <= 0.5 }) exitWith { _best = [true, _r select 2, (_d + 360) mod 360] };
+    } forEach [0, -30, 30, -60, 60];
 };
-if (!_endFound || {_last isEqualTo []}) exitWith { [false, [], 0] };
-
-_last params ["_topPos", "_topNormal", "_obj", "_parent"];
-if ((_topNormal select 2) < 0.8) exitWith { [false, [], 0] };
-private _host = [_parent, _obj] select (isNull _parent);
-if !([_host] call agh_fnc_isEdgeHost) exitWith { [false, [], 0] };
-
-private _beyond = _topPos vectorAdd (_dir vectorMultiply 0.3) vectorAdd [0, 0, -0.1];
-if ((lineIntersectsSurfaces [_beyond, _beyond vectorAdd [0, 0, -1.5], _unit, objNull, true, 1, "GEOM", "VIEW"]) isNotEqualTo []) exitWith {
-    [false, [], 0]
-};
-
-[true, _topPos, (((_dir select 0) atan2 (_dir select 1)) + 360) mod 360]
+agh_edge_ignore = objNull;
+_best

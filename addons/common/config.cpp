@@ -22,8 +22,28 @@ class CfgFunctions {
             AGH_CFGFUNC(answer,answer);
             AGH_CFGFUNC(clAnswer,clanswer);
             AGH_CFGFUNC(hint,hint);
-            AGH_CFGFUNC(findEdgeTop,findedgetop);
+            AGH_CFGFUNC(edgeRay,edgeray);
             AGH_CFGFUNC(isEdgeHost,isedgehost);
+            AGH_CFGFUNC(edgeJudge,edgejudge);
+            AGH_CFGFUNC(edgeWalk,edgewalk);
+            AGH_CFGFUNC(findEdge,findedge);
+            AGH_CFGFUNC(findEdgeTop,findedgetop);
+            AGH_CFGFUNC(playSound,playsound);
         };
+    };
+};
+
+// The catch and miss sounds (FB-02, SIG-01): vanilla files until the mod has its own, each heard to about 50 m.
+// The server plays them once at a point with agh_fnc_playSound.
+class CfgSounds {
+    class agh_snd_catch {
+        name = "Grappling hooks: catch";
+        sound[] = {"A3\Sounds_F\weapons\Grenades\handgrenade_drops\handg_drop_Metal_1.wss", 3, 1, 50};
+        titles[] = {};
+    };
+    class agh_snd_miss {
+        name = "Grappling hooks: miss";
+        sound[] = {"A3\Sounds_F\arsenal\sfx\bullet_hits\soft_ground_01.wss", 3, 0.8, 50};
+        titles[] = {};
     };
 };

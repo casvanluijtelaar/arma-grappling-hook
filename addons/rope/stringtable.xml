@@ -22,5 +22,8 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_rope_anchor">
             <English>Rope anchor</English>
         </Key>
+        <Key ID="STR_agh_rope_hookHolder">
+            <English>Missed grappling hook</English>
+        </Key>
     </Package>
 </Project>

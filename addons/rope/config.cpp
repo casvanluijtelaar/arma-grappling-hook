@@ -8,7 +8,7 @@
 class CfgPatches {
     class ADDON {
         name = "Grappling hooks: rope";
-        units[] = {"agh_anchor"};
+        units[] = {"agh_anchor", "agh_hook_holder"};
         weapons[] = {};
         requiredAddons[] = {"agh_common", "agh_items"};
         AGH_PATCH_COMMON;
@@ -26,6 +26,17 @@ class CfgVehicles {
         displayName = CSTRING(anchor);
         model = "\A3\Weapons_F\empty.p3d";
     };
+
+    class WeaponHolderSimulated;
+    // A missed hook (THR-03, C10): a ground holder the server makes at the touched point, with the hook in it,
+    // that falls under the engine's physics and lies where it comes to rest. Any player takes the hook with the
+    // game's "Take"; an emptied holder goes.
+    class agh_hook_holder: WeaponHolderSimulated {
+        author = "arma-grappling-hook authors";
+        scope = 1;
+        scopeCurator = 0;
+        displayName = CSTRING(hookHolder);
+    };
 };
 
 class CfgFunctions {
@@ -33,6 +44,8 @@ class CfgFunctions {
         class rope {
             AGH_CFGFUNC(placeHook,placehook);
             AGH_CFGFUNC(srvPlace,srvplace);
+            AGH_CFGFUNC(srvLanding,srvlanding);
+            AGH_CFGFUNC(missedHook,missedhook);
             AGH_CFGFUNC(getOn,geton);
             AGH_CFGFUNC(srvGetOn,srvgeton);
             AGH_CFGFUNC(retrieve,retrieve);
