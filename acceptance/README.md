@@ -40,13 +40,14 @@ The rule of 2026-11-03 (`coordinator.md`): a check runs in singleplayer unless i
 | `US-009-1` | `sp-cba` | Letting go drops the player on the player's own machine (PR-09 step 2). Nothing in "at once" concerns another machine or ACE. |
 | `US-009-1-freed` | `dedicated-cba`, cases `top`, `down`, `up`; `sp-cba` for the local part | That the rope reads free on every other machine, the late joiner included, needs a server, other players and a late client (PR-09 step 3, PR-12). One let go of each kind is enough; heights add nothing to it. |
 | `CLB-02-velocity` | `sp-cba` | The velocity is the climber's own machine's. |
+| `MP-01-drawn` | `dedicated-cba`, cases `top`, `down`, `up` | That every machine draws the rope as the server's needs a server, other players and a late client. Its promise names no ACE behaviour. |
 | `US-009-2`, `US-064-1`, `US-064-2` | `sp-cba`, `sp-cba-ace` | The fall damage is the game's, and with ACE the game's is ACE's medical (CLB-02, finding M00-001), so the promise concerns ACE. The damage is dealt on the unit's own machine, so one machine is enough. |
 
 | Run | Harness setup | Missions in its game start |
 |---|---|---|
 | `sp-cba` | `-Setup sp -Mods cba` | `m00-keys`, `m00-let-go`, `m00-falls` |
 | `sp-cba-ace` | `-Setup sp -Mods cba,ace` | `m00-falls` |
-| `dedicated-cba` | `-Setup dedicated -Clients 2 -LateClients 1 -HeadlessClients 1 -Mods cba` | `m00-let-go` |
+| `dedicated-cba` | `-Setup dedicated -Clients 2 -LateClients 1 -HeadlessClients 1 -Mods cba` | `m00-let-go` (`US-009-1-freed`, `MP-01-drawn`) |
 | `dedicated-cba-ace` | the same with `-Mods cba,ace` | none but with `-Full` |
 
 ## Cases
@@ -56,8 +57,8 @@ A case is one height or one way of letting go, so a fix round can run one again 
 | Mission | Cases | Checks |
 |---|---|---|
 | `m00-keys` | `key`: the let go key at `HOLDING` | `CTL-01-keys`, `CTL-01-defaults` (no case), `CTL-01-hold`, `US-009-1`, `US-009-1-freed` |
-| `m00-let-go` | `top` (at `AT_TOP`), `down` (while `CLIMBING_DOWN`), `up` (while `CLIMBING_UP`) | `US-009-1`, `US-009-1-freed`, `CLB-02-velocity` (`down`, `up`) |
-| `m00-falls` | `2`, `3`, `5`, `8`, `10`, `15`: holding that many metres up | `US-009-1`, `US-009-1-freed`, `US-009-2` (2 to 10), `US-064-1` (3 to 10), `US-064-2` (15) |
+| `m00-let-go` | `top` (at `AT_TOP`), `down` (while `CLIMBING_DOWN`), `up` (while `CLIMBING_UP`) | `US-009-1`, `US-009-1-freed`, `MP-01-drawn`, `CLB-02-velocity` (`down`, `up`) |
+| `m00-falls` | `2`, `3`, `5`, `8`, `10`, `15`: holding that many metres up; `8x10`: ten let gos 8 m up in place of the five heights, run only when a filter names it (finding M00-004) | `US-009-1`, `US-009-1-freed`, `US-009-2` (2 to 10, `8x10`), `US-064-1` (3 to 10, `8x10`), `US-064-2` (15) |
 
 ## Time
 
@@ -92,3 +93,4 @@ A check is named by the ID it holds the mod to: a story's criterion (`US-009-1`)
 | `US-064-1` | US-064 criterion 1: from 3 m, 5 m, 8 m and 10 m, the leg damage is the game's own fall from the same point, within 0.05 (with ACE, as in `US-009-2`). | `m00-falls` |
 | `US-064-2` | US-064 criterion 2 and CLB-02: a let go 15 m up does what the game's own fall from that point does, and both land. Without ACE: alive or dead alike, damage and leg damage within 0.05. With ACE, whose 15 m falls end healthy, incapacitated or dead at random, the let go's leg damage is held to up to ten of the game's falls from that point as in `US-009-2`; the end states are logged. | `m00-falls` |
 | `CLB-02-velocity` | CLB-02: a let go while climbing down or up keeps the velocity the player had: the first frame off the rope is within 0.35 m/s of that velocity under gravity. | `m00-let-go` |
+| `MP-01-drawn` | MP-01, PR-05 step 4, PR-07 step 5: every machine with a player, the late joiner included, draws the rope as the server's rope (`agh_fnc_ropePose` through `agh_fnc_ropeHands` on the server, `spec/07-tech-stack.md`, section 6.5). Each machine's `agh_ropeDrawn` has every point within 1 m of the server's rope and the server's rope every point within 1 m of it; it hangs the same way: its top within 1 m of the anchor, every point more than 0.5 m above the ground within 1 m across of the line straight down from its top, and its lowest point on the ground; and no point lies within 100 m of the map origin. Sampled with the rope free once the late joiner is in, held at `AT_TOP` and 12 m up, while climbing down and up at 2 m/s, and freed after each let go. A still rope may take 3 s to agree; a moving one is compared once, when the server's rope arrives. | `m00-let-go` |

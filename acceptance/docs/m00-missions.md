@@ -13,8 +13,9 @@ Three missions hold the checks of M00 (`acceptance/README.md`): `m00-keys` (the 
 | Machine | File | Does |
 |---|---|---|
 | server | `initServer.sqf` | Creates the test building, a castle tower (`Land_Castle_01_tower_F`) at `[1300, 500]`; on a dedicated server logs `AGH_TEST|START|p3` once `agh_ropeCount` is above 0, waits for the climber and, if a rope went up, the watchers, and ends the mission. |
-| `p1` (or the singleplayer machine) | `acc_climber.sqf` | The climber: every check but the watchers' lines of `US-009-1-freed`. |
-| `p2`, `p3` | `acc_watcher.sqf` | Record every `agh_holderChanged`; when the climber is done, log `US-009-1-freed` for what they saw. |
+| `p1` (or the singleplayer machine) | `acc_climber.sqf` | The climber: every check but the watchers' lines of `US-009-1-freed` and `MP-01-drawn`; at each moment `MP-01-drawn` samples, it asks the server for its rope and waits until every machine with a player has compared its own. |
+| server, in `acc_lib.sqf` | `acc_drawQ` handler | Answers a sample with the server's rope, `[anchor, [anchor] call agh_fnc_ropeHands] call agh_fnc_ropePose` (`spec/07-tech-stack.md`, section 6.5), sent to every machine as `acc_drawA`. |
+| `p2`, `p3` | `acc_watcher.sqf` | Record every `agh_holderChanged`; when the climber is done, log `US-009-1-freed` for what they saw. On each `acc_drawA`, `p1`, `p2` and `p3` log `MP-01-drawn` for their own `agh_ropeDrawn` against the server's rope (`acc_fnc_drawCompare` in `acc_lib.sqf`). |
 | `hc1` | none | Runs nothing (`hasInterface` is false). |
 
 ## The climber's run
@@ -37,3 +38,4 @@ The height is the feet's height above the first surface below them (`lineInterse
 - ACE's medical gives a fall a random wound: from 5 m the legs read 0, 0.45, 0.5 or 0.95 over a few falls from the same point, and a 15 m fall ends dead or `INCAPACITATED`. ACE's full heal (`ace_medical_treatment_fnc_fullHealLocal`) takes effect over a few frames; the mission polls `lifeState` after it.
 - The harness can end a game client before its last log lines are written out, so a line a client logs just before the end can be missing from `result.txt`. On a dedicated server every check line a client logs is therefore also sent to the server, which logs it with `reportedTo=server`, and the runner requires a line from each of `p1`, `p2` and `p3` for `US-009-1-freed` (`MultiplayerMachines` in the suite file).
 - A rifleman made the player with `selectPlayer` right after it was created and moved to the top was once refused `outOfReach` 1.9 m from the anchor, from where the same request and every later one were accepted. The climber therefore rests on the top for 15 frames before each request, and a failed get on or descent logs the refusals, the state and the life state.
+- Without ACE the game's own fall from one point is the same every time: 30 falls of the same unit at rest from a point 8 m up all read legs 0.625 and damage 0.031 (2026-11-03). One fall is therefore the reference without ACE. The let gos from that point read 0.616 to 0.622, and one in ten 0.683, which is finding M00-004.

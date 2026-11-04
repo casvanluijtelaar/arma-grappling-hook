@@ -1,6 +1,6 @@
 // Mission m00-falls, the climber's machine: let go while holding 2, 3, 5, 8, 10 and 15 m up, against the game's own fall
 // from the same point. Checks: US-009-2, US-064-1, US-064-2, and US-009-1 and US-009-1-freed for these let gos
-// (cases "2", "3", "5", "8", "10", "15"). Written from spec/07-tech-stack.md, section 6, docs/placed-rope.md, US-009,
+// (cases "2", "3", "5", "8", "10", "15", and "8x10", ten let gos 8 m up, run only when a filter names it). Written from spec/07-tech-stack.md, section 6, docs/placed-rope.md, US-009,
 // US-064 and CLB-02. The climb speeds are the defaults.
 #include "acc_base.inc.sqf"
 private _ropeIds = ["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1", "US-064-2"];
@@ -36,10 +36,13 @@ private _ascend = {
 };
 
 // ---------------------------------------------------------------- US-009-2, US-064-1: the damage of letting go against the game's own fall from the same point
+// Case "8x10", for finding M00-004: ten let gos 8 m up in place of the five heights, each against the game's own fall from
+// its point. It runs only when a filter names it: a let go there does more damage now and then, about one in ten.
+private _tenAt8 = (["US-009-2#8x10", "US-064-1#8x10"] findIf { _x in acc_only }) >= 0;
 if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) then {
     {
         private _h = _x;
-        if !([["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"], str _h] call acc_fnc_wantCase) then { continue };
+        if !(_tenAt8 || { [["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"], str _h] call acc_fnc_wantCase }) then { continue };
         private _low = _h <= 5;
         if !(if (_low) then { call _getOnBottom } else { call _getOnTop }) then { [["US-009-2", "US-064-1"], format ["h=%1 get on did not hold the rope: %2", _h, acc_getOnInfo]] call _fail; continue };
         if !(if (_low) then { [_h] call _ascend } else { [_h] call _descend }) then { [["US-009-2", "US-064-1"], format ["h=%1 did not hold at that height: state=%2 height=%3 %4", _h, _u getVariable ["agh_climbState", ""], (_u call acc_fnc_hAbove) toFixed 2, acc_descendInfo]] call _fail; continue };
@@ -93,7 +96,7 @@ if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) th
         };
         call _takeBack;
         _u call acc_fnc_heal;
-    } forEach [2, 3, 5, 8, 10];
+    } forEach ([[2, 3, 5, 8, 10], [8, 8, 8, 8, 8, 8, 8, 8, 8, 8]] select _tenAt8);
 };
 
 // ---------------------------------------------------------------- US-064-2: let go 15 m up and the fall does what the game's own fall from 15 m does

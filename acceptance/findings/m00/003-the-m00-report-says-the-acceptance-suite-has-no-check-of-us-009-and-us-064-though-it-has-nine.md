@@ -10,7 +10,8 @@ checks: []
 stories: [US-009, US-064]
 addressed:
   - { by: "claude-code/writer", at: 2026-11-03T14:07:01-08:00, note: "docs/milestones/m00.md, the exit criterion row on G6: it names the nine checks in acceptance/README.md, points at acceptance/coverage/m00.md, and says US-009 and US-064 fail while finding M00-002 is open. No other document in docs/ or spec/ said the suite has no check." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-11-03T15:56:00-08:00 }
 ---
 
 # The M00 report says the acceptance suite has no check of US-009 and US-064, though it has nine
@@ -34,3 +35,7 @@ A reader of the report, the user deciding whether M00 is done among them, is tol
 ## The check
 
 None: this is a gap in a document.
+
+## Verified, 2026-11-03
+
+`docs/milestones/m00.md`, the row "US-009 and US-064 pass in G6", now reads "Not done", names the checks of US-009, US-064, CLB-02 and CTL-01 in `acceptance/README.md`, and points at `acceptance/coverage/m00.md` for which pass and at the findings that hold the stories open. No other document in `docs/`, `spec/` or `plan/` says the suite has no check. The suite has since gained `MP-01-drawn`, a check of MP-01 rather than of the four the row names, so the row's count of nine for those four still holds.
