@@ -8,7 +8,8 @@ raised_by: claude-code/tester
 for: claude-code/backend
 checks: [US-009-1, US-009-2, US-064-1]
 stories: [US-009, US-064]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-11-04T03:30:00-08:00, note: "No change to the mod. The user (human:casvanluijtelaar) answered on 2026-11-04 that the Shadow PC stream to this test machine was disconnected at both times the finding showed, 2026-11-02 13:31 and 2026-11-03 10:45 Pacific, probably for inactivity. That holds against the evidence: in both runs the game's own clock, time, stood still for minutes while frames dropped from 150-170 to 19 a second, and the game's own fall, the same unit put at rest at the same point with no rope, stood still with it (settled=false at 2, 3 and 5 m), so the whole game stopped stepping, not the mod's let go; the rope was freed and the climb state read OFF on the next frame each time. tests/m00-let-go-clock, with the stream connected, made 222 let gos in four game starts on 2026-11-03, one of them with the game minimised and unfocused, and the clock never stopped and every let go dropped the player at once. What it means for the mod: US-009-1 and CLB-02 hold wherever the game steps its simulation; a game that stops stepping while its machine's stream is cut stops every fall, the mod's and the game's alike, which no mod code can change and a player on their own machine does not meet. A run of US-009-1 that is to count needs the test machine's stream connected for its whole length." }
 verified: []
 ---
 
