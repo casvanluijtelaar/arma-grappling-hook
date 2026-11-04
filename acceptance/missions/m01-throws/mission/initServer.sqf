@@ -31,7 +31,8 @@ private _list = [
     ["wiredfence", "Land_New_WiredFence_5m_F", "miss"],
     ["wirefence", "Land_Wired_Fence_4m_F", "miss"]
 ];
-acc_targets = [];
+// Built apart and published whole: in singleplayer the thrower starts while this loop still runs.
+private _targets = [];
 {
     _x params ["_case", "_cls", "_kind"];
     private _site = [1000 + 120 * (_forEachIndex mod 9), 2000 + 160 * floor (_forEachIndex / 9), 0];
@@ -54,8 +55,9 @@ acc_targets = [];
     };
     // Open ground lies well away from every other site.
     if (_case == "ground") then { _site = [2600, 2600, 0] };
-    acc_targets pushBack [_case, _kind, _o, AGLToASL _site];
+    _targets pushBack [_case, _kind, _o, AGLToASL _site];
 } forEach _list;
+acc_targets = _targets;
 publicVariable "acc_targets";
 if (!isMultiplayer) exitWith {};
 [] spawn {

@@ -145,6 +145,11 @@ private _throwAt = {
     _n = _n + 1;
     private _sol = [_T, _psi, _mode] call acc_fnc_solve;
     private _R = [_u, _sol#0, _sol#1, _item] call acc_fnc_throw;
+    // The game now and then throws nothing for eight asks in a row; that throw is made again once.
+    if !(_R get "thrown") then {
+        diag_log text format ["AGH_INFO|throw|%1 #%2: the game threw nothing; once more", _case, _n];
+        _R = [_u, _sol#0, _sol#1, _item] call acc_fnc_throw;
+    };
     [_case, _kind, _R, _T, _lip, _out, _item] call _judge;
     _R
 };

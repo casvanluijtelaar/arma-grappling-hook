@@ -84,7 +84,7 @@ In `m01-throws` a case is a target, so `-Checks US-025-3#milwall` throws at the 
 
 ## Time
 
-The M01 missions build their own targets and need no rope of M00. A throw comes about every 3.3 s, as the game throws nothing for about 3 s after a throw, so `m01-throws` spends most of its time throwing (`docs/m01-missions.md`).
+The M01 missions build their own targets and need no rope of M00. A throw takes about 5 s, as the game throws nothing for some seconds after the thrower is moved or throws the same muzzle, so `m01-throws` spends most of its time throwing (`docs/m01-missions.md`); a filter to one target makes the throw on open ground that every run starts with and that target's throws.
 
 Each M00 mission places its own rope on the castle tower, so a mission does not depend on another and one can run alone. `m00-let-go` sets the climb speeds to their highest, 2 m/s, in its `cba_settings.sqf`, so its climber reaches 12 m in two seconds. No check of it is about a climb speed: a let go while climbing keeps a larger velocity, which `CLB-02-velocity` and `US-009-1` measure against free fall from that velocity. `m00-falls` keeps the default speeds, since its let gos start from the hold a player meets, and it saves the travel instead: it gets on from below and climbs up for 2, 3 and 5 m, and from the top and climbs down for 8, 10 and 15 m, the shorter climb each time. `m00-keys` keeps the default speeds. A let go that is not about damage does not wait for the player to land, but the last one of a mission does, before damage counts again.
 
