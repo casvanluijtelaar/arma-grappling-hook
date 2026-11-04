@@ -18,7 +18,7 @@ The words used here are defined in `01-overview-and-scope.md`. The values (speed
 | Item | One of eight carried classes: thrown hook short and long, 40mm grapple round short and long, placed hook short and long, the grapple gun, and the gun's hidden one-hook magazine. | Any inventory, crate or ground holder. | The engine, as for any equipment. | Consumed by a throw, a shot or a placement, or deleted with its container. |
 | Hook in flight | The projectile of a thrown hook, a 40mm round or the grapple gun. | Simulated on every machine that sees the shot; only the shooter's copy is trusted for where it lands. | The engine. | It lands, or flies beyond its range (grapple gun). |
 | Anchor | An invisible object of the mod's own class on the lip of an edge, from which one rope hangs. It carries the rope's state. | Every machine. | The server only. | The rope is removed. |
-| Rope | The state the server keeps for a rope on its anchor, and the rope each machine with a player draws from that state: local simple objects posed from the lip down the face, coiled at the bottom, and through the holder's hands (ROPE-01). | The state on every machine; the drawn rope on each machine with a player. | The server only, for the state; each machine draws its own. | Retrieved, removed by Zeus, its anchor deleted by the engine, or the mission ends. |
+| Rope | The state the server keeps for a rope on its anchor, and the rope each machine with a player draws from that state: local simple objects posed from the lip down the face, coiled at the bottom, and through the holder's hands (ROPE-01); from M14 a rope that swings and lies over each lip below its anchor (ROPE-09, ROPE-10). | The state on every machine; the drawn rope on each machine with a player. | The server only, for the state; each machine draws its own. | Retrieved, removed by Zeus, its anchor deleted by the engine, or the mission ends. |
 | Line | The grapple gun's cord between its hook on the lip and the player who fired it. | Every machine. | The server only. | The gun reels it in. |
 | Holder | The one player on a rope or a line. | Every machine reads it from the rope's or line's state. | The server only. | The player gets off, falls, or disconnects. |
 | Missed hook | A hook item lying on the ground in a ground holder, with its rope. | Every machine, a player who joins later included. | The server. | A player picks it up, or the mission ends. |
@@ -124,7 +124,8 @@ The same machine holds for a player on the grapple gun's line, with the differen
 ```
 OFF ──get on (granted)──▶ ON_ROPE ─────────────────────────────────────────┐
                            │  HOLDING ⇄ CLIMBING_UP ⇄ ... (keys)            │
-                           │  CLIMBING_DOWN, SLIDING, AT_TOP, AT_END         │
+                           │  CLIMBING_DOWN, SLIDING, MOVING_SIDEWAYS,       │
+                           │  PUSHING_OFF, AT_TOP, AT_END                    │
                            ├─ climb over at AT_TOP (room) ─▶ CLIMBING_OVER ─▶ OFF (standing on top)
                            ├─ reaches the ground ───────────────────────────▶ OFF (standing)
                            ├─ let go ───────────────────────▶ FALLING ─────▶ OFF
@@ -134,12 +135,14 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 
 | State | The player | Stamina (CLB-04, without ACE fatigue) | Allowed inputs |
 |---|---|---|---|
-| HOLDING | Holds still at a point along the rope. | Recovers as standing still. | Climb up, climb down, slide, let go; switch weapon, aim and fire (CLB-03). |
-| CLIMBING_UP | Moves up at the hand climb-up speed, slowed by load. | Drains as sprinting. | Release the key (to HOLDING), climb down, slide, let go. |
-| CLIMBING_DOWN | Moves down at the hand climb-down speed, slowed by load. | Drains as sprinting. | Release (HOLDING), climb up, slide, let go. |
-| SLIDING | Moves down at the slide speed, not slowed by load. | Neither drains nor recovers. | Release (HOLDING), climb up, let go. |
-| AT_TOP | Hangs just below the lip at the anchor (CLB-06). | Recovers as standing still. | Climb over, climb down, slide, let go. |
-| AT_END | Holds at the bottom end of a rope that ends above the ground (CLB-07). | Recovers as standing still. | Climb up, let go. Climb down and slide do nothing. |
+| HOLDING | Holds still at a point along the rope, below the lip or sideways of it along the face (CLB-11). | Recovers as standing still. | Climb up, climb down, slide, move left or right, push off, let go; switch weapon, aim and fire (CLB-03). |
+| CLIMBING_UP | Moves up at the hand climb-up speed, slowed by load. | Drains as sprinting. | Release the key (to HOLDING), climb down, slide, move left or right as well, push off, let go. |
+| CLIMBING_DOWN | Moves down at the hand climb-down speed, slowed by load. | Drains as sprinting. | Release (HOLDING), climb up, slide, move left or right as well, push off, let go. |
+| SLIDING | Moves down at the slide speed, not slowed by load. | Neither drains nor recovers. | Release (HOLDING), climb up, move left or right as well, push off, let go. |
+| MOVING_SIDEWAYS | Moves left or right along the face at the sideways speed, slowed by load, within the sideways reach, with only move left or move right held (CLB-11). Held together with climb up, climb down or slide, the state is that one. | Drains as climbing up; blocked at zero stamina. | Release (HOLDING), climb up, climb down, slide, push off, let go. |
+| PUSHING_OFF | Swings out from the face to the push-off distance and back onto it in the push-off time, held taut on the rope; down meanwhile with climb down or slide held, sideways with move left or right held (CLB-12). Back on the face, the state the held keys give. | One second of climbing up for each push off; refused at zero stamina. | Climb down, slide, move left or right, let go (leaves with the velocity they have). |
+| AT_TOP | Hangs just below the lip at the anchor (CLB-06), or, on a rope that swings, at a lip the rope lies over (CLB-13). | Recovers as standing still. | Climb over, climb down, slide, let go. |
+| AT_END | Holds at the bottom end of a rope that ends above the ground (CLB-07). | Recovers as standing still. | Climb up, move left or right, push off, let go. Climb down and slide do nothing. |
 | CLIMBING_OVER | Goes over the lip onto the top and ends crouched; takes the time of the climb-over movement. | Unchanged. | None. |
 
 | From | Event | Guard | To |
@@ -147,9 +150,13 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 | OFF | Get on at the bottom, or along the rope | Granted by the server | HOLDING, at the point of the rope nearest the player's hands. |
 | OFF | Get on from the top, standing at the anchor | Granted by the server | AT_TOP. |
 | ON_ROPE | Climb up held | Stamina above zero and not in its cooldown | CLIMBING_UP; refused with the "out of stamina" hint otherwise. |
+| ON_ROPE, not AT_TOP or CLIMBING_OVER | Move left or right held | A face within the wall reach (CLB-11); stamina above zero | MOVING_SIDEWAYS, or the vertical state with the sideways move added; stopped at the sideways reach; nothing without a face. |
+| ON_ROPE, not AT_TOP or CLIMBING_OVER | Push off | A face within the wall reach (CLB-12); stamina above zero | PUSHING_OFF; refused with the "out of stamina" hint at zero; nothing without a face. |
 | CLIMBING_UP | Reaches the anchor | — | AT_TOP. |
 | CLIMBING_DOWN, SLIDING | Reaches the bottom end above the ground | — | AT_END. |
 | CLIMBING_DOWN, SLIDING | Reaches the ground | — | OFF, standing; the rope is FREE. |
+| CLIMBING_DOWN, SLIDING | Reaches a top the rope lies across, at least the room-to-climb-over depth deep (rope that swings, CLB-13) | — | OFF, standing on it; the rope is FREE. |
+| CLIMBING_UP | Reaches the lip of such a top (CLB-13) | — | AT_TOP at that lip. |
 | AT_TOP | Climb over | Room above the lip for a crouching player (CLB-08) | CLIMBING_OVER, then OFF, crouched on the top. Without room: stays AT_TOP, "no room" hint. |
 | ON_ROPE | Let go | — | FALLING with the velocity they had; normal fall damage (CLB-02). |
 | ON_ROPE | Unconscious or dead | — | Released at once, whole body, falls (CLB-05). |
@@ -175,7 +182,7 @@ DISABLED (item switched off) ──trigger──▶ dry click, "switched off" hi
 |---|---|---|
 | LOADED | The hook is in the gun. | The player fires. |
 | HOOK_OUT | The hook is in flight on its line. | The server decides catch or miss. A hook that passes the maximum range is a miss (GUN-06). |
-| ON_LINE | The player is the holder of the line; they move as on a rope (section 4) but at the motor speed, with no stamina change and no load factor (GUN-02, GUN-07). Substates HOLDING, MOTOR_UP, MOTOR_DOWN, AT_TOP. No other player can get on (GUN-05). | The player climbs over, lets go, reaches the ground, falls unconscious or dies, or disconnects (GUN-03). |
+| ON_LINE | The player is the holder of the line; they move as on a rope (section 4) but at the motor speed, with no stamina change and no load factor (GUN-02, GUN-07). Substates HOLDING, MOTOR_UP, MOTOR_DOWN, AT_TOP; moving sideways and pushing off do nothing on the line (CLB-11, CLB-12). No other player can get on (GUN-05). | The player climbs over, lets go, reaches the ground, falls unconscious or dies, or disconnects (GUN-03). |
 | REELING | The line reels the hook back into the gun. Nothing remains on the edge (GUN-03). It takes the line's length out divided by the reel-in speed. | The hook is back. |
 | DISABLED | The server has the grapple gun switched off (CFG-02). | The admin switches it on. |
 

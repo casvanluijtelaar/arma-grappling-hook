@@ -13,7 +13,7 @@
 * [US-011 Leave a rope for the squad](US-011-leave-a-rope-for-the-squad.md) - As a player, I want the rope I put up to stay for everyone, so that my squad can follow me up.
 * [US-012 Climbing tires me like sprinting](US-012-climbing-tires-me-like-sprinting.md) - As a player, I want climbing to cost stamina and to depend on my load, so that the rope feels like real effort.
 * [US-013 Keep my approach quiet](US-013-keep-my-approach-quiet.md) - As a player, I want a hook landing to make little noise, so that I can approach a building without announcing it.
-* [US-014 Rebind the rope keys](US-014-rebind-the-rope-keys.md) - As a player, I want to choose the keys for climbing up, climbing down, sliding, letting go and climbing over, so that they fit my other controls.
+* [US-014 Rebind the rope keys](US-014-rebind-the-rope-keys.md) - As a player, I want to choose the keys for climbing up, climbing down, sliding, letting go, climbing over, moving sideways and pushing off, so that they fit my other controls.
 * [US-015 Choose a short or a long hook](US-015-choose-a-short-or-a-long-hook.md) - As a player, I want to choose between a short and a long version of each hook, so that I trade weight for reach.
 * [US-016 A thrown hook misses](US-016-a-thrown-hook-misses.md) - As a player, I want to see and hear when my hook misses, and get it back, so that I can try again.
 * [US-017 The grapple gun misses](US-017-the-grapple-gun-misses.md) - As a player, I want a grapple gun shot that misses to reel its hook back, so that I am never left on a dangling line.
@@ -49,3 +49,7 @@
 * [US-059 I do not know which key lets go](US-059-i-do-not-know-which-key-lets-go.md) - As a player, I want to be told the rope keys when I get on, so that I do not fall or get stuck because I did not know them.
 * [US-061 A modified client forges a hook landing](US-061-a-modified-client-forges-a-hook-landing.md) - As a player, I want the server to check every hook landing itself, so that a cheater cannot put a rope on an edge their hook never reached.
 * [US-064 I let go too high](US-064-i-let-go-too-high.md) - As a player, I want letting go high up to hurt as a fall from that height does, so that I think before I let go.
+* [US-066 Walk sideways along the wall](US-066-walk-sideways-along-the-wall.md) - As a player, I want to walk left and right along the wall while I am on a rope, so that I can reach a window, get around an obstacle or come up beside the enemy instead of under them.
+* [US-067 Push off the wall](US-067-push-off-the-wall.md) - As a player, I want to push off the wall while I am on a rope, so that I can bound down it fast, swing past a window, or jump clear of the wall.
+* [US-068 The rope swings as I move on it](US-068-the-rope-swings-as-i-move-on-it.md) - As a player, I want the rope to swing as I climb, slide, walk the wall and push off, and to settle when I stop, the same for everyone, so that it looks and feels like a rope and not a rod.
+* [US-069 The rope lies over a lower roof](US-069-the-rope-lies-over-a-lower-roof.md) - As a player, I want a rope to lie over a lower roof, a ledge or a balcony that sticks out below the edge it hangs from, and to climb past it, so that the rope hangs as a real one would and never runs through a building.

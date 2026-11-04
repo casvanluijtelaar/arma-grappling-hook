@@ -75,5 +75,5 @@ Every server function above runs the request checks first (AUTH-02, AUTH-03): th
 
 ## Not built yet
 
-- The rope does not sway or swing (`plan/deferred/03-dynamic-ropes.md`). The server's height of the holder, `agh_rope_height` on the anchor, is kept for later milestones; the drawing reads the holder as each machine sees them.
+- The rope does not sway or swing, and runs straight down through anything that sticks out below the lip; the rope that swings and lies over those lips is M14 (`plan/milestones/m14.md`). The server's height of the holder, `agh_rope_height` on the anchor, is kept for later milestones; the drawing reads the holder as each machine sees them.
 - The edge finder is the stand-in above until M01; there is no catch sound until M01, no key hint until M02, every item is switched on and there is no rope limit until M08.

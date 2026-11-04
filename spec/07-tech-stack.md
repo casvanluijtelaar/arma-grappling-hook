@@ -17,7 +17,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 
 **P3 Join in progress and disconnect lose nothing.** A player who joins sees the mission as it is (PLAT-08): every rope with its anchor, length, bottom, item, source and holder; every missed hook; every grapple line and its holder; the server's settings; and every action that applies. A player who leaves or crashes (PLAT-09) leaves their ropes up and unchanged, frees any rope they held, takes their grapple line with them, and leaves their missed hooks on the ground. State therefore lives on server-owned objects, never on a client, and is delivered to a joining player with the object that carries it.
 
-**P4 A bounded cost per rope.** A rope that nobody is on costs one anchor object and, on each machine with a player, the simple objects it is drawn with (one for every 0.3 m, 100 for the long 30 m rope), and nothing else: no per-frame script on any machine and no network traffic (PERF-01). A rope someone is on adds one per-frame handler on the climber's machine, and on each machine with a player one that draws the rope through the climber's hands, posing it again at most 20 times a second; nothing goes over the network beyond the engine's own sync of the climber (PERF-02). The rope limit (CFG-03) caps the total.
+**P4 A bounded cost per rope.** A rope that nobody is on costs one anchor object and, on each machine with a player, the simple objects it is drawn with (one for every 0.3 m, 100 for the long 30 m rope), and nothing else: no per-frame script on any machine and no network traffic (PERF-01). A rope someone is on adds one per-frame handler on the climber's machine, and on each machine with a player one that draws the rope through the climber's hands, posing it again at most 20 times a second; nothing goes over the network beyond the engine's own sync of the climber (PERF-02). The rope that swings (ROPE-09, ROPE-10, M14) keeps the same shape of cost: nothing per frame once it is still, and per frame while held only what SPK-07 measures and allows, its collision included. The rope limit (CFG-03) caps the total.
 
 ## 2. The stack
 
@@ -39,7 +39,7 @@ Versions were looked up on 2026-11-01.
 | Arma 3 Object Builder | v2.5.1, Blender add-on | 2025-04-23 | Imports and exports the game's model and animation formats from Blender. |
 | Git | as installed on the test machine | — | Trunk-based on `main`, pushed to `origin`. |
 
-**Animations and models.** The first version ships the mod's own animation states (climb up, climb down, slide, hold, hold with a weapon, climb over into a crouch) and its own models. Work starts on vanilla placeholder states so nothing waits on them. The agents install and drive the toolchain above by themselves: Blender runs headless from a script, the add-on exports, HEMTT binarizes. A step that needs a person, such as installing Arma 3 Tools through Steam or accepting its license, is handed to the coordinator as numbered steps to follow, and the work resumes when it is done. Models and animations are released under the GPL with the rest of the mod; the README notes that Bohemia's Tools license restricts commercial use of content binarized with its tools, a question only Bohemia can settle.
+**Animations and models.** The first version ships the mod's own animation states (climb up, climb down, slide, hold, hold with a weapon, move sideways along the face, push off, climb over into a crouch) and its own models. Work starts on vanilla placeholder states so nothing waits on them. The agents install and drive the toolchain above by themselves: Blender runs headless from a script, the add-on exports, HEMTT binarizes. A step that needs a person, such as installing Arma 3 Tools through Steam or accepting its license, is handed to the coordinator as numbered steps to follow, and the work resumes when it is done. Models and animations are released under the GPL with the rest of the mod; the README notes that Bohemia's Tools license restricts commercial use of content binarized with its tools, a question only Bohemia can settle.
 
 **Weights.** The game has no documented kilogram scale for `mass`. The mod uses ACE3's display convention, `ace_common_fnc_getWeight` at v3.21.2: one unit of `mass` is 0.1 lb, so `mass = kg × 22.046`, rounded to a whole number. The items' masses are: thrown and placed hook 35 (short) and 66 (long), 40mm grapple round 24 and 55, grapple gun 110. A vanilla hand grenade, `mass` 10, reads 0.45 kg on that scale.
 
@@ -105,11 +105,11 @@ The code and the acceptance suite are held to this section and to the spec. A ch
 
 All CBA settings, global (the server's value overrides every client's), in the category of the mod:
 
-`agh_ropeLengthShort`, `agh_ropeLengthLong`, `agh_throwReachHorizontal`, `agh_throwReachVertical`, `agh_gunRange`, `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedMotor`, `agh_loadFloor`, `agh_ropeLimit`, `agh_edgeTopNormal`, `agh_edgeTopDepth`, `agh_edgeDrop`, `agh_roomHeight`, `agh_roomDepth`, `agh_roomWidth`, `agh_reelSpeed`, `agh_enableThrown`, `agh_enable40mm`, `agh_enableGun`, `agh_enablePlaced`. Defaults and ranges are in `04-functional-requirements.md`, section 1.
+`agh_ropeLengthShort`, `agh_ropeLengthLong`, `agh_throwReachHorizontal`, `agh_throwReachVertical`, `agh_gunRange`, `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_speedMotor`, `agh_loadFloor`, `agh_ropeLimit`, `agh_edgeTopNormal`, `agh_edgeTopDepth`, `agh_edgeDrop`, `agh_roomHeight`, `agh_roomDepth`, `agh_roomWidth`, `agh_reelSpeed`, `agh_enableThrown`, `agh_enable40mm`, `agh_enableGun`, `agh_enablePlaced`. Defaults and ranges are in `04-functional-requirements.md`, section 1.
 
 ### 6.3 Keybinds
 
-CBA keybinds `agh_climbUp`, `agh_climbDown`, `agh_slide`, `agh_letGo`, `agh_climbOver` (CTL-01; defaults in `04-functional-requirements.md`), registered under the CBA mod name `Grappling hooks`, so `["Grappling hooks", "agh_letGo"] call CBA_fnc_getKeybind` finds one.
+CBA keybinds `agh_climbUp`, `agh_climbDown`, `agh_slide`, `agh_letGo`, `agh_climbOver` (CTL-01), `agh_moveLeft`, `agh_moveRight` (CLB-11) and `agh_pushOff` (CLB-12), with their defaults in `04-functional-requirements.md`, registered under the CBA mod name `Grappling hooks`, so `["Grappling hooks", "agh_letGo"] call CBA_fnc_getKeybind` finds one.
 
 ### 6.4 State a check may read
 
@@ -124,7 +124,7 @@ CBA keybinds `agh_climbUp`, `agh_climbDown`, `agh_slide`, `agh_letGo`, `agh_clim
 | Anchor, local to each machine with a player | `agh_ropeDrawn` | array of positions | The points, ASL, this machine draws the rope through, from the top along the rope to its free end. |
 | Mission, public | `agh_ropeCount` | number | Ropes up, as the server counts them. |
 | Unit, public | `agh_onRope` | object | The anchor or line anchor the unit holds, or `objNull`. |
-| Unit, local to its machine | `agh_climbState` | string | `OFF`, `HOLDING`, `CLIMBING_UP`, `CLIMBING_DOWN`, `SLIDING`, `AT_TOP`, `AT_END`, `CLIMBING_OVER` (`02-domain-model.md`, section 4). |
+| Unit, local to its machine | `agh_climbState` | string | `OFF`, `HOLDING`, `CLIMBING_UP`, `CLIMBING_DOWN`, `SLIDING`, `MOVING_SIDEWAYS`, `PUSHING_OFF`, `AT_TOP`, `AT_END`, `CLIMBING_OVER` (`02-domain-model.md`, section 4). |
 | Unit, public | `agh_gunState` | string | `LOADED`, `HOOK_OUT`, `ON_LINE`, `REELING`, `DISABLED` (section 5 of the same file). |
 
 These are written only by the mod; a check never writes them.
@@ -137,6 +137,8 @@ Client functions, which the actions and keys call and a check may call on the ma
 |---|---|---|
 | `agh_fnc_getOn` | `[unit, anchor]` | PR-06 |
 | `agh_fnc_setClimbInput` | `[unit, "up" \| "down" \| "slide" \| "none"]` | PR-07 |
+| `agh_fnc_setSideInput` | `[unit, "left" \| "right" \| "none"]` | PR-07, CLB-11 |
+| `agh_fnc_pushOff` | `[unit]` | PR-07, CLB-12 |
 | `agh_fnc_letGo` | `[unit]` | PR-09 |
 | `agh_fnc_climbOver` | `[unit]` | PR-08 |
 | `agh_fnc_retrieve` | `[unit, anchor]` | PR-10 |
@@ -205,7 +207,7 @@ From `research/14-test-automation.md`:
 | C1 The server creates every anchor, line and ground holder, and with the anchor the rope's state as public variables on it | ✔ | ✔ | ✔ | ✔ | State arrives with the object and goes with it. |
 | C2 Requests go to the server by `remoteExecCall` to named functions; the claim is one unscheduled step; the sender is checked against the unit's owner | ✔ | ✔ | · | · | Two grabs in one frame give one holder (test `mp-claim-race`). |
 | C3 The climber's own machine moves them each frame with `setVelocityTransformation` toward the server-granted range | ✔ | ✔ | · | ✔ | Smooth to watchers (MP-06); per-frame cost only on the climber's machine. |
-| C4 Every machine with a player draws each rope itself, as local simple objects of the game's rope segment model, posed from the rope's state: straight down from the lip to the bottom, the spare length a fixed coil there, and through the holder's hands as that machine sees them | · | ✔ | ✔ | ✔ | Drawn alike on every machine, a late joiner included, and never at the map origin (MP-01; SPK-01 and its follow-up, `docs/milestones/m00.md`). Seen by everyone (ROPE-05). No per-frame script while nobody is on it; while held, posed again at most 20 times a second. It does not sway (`plan/deferred/03-dynamic-ropes.md`). |
+| C4 Every machine with a player draws each rope itself, as local simple objects of the game's rope segment model, posed from the rope's state: straight down from the lip to the bottom, the spare length a fixed coil there, and through the holder's hands as that machine sees them | · | ✔ | ✔ | ✔ | Drawn alike on every machine, a late joiner included, and never at the map origin (MP-01; SPK-01 and its follow-up, `docs/milestones/m00.md`). Seen by everyone (ROPE-05). No per-frame script while nobody is on it; while held, posed again at most 20 times a second. It does not sway, and runs straight through what sticks out below the lip, until the rope that swings of M14 (ROPE-09, ROPE-10; SPK-07, `plan/milestones/m14.md`). |
 | C5 One join-in-progress entry per rope, tied to its anchor; functions compiled at pre-init | · | · | ✔ | ✔ | A joining player gets each rope once, nothing for removed ropes (test `mp-jip-state`). |
 | C6 Every interaction-menu action is on the player's own unit, added by the player's machine and again on every unit change: get on and retrieve are offered while a rope the machine has from its join entry is in reach, place hook while the unit carries a placed hook; keys are CBA keybinds; nothing in the commanding menu | · | ✔ | ✔ | ✖ | Survives respawn (test `mp-action-presence`). An action on another object shows only while the crosshair is on it (the same test), and the anchor is invisible (ROPE-08), so the rope's actions cannot sit on the anchor, nor on the drawn rope, whose local simple objects take no actions (C4). Cost: the menu's condition looks for a rope in reach at most five times a second on a machine with a player, one distance per rope up. A mission's `removeAllActions` (US-052) needs the actions added again, which M03 builds. |
 | C7 The server frees a rope on disconnect and treats a dead or null holder as free | ✔ | · | ✔ | · | A missed event never blocks a rope. |
@@ -233,7 +235,7 @@ From `research/14-test-automation.md`:
 | ACE actions added to single objects from one machine | They exist only on that machine; a joining player lacks them (CTL-03). |
 | One public variable holding every rope | Resent whole on every change, to every machine (P4). |
 | An engine rope (`ropeCreate`), made by the server or by each machine | Each machine simulates it apart. In SPK-01 and its follow-up no client drew the server's shape (2.2 m to 3.8 m off), a late joiner drew the rope of an attached anchor at the map origin, `ropeUnwind` put points at the origin, and a rope a client makes from its own local helpers still reaches every machine (MP-01). |
-| A scripted chain that swings (Verlet), drawn by every machine | Drawn alike within 0.83 m in SPK-01's follow-up, a margin of 17 cm, at 2.0 ms a frame for each held rope on every machine with a player (P4, PERF-05). Kept in `plan/deferred/03-dynamic-ropes.md`. |
+| A scripted chain that swings (Verlet), drawn by every machine | Drawn alike within 0.83 m in SPK-01's follow-up, a margin of 17 cm, at 2.0 ms a frame for each held rope on every machine with a player (P4, PERF-05). Its cheaper forms, with collision, are tried in SPK-07 before M14 (`plan/implementation-plan.md`, section 4). |
 | A rope with a free bottom end | Each machine simulates the free end itself; in test `rope-mp-sync` it lay up to about 26 m apart between machines (MP-01). |
 | A grapple gun with no magazine that fires by script | No sound, animation, recoil or AI hearing, and other clients barely saw its hook (test `grapple-gun-no-ammo`). |
 | A thrown hook with a grenade's fuse and bounce | Raises no single first-contact event and explodes on its fuse (test `hook-projectile`). |

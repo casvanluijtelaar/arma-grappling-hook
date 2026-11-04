@@ -95,6 +95,8 @@ The players of Advanced Grappling reported these failures. Each one is a require
 - **CLB-08** A player climbs over into a crouch. When there is no room above the edge for a crouching player, such as under a low overhang, climbing over is refused. The player stays hanging at the top, and a hint says there is no room.
 - **CLB-09** A player keeps the weapon they held when they got on the rope, and can switch between their primary weapon and their sidearm on the rope. They hold the same weapon when they leave the rope.
 - **CLB-10** A conscious player who has not let go never leaves the rope: not when something touches their feet, not under server load, and not when another player gets on or off another rope.
+- **CLB-11** A player on a rope with their feet against the wall can walk left and right along it, as players could in Advanced Grappling, which handed its climbing to Advanced Urban Rappelling.
+- **CLB-12** A player on a rope with their feet against the wall can push off it, swing out and come back, bound down the wall that way, and jump off the wall by letting go during a push off.
 
 ## Retrieving a rope
 
@@ -158,6 +160,9 @@ These are wanted, but not required for the first version.
 
 - **CMP-03** The 40mm grapple round fires from the 40mm launchers of RHS, CUP and 3CB, and hooks catch on the buildings of those mods. Deferred as DEF-01, `plan/deferred/01-rhs-cup-3cb-compatibility.md`.
 - Climbing drains ACE's advanced fatigue reserves when ACE fatigue is on, as climbing drains vanilla stamina (CLB-04). Deferred as DEF-02, `plan/deferred/02-ace-fatigue-on-the-rope.md`.
+- **ROPE-09** A rope swings as the player on it moves and settles when they stop, the same for every player. Planned as M14, after the first version (`plan/milestones/m14.md`).
+- **ROPE-10** A rope lies over every edge below its anchor that sticks out on its way down, such as a lower roof or a balcony, and hangs on down from it, the same for every player. Planned as M14.
+- **CLB-13** A player climbs past such an edge: they stop on a top deep enough to stand on, and pass a small step without stopping. Planned as M14.
 - A rope falls when its anchor is destroyed, such as a building that collapses, and a player on it falls with it.
 - AI that notices hooks and ropes and reacts to them.
 - Climbing over into a standing, crouching or prone end pose, chosen by the room above the edge.

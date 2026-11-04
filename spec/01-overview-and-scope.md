@@ -29,7 +29,7 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 ## In scope for the first version
 
 - The four items, each rope-leaving one in a short and a long version (ITM-01, ITM-02).
-- Ropes that hang from an edge, can be climbed, slid down, let go of, climbed over at the top and retrieved (ROPE, CLB, RET).
+- Ropes that hang from an edge, can be climbed, slid down, walked along sideways, pushed off from, let go of, climbed over at the top and retrieved (ROPE, CLB, RET).
 - The grapple gun's motorised line (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
@@ -43,6 +43,7 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 
 - RHS, CUP and 3CB launchers and buildings (CMP-03, DEF-01).
 - Climbing that drains ACE's advanced fatigue reserves (DEF-02).
+- A rope that swings, lies over every edge below its anchor, and is climbed past them (ROPE-09, ROPE-10, CLB-13), in M14 with release 1.1.0.
 - A rope that falls when its anchor is destroyed.
 - Climbing over into a standing, crouching or prone end pose, chosen by the room above the edge.
 - AI that notices hooks and ropes and reacts to them.

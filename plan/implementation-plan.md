@@ -9,7 +9,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T22:19:10+01:00 }]
 
 # Implementation plan
 
-The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them.
+The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them, and DEF-03 is M14.
 
 ## 1. Phases and releases
 
@@ -19,7 +19,8 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 |---|---|---|---|---|
 | 1 | Up the wall | M00–M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun; climbing with the mod's own animations; ropes shared by a squad on a Windows or Linux dedicated server, with CBA alone. |
 | 2 | Every item, every mission | M07–M09 | 0.2.0 | The 40mm grapple round and every item as ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
-| 3 | The full first version | M10–M13 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; every story of the spec. |
+| 3 | The full first version | M10–M13 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; every story of the spec but those of M14. |
+| 4 | A rope that swings | M14 | 1.1.0 | A rope that swings below the climber's hands, settles, and lies over every lip that sticks out below its anchor, climbed past them. |
 
 ## 2. The order of the milestones
 
@@ -39,6 +40,7 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 | 11 | [M11 Animated Grenade Throwing](milestones/m11.md) | 3 | — | With Animated Grenade Throwing loaded, a hook thrown with its animation catches, with and without the admin's entry. |
 | 12 | [M12 Zeus places and removes ropes](milestones/m12.md) | 3 | — | Zeus puts a rope on a cliff mid-mission and takes another down with a player on it. |
 | 13 | [M13 Enhanced Movement Rework](milestones/m13.md) | 3 | — | With Enhanced Movement Rework loaded, a player climbs a rope and cannot vault onto it, and release 1.0.0 is cut. |
+| 14 | [M14 A rope that swings](milestones/m14.md) | 4 | SPK-07 | A rope thrown onto a roof with a lower roof below it lies over both edges, swings below a climber who pushes off and walks the wall, and settles, the same on two clients and a late joiner. |
 
 ## 3. Rules behind the order
 
@@ -50,7 +52,8 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 - **ORD-06 A story lands where all of it passes.** A story lands in the one milestone in which every one of its acceptance criteria passes. An earlier milestone that builds part of a story names the criteria it makes pass in its exit criteria, and those criteria are checked from then on.
 - **ORD-07 Linux is first needed at the first release.** Gate G8 runs the acceptance suite on a Linux dedicated server. The first milestone that needs Linux is therefore the last milestone of phase 1, M06.
 - **ORD-08 Own animations in the first release.** Placeholder vanilla states carry every milestone up to M05, which replaces them. Release 0.1.0 ships the mod's own animation states and models.
-- **ORD-09 Gate scope grows with the harness.** Gate G4 runs the dedicated setup from M00 and adds the player-hosted setup from M03, which reruns every earlier test mission on it. G8 runs at M06, M09 and M13.
+- **ORD-09 Gate scope grows with the harness.** Gate G4 runs the dedicated setup from M00 and adds the player-hosted setup from M03, which reruns every earlier test mission on it. G8 runs at M06, M09, M13 and M14.
+- **ORD-10 The rope that swings comes last.** The user's decision of 2026-11-04 (`human:casvanluijtelaar`) puts the rope that swings in a milestone of its own after the last of the first version. The posed rope carries every milestone before it: what a climber does on the wall (CLB-11, CLB-12) needs only a rope taut from the lip to their hands, which the posed rope draws, so it lands in M02; what needs the rope to swing or to lie over the lips below its anchor (ROPE-09, ROPE-10, CLB-13) waits for M14 and its spike.
 
 ## 4. Spikes
 
@@ -63,7 +66,7 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 - **Run:** a dedicated server, two clients, and a client that joins after the rope is up. The server hangs a 15 m and a 30 m rope from an anchor on a roof lip to a foot on the ground toward a thrower's position, with spare length to lie. A second run moves the rope's drawn point as the server does through a climber's hands (C4).
 - **Pass:** once the rope settles, every segment end on each client and on the late joiner is within 0.5 m of the server's, the spare length lies within 0.5 m of the same place, and both still hold five minutes later and while the drawn point moves. No machine draws a segment at the map origin. The user sees the same rope from two clients in manual mode.
 - **Fallback:** a static rope model posed from the anchor to the ground, with no sway and its spare length as a fixed coil (`spec/07-tech-stack.md`, section 8). It gives up what ROPE-01 says about a rope hanging as gravity pulls it, so it goes to the user as a spec change before M00 builds the rope.
-- **Result:** failed; the follow-up of 2026-11-03 measured three ways of drawing against the user's bar of 1 m (MP-01), and the fallback, posed on every machine from the server's state and through the climber's hands, is the rope (C4; `docs/milestones/m00.md`). A rope that swings waits in `deferred/03-dynamic-ropes.md`.
+- **Result:** failed; the follow-up of 2026-11-03 measured three ways of drawing against the user's bar of 1 m (MP-01), and the fallback, posed on every machine from the server's state and through the climber's hands, is the rope (C4; `docs/milestones/m00.md`). A rope that swings is M14, after SPK-07 (`deferred/03-dynamic-ropes.md`).
 
 ### SPK-02 Holding the climber with setVelocityTransformation
 
@@ -106,6 +109,14 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 - **Pass:** `harness/run.ps1 -Setup linux -Clients 2 -LateClients 1` runs M00's rope mission to a pass, the server's RPT has no missing-file or missing-addon error, and every process in WSL2 and on Windows is stopped.
 - **Fallback:** a Hyper-V Linux virtual machine on the same machine, driven over SSH. If that also fails, the Linux step of G8 waits on the user's choice of a Linux host, and M06 does not close without it.
 
+### SPK-07 A rope that swings and lies over the lips below it, alike on every machine
+
+- **Before:** M14. **Serves:** ROPE-09, ROPE-10, CLB-13, MP-01, PERF-01, PERF-02, PERF-05, choice C4.
+- **Unproven:** SPK-01 and its follow-up found no rope that swings within the bar of MP-01 with a margin, at a cost every machine carries (`deferred/03-dynamic-ropes.md`): each machine simulates an engine rope apart, and the Verlet chain met the bar by 17 cm at 2.0 ms a frame for each held rope. Nothing that swings has yet collided with a building. An engine rope collides with terrain but hung straight through a cargo tower's roof and a concrete wall's top (`research/04-engine-ropes.md`, section 3), so a rope that lies over a lower roof needs collision of the mod's own, which no test has tried or costed.
+- **Run:** DEF-03's options 5 and 4, in that order, each with collision. When a rope appears, every machine with a player and the server find once, from the rope's state, the surfaces below and beside the anchor that the rope can reach within its length, by rays on the geometry LOD as the edge finder looks (`research/tests/edge-probe/`), and keep them as a few planes and lips per rope; the rope then collides with that set at each step, with no ray cast per step. Option 5 lays the posed rope over those lips and swings its part below the hands as a damped pendulum; option 4 steps a chain of points 1 m apart at 20 Hz against them. The server steps the rope as every machine does, and its rope is the one MP-01 measures. Targets: ropes of 15 m and 30 m down a straight face, a face with a lower roof sticking out 2 m at 4 m below the lip, a balcony, a window sill, a step in a rock cliff and a tower platform, on the vanilla objects of ROPE-03. A climber on each, driven by `agh_fnc_setClimbInput`, `agh_fnc_setSideInput` and `agh_fnc_pushOff` on their own machine, at the default speeds, sliding at 3 m/s, walking the wall and pushing off, so the hands each machine sees are a real climber's and not a scripted marker. In singleplayer, and on a dedicated server with two clients, a late joiner and a client that joins while a rope swings; then a performance run with 20 ropes up and two climbers.
+- **Pass:** on every machine every point of every rope lies within 0.5 m of the server's, half the bar of MP-01, still, while the climber moves and while the rope settles, the late joiner and the client joining while it swings included; every rope lies over the same lips on every machine, never runs through a top, and no point is ever at the map origin; it settles within the settling time of `spec/04-functional-requirements.md`, section 1. A held rope costs each machine with a player, and the server, under 0.4 ms a frame on the test machine, its collision included, so that two climbers stay inside PERF-05's 5 % at 60 frames a second. Finding a rope's surfaces costs each machine under 5 ms, once per rope, the budget of a placement scan (PERF-06). A settled rope nobody is on costs no per-frame script (PERF-01). With 20 ropes up and two climbers, PERF-05 holds. The user sees the swing and a rope over a lower roof from two clients in manual mode.
+- **Fallback:** first, option 5 with the lips of its collision set as the bends of a posed path: the rope lies over the lower lips as a pose found once from the rope's state, and swings only below the hands. It meets ROPE-10 by a traced path rather than by the rope's own collision, which is less than the user asked for, so it goes to the user before M14 builds it. If no option passes, the posed rope of ROPE-01 stays, ROPE-09, ROPE-10 and CLB-13 go back to the user with the readings, and M14 waits on the answer.
+
 ## 5. Stubs
 
 | Stubbed | Stand-in | Until |
@@ -113,6 +124,7 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 | The edge finder | The research probe's top-side finder, demoed only on a target it finds | M01 |
 | The mod's animation states | Vanilla placeholder states; climb over as a scripted move ending in a vanilla crouch | M05 |
 | Slide (`agh_fnc_setClimbInput` with `slide`) | Holds still, as `none` does | M02 |
+| The default key of push off (CLB-12) | Unbound; the user binds it in the addon controls for M02's in-game check and picks the default there | M02's in-game check |
 | The default key of let go | Ctrl+X, until the user picks it in M00's in-game check (CTL-01) | M00's in-game check |
 | Item models and pictures | Vanilla models and pictures | M05 for hooks and the gun, M07 for the round |
 | The item switches (CFG-02) | Every item on | M08 |
@@ -127,7 +139,7 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 |---|---|
 | M00 | The source folders of `spec/07-tech-stack.md`, section 3: `addons/` with `main`, `common`, `items`, `rope` and `climb`, `include/`, `tests/`, `harness/`, `.hemtt/`. The HEMTT build and gates G1 to G5. `harness/run.ps1` with `-Setup sp` and `dedicated`, clients, late clients, headless clients, mod sets `cba` and `cba,ace`, manual mode, `START` and `KILL`, and `harness/check-names.ps1`. The GPL-2.0-or-later notice on every source file. The remote-execution whitelist, the request checks of AUTH-02 and AUTH-03, the rope state and its join-in-progress entry, the rope count, the hint display, the settings for rope lengths and hand climb speeds, the keybinds climb up, climb down and let go. |
 | M01 | `addons/throw`, the catch and miss sounds, the missed hook's ground holder, the edge and thrown-reach settings. |
-| M02 | The keybinds slide and climb over, the key hint, stamina, the room check, the slide, load-floor and room settings, the player documentation in `docs/`. |
+| M02 | The keybinds slide, climb over, move left, move right and push off, the key hint, stamina, the room check, the slide, sideways speed, load-floor and room settings, the player documentation in `docs/`. |
 | M03 | `-Setup hosted`, the disconnect handler, re-adding the player's actions on every unit change. |
 | M04 | `addons/gun`, the grapple gun's settings. |
 | M05 | `addons/anims`, the Blender and Object Builder scripts in `harness/`. |
@@ -138,6 +150,7 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 | M11 | Mod set `agt` in the harness. |
 | M12 | `addons/zeus`. |
 | M13 | Mod set `emr` in the harness. |
+| M14 | The rope that swings and its collision set in `addons/rope`; the performance run with held ropes swinging. |
 
 ## 7. What every milestone's exit criteria hold
 

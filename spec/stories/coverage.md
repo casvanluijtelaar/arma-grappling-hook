@@ -15,14 +15,14 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 
 | Kind | Stories | Share |
 |---|---|---|
-| feature | 24 | 37% |
-| error | 11 | 17% |
-| mistake | 10 | 15% |
-| system fail | 14 | 22% |
+| feature | 28 | 41% |
+| error | 11 | 16% |
+| mistake | 10 | 14% |
+| system fail | 14 | 20% |
 | malicious intent | 6 | 9% |
-| **all** | **65** | |
+| **all** | **69** | |
 
-41 of 65 stories (63%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
+41 of 69 stories (59%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
 
 ## Requirement to stories
 
@@ -58,32 +58,37 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | ROPE-06 | US-032 |
 | ROPE-07 | US-050 |
 | ROPE-08 | US-055 |
+| ROPE-09 | US-068 |
+| ROPE-10 | US-069 |
 | CLB-01 | US-005, US-006 |
-| CLB-02 | US-009, US-064 |
+| CLB-02 | US-009, US-064, US-067 |
 | CLB-03 | US-008 |
-| CLB-04 | US-012, US-022 |
+| CLB-04 | US-012, US-022, US-066, US-067 |
 | CLB-05 | US-020, US-021 |
 | CLB-06 | US-007, US-023 |
 | CLB-07 | US-024 |
 | CLB-08 | US-023 |
 | CLB-09 | US-008 |
 | CLB-10 | US-020, US-032, US-048, US-051 |
+| CLB-11 | US-014, US-066 |
+| CLB-12 | US-014, US-067 |
+| CLB-13 | US-069 |
 | RET-01 | US-010 |
 | RET-02 | US-026, US-034 |
 | SIG-01 | US-013 |
 | FB-01 | US-001, US-016, US-025 |
 | FB-02 | US-001, US-016, US-017 |
 | FB-03 | US-019, US-022, US-023, US-026, US-027, US-060 |
-| FB-04 | US-059 |
+| FB-04 | US-059, US-067 |
 | CTL-01 | US-006, US-007, US-009, US-014, US-059 |
 | CTL-02 | US-007, US-010, US-014, US-016 |
 | CTL-03 | US-019, US-046, US-052, US-053 |
-| MP-01 | US-030 |
+| MP-01 | US-030, US-068, US-069 |
 | MP-02 | US-029 |
 | MP-03 | US-011, US-031 |
 | MP-04 | US-034, US-036, US-045 |
 | MP-05 | US-048, US-054 |
-| MP-06 | US-057 |
+| MP-06 | US-057, US-066, US-067 |
 | MSN-01 | US-037, US-039 |
 | MSN-02 | US-040, US-041, US-045, US-060 |
 | MSN-03 | US-039 |
@@ -103,15 +108,15 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | AUTH-03 | US-034, US-061 |
 | AUTH-04 | US-036 |
 | AUTH-05 | US-045 |
-| AUTH-06 | US-036 |
+| AUTH-06 | US-036, US-066 |
 | AUTH-07 | US-054 |
 | AUTH-08 | US-035 |
 | AUTH-09 | US-034, US-047 |
-| PERF-01 | US-065 |
-| PERF-02 | US-065 |
+| PERF-01 | US-065, US-068 |
+| PERF-02 | US-065, US-068 |
 | PERF-03 | US-057 |
 | PERF-04 | US-065 |
-| PERF-05 | US-065 |
+| PERF-05 | US-065, US-068 |
 | PERF-06 | US-065 |
 | PERF-07 | US-047 |
 | PLAT-01 | US-046 |
@@ -129,5 +134,5 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 - **CMP-03** has no story. It is deferred to later versions as DEF-01, and its story returns when that work is planned.
 - **GEN-02** is covered only through the values it chooses: US-012 checks the climbing cost; no story can check "milsim first" as such.
 - **GEN-04** is covered by US-063, a release check of names and pictures, not a game check.
-- **AUTH-06** is covered by one criterion of US-036 ("never moved onto the rope, not even for a moment"); no story drives a client that moves its player outside the granted range.
+- **AUTH-06** is covered by one criterion of US-036 ("never moved onto the rope, not even for a moment") and one of US-066 (no machine draws the rope through hands beyond the granted sideways range); no story drives a client that moves its player beyond the range from the bottom to the anchor.
 - **PLAT-05** (headless clients) is covered by one criterion of US-065.
