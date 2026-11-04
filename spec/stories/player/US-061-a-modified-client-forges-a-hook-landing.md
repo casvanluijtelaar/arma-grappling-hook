@@ -16,5 +16,5 @@ As a player, I want the server to check every hook landing itself, so that a che
 ## Acceptance criteria
 
 1. Given a client reports a landing further from its origin than the item's reach, then it is a miss.
-2. Given a client reports an origin more than 5 m from where the server has that player, then no rope goes up.
+2. Given a client reports an origin more than 5 m from where the server has that player, now and wherever it saw them throw in the last 60 s (the report tolerance), then no rope goes up.
 3. Given a client reports an edge where the server's own edge check finds none, then no rope goes up.

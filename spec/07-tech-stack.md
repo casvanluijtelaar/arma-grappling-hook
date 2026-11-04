@@ -105,7 +105,7 @@ The code and the acceptance suite are held to this section and to the spec. A ch
 
 All CBA settings, global (the server's value overrides every client's), in the category of the mod:
 
-`agh_ropeLengthShort`, `agh_ropeLengthLong`, `agh_throwReachHorizontal`, `agh_throwReachVertical`, `agh_gunRange`, `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_speedMotor`, `agh_loadFloor`, `agh_ropeLimit`, `agh_edgeTopNormal`, `agh_edgeTopDepth`, `agh_edgeDrop`, `agh_roomHeight`, `agh_roomDepth`, `agh_roomWidth`, `agh_reelSpeed`, `agh_enableThrown`, `agh_enable40mm`, `agh_enableGun`, `agh_enablePlaced`. Defaults and ranges are in `04-functional-requirements.md`, section 1.
+`agh_ropeLengthShort`, `agh_ropeLengthLong`, `agh_throwReachHorizontal`, `agh_throwReachVertical`, `agh_gunRange`, `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_speedMotor`, `agh_loadFloor`, `agh_ropeLimit`, `agh_edgeTopNormal`, `agh_edgeTopDepth`, `agh_edgeDrop`, `agh_edgeCatchHeight`, `agh_edgeCatchDepth`, `agh_roomHeight`, `agh_roomDepth`, `agh_roomWidth`, `agh_reelSpeed`, `agh_enableThrown`, `agh_enable40mm`, `agh_enableGun`, `agh_enablePlaced`. Defaults and ranges are in `04-functional-requirements.md`, section 1.
 
 ### 6.3 Keybinds and scroll-menu actions
 
@@ -178,7 +178,8 @@ CBA local events the mod raises, which a check or another mod may listen to:
 | `agh_ropeUp` | every machine with a player, when a rope appears there (joining included) | `[anchor]` |
 | `agh_ropeDown` | every machine with a player | `[anchor, reason]`, reason `retrieved`, `zeus`, `broken` |
 | `agh_holderChanged` | every machine with a player | `[anchor, unit]` (`objNull` when freed) |
-| `agh_decided` | the server | `[unit, itemClass, "catch" \| "miss", reason]` |
+| `agh_decided` | the server | `[unit, itemClass, "catch" \| "miss", reason]`, reason `""` on a catch |
+| `agh_soundPlayed` | the server | `[soundClass, positionASL]`, once for each catch or miss sound it plays, at the point it plays it (FB-02) |
 | `agh_refused` | the acting player's machine | `[unit, reason]` |
 
 Reasons are `taken`, `noEdge`, `noRoom`, `noStamina`, `limit`, `switchedOff`, `outOfReach`; each maps to one hint of FB-03.

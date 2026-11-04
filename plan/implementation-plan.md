@@ -141,7 +141,6 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 
 | Stubbed | Stand-in | Until |
 |---|---|---|
-| The edge finder | The research probe's top-side finder, demoed only on a target it finds | M01 |
 | The mod's animation states | Vanilla placeholder states; climb over as a scripted move ending in a vanilla crouch | M05 |
 | Slide (`agh_fnc_setClimbInput` with `slide`) | Holds still, as `none` does | M02 |
 | The default key of push off (CLB-12) | Unbound; the user binds it in the addon controls for M02's in-game check and picks the default there | M02's in-game check |

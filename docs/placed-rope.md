@@ -27,7 +27,7 @@ The keys are CBA keybinds under the mod name `Grappling hooks`: `agh_climbUp` (d
 
 ## Placing
 
-`agh_fnc_placeHook` sends `agh_fnc_srvPlace [unit, itemClass]` to the server. After the request checks, the server checks that the item is a placed hook the unit carries, that the unit is alive and on no rope, and looks for an edge in front of the unit's feet with the stand-in finder: probes walk 0.2 m to 1.5 m out in the direction the unit faces, each from 0.5 m above the feet to 0.5 m below, until the surface ends; the last surface hit is the lip, and nothing may lie within 1.5 m below it, 0.3 m further out. The top must face up at least as level as a normal of 0.8, on terrain or a static object. Without an edge the server refuses with `noEdge`, and the item stays.
+`agh_fnc_placeHook` sends `agh_fnc_srvPlace [unit, itemClass]` to the server. After the request checks, the server checks that the item is a placed hook the unit carries, that the unit is alive and on no rope, and looks for an edge in front of the unit's feet with the placement scan, `agh_fnc_findEdgeTop` (PLC-01): it walks from the top under the feet, up to 1.5 m, the way the unit faces and 30° and 60° to each side, as the edge finder drags a thrown hook (`docs/thrown-hook.md`, "The edge finder"), and takes the first lip within 0.5 m above or below the feet. The rope faces the way that walk went. Without an edge the server refuses with `noEdge`, and the item stays.
 
 With an edge, the server takes the item (the unit's machine removes it on the server's word), creates the anchor `agh_anchor` on the lip and writes the rope's state on it:
 
@@ -38,9 +38,9 @@ With an edge, the server takes the item (the unit's machine removes it on the se
 | `agh_bottomASL` | where the rope ends: the first surface below the rope's line within its length, else the line's top less the length |
 | `agh_item` | the item class |
 | `agh_source` | `placed` |
-| `agh_facing` | the direction out over the drop, the direction the unit faced, 0 to 360 |
+| `agh_facing` | the direction out over the drop, the direction the scan found the lip in, 0 to 360 |
 
-The rope's line runs straight down from 0.4 m out from the lip, in the facing direction, to the bottom. The server raises `agh_ropeCount` by one (public) and queues the rope's one join entry, `agh_fnc_clRopeAppeared [anchor]`, tied to the anchor, to every machine. A machine with a player lists the rope once its state has arrived and raises `agh_ropeUp [anchor]`; a player who joins later gets the same entry, once, before their own scripts run, and an anchor that is gone sends nothing.
+The rope's line runs straight down from 0.4 m out from the lip, in the facing direction, to the bottom. The server plays the catch sound `agh_snd_catch` once at the anchor (PR-05 step 4, `docs/thrown-hook.md`). The server raises `agh_ropeCount` by one (public) and queues the rope's one join entry, `agh_fnc_clRopeAppeared [anchor]`, tied to the anchor, to every machine. A machine with a player lists the rope once its state has arrived and raises `agh_ropeUp [anchor]`; a player who joins later gets the same entry, once, before their own scripts run, and an anchor that is gone sends nothing.
 
 ## How the rope is drawn
 
@@ -78,4 +78,4 @@ Every server function above runs the request checks first (AUTH-02, AUTH-03): th
 
 - The rope does not sway or swing, and runs straight down through anything that sticks out below the lip; the rope that swings and lies over those lips is M14 (`plan/milestones/m14.md`). The server's height of the holder, `agh_rope_height` on the anchor, is kept for later milestones; the drawing reads the holder as each machine sees them.
 - The climber does not swing: they are held on the rope's line at the height they climb to. Hanging on the rope as a weight that gravity swings back under its top, walking the wall, pushing off and stepping off onto a top beside the rope are M02 (`spec/04-functional-requirements.md`, CLB-11, CLB-12, CLB-14 and CLB-15; `plan/milestones/m02.md`), after SPK-08.
-- The edge finder is the stand-in above until M01; there is no catch sound until M01, no key hint until M02, every item is switched on and there is no rope limit until M08.
+- Behind a railing higher than 0.5 m above the feet the scan finds no lip, which waits for the user with SPK-03's other options (`docs/milestones/m01.md`). There is no key hint until M02, every item is switched on and there is no rope limit until M08.

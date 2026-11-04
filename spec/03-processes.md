@@ -43,8 +43,8 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
 
 1. [server] Checks, in this order; the first that fails makes it a miss with that reason:
    1. The item is switched on (CFG-02). Reason: switched off.
-   2. The reported origin is within the report tolerance of where the server last had the player, and the touched point is within the item's reach of the origin: its rope length (ROPE-02), or the gun's maximum range (GUN-06). Reason: out of reach; no hint, the miss itself shows it.
-   3. The server's own edge check at the touched point finds an edge (ROPE-03). Reason: no edge; no hint.
+   2. The reported origin is within the report tolerance of where the server has the player (`04-functional-requirements.md`, section 1), and the touched point is within the item's reach of the origin: its rope length (ROPE-02), or the gun's maximum range (GUN-06). Reason: out of reach; no hint, the miss itself shows it.
+   3. The server's own edge check at the touched point finds an edge (ROPE-03). Reason: no edge; no hint. An edge whose lip lies beyond the item's reach of the origin (ROPE-03, part 4) is the reason out of reach.
    4. For a rope-leaving item, the rope count is below the limit (CFG-03). Reason: rope limit.
 2. [server] **Catch.** Creates the anchor on the lip found in step 1.3 and the rope (or the gun's line), plays the catch sound at the anchor for players within the sound distance (FB-02, SIG-01), and counts the rope.
 3. [all] Every player sees the rope hang from the lip, taut down the face, its spare length coiled on the ground on the thrower's side, in the same place for every player (FB-01, ROPE-01, MP-01).
