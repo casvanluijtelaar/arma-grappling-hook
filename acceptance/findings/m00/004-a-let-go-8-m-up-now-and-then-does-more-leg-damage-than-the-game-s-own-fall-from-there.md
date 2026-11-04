@@ -8,7 +8,8 @@ raised_by: claude-code/tester
 for: claude-code/backend
 checks: [US-009-2#8x10, US-064-1#8x10]
 stories: [US-009, US-064]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-11-04T02:00:00-08:00, note: "No change to the mod was needed. The section '2026-11-04: the check did not hold, and is fixed' finds the 0.683 came from the check handing the falling unit to an AI 40 m off, which the engine steps coarsely; as the player a let go 8 m up matches the game's own fall within 0.006 on the legs, 30 of 30. That agrees with tests/m00-let-go-damage, where every let go in the backend's own missions matched the game's fall from its point within 0.011, and the game's own fall from rest, stepped coarsely, jumps from 0.625 to 0.693 on the legs between 8.08 m and 8.10 m." }
 verified: []
 ---
 
