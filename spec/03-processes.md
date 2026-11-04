@@ -18,7 +18,7 @@ Every request from a client to the server carries the acting player's unit. The 
 1. [player] Selects the hook with the game's throwable selection, or ACE's, and throws it, aiming as for a grenade (THR-01). With Animated Grenade Throwing, throws with its keys (CMP-02).
 2. [client] The engine, ACE or Animated Grenade Throwing launches the hook. The hook leaves the inventory.
 3. [client] The thrower's machine finds its own hook in flight by whichever path the throw raised (`05-integrations.md`, section 4) and records where it left the hand.
-4. [client] When the hook first touches a surface, the thrower's machine sends the server: the item class, the point it left the hand, the point it touched, the surface normal, and the object touched (none for terrain). Continue at PR-04.
+4. [client] When the hook first touches a surface, the thrower's machine sends the server: the item class, the point it left the hand, the point it touched, the surface normal, the object touched (none for terrain), and the hook's velocity as it touched. Continue at PR-04.
 5. [all] Every machine draws the hook in flight. Only the thrower's report counts.
 
 ## PR-02 Fire a 40mm grapple round

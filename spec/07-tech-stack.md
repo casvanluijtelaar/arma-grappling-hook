@@ -157,7 +157,7 @@ Server functions, the only ones a client may remote-execute, each whitelisted fo
 | Function | Arguments |
 |---|---|
 | `agh_fnc_srvGetOn` | `[unit, anchor]` |
-| `agh_fnc_srvLanding` | `[unit, itemClass, originASL, touchedASL, surfaceNormal, touchedObject]` |
+| `agh_fnc_srvLanding` | `[unit, itemClass, originASL, touchedASL, surfaceNormal, touchedObject, arrival]`; `arrival`, the hook's velocity at contact, may be left out |
 | `agh_fnc_srvGunMiss` | `[unit]` |
 | `agh_fnc_srvHeight` | `[unit, heightOnRope]` |
 | `agh_fnc_srvLeave` | `[unit, "letGo" \| "ground" \| "down"]` |
