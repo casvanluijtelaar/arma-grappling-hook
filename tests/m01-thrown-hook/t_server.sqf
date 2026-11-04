@@ -105,8 +105,7 @@ private _throw = {
     private _newH = (call _holders) - _h0;
     private _d = _dec param [0, []];
     private _ok = _thrown && { count _dec == 1 } && { (_d param [2, ""]) == _expect } && { (_d param [3, "-"]) == _reason } && { (_d param [0, objNull]) == _thrower } && { (_d param [1, ""]) == _mag };
-    private _why = if (_last isEqualTo []) then { [] } else { ([_last, [0, 0, -1], _from + [_z0 + 1.5], _thrower] call agh_fnc_findEdge) select [0, 3] };
-    [format ["decided-%1", _label], _ok, ["finder", _why, "decided", _dec apply { [name (_x select 0), _x select 1, _x select 2, _x select 3] }, "tries", _tries, "flight", _flight call T_fnc_r, "last", _last call T_fnc_rv]] call T_fnc_check;
+    [format ["decided-%1", _label], _ok, ["decided", _dec apply { [name (_x select 0), _x select 1, _x select 2, _x select 3] }, "tries", _tries, "flight", _flight call T_fnc_r, "last", _last call T_fnc_rv]] call T_fnc_check;
     private _mags1 = [_thrower, "mags", [_thrower, _mag], { params ["_u", "_m"]; { _x == _m } count magazines _u }] call _on;
     if (_expect == "catch") then {
         private _a = _newA param [0, objNull];
@@ -202,6 +201,7 @@ private _topPt = [998.5, _sSouth + 1, _sTop];
 ["malformed-count", [_thrower, "agh_hook_short", _hand, _topPt], ""] call _forge;
 ["malformed-item", [_thrower, "HandGrenade", _hand, _topPt, [0, 0, 1], objNull], ""] call _forge;
 ["malformed-vector", [_thrower, "agh_hook_short", [1, 2], _topPt, [0, 0, 1], objNull], ""] call _forge;
+["arrival-ignored", [_thrower, "agh_hook_short", _hand, [998.5, _sSouth, _z0 + 2], [0, -1, 0], _s1, [1, 2]], "miss", "noEdge"] call _forge;
 if (_mp && { _watchers isNotEqualTo [] }) then {
     ["other-unit", [_watchers select 0, "agh_hook_short", _hand, _topPt, [0, 0, 1], objNull], ""] call _forge;
 };

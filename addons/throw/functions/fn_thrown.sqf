@@ -22,16 +22,16 @@ private _dir = vectorNormalized (velocity _projectile);
 _projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
 _projectile setVariable ["agh_throw", [_unit, _magazine, getPosASL _projectile]];
 _projectile addEventHandler ["HitPart", {
-    params ["_projectile", "_object", "", "_pos", "", "_normal"];
-    [_projectile, _pos, _normal, _object] call agh_fnc_hookContact;
+    params ["_projectile", "_object", "", "_pos", "_velocity", "_normal"];
+    [_projectile, _pos, _normal, _object, _velocity] call agh_fnc_hookContact;
 }];
 // A hook that glances off the ground touched it there.
 _projectile addEventHandler ["Deflected", {
-    params ["_projectile", "_pos", "", "_object"];
-    [_projectile, _pos, [surfaceNormal _pos, [0, 0, 1]] select (!isNull _object), _object] call agh_fnc_hookContact;
+    params ["_projectile", "_pos", "_velocity", "_object"];
+    [_projectile, _pos, [surfaceNormal _pos, [0, 0, 1]] select (!isNull _object), _object, _velocity] call agh_fnc_hookContact;
 }];
 // A hook that goes without touching anything (into water, out of the world) still lands where it was last.
 _projectile addEventHandler ["Deleted", {
     params ["_projectile"];
-    [_projectile, getPosASL _projectile, [0, 0, 1], objNull] call agh_fnc_hookContact;
+    [_projectile, getPosASL _projectile, [0, 0, 1], objNull, velocity _projectile] call agh_fnc_hookContact;
 }];

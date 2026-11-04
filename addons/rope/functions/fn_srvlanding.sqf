@@ -2,7 +2,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [unit, itemClass, originASL, touchedASL, surfaceNormal, touchedObject] remoteExecCall ["agh_fnc_srvLanding", 2]:
+// [unit, itemClass, originASL, touchedASL, surfaceNormal, touchedObject, arrival] remoteExecCall ["agh_fnc_srvLanding", 2]:
 // the server decides a thrown hook's landing, catch or miss (PR-04). The report is evidence the server checks
 // (AUTH-03): a malformed one is dropped and logged once, with no decision. Then, in PR-04's order:
 //   1. The item is switched on. Every item is on until M08 (plan/implementation-plan.md, section 5).
@@ -18,8 +18,11 @@
 #include "..\script_component.hpp"
 
 if (!isServer) exitWith {};
-if !(["agh_fnc_srvLanding", _this, [objNull, "", [], [], [], objNull]] call agh_fnc_requestOk) exitWith {};
-params ["_unit", "_item", "_origin", "_touched", "_normal", "_object"];
+// The hook's velocity at contact, its arrival, is optional: a report without it is re-found along the normal.
+private _req = +_this;
+if (_req isEqualType [] && { count _req == 6 }) then { _req pushBack [] };
+if !(["agh_fnc_srvLanding", _req, [objNull, "", [], [], [], objNull, []]] call agh_fnc_requestOk) exitWith {};
+_req params ["_unit", "_item", "_origin", "_touched", "_normal", "_object", "_arrival"];
 
 private _isVec = { _this isEqualTypeArray [0, 0, 0] && { (_this findIf { !finite _x }) == -1 } };
 if (!(_item in ["agh_hook_short", "agh_hook_long"]) || { !(_origin call _isVec) } || { !(_touched call _isVec) } || { !(_normal call _isVec) }) exitWith {
@@ -35,8 +38,11 @@ private _decision = call {
     _seen pushBack (getPosASL _unit);
     if ((_seen findIf { (_x distance _origin) <= 5 }) < 0) exitWith { ["miss", "outOfReach"] };
     if ((_touched distance _origin) > _length) exitWith { ["miss", "outOfReach"] };
-    // 3. The server's own edge check, along the reported surface's normal into it.
-    private _arrival = if (vectorMagnitude _normal > 0.5) then { _normal vectorMultiply -1 } else { _touched vectorDiff _origin };
+    // 3. The server's own edge check, finding the touched surface again along the hook's arrival, else into the
+    // reported normal.
+    if !(_arrival call _isVec && { vectorMagnitude _arrival > 0.1 }) then {
+        _arrival = if (vectorMagnitude _normal > 0.5) then { _normal vectorMultiply -1 } else { _touched vectorDiff _origin };
+    };
     ([_touched, _arrival, _origin, _unit] call agh_fnc_findEdge) params ["_found", "", "_lip", "_facing"];
     if (!_found) exitWith { ["miss", "noEdge"] };
     if ((_lip distance _origin) > _length) exitWith { ["miss", "outOfReach"] };
