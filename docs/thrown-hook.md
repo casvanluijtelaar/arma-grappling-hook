@@ -22,7 +22,7 @@ A player throws a grappling hook as any throwable. The thrower's machine follows
 
 `addons/throw` adds CBA's fired handler (`Extended_FiredBIS_EventHandlers`) to every man, on every machine. For a shot of `agh_ammo_hook`:
 
-- **The server** notes the time and where it has the thrower, in the thrower's server-local variable `agh_throw_seen`, kept for 60 s. The report tolerance is judged against these (below).
+- **The server** notes each throw it sees: the time, where it has the thrower and the item, in the thrower's server-local variable `agh_throw_seen`, kept for 60 s. A landing report counts only for one of these throws (below).
 - **The thrower's machine**, where the unit is local, records the item and where the hook left the hand on the projectile, and sets the hook's speed from the reach settings (`agh_fnc_throwSpeed`, THR-01): with `g` = 9.81 and the throw's elevation `θ`, `v² = g × agh_throwReachHorizontal` up to 45°, `v² = 2g × agh_throwReachVertical` straight up, and in between `v²` runs from the one to the other as `sin²θ` runs from 1/2 to 1. With no air friction a throw at 45° over flat ground lands the horizontal reach away, and one straight up rises the vertical reach above the hand. The magazines' `initSpeed`, 12.13 m/s, is that speed with the default 15 m, so every other machine draws a default throw where it flies.
 - It then follows the hook with the projectile's own events. Its first `HitPart` is the contact: the point (ASL), the surface normal and the object hit, none for terrain. A hook that glances off the ground without a `HitPart` (`Deflected`) touched the ground there, with the terrain's normal; one that goes without touching anything (`Deleted`) lands where it was last. The first of these sends `[unit, itemClass, originASL, touchedASL, surfaceNormal, touchedObject, arrival]`, the arrival being the hook's velocity there, to `agh_fnc_srvLanding` on the server, once, and removes the hook in flight in the next frame (`agh_fnc_hookContact`).
 
@@ -30,10 +30,10 @@ Only the thrower's machine reports, as only it sees a hook hit a building (`rese
 
 ## The server's decision
 
-`agh_fnc_srvLanding` runs the request checks every server function runs (unit, sender, argument count and types; `docs/placed-rope.md`). It then drops, with one `AGH|refused|agh_fnc_srvLanding|<sender>` line and no decision, a report whose item is not a thrown hook or whose origin, touched point or normal is not three finite numbers. Otherwise it decides, in the order of PR-04:
+`agh_fnc_srvLanding` runs the request checks every server function runs (unit, sender, argument count and types; `docs/placed-rope.md`). It then drops, with one `AGH|refused|agh_fnc_srvLanding|<sender>` line and no decision, a report whose item is not a thrown hook or whose origin, touched point or normal is not three finite numbers. It then ties the report to its throw: the oldest throw of that item by that unit noted in the last 60 s, which the report takes off the list, so it answers that throw and no other report can. A report with no such throw waits up to 2 s for one, as the throw's own message may still be on its way, and is then dropped with the same line: a forged report, a repeated one, or one naming an item that was not thrown leaves neither a rope nor a missed hook. A report tied to a throw is decided by `agh_fnc_landingDecide`, in the order of PR-04:
 
 1. **Switched on.** Every item is on until M08.
-2. **Reach.** The origin is within 5 m of where the server has the thrower now, or of where it noted them throwing within the last 60 s, since a player moves on while the hook flies. The touched point is within the rope's length of the origin, 15 m or 30 m by the settings `agh_ropeLengthShort` and `agh_ropeLengthLong`, in a straight line. Reason `outOfReach`.
+2. **Reach.** The origin is within 5 m of where the server has the thrower now, or of where it had them at the throw the report answers, since a player moves on while the hook flies. The touched point is within the rope's length of the origin, 15 m or 30 m by the settings `agh_ropeLengthShort` and `agh_ropeLengthLong`, in a straight line. Reason `outOfReach`.
 3. **Edge.** The server's own edge check, `agh_fnc_findEdge` (below), at the touched point, finds a lip, and the lip is within the rope's length of the origin. Reasons `noEdge`, and `outOfReach` for a lip beyond reach.
 4. **Rope limit.** There is no limit until M08.
 
@@ -62,5 +62,5 @@ The anchor's public state is the placed rope's, with `agh_source` `thrown` and `
 ## Not built yet
 
 - The catch targets SPK-03 left failing in part, the flat roof, the tower platform and the rock cliff, and the dedicated server's 1.15 ms for its slowest landing against PERF-06's 1 ms, wait for the user's answer to the options in `docs/milestones/m01.md`. The finder decides them as the spike measured.
-- ACE's advanced throw and "Pick up hook" are M10; Animated Grenade Throwing's throw is M11; the item switches and the rope limit are M08; the 40mm grapple round is M07.
+- ACE's advanced throw and "Pick up hook" are M10; Animated Grenade Throwing's throw is M11, and its throw without the admin's entry raises nothing the server sees, so its report has no throw to answer (`plan/deferred/04-a-throw-the-server-does-not-see.md`); the item switches and the rope limit are M08; the 40mm grapple round is M07.
 - The hook's own model and picture are M05.

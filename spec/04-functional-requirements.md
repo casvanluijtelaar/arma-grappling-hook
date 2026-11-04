@@ -59,7 +59,8 @@ These are needed for checks. They follow from arm's reach, network lag and how a
 | Reach to get on or retrieve a rope | The player's position within 2.0 m of the nearest point of the rope's line. |
 | Reach to get on from the top | The player standing on the top within 1.5 m of the anchor. |
 | Reach to place a hook | A lip within 1.5 m horizontally of the player's feet, and within 0.5 m above or below their feet. |
-| Report tolerance | A reported throw or shot origin within 5 m of where the server has the player: where it has them now, or where it had them when it saw them throw or fire within the last 60 s, since a player moves on while their hook flies. |
+| Throw a landing report belongs to | The oldest throw or shot of the reported item by the reporting player that the server saw within the last 60 s and that no landing report has answered yet; a report waits up to 2 s for it, as the throw's own message may still be on its way, and has none after that is dropped (AUTH-03). |
+| Report tolerance | A reported throw or shot origin within 5 m of where the server has the player: where it has them now, or where it had them at the throw or shot the report belongs to, since a player moves on while their hook flies. |
 | Wall reach | A face within 1.0 m of the player's feet, measured toward the face the rope hangs down, against the anchor's facing (CLB-11, CLB-12). |
 | The climber's swing | Gravity 9.81 m/s² down. Damping 0.6 per second, in proportion to the climber's speed, so a swing's reach halves in about 2.3 s. The rope does not stretch. Each step takes the frame's time, and a frame longer than 0.05 s counts as 0.05 s. A climber is at rest once their speed has stayed under 0.05 m/s for 1 s; from a swing 2 m out they come to rest within 15 s (CLB-14). Tuned by the user in M02's in-game check. |
 | Keep-out | The climber's body, from their feet to their hands, stays 0.3 m off any surface it moves toward across the ground (CLB-14). |
