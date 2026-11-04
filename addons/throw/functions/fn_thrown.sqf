@@ -3,7 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CBA's fired handler of every man, on every machine (05-integrations.md, section 4): finds the mod's own
-// thrown hook. The server notes where it saw the thrower throw, for the report tolerance of agh_fnc_srvLanding.
+// thrown hook. The server notes each throw it sees, when, where the thrower stood and which item: a landing report
+// counts only for a throw noted here that no report has answered yet (AUTH-03, agh_fnc_srvLanding).
 // The thrower's machine alone records where the hook left the hand, gives the throw its speed from the reach
 // settings (THR-01, agh_fnc_throwSpeed), and follows the hook to its first contact (agh_fnc_hookContact).
 #include "..\script_component.hpp"
@@ -13,7 +14,7 @@ if (_ammo != "agh_ammo_hook" || { isNull _projectile }) exitWith {};
 
 if (isServer) then {
     private _seen = (_unit getVariable ["agh_throw_seen", []]) select { time - (_x select 0) < 60 };
-    _seen pushBack [time, getPosASL _unit];
+    _seen pushBack [time, getPosASL _unit, _magazine];
     _unit setVariable ["agh_throw_seen", _seen];
 };
 if (!local _unit) exitWith {};

@@ -45,6 +45,7 @@ class CfgFunctions {
             AGH_CFGFUNC(placeHook,placehook);
             AGH_CFGFUNC(srvPlace,srvplace);
             AGH_CFGFUNC(srvLanding,srvlanding);
+            AGH_CFGFUNC(landingDecide,landingdecide);
             AGH_CFGFUNC(missedHook,missedhook);
             AGH_CFGFUNC(getOn,geton);
             AGH_CFGFUNC(srvGetOn,srvgeton);
