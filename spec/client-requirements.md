@@ -95,8 +95,10 @@ The players of Advanced Grappling reported these failures. Each one is a require
 - **CLB-08** A player climbs over into a crouch. When there is no room above the edge for a crouching player, such as under a low overhang, climbing over is refused. The player stays hanging at the top, and a hint says there is no room.
 - **CLB-09** A player keeps the weapon they held when they got on the rope, and can switch between their primary weapon and their sidearm on the rope. They hold the same weapon when they leave the rope.
 - **CLB-10** A conscious player who has not let go never leaves the rope: not when something touches their feet, not under server load, and not when another player gets on or off another rope.
-- **CLB-11** A player on a rope with their feet against the wall can walk left and right along it, as players could in Advanced Grappling, which handed its climbing to Advanced Urban Rappelling.
-- **CLB-12** A player on a rope with their feet against the wall can push off it, swing out and come back, bound down the wall that way, and jump off the wall by letting go during a push off.
+- **CLB-11** A player on a rope with their feet against the wall can walk left and right along it, as players could in Advanced Grappling, which handed its climbing to Advanced Urban Rappelling. When they stop walking, gravity swings them back under the top of the rope.
+- **CLB-12** A player on a rope with their feet against the wall can push off it, straight out or to one side, swing out and come back, bound down the wall that way, and jump off the wall by letting go mid-swing.
+- **CLB-14** A player on a rope hangs from it as a weight hangs from a rope fixed at the top: the rope is taut from the top to the player and slack from the player down, the player can move around, and gravity keeps pulling them back to hang straight below the top. They swing, and the swing dies away. They never pass through a wall. This is the user's decision (human:casvanluijtelaar, 2026-11-04).
+- **CLB-15** A player on a rope who swings or climbs to a balcony, a ledge, a lower roof or a window sill beside or below them can step off the rope onto it, when there is room for them there, as the user asked for: "swinging through a window, reaching a balcony to the side mid climb" (human:casvanluijtelaar, 2026-11-04).
 
 ## Retrieving a rope
 

@@ -29,7 +29,7 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 ## In scope for the first version
 
 - The four items, each rope-leaving one in a short and a long version (ITM-01, ITM-02).
-- Ropes that hang from an edge, can be climbed, slid down, walked along sideways, pushed off from, let go of, climbed over at the top and retrieved (ROPE, CLB, RET).
+- Ropes that hang from an edge and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at the top, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
 - The grapple gun's motorised line (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
@@ -37,7 +37,7 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 - Join in progress, disconnects, respawn and server authority (MP, `06-non-functional-requirements.md`).
 - Vanilla Arma 3 with CBA, with and without ACE3, with ACE3 Advanced Throwing and with Animated Grenade Throwing, alongside Enhanced Movement Rework (CMP).
 - Singleplayer, player-hosted and dedicated servers, Windows and Linux dedicated servers (GEN-01), each run by the test harness by itself.
-- The mod's own animation states for climbing, holding, sliding, weapons on the rope and climbing over.
+- The mod's own animation states for climbing, holding, sliding, walking the wall, pushing off, swinging, weapons on the rope and climbing over.
 
 ## Later versions
 

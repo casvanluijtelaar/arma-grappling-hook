@@ -121,12 +121,15 @@ A hook on the ground is a hook item in a ground holder, never a grenade-class pr
 
 The same machine holds for a player on the grapple gun's line, with the differences in section 5.
 
+In every state on a rope but CLIMBING_OVER, the player hangs as CLB-14 says: a weight on the rope, taut from the rope's top to their hands, that gravity swings back under the top and the damping brings to rest. The states say what the keys do to the length of rope above the hands and to the swing; none of them sets a path. The player's machine runs the swing each frame and moves its player with it, within the range the server granted (AUTH-06).
+
 ```
 OFF ──get on (granted)──▶ ON_ROPE ─────────────────────────────────────────┐
                            │  HOLDING ⇄ CLIMBING_UP ⇄ ... (keys)            │
                            │  CLIMBING_DOWN, SLIDING, MOVING_SIDEWAYS,       │
                            │  PUSHING_OFF, AT_TOP, AT_END                    │
                            ├─ climb over at AT_TOP (room) ─▶ CLIMBING_OVER ─▶ OFF (standing on top)
+                           ├─ climb over onto a top in reach (room) ─▶ CLIMBING_OVER ─▶ OFF (on that top)
                            ├─ reaches the ground ───────────────────────────▶ OFF (standing)
                            ├─ let go ───────────────────────▶ FALLING ─────▶ OFF
                            ├─ unconscious or dead ──────────▶ FALLING ─────▶ OFF
@@ -135,33 +138,34 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 
 | State | The player | Stamina (CLB-04, without ACE fatigue) | Allowed inputs |
 |---|---|---|---|
-| HOLDING | Holds still at a point along the rope, below the lip or sideways of it along the face (CLB-11). | Recovers as standing still. | Climb up, climb down, slide, move left or right, push off, let go; switch weapon, aim and fire (CLB-03). |
-| CLIMBING_UP | Moves up at the hand climb-up speed, slowed by load. | Drains as sprinting. | Release the key (to HOLDING), climb down, slide, move left or right as well, push off, let go. |
-| CLIMBING_DOWN | Moves down at the hand climb-down speed, slowed by load. | Drains as sprinting. | Release (HOLDING), climb up, slide, move left or right as well, push off, let go. |
-| SLIDING | Moves down at the slide speed, not slowed by load. | Neither drains nor recovers. | Release (HOLDING), climb up, move left or right as well, push off, let go. |
-| MOVING_SIDEWAYS | Moves left or right along the face at the sideways speed, slowed by load, within the sideways reach, with only move left or move right held (CLB-11). Held together with climb up, climb down or slide, the state is that one. | Drains as climbing up; blocked at zero stamina. | Release (HOLDING), climb up, climb down, slide, push off, let go. |
-| PUSHING_OFF | Swings out from the face to the push-off distance and back onto it in the push-off time, held taut on the rope; down meanwhile with climb down or slide held, sideways with move left or right held (CLB-12). Back on the face, the state the held keys give. | One second of climbing up for each push off; refused at zero stamina. | Climb down, slide, move left or right, let go (leaves with the velocity they have). |
-| AT_TOP | Hangs just below the lip at the anchor (CLB-06), or, on a rope that swings, at a lip the rope lies over (CLB-13). | Recovers as standing still. | Climb over, climb down, slide, let go. |
-| AT_END | Holds at the bottom end of a rope that ends above the ground (CLB-07). | Recovers as standing still. | Climb up, move left or right, push off, let go. Climb down and slide do nothing. |
-| CLIMBING_OVER | Goes over the lip onto the top and ends crouched; takes the time of the climb-over movement. | Unchanged. | None. |
+| HOLDING | Holds on at the length of rope they have above their hands: hangs still straight below the rope's top, or swings back under it and comes to rest (CLB-14). | Recovers as standing still. | Climb up, climb down, slide, move left or right, push off, climb over onto a top in reach (CLB-15), let go; switch weapon, aim and fire (CLB-03). |
+| CLIMBING_UP | Shortens the rope above the hands at the hand climb-up speed, slowed by load, and swings on it as it shortens. | Drains as sprinting. | Release the key (to HOLDING), climb down, slide, move left or right as well, push off, climb over onto a top in reach, let go. |
+| CLIMBING_DOWN | Lengthens the rope above the hands at the hand climb-down speed, slowed by load. | Drains as sprinting. | Release (HOLDING), climb up, slide, move left or right as well, push off, climb over onto a top in reach, let go. |
+| SLIDING | Lengthens the rope above the hands at the slide speed, not slowed by load. | Neither drains nor recovers. | Release (HOLDING), climb up, move left or right as well, push off, climb over onto a top in reach, let go. |
+| MOVING_SIDEWAYS | Walks the wall: only move left or move right held, with a face within the wall reach, pushes them along the face with the wall-walk push while slower than the sideways speed, slowed by load, against gravity's pull back under the top (CLB-11). Held together with climb up, climb down or slide, the state is that one, with the push added. | Drains as climbing up; blocked at zero stamina. | Release (HOLDING, and swings back under the top), climb up, climb down, slide, push off, climb over onto a top in reach, let go. |
+| PUSHING_OFF | From the push until they are back within the wall reach of the face, moving toward it: swings out with the push-off speed, straight out or to one side, and back onto the face, where the keep-out stops them; the rope above the hands lengthens meanwhile with climb down or slide held (CLB-12). Back on the face, the state the held keys give. | One second of climbing up for each push off; refused at zero stamina. | Climb down, slide, climb over onto a top in reach, let go (leaves with the velocity they have). Move left and move right do nothing until they are back on the face. |
+| AT_TOP | Hangs still just below the lip, straight below the anchor (CLB-06), or, on a rope that swings, at a lip the rope lies over (CLB-13). | Recovers as standing still. | Climb over, climb down, slide, let go. |
+| AT_END | Holds on at the bottom end of a rope that ends above the ground, and swings there as in HOLDING (CLB-07). | Recovers as standing still. | Climb up, move left or right, push off, climb over onto a top in reach, let go. Climb down and slide do nothing. |
+| CLIMBING_OVER | Goes over the lip onto the top, at the anchor or onto a top beside the rope (CLB-15), and ends crouched; takes the time of the climb-over movement. | Unchanged. | None. |
 
 | From | Event | Guard | To |
 |---|---|---|---|
-| OFF | Get on at the bottom, or along the rope | Granted by the server | HOLDING, at the point of the rope nearest the player's hands. |
+| OFF | Get on at the bottom, or along the rope | Granted by the server | HOLDING, at the point of the rope nearest the player's hands, at rest, with the length of rope above that point. |
 | OFF | Get on from the top, standing at the anchor | Granted by the server | AT_TOP. |
 | ON_ROPE | Climb up held | Stamina above zero and not in its cooldown | CLIMBING_UP; refused with the "out of stamina" hint otherwise. |
-| ON_ROPE, not AT_TOP or CLIMBING_OVER | Move left or right held | A face within the wall reach (CLB-11); stamina above zero | MOVING_SIDEWAYS, or the vertical state with the sideways move added; stopped at the sideways reach; nothing without a face. |
-| ON_ROPE, not AT_TOP or CLIMBING_OVER | Push off | A face within the wall reach (CLB-12); stamina above zero | PUSHING_OFF; refused with the "out of stamina" hint at zero; nothing without a face. |
+| ON_ROPE, not AT_TOP or CLIMBING_OVER | Move left or right held | A face within the wall reach (CLB-11); stamina above zero | MOVING_SIDEWAYS, or the vertical state with the wall-walk push added; nothing without a face. |
+| ON_ROPE, not AT_TOP or CLIMBING_OVER | Push off | A face within the wall reach, not moving away from it (CLB-12); stamina above zero | PUSHING_OFF; refused with the "out of stamina" hint at zero; nothing without a face. |
+| ON_ROPE, not AT_TOP or CLIMBING_OVER | Climb over | A top with an edge within the reach to step off of the feet, and room above its lip for a crouching player (CLB-15, CLB-08) | CLIMBING_OVER onto that top, then OFF, crouched on it; the rope is FREE. Without room: stays where they are, "no room" hint. With no top in reach: nothing. |
 | CLIMBING_UP | Reaches the anchor | — | AT_TOP. |
 | CLIMBING_DOWN, SLIDING | Reaches the bottom end above the ground | — | AT_END. |
 | CLIMBING_DOWN, SLIDING | Reaches the ground | — | OFF, standing; the rope is FREE. |
 | CLIMBING_DOWN, SLIDING | Reaches a top the rope lies across, at least the room-to-climb-over depth deep (rope that swings, CLB-13) | — | OFF, standing on it; the rope is FREE. |
 | CLIMBING_UP | Reaches the lip of such a top (CLB-13) | — | AT_TOP at that lip. |
 | AT_TOP | Climb over | Room above the lip for a crouching player (CLB-08) | CLIMBING_OVER, then OFF, crouched on the top. Without room: stays AT_TOP, "no room" hint. |
-| ON_ROPE | Let go | — | FALLING with the velocity they had; normal fall damage (CLB-02). |
+| ON_ROPE | Let go | — | FALLING with the velocity they had, mid-swing included; normal fall damage (CLB-02, CLB-14). |
 | ON_ROPE | Unconscious or dead | — | Released at once, whole body, falls (CLB-05). |
 | ON_ROPE | Hit, stays conscious and able to move | — | Unchanged (CLB-05). |
-| ON_ROPE | Anything else: feet touch a surface, server lag, another rope changes, a remote call is blocked | — | Unchanged (CLB-10, MP-05). |
+| ON_ROPE | Anything else: feet touch a surface, the body is kept out of a surface (CLB-14), server lag, another rope changes, a remote call is blocked | — | Unchanged (CLB-10, MP-05). |
 | ON_ROPE | The rope is removed by Zeus or broken by the engine | — | FALLING (MSN-02, ROPE-07). |
 
 Weapons (CLB-03, CLB-09): the player keeps the weapon held when getting on. On the rope they can switch between their primary weapon and their sidearm, aim and fire. The mod's own animation states let them turn, use the sights and reload as standing still does. Work starts on vanilla placeholder states, in which a held player can fire and aim up and down but not turn, use the sights or reload; the first version ships the mod's own states. On leaving the rope they hold the weapon they last held on it.
@@ -182,7 +186,7 @@ DISABLED (item switched off) ──trigger──▶ dry click, "switched off" hi
 |---|---|---|
 | LOADED | The hook is in the gun. | The player fires. |
 | HOOK_OUT | The hook is in flight on its line. | The server decides catch or miss. A hook that passes the maximum range is a miss (GUN-06). |
-| ON_LINE | The player is the holder of the line; they move as on a rope (section 4) but at the motor speed, with no stamina change and no load factor (GUN-02, GUN-07). Substates HOLDING, MOTOR_UP, MOTOR_DOWN, AT_TOP; moving sideways and pushing off do nothing on the line (CLB-11, CLB-12). No other player can get on (GUN-05). | The player climbs over, lets go, reaches the ground, falls unconscious or dies, or disconnects (GUN-03). |
+| ON_LINE | The player is the holder of the line; they move as on a rope (section 4) but at the motor speed, with no stamina change and no load factor (GUN-02, GUN-07). Substates HOLDING, MOTOR_UP, MOTOR_DOWN, AT_TOP; they do not swing, and walking the wall and pushing off do nothing on the line (CLB-11, CLB-12, CLB-14). No other player can get on (GUN-05). | The player climbs over, lets go, reaches the ground, falls unconscious or dies, or disconnects (GUN-03). |
 | REELING | The line reels the hook back into the gun. Nothing remains on the edge (GUN-03). It takes the line's length out divided by the reel-in speed. | The hook is back. |
 | DISABLED | The server has the grapple gun switched off (CFG-02). | The admin switches it on. |
 

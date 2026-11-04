@@ -69,25 +69,26 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
 
 ## PR-07 Climb
 
-1. [player] Holds climb up, climb down or slide (CTL-01), and move left or move right (CLB-11), or presses push off (CLB-12); or chooses one in the scroll menu. Releasing the key holds still.
-2. [client] Each frame, moves its own player along the rope toward the target the keys set, at the speed of that movement (CLB-01, CLB-04): sideways along the face while a face is within the wall reach (CLB-11), and out from the face and back on a push off (CLB-12), within the range the server granted: from the rope's bottom to the anchor, within the sideways reach and the push-off distance (AUTH-06). Other players see the movement smoothly (MP-06).
-3. [client] Stamina: climbing up and moving sideways drain as sprinting, holding still recovers as standing (CLB-04); climbing down drains as sprinting, sliding neither drains nor recovers, and each push off drains one second of climbing up (CLB-12). At zero stamina, climbing up and moving sideways stop and a push off is refused, with the "out of stamina" hint; holding, climbing down, sliding and letting go still work.
-4. [client] Reaching the anchor stops at AT_TOP. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope. On a rope that swings (M14), a top the rope lies across stops a climber at its lip or on it, and a shallower bend is passed, as CLB-13 says.
-5. [client] Keeps the server informed of the player's height on the rope. [all] Every machine with a player draws the rope running through the player's hands, as that machine sees the player (ROPE-01, MP-01). From M14 it swings below the hands as ROPE-09 says.
-6. Nothing but the player's own let go, unconsciousness or death, Zeus removing the rope, or the engine breaking it takes the player off (CLB-10).
+1. [player] Holds climb up, climb down or slide (CTL-01), and move left or move right (CLB-11), or presses push off (CLB-12); or chooses one in the scroll menu. Releasing the key holds on.
+2. [client] Each frame, runs its own player's swing (CLB-14): climb up, climb down and slide shorten or lengthen the rope above the hands at the speed of that movement (CLB-01, CLB-04); gravity, the damping, the wall-walk push while move left or move right is held with a face within the wall reach (CLB-11) and a push off's push (CLB-12) change the velocity of the hands; the rope holds them no further from its top than the length above them; the keep-out stops the body at any surface it moves toward. It moves the player there with `setVelocityTransformation`, with the swing's velocity, within the range the server granted: from the rope's bottom to the anchor, and no further from the rope's top than the length of rope above the hands that the server has, plus the range tolerance (AUTH-06). Other players see the swing smoothly (MP-06).
+3. [client] Stamina: climbing up and walking the wall drain as sprinting, holding on recovers as standing (CLB-04); climbing down drains as sprinting, sliding neither drains nor recovers, and each push off drains one second of climbing up (CLB-12). At zero stamina, climbing up and walking the wall stop and a push off is refused, with the "out of stamina" hint; holding on, swinging, climbing down, sliding and letting go still work.
+4. [client] Reaching the anchor stops at AT_TOP, straight below it. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope. On a rope that swings (M14), a top the rope lies across stops a climber at its lip or on it, and a shallower bend is passed, as CLB-13 says.
+5. [client] Keeps the server informed of the player's height on the rope, which gives the length of rope above their hands. [all] Every machine with a player draws the rope running through the player's hands, as that machine sees the player, swinging or not (ROPE-01, MP-01). From M14 it swings below the hands as ROPE-09 says.
+6. [client] While a face is within the wall reach, looks at most twice a second for a top within the reach to step off of the player's feet, and offers climb over while it finds one (CLB-15, PR-08).
+7. Nothing but the player's own let go or climb over, unconsciousness or death, Zeus removing the rope, or the engine breaking it takes the player off (CLB-10).
 
 ## PR-08 Climb over
 
-1. [player] At AT_TOP, presses climb over (CTL-01), or chooses it in the interaction menu where the menu is shown.
+1. [player] At AT_TOP, or with a top within the reach to step off of their feet (CLB-15), presses climb over (CTL-01), or chooses it in the interaction menu where the menu is shown.
 2. [client] Sends the server the request.
-3. [server] Checks the player is the holder and at the top, and runs the room check above the lip (CLB-08). Refusal: no room; the player stays AT_TOP and can wait, go down or let go.
-4. [server] Grants and frees the rope. [client] Plays the climb-over movement and leaves the player crouched on the top, holding the weapon they held on the rope (CLB-09). The rope stays up for others (MP-03).
+3. [server] Checks the player is the holder. At the top, runs the room check above the lip (CLB-08). Elsewhere on the rope, finds the top the way a placement does, looking the way the player faces from their feet as the server has them, within the reach to step off, and runs the room check above its lip (CLB-15). Refusal: no room; the player stays where they are and can wait, climb, swing or let go. With no top in reach, the request does nothing.
+4. [server] Grants and frees the rope. [client] Plays the climb-over movement over that lip and leaves the player crouched on the top, holding the weapon they held on the rope (CLB-09). The rope stays up for others (MP-03).
 5. For the grapple gun's line, the gun then reels in (GUN-03).
 
 ## PR-09 Let go, and falling off
 
 1. [player] Presses let go (CTL-01), or chooses it in the scroll menu (CTL-02), at any height (CLB-02).
-2. [client] Releases the player at once, with the velocity they had, and tells the server. The engine's fall and fall damage act; the mod deals no damage of its own.
+2. [client] Releases the player at once, with the velocity they had, mid-swing included (CLB-14), and tells the server. The engine's fall and fall damage act; the mod deals no damage of its own.
 3. [server] Frees the rope, or reels in the gun's line (GUN-03).
 4. **Unconscious or dead (CLB-05).** [client] The holder's machine checks every frame whether its player is still alive and awake; ACE's unconscious state counts. The moment they are not, it releases them so the body falls whole, and tells the server. [server] Also frees the rope when it sees the holder dead or unconscious first. A player who wakes lies where they fell and is free to move.
 
