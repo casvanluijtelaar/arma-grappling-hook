@@ -19,10 +19,11 @@ Each machine with a player adds the interaction-menu actions to its player's uni
 | Place hook (15 m), Place hook (30 m) | the unit is off any rope and carries that placed hook | `agh_fnc_placeHook [unit, itemClass]` |
 | Get on rope | the unit is off any rope and a free rope is in reach | `agh_fnc_getOn [unit, anchor]` |
 | Retrieve rope | the unit is off any rope and a free rope is in reach | `agh_fnc_retrieve [unit, anchor]` |
+| Let go of the rope | the unit is on a rope | `agh_fnc_letGo [unit]`, as the let go key |
 
-A rope is in reach when the unit stands within 2.0 m of the nearest point of the rope's line, or on the top within 1.5 m of the anchor (`spec/04-functional-requirements.md`, section 1). The menu works the rope in reach out at most five times a second, from the ropes the machine has listed.
+These are the game's scroll-menu actions (CTL-02); every action of the mod is in the scroll menu, and the actions of slide, climb up, climb down and climb over come with M02. A rope is in reach when the unit stands within 2.0 m of the nearest point of the rope's line, or on the top within 1.5 m of the anchor (`spec/04-functional-requirements.md`, section 1). The menu works the rope in reach out at most five times a second, from the ropes the machine has listed.
 
-The keys are CBA keybinds under the mod name `Grappling hooks`: `agh_climbUp` (default: the player's own move-forward key), `agh_climbDown` (the move-back key) and `agh_letGo` (Ctrl+X, until the user picks the default in the in-game check). A key acts only while the player is on a rope; otherwise it passes through to the game.
+The keys are CBA keybinds under the mod name `Grappling hooks`: `agh_climbUp` (default: the player's own move-forward key), `agh_climbDown` (the move-back key) and `agh_letGo` (Ctrl+X, the user's choice in M00's in-game check). Climb over's key, `agh_climbOver`, comes with M02 on Ctrl+C (CTL-01). A key acts only while the player is on a rope; otherwise it passes through to the game.
 
 ## Placing
 
@@ -47,7 +48,7 @@ No machine shares a rope object: every machine with a player draws each rope it 
 
 - **The pose.** `[anchor, hands] call agh_fnc_ropePose` gives the points the rope runs through, ASL: from the top of the rope's line straight down to its bottom, in pieces of at most 0.3 m; through the hands on the way when someone holds it; and, for a rope that reaches its bottom, the length left over as a flat coil there, a spiral from the bottom outward on the facing side, 4.5 cm further out each turn. A rope that ends above the ground hangs its whole length, from the hands when held. The coil's points (`agh_fnc_ropeCoil`) are computed once per rope on each machine. The pose depends on the state and the hands alone; on the server, with the hands of `[anchor] call agh_fnc_ropeHands`, it is the server's rope that MP-01 measures every machine against.
 - **The hands.** `agh_fnc_ropeHands [anchor]` is where this machine draws the rope through its holder: 0.15 m out from the line toward the holder, 1.6 m above the holder's feet as this machine draws them (`getPosASLVisual`), or `[]` when nobody holds it.
-- **The objects.** Each point to the next is one local simple object of the game's own rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d` (0.3 m along its model z axis from its origin), made with `createSimpleObject` on that machine alone: 100 for the 30 m rope. The coil's objects are laid once, when the rope is listed, and shown as far as the coil reaches; the hanging part's objects are put where the pose says. The points drawn are in the anchor's local variable `agh_ropeDrawn`.
+- **The objects.** Each point to the next is one local simple object of the game's own rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d` (0.3 m along its model z axis from its origin), made with `createSimpleObject` on that machine alone by `agh_fnc_ropeObject`: 100 for the 30 m rope. Each is made a feature with `setFeatureType 1`, which the engine draws as far as the machine's object view distance, where it draws the wall the rope hangs on (ROPE-05); a plain object of a segment's size, 0.3 m across, the engine stops drawing at about 20 m. Each object the engine refuses as a feature counts in `agh_rope_nearOnly`. The coil's objects are laid once, when the rope is listed, and shown as far as the coil reaches; the hanging part's objects are put where the pose says. The points drawn are in the anchor's local variable `agh_ropeDrawn`.
 - **When it is drawn.** The join entry draws the rope as it lists it. A rope nobody is on is drawn once and costs no script after that (PERF-01). While some listed rope is held, one `EachFrame` handler on the machine draws each held rope again once its hands have moved 2 cm, at most 20 times a second (PERF-02); it goes once no listed rope is held, and the rope a holder left is drawn straight again. `agh_holderChanged` starts and ends it, and looks again a second later, in case the holder's public variable arrives after the event. `agh_ropeDown` deletes what the machine drew, and that of any rope whose anchor is gone.
 
 ## Getting on, climbing and letting go
@@ -58,7 +59,7 @@ Only on the answer does the unit's machine move the unit (AUTH-06). One `EachFra
 
 The hold ends:
 
-- **Let go**, `agh_fnc_letGo [unit]`: at once, with the velocity the unit had; the engine's fall and fall damage act. The machine sends `agh_fnc_srvLeave [unit, "letGo"]` and the server frees the rope.
+- **Let go**, `agh_fnc_letGo [unit]`, by the key or the scroll menu: at once, with the velocity the unit had; the engine's fall and fall damage act. The machine sends `agh_fnc_srvLeave [unit, "letGo"]` and the server frees the rope.
 - **On the ground**: climbing down a rope that reaches the ground ends the climb there, standing; `srvLeave` with `ground`.
 - **Down**: the first frame the unit is dead or not awake, it is let go of so the engine takes the body; `srvLeave` with `down`.
 - **The rope comes down** while held: the server sends `agh_fnc_clRelease [unit]` and the unit falls as if it let go.

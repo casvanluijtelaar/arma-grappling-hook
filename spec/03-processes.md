@@ -86,7 +86,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round and
 
 ## PR-09 Let go, and falling off
 
-1. [player] Presses let go (CTL-01), at any height (CLB-02).
+1. [player] Presses let go (CTL-01), or chooses it in the scroll menu (CTL-02), at any height (CLB-02).
 2. [client] Releases the player at once, with the velocity they had, and tells the server. The engine's fall and fall damage act; the mod deals no damage of its own.
 3. [server] Frees the rope, or reels in the gun's line (GUN-03).
 4. **Unconscious or dead (CLB-05).** [client] The holder's machine checks every frame whether its player is still alive and awake; ACE's unconscious state counts. The moment they are not, it releases them so the body falls whole, and tells the server. [server] Also frees the rope when it sees the holder dead or unconscious first. A player who wakes lies where they fell and is free to move.

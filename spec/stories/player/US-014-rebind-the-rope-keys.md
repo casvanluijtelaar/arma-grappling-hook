@@ -17,4 +17,4 @@ As a player, I want to choose the keys for climbing up, climbing down, sliding, 
 
 1. Climb up, climb down, slide, let go, climb over, move left, move right and push off are listed under the mod in the game's addon controls, and I can rebind each.
 2. A rebound key works at once and stays bound after the mission restarts.
-3. By default, climb up and climb down are my move-forward and move-back keys and slide is move-back with sprint, and no default is Shift+V, Alt+V, V or Shift+X.
+3. By default, climb up and climb down are my move-forward and move-back keys, slide is move-back with sprint, let go is Ctrl+X and climb over is Ctrl+C, and no default is Shift+V, Alt+V, V or Shift+X.

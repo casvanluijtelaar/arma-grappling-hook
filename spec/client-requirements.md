@@ -117,7 +117,7 @@ The players of Advanced Grappling reported these failures. Each one is a require
 ## Controls
 
 - **CTL-01** The rope actions a player needs while on a rope, climb up, climb down, slide down, let go and climb over, are on keys the player can rebind.
-- **CTL-02** The other actions, such as get on, retrieve, place and pick up a hook that missed, are in the interaction menu. When ACE is loaded, they are also in ACE interaction.
+- **CTL-02** Every action is in the interaction menu, the game's scroll menu: the other actions, such as get on, retrieve, place and pick up a hook that missed, and the rope actions of CTL-01 too, beside their keys. When ACE is loaded, they are also in ACE interaction.
 - **CTL-03** Every action is available to every player in multiplayer exactly when it is available in singleplayer. That holds after a respawn, for a player who joins in progress, in a mission that removes all player actions, and in a mission that hides the commanding menu.
 
 ## Multiplayer

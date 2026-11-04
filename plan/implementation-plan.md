@@ -125,7 +125,6 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 | The mod's animation states | Vanilla placeholder states; climb over as a scripted move ending in a vanilla crouch | M05 |
 | Slide (`agh_fnc_setClimbInput` with `slide`) | Holds still, as `none` does | M02 |
 | The default key of push off (CLB-12) | Unbound; the user binds it in the addon controls for M02's in-game check and picks the default there | M02's in-game check |
-| The default key of let go | Ctrl+X, until the user picks it in M00's in-game check (CTL-01) | M00's in-game check |
 | Item models and pictures | Vanilla models and pictures | M05 for hooks and the gun, M07 for the round |
 | The item switches (CFG-02) | Every item on | M08 |
 | The rope limit (CFG-03) | No limit; the rope count is kept from M00 | M08 |
@@ -137,9 +136,9 @@ A spike is a test mission in `tests/spk-NN-<name>/` and a result in the report o
 
 | Milestone | Built |
 |---|---|
-| M00 | The source folders of `spec/07-tech-stack.md`, section 3: `addons/` with `main`, `common`, `items`, `rope` and `climb`, `include/`, `tests/`, `harness/`, `.hemtt/`. The HEMTT build and gates G1 to G5. `harness/run.ps1` with `-Setup sp` and `dedicated`, clients, late clients, headless clients, mod sets `cba` and `cba,ace`, manual mode, `START` and `KILL`, and `harness/check-names.ps1`. The GPL-2.0-or-later notice on every source file. The remote-execution whitelist, the request checks of AUTH-02 and AUTH-03, the rope state and its join-in-progress entry, the rope count, the hint display, the settings for rope lengths and hand climb speeds, the keybinds climb up, climb down and let go. |
+| M00 | The source folders of `spec/07-tech-stack.md`, section 3: `addons/` with `main`, `common`, `items`, `rope` and `climb`, `include/`, `tests/`, `harness/`, `.hemtt/`. The HEMTT build and gates G1 to G5. `harness/run.ps1` with `-Setup sp` and `dedicated`, clients, late clients, headless clients, mod sets `cba` and `cba,ace`, manual mode, `START` and `KILL`, and `harness/check-names.ps1`. The GPL-2.0-or-later notice on every source file. The remote-execution whitelist, the request checks of AUTH-02 and AUTH-03, the rope state and its join-in-progress entry, the rope count, the hint display, the settings for rope lengths and hand climb speeds, the keybinds climb up, climb down and let go, and let go in the scroll menu. |
 | M01 | `addons/throw`, the catch and miss sounds, the missed hook's ground holder, the edge and thrown-reach settings. |
-| M02 | The keybinds slide, climb over, move left, move right and push off, the key hint, stamina, the room check, the slide, sideways speed, load-floor and room settings, the player documentation in `docs/`. |
+| M02 | The keybinds slide, climb over, move left, move right and push off and their scroll-menu actions, with those of climb up and climb down, the key hint, stamina, the room check, the slide, sideways speed, load-floor and room settings, the player documentation in `docs/`. |
 | M03 | `-Setup hosted`, the disconnect handler, re-adding the player's actions on every unit change. |
 | M04 | `addons/gun`, the grapple gun's settings. |
 | M05 | `addons/anims`, the Blender and Object Builder scripts in `harness/`. |

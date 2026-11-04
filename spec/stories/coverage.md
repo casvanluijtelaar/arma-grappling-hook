@@ -81,7 +81,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | FB-03 | US-019, US-022, US-023, US-026, US-027, US-060 |
 | FB-04 | US-059, US-067 |
 | CTL-01 | US-006, US-007, US-009, US-014, US-059 |
-| CTL-02 | US-007, US-010, US-014, US-016 |
+| CTL-02 | US-007, US-009, US-010, US-014, US-016 |
 | CTL-03 | US-019, US-046, US-052, US-053 |
 | MP-01 | US-030, US-068, US-069 |
 | MP-02 | US-029 |
