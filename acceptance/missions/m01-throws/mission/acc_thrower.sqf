@@ -89,7 +89,8 @@ private _judge = {
         private _hd = _R getOrDefault ["holder", objNull];
         private _cargo = if (isNull _hd) then { [] } else { magazineCargo _hd };
         private _z0 = if (isNull _hd) then { 0 } else { (getPosASL _hd)#2 };
-        private _still = 0; private _end = diag_tickTime + 8; private _f = diag_frameNo; private _minZ = _z0;
+        // A hook that falls 16 m off a rock and rolls on took more than 8 s to lie still: the ceiling is 20 s.
+        private _still = 0; private _end = diag_tickTime + 20; private _f = diag_frameNo; private _minZ = _z0;
         if (!isNull _hd) then {
             waitUntil {
                 if (diag_frameNo != _f) then { _f = diag_frameNo; _minZ = _minZ min ((getPosASL _hd)#2); if (vectorMagnitude velocity _hd < 0.05) then { _still = _still + 1 } else { _still = 0 } };
@@ -105,8 +106,8 @@ private _judge = {
         private _fell = _hTouch < 0.5 || { (_pE#2) < (_cp#2) - 0.3 };
         private _near = !isNull _hd && { ((getPosASL _hd) distance _cp) <= 1.5 || { _z0 > 0 } };
         private _fbm = !isNull _hd && { _cargo isEqualTo [_item] } && _rest && _fell;
-        private _d = format ["%1 holder=%2 cargo=%3 touchedAboveBelow=%4 restZ=%5 lowestZ=%6 restsOn=%7 restAbove=%8", _base, typeOf _hd, _cargo, _hTouch toFixed 2, (_pE#2) toFixed 2, _minZ toFixed 2,
-            if (_below isEqualTo []) then { "nothing" } else { if (isNull ((_below)#2)) then { "terrain" } else { typeOf ((_below)#2) } }, if (_below isEqualTo []) then { -1 } else { ((_pE#2) - ((_below#0)#2)) toFixed 2 }];
+        private _d = format ["%1 holder=%2 cargo=%3 touchedAboveBelow=%4 restZ=%5 lowestZ=%6 restsOn=%7 restAbove=%8 stillFrames=%9", _base, typeOf _hd, _cargo, _hTouch toFixed 2, (_pE#2) toFixed 2, _minZ toFixed 2,
+            if (_below isEqualTo []) then { "nothing" } else { if (isNull ((_below)#2)) then { "terrain" } else { typeOf ((_below)#2) } }, if (_below isEqualTo []) then { -1 } else { ((_pE#2) - ((_below#0)#2)) toFixed 2 }, _still];
         ["FB-01", _fbm, "miss " + _d] call acc_fnc_log;
         // Take it back with the game's "Take", standing 0.8 m from it on what it lies on, where that is the ground.
         private _tk = "notTried";
