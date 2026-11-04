@@ -35,6 +35,25 @@ private _ascend = {
     [{ (_u getVariable ["agh_climbState", "OFF"]) == "HOLDING" && { vectorMagnitude velocity _u < 0.05 } }, 5] call acc_fnc_poll
 };
 
+// The fall's simulation, for finding M00-004: [unit] call _trackStart samples the unit's height every frame until
+// _trackStop, which returns "moved/frames": of the frames until the unit last moved, how many it moved in. A unit the
+// engine moves every frame reads about 1; one it moves in coarse steps much less.
+private _trackStart = {
+    params ["_unit"];
+    acc_track = [];
+    acc_trackUnit = _unit;
+    acc_trackEh = addMissionEventHandler ["EachFrame", { acc_track pushBack ((getPosASL acc_trackUnit) select 2) }];
+};
+private _trackStop = {
+    removeMissionEventHandler ["EachFrame", acc_trackEh];
+    private _moved = 0;
+    private _last = 0;
+    for "_i" from 1 to (count acc_track - 1) do {
+        if ((acc_track select _i) != (acc_track select (_i - 1))) then { _moved = _moved + 1; _last = _i };
+    };
+    format ["%1/%2", _moved, _last]
+};
+
 // ---------------------------------------------------------------- US-009-2, US-064-1: the damage of letting go against the game's own fall from the same point
 // Case "8x10", for finding M00-004: ten let gos 8 m up in place of the five heights, each against the game's own fall from
 // its point. It runs only when a filter names it: a let go there does more damage now and then, about one in ten.
@@ -49,11 +68,19 @@ if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) th
         _u call acc_fnc_heal;
         private _anim0 = animationState _u;
         private _r = ["fn"] call _letGo;
-        call _handOff;
+        [_u] call _trackStart;
+        // The promise is a player's fall, and the engine moves the player's own unit every frame. A unit handed to the AI
+        // with the camera 40 m away it moves in coarse steps, about one frame in ten, and the leg damage of such a fall
+        // jumps with where those steps land (finding M00-004). So the let go and the game's fall land as the player, and
+        // only a fall that may kill lands as AI, since -autotest ends the mission when the player dies: with ACE, whose
+        // medical can kill from 8 m, or from 15 m. The game's fall below lands as the same kind of unit as the let go.
+        if (acc_ace || { _h >= 15 }) then { call _handOff };
         [_r, format ["fn at HOLDING h=%1", _h]] call _logAtOnce;
         private _p0 = _r select 1;
         private _h0 = _r select 3;
         private _s1 = _u call acc_fnc_settle;
+        private _sim1 = call _trackStop;
+        private _sims = [];
         private _d1 = _u call acc_fnc_damage;
         private _alive1 = alive _u;
         // The game's own fall: the same unit, healed, at rest at the same point. The game's fall is the same each time
@@ -73,8 +100,10 @@ if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) th
             _ref call acc_fnc_heal;
             _ref setPosASL _p0;
             _ref setVelocity [0, 0, 0];
+            [_ref] call _trackStart;
             private _s2 = _ref call acc_fnc_settle;
-            private _o = (_ref call acc_fnc_damage) + [alive _ref, _s2];
+            _sims pushBack (call _trackStop);
+            private _o =(_ref call acc_fnc_damage) + [alive _ref, _s2];
             _refs pushBack _o;
             if (_match < 0 && { _o call _isMatch }) then { _match = count _refs - 1 };
             if (_legMatch < 0 && { _o call _isLegMatch }) then { _legMatch = count _refs - 1 };
@@ -86,8 +115,8 @@ if (["US-009-1", "US-009-1-freed", "US-009-2", "US-064-1"] call acc_fnc_want) th
             _match = [-1, 0] select _ok;
             _legMatch = _match;
         };
-        private _detail = format ["h=%1 letGo: damage=%2 legs=%3 alive=%4 settled=%5 hitPoints=%6 velocityBefore=%8 velocityFirstFrameOff=%9 anim=%10; gameFall [damage, legs, alive, settled]: %7",
-            _h0 toFixed 2, _dam1 toFixed 3, _leg1 toFixed 3, _alive1, _s1, _all1 apply { _x toFixed 2 }, _refs apply { [(_x select 0) toFixed 3, (_x select 1) toFixed 3, _x select 3, _x select 4] }, (_r select 2) apply { _x toFixed 2 }, ((_r select 7) param [3, []]) apply { _x toFixed 2 }, _anim0];
+        private _detail = format ["h=%1 letGo: damage=%2 legs=%3 alive=%4 settled=%5 hitPoints=%6 velocityBefore=%8 velocityFirstFrameOff=%9 anim=%10 asPlayer=%11 simMoved=%12 gameFallSimMoved=%13; gameFall [damage, legs, alive, settled]: %7",
+            _h0 toFixed 2, _dam1 toFixed 3, _leg1 toFixed 3, _alive1, _s1, _all1 apply { _x toFixed 2 }, _refs apply { [(_x select 0) toFixed 3, (_x select 1) toFixed 3, _x select 3, _x select 4] }, (_r select 2) apply { _x toFixed 2 }, ((_r select 7) param [3, []]) apply { _x toFixed 2 }, _anim0, player isEqualTo _u, _sim1, _sims];
         if (_h <= 2) then {
             ["US-009-2", _s1 && { _alive1 } && { _dam1 < 0.001 } && { (_all1 findIf { _x >= 0.001 }) < 0 }, "no damage at 2 m: " + _detail] call acc_fnc_log;
         } else {

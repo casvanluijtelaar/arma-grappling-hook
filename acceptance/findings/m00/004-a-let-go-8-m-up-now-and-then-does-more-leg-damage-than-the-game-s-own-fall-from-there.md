@@ -56,3 +56,18 @@ A player who lets go 8 m up is often hurt more than the same fall would hurt the
 ```
 
 The case is not part of the default, quick or full runs, which let go once at 8 m; it failed in its one run so far.
+
+## 2026-11-04: the check did not hold, and is fixed
+
+Judged against the contract, M00-004 is a flaky check, not a flaky product. The promise is a player's fall: US-009 criterion 2 ("I take the game's normal fall damage for that height"), US-064 criterion 1 ("then I take the game's leg damage for a fall from that height") and CLB-02 ("The game's own fall damage applies ... the mod adds or removes none and does not define it", the user's decision of 2026-11-03). The check did not measure a player's fall. To keep `-autotest` from ending the mission on a death, it handed the singleplayer machine's player to a spare rifleman 40 m off right after every let go, so both the let go and the game's fall it was held against landed as an AI unit far from the camera.
+
+Measured in `m00-falls`, singleplayer, CBA, no ACE, the mod at `b328d95` unchanged, with each fall's frames sampled (`simMoved`: frames the unit moved in, of the frames until it last moved):
+
+| Game start | The falling unit | Frames moved | Let go: legs | The game's fall: legs | Over 0.05 |
+|---|---|---|---|---|---|
+| 01:27, 10 let gos 8 m up | AI, handed off once 5 cm lower | let go 20 or 21 of 188 to 252; the game's fall 22 of 200 to 207 | 0.616 to 0.635; 0.683 and 0.684 | 0.625 every time | 2 of 10 |
+| 01:31, 01:35, 01:38, 10 let gos each | the player | every frame, 181 to 194 of them | 0.649 to 0.655 | 0.645 to 0.654 | 0 of 30; largest difference 0.006 |
+
+As the player, the engine moves the unit every frame and the let go does what the game's own fall from the same point does, within 0.006 on the legs in 30 of 30. As AI far from the camera, the engine moves it about one frame in ten, and the leg damage of a fall jumps with where those steps land: the backend's report of the same (coarse steps, a jump between 8.08 m and 8.10 m from rest, the let go moved every frame for about 0.11 s before the hand-off) agrees with the frame counts above, the let gos of 0.683 moving 21 times where the others moved 20. The extra 0.058 came from the check's hand-off, and a player who lets go 8 m up is not hurt more than the same fall would hurt them.
+
+The check is fixed: a let go whose fall cannot kill, below 15 m without ACE, and its game's fall land as the player; only a fall that may kill, 15 m up or any height with ACE, lands as AI, the let go and its game's fall alike (`acceptance/docs/m00-missions.md`). Each line of `US-009-2` and `US-064-1` logs `asPlayer` and `simMoved`. With the fix, the finding's check passed in three game starts of `sp-cba` and the `sp-cba` and `sp-cba-ace` runs passed (`acceptance/coverage/m00.md`). Nothing is left for the backend; this finding has no `addressed` entry because the mod was never at fault.
