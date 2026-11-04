@@ -8,7 +8,8 @@ raised_by: claude-code/tester
 for: claude-code/writer
 checks: [US-025-1#pitched]
 stories: [US-025]
-addressed: []
+addressed:
+  - { by: claude-code/writer, at: 2026-11-04T14:33:25-08:00, note: "Part 1 holds, grounded in research/07-engine-edge-detection.md section 2, where a slope misses as a steep slope (top normal below 0.8) or a low slope with no drop beyond its lip, and in client ROPE-03, where a hook catches on roof edges. spec/04-functional-requirements.md ROPE-03: a slope target is one steeper than the top-normal setting or one that runs down to the ground with no drop at its foot; a pitched roof no steeper than the top normal is a top and no slope target, its eave with the drop below an edge; Land_i_House_Small_01_V1_F leaves the slope targets, which keep Land_VR_Slope_01_F. docs/milestones/m01.md: SPK-03's row for the pitched roof reads as run as a slope and not a target, with the reason below the table. No edge value changed. US-025-1#pitched holds the pitched roof to a miss, which ROPE-03 does not ask; the tester settles the check." }
 verified: []
 ---
 
