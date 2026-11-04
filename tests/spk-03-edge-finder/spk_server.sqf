@@ -49,11 +49,13 @@ private _byModel = {
     } forEach ("true" configClasses (configFile >> "CfgVehicles"));
     _out
 };
-{ _targets pushBack [_x, "tree", "host"] } forEach (["plants_f\tree", 2] call _byModel);
-{ _targets pushBack [_x, "bush", "host"] } forEach (["plants_f\bush", 2] call _byModel);
 private _rocks = ["rocks_f", 24] call _byModel;
 { _targets pushBack [_x, "rock cliff", "rock"] } forEach _rocks;
 _targets = _targets select { isClass (configFile >> "CfgVehicles" >> (_x select 0)) };
+// Vanilla has no tree or bush class to place (the config holds none): they are map objects, so the spike places
+// their models as simple objects, as a script places a tree.
+{ _targets pushBack _x } forEach [["a3\plants_f\tree\t_ficusb1s_f.p3d", "tree", "host"], ["a3\plants_f\tree\t_pinuss2s_f.p3d", "tree", "host"],
+    ["a3\plants_f\bush\b_ficusc1s_f.p3d", "bush", "host"], ["a3\plants_f\bush\b_neriumo2s_f.p3d", "bush", "host"]];
 ["targets", count _targets, str (_targets apply { _x select 0 })] call _log;
 
 // ---- Place them in a row on VR, each set straight (dir 0), simulation off --------------------------
@@ -62,12 +64,15 @@ private _objs = [];
 {
     _x params ["_cls", "_target", "_kind"];
     private _o = objNull;
-    if (_cls isKindOf "CAManBase") then {
+    if (".p3d" in _cls) then {
+        _o = createSimpleObject [_cls, [0, 0, 0]];
+    } else { if (_cls isKindOf "CAManBase") then {
         _o = createAgent [_cls, [0, 0, 0], [], 0, "CAN_COLLIDE"];
     } else {
         _o = createVehicle [_cls, [0, 0, 0], [], 0, "CAN_COLLIDE"];
     };
-    _objs pushBack [_o, _cls, _target, _kind];
+    };
+    if (isNull _o) then { ["missing", _cls] call _log } else { _objs pushBack [_o, _cls, _target, _kind] };
 } forEach _targets;
 sleep 1;
 private _px = 1500;
