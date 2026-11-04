@@ -64,6 +64,7 @@ Every prompt uses the frame below. Fill in the parts in brackets.
 > - Answer your own questions from the user stories and the spec. Where they are silent or disagree, choose the reading that fits the engineering principles in `spec/07-tech-stack.md`, section 1, write it into the spec, and name it in your report. A finding that questions the spec is the exception: ground it in the research and the client requirements, or report it as open.
 > - Give every background shell and every wait a ceiling: a counted loop, never an open-ended wait. Every harness run stops every process it started. Before you report, list the `arma3_x64` and `arma3server_x64` processes and stop any you started, by id, never by name.
 > - Run `git worktree list` first. Do not touch another session's worktree.
+> - Every shell command must be auto-approvable, so the user is never prompted. Send one simple command per call. Never `cd` before a git command: use `git -C <worktree path> <args>`. No chains with `&&`, `;` or pipes.
 > - Use `[scratchpad]/[worktree name]/` for temporary files. Nothing else in the scratchpad is yours.
 > - Never use `git stash`. Never use memory. Never publish anything outside this machine.
 > - Commit when you are done. This overrides the rule of waiting to be asked. Work in `git worktree add .worktrees/[role]-[topic] -b [role]/[topic]`, a folder inside the main checkout. When done, rebase on main, fast-forward merge into main, remove the worktree and delete the branch. If the main checkout has uncommitted changes, do not merge, and say so. Do not push.
