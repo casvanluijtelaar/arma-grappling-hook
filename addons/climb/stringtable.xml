@@ -7,6 +7,9 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
 -->
 <Project name="agh">
     <Package name="climb">
+        <Key ID="STR_agh_climb_actionLetGo">
+            <English>Let go of the rope</English>
+        </Key>
         <Key ID="STR_agh_climb_keyClimbDown">
             <English>Climb down the rope</English>
         </Key>

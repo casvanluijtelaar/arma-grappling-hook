@@ -12,6 +12,8 @@ agh_rope_cache = [-1, objNull, objNull, objNull];
 // The ropes this machine draws, by the anchor's netId: [anchor, objects, hands drawn through]; and the
 // EachFrame handler that keeps the held ones drawn, or -1.
 agh_rope_drawn = createHashMap;
+// How many drawn objects the engine refused as a feature, so would drop beyond about 20 m (agh_fnc_ropeObject).
+agh_rope_nearOnly = 0;
 agh_rope_drawEh = -1;
 
 ["agh_rope_holder", {

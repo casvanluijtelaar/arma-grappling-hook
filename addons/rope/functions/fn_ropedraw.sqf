@@ -4,8 +4,8 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [anchor] call agh_fnc_ropeDraw, on a machine with a player: draws the rope where agh_fnc_ropePose puts
 // it, through its holder's hands, as local simple objects of the game's rope segment model, one from each
-// point to the next (ROPE-01, ROPE-05, C4). The coil's objects are laid once and shown as far as the coil
-// reaches; the hanging part is drawn again once the hands have moved 2 cm, at most 20 times a second.
+// point to the next, each drawn as far as the object view distance (agh_fnc_ropeObject; ROPE-01, ROPE-05,
+// C4). The coil's objects are laid once and shown as far as the coil reaches; the hanging part is drawn again once the hands have moved 2 cm, at most 20 times a second.
 // Keeps the points it drew in the anchor's local variable agh_ropeDrawn.
 #include "..\script_component.hpp"
 
@@ -22,7 +22,7 @@ if (_entry isEqualTo []) then {
         < ((_anchor getVariable ["agh_bottomASL", [0, 0, 0]]) select 2) + 0.01) then {
         private _coil = [_anchor] call agh_fnc_ropeCoil;
         for "_i" from 0 to (count _coil - 2) do {
-            private _o = createSimpleObject [AGH_ROPE_MODEL, _coil select _i, true];
+            private _o = [_coil select _i] call agh_fnc_ropeObject;
             [_o, _coil select _i, _coil select (_i + 1)] call agh_fnc_ropeSegment;
             _o hideObject true;
             _coilObjs pushBack _o;
@@ -39,7 +39,7 @@ if (_lastHands isEqualType [] && {
 
 ([_anchor, _hands] call agh_fnc_ropeParts) params ["_hang", "_coil"];
 private _need = count _hang - 1;
-while { count _hangObjs < _need } do { _hangObjs pushBack (createSimpleObject [AGH_ROPE_MODEL, _hang select 0, true]) };
+while { count _hangObjs < _need } do { _hangObjs pushBack ([_hang select 0] call agh_fnc_ropeObject) };
 while { count _hangObjs > _need } do { deleteVehicle (_hangObjs deleteAt (count _hangObjs - 1)) };
 { [_x, _hang select _forEachIndex, _hang select (_forEachIndex + 1)] call agh_fnc_ropeSegment } forEach _hangObjs;
 if (_coil != _lastCoil) then {

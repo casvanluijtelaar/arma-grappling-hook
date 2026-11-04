@@ -27,6 +27,7 @@ class CfgFunctions {
             AGH_CFGFUNC(holdFrame,holdframe);
             AGH_CFGFUNC(holdEnd,holdend);
             AGH_CFGFUNC(holdAnim,holdanim);
+            AGH_CFGFUNC(addClimbActions,addclimbactions);
         };
     };
 };

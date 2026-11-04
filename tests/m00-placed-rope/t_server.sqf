@@ -126,7 +126,7 @@ private _side = [_players call _unitsOf, _players, "player-side", [], {
     private _key = { !isNil { ["Grappling hooks", _this] call CBA_fnc_getKeybind } };
     [_titles, "agh_climbUp" call _key, "agh_climbDown" call _key, "agh_letGo" call _key, player getVariable ["agh_climbState", "nil"]]
 }] call T_fnc_ask;
-private _want = [localize "STR_agh_rope_actionPlaceShort", localize "STR_agh_rope_actionPlaceLong", localize "STR_agh_rope_actionGetOn", localize "STR_agh_rope_actionRetrieve"];
+private _want = [localize "STR_agh_rope_actionPlaceShort", localize "STR_agh_rope_actionPlaceLong", localize "STR_agh_rope_actionGetOn", localize "STR_agh_rope_actionRetrieve", localize "STR_agh_climb_actionLetGo"];
 {
     (_side getOrDefault [_x, [[], false, false, false, ""]]) params ["_titles", "_up", "_down", "_letGo", "_state"];
     [format ["actions-%1", _x], (_want findIf { !(_x in _titles) }) == -1, _titles] call T_fnc_check;
@@ -170,6 +170,32 @@ private _refA = ["drawn-a-placed", _a, _players] call _drawn;
 ([_refA, (_snapA select 3) select 2] call T_fnc_coil) params ["_coilA"];
 ["drawn-a-shape", abs ((count _refA - 1) * 0.3 - agh_ropeLengthLong) <= 0.3 && { _coilA > 10 } && { ((_refA select 0) distance (([_a] call agh_fnc_ropeLine) select 0)) < 0.01 },
     ["points", count _refA, "onTheGround", _coilA, "first", _refA select 0]] call T_fnc_check;
+
+// ROPE-05: every machine with a player draws each object of the rope as far as its object view distance,
+// where the wall the rope hangs on is drawn: the engine takes every drawn object as a feature. A bare
+// segment of the rope model, 0.3 m across, the engine drops from about 20 m (G7).
+private _far = [_players call _unitsOf, _players, "drawn-far", [], { call T_fnc_drawnFar }] call T_fnc_ask;
+{
+    (_far getOrDefault [_x, [0, -1, -1, 0, 0]]) params ["_nObj", "_near", "_other", "_ovd", "_r"];
+    [format ["drawn-far-%1", _x], _nObj > 0 && { _near == 0 } && { _other == 0 } && { _ovd > 0 },
+        ["objects", _nObj, "refusedAsFeature", _near, "notRopeModel", _other, "drawnToM", _ovd, "segmentRadiusM", _r]] call T_fnc_check;
+} forEach _players;
+// As many objects as 20 long ropes are drawn with, the default rope limit (PERF-01, PERF-07): the engine
+// takes every one as a feature.
+if (!_mp) then {
+    private _cap = [_placer, "drawn-far-capacity", [20 * ceil (agh_ropeLengthLong / 0.3)], {
+        params ["_n"];
+        private _before = agh_rope_nearOnly;
+        private _objs = [];
+        for "_i" from 1 to _n do { _objs pushBack ([[0, 0, 1000]] call agh_fnc_ropeObject) };
+        private _refused = agh_rope_nearOnly - _before;
+        { deleteVehicle _x } forEach _objs;
+        agh_rope_nearOnly = _before;
+        [_n, _refused]
+    }] call _on;
+    ["drawn-far-capacity", (_cap param [0, 0]) > 0 && { (_cap param [1, -1]) == 0 },
+        ["objects", _cap param [0, 0], "refusedAsFeature", _cap param [1, -1]]] call T_fnc_check;
+};
 
 // A headless client runs no player code: it lists no rope, records no event, and its calls send nothing.
 private _hcCheck = {
@@ -369,17 +395,24 @@ private _refB = ["drawn-b-placed", _b, _players] call _drawn;
 
 private _topB = [_placer, "top-b", [_placer, _b], {
     params ["_u", "_b"];
+    // This let go is chosen in the scroll menu (CTL-02), which offers it only while the unit is on a rope.
+    private _title = localize "STR_agh_climb_actionLetGo";
+    private _offBefore = ([_u, _title] call T_fnc_actionOffered) select 1;
     [_u, _b] call agh_fnc_getOn;
     private _top = [_u, "AT_TOP", 10] call T_fnc_waitState;
+    private _offHeld = ([_u, _title] call T_fnc_actionOffered) select 1;
     private _h = (getPosATL _u) select 2;
     [_u] call T_fnc_recordDamage;
-    [_u] call agh_fnc_letGo;
+    private _used = [_u, _title] call T_fnc_useAction;
+    private _after = ((_u getVariable ["agh_climbState", ""]) isEqualTo "OFF") && { !(([_u, _title] call T_fnc_actionOffered) select 1) };
     private _fell = [_u, 15] call T_fnc_waitLanded;
     private _dmg = [_u] call T_fnc_stopDamage;
-    [_top, _h call T_fnc_r, _fell call T_fnc_r, _dmg]
+    [_top, _h call T_fnc_r, _fell call T_fnc_r, _dmg, [_offBefore, _offHeld, _used, _after]]
 }, 45] call _on;
-_topB params [["_atTop", false], ["_hTop", 0], ["_fellTop", 0], ["_dmgTop", 0]];
+_topB params [["_atTop", false], ["_hTop", 0], ["_fellTop", 0], ["_dmgTop", 0], ["_menu", []]];
 ["get-on-b-from-top", _atTop isEqualTo true, _topB] call T_fnc_check;
+["let-go-scroll-menu", _menu isEqualTo [false, true, true, true],
+    ["offeredOffRope", _menu param [0, true], "offeredOnRope", _menu param [1, false], "chosen", _menu param [2, false], "offAndNotOfferedAfter", _menu param [3, false]]] call T_fnc_check;
 ["let-go-16m-fall-damage", _hTop >= 15 && { _dmgTop > 0 }, ["height", _hTop, "landedIn", _fellTop, "mostDamage", _dmgTop]] call T_fnc_check;
 ["let-go-b-frees-rope", [_b] call _freed, [_b] call T_fnc_snap] call T_fnc_check;
 

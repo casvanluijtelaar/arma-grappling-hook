@@ -206,3 +206,44 @@ T_fnc_drawn = {
     [_pts apply { _x call T_fnc_rv }, count _objs, _off call T_fnc_r, { (_x select 0) ^ 2 + (_x select 1) ^ 2 < 10000 } count _pts,
         if (_hands isEqualTo []) then { -1 } else { ([_hands, _pts] call T_fnc_distLine) call T_fnc_r }]
 };
+
+// [unit, title] call T_fnc_actionOffered, where the unit is local: whether the unit's scroll-menu action of
+// that title is offered to its player now, by the action's own condition. Returns [action id or -1, offered].
+T_fnc_actionOffered = {
+    params ["_u", "_title"];
+    private _id = (actionIDs _u) param [(actionIDs _u) findIf { ((_u actionParams _x) select 0) isEqualTo _title }, -1];
+    if (_id < 0) exitWith { [-1, false] };
+    private _target = _u;
+    private _cond = (_u actionParams _id) select 7;
+    [_id, (_u call compile _cond) isEqualTo true]
+};
+
+// [unit, title] call T_fnc_useAction, where the unit is local: runs the unit's scroll-menu action of that
+// title as the game does when its player chooses it. Returns whether it was there.
+T_fnc_useAction = {
+    params ["_u", "_title"];
+    private _id = ([_u, _title] call T_fnc_actionOffered) select 0;
+    if (_id < 0) exitWith { false };
+    private _p = _u actionParams _id;
+    private _code = _p select 1;
+    if (_code isEqualType "") then { _code = compile _code };
+    [_u, _u, _id, _p select 2] call _code;
+    true
+};
+
+// [] call T_fnc_drawnFar, on a machine with a player: how far this machine draws the ropes it draws, as
+// the engine reports it (ROPE-05). Returns [drawn objects, objects the engine refused as a feature and so
+// drops beyond about 20 m, objects not of the rope model, the object view distance in m, a bare segment's
+// bounding radius in m].
+T_fnc_drawnFar = {
+    private _objs = [];
+    { _x params ["", "_hang", "_coilObjs"]; _objs append _hang; _objs append _coilObjs } forEach values agh_rope_drawn;
+    private _bare = createSimpleObject [T_ropeModel, [0, 0, 1000], true];
+    private _r = (boundingBoxReal _bare) select 2;
+    deleteVehicle _bare;
+    [count _objs, agh_rope_nearOnly, { ((toLower ((getModelInfo _x) select 1)) find "rope.p3d") < 0 } count _objs,
+        (getObjectViewDistance select 0) call T_fnc_r, _r call T_fnc_r]
+};
+
+// The model the mod draws a rope with (AGH_ROPE_MODEL).
+T_ropeModel = "\A3\Data_F\proxies\Rope\rope.p3d";
