@@ -1,7 +1,7 @@
 # The Shakedown project of the M00 acceptance checks (acceptance/docs/shakedown-suite.md).
 # Run from this folder: shakedown run --setup sp-cba, and the same with sp-cba-ace and dedicated-cba.
 game = 'C:\Program Files (x86)\Steam\steamapps\common\Arma 3'
-checks = "checks"
+tests = "tests"
 
 [mods.cba]
 path = 'C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997'

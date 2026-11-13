@@ -37,7 +37,7 @@ The setups follow the rule of `acceptance/README.md`, "Which setup each check ne
 
 ## The checks
 
-One file per old check, under `checks/`, named as the old check, so the check id is the old name: `checks/US-009-1.sqf` is `US-009-1`. Each header's `@check` names the story or requirement it holds, and `@tags` the old check's name, the story and `m00`. Each check passes or fails on what the old check judged, with the same tolerances; `acceptance/README.md`, "Checks", says what each holds, and `acceptance/coverage/m00.md`, "Decisions of the test developer", how each promise is read.
+One file per old check, under `tests/`, named as the old check, so the check id is the old name: `tests/US-009-1.sqf` is `US-009-1`. Each header's `@check` names the story or requirement it holds, and `@tags` the old check's name, the story and `m00`. Each check passes or fails on what the old check judged, with the same tolerances; `acceptance/README.md`, "Checks", says what each holds, and `acceptance/coverage/m00.md`, "Decisions of the test developer", how each promise is read.
 
 | Check | What changed from the mission |
 |---|---|

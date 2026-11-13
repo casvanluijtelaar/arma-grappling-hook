@@ -103,7 +103,7 @@ The suite's time before and after this shape is in `coverage/m00.md`, "Time".
 | `findings/mNN/` | The findings, one `Finding` concept per file. |
 | `coverage/mNN.md` | The last full run of each milestone. |
 | `docs/` | How the harness of this suite works and what it learned. |
-| `shakedown/` | The M00 checks as Shakedown checks: `shakedown.toml` with the setups `sp-cba`, `sp-cba-ace` and `dedicated-cba`, and one SQF file per check in `checks/` (`docs/shakedown-suite.md`). |
+| `shakedown/` | The M00 checks as Shakedown checks: `shakedown.toml` with the setups `sp-cba`, `sp-cba-ace` and `dedicated-cba`, and one SQF file per check in `tests/` (`docs/shakedown-suite.md`). |
 
 ## Checks
 
