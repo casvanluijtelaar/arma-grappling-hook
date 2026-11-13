@@ -2,6 +2,8 @@
 
 The test developer's checks of arma-grappling-hook, written from the contract: `docs/`, `spec/07-tech-stack.md`, section 6, the requirements and stories in `spec/`, and the milestones in `plan/`. A check drives the built mod through `harness/run.ps1` and asserts only on what the contract names. Gate G6 is this suite.
 
+The M00 checks also run as Shakedown checks, from `shakedown/`, one command per setup: `acceptance/docs/shakedown-suite.md`.
+
 ## Running it
 
 From the repository root, in a PowerShell started with `powershell -ExecutionPolicy Bypass`, with Steam running and logged in:
@@ -101,6 +103,7 @@ The suite's time before and after this shape is in `coverage/m00.md`, "Time".
 | `findings/mNN/` | The findings, one `Finding` concept per file. |
 | `coverage/mNN.md` | The last full run of each milestone. |
 | `docs/` | How the harness of this suite works and what it learned. |
+| `shakedown/` | The M00 checks as Shakedown checks: `shakedown.toml` with the setups `sp-cba`, `sp-cba-ace` and `dedicated-cba`, and one SQF file per check in `checks/` (`docs/shakedown-suite.md`). |
 
 ## Checks
 
