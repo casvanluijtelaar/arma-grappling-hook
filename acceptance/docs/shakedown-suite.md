@@ -33,7 +33,7 @@ shakedown session stop
 | `sp-cba-ace` | singleplayer | CBA, ACE, the mod | `US-009-2`, `US-064-1`, `US-064-2` |
 | `dedicated-cba` | dedicated server, clients `p1` and `p2` | CBA, the mod | `US-009-1-freed`, `MP-01-drawn` |
 
-The setups follow the rule of `acceptance/README.md`, "Which setup each check needs". `shakedown.toml` gives the mod's path as an absolute path to the checkout's `.hemttout\build`, because the game refuses a `-mod` path that holds `..`; change it to the checkout you build in. Each setup starts the players at `[1260, 480]` on VR, 40 m west of the castle tower the rope checks build at `[1300, 500]`.
+The setups follow the rule of `acceptance/README.md`, "Which setup each check needs". `shakedown.toml` gives the mod's path relative to its own folder, `..\..\.hemttout\build`, the checkout's build. Each setup starts the players at `[1260, 480]` on VR, 40 m west of the castle tower the rope checks build at `[1300, 500]`.
 
 ## The checks
 

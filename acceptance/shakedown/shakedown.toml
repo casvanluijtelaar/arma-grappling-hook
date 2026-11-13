@@ -11,10 +11,9 @@ patch = "cba_main"
 path = 'C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\463939057'
 patch = "ace_main"
 
-# The mod as `hemtt build --no-bin` leaves it in the checkout (docs/building.md). The path is absolute because the
-# game refuses a -mod path that holds `..` (acceptance/docs/shakedown-suite.md); point it at your checkout's build.
+# The mod as `hemtt build --no-bin` leaves it in the checkout (docs/building.md), relative to this folder.
 [mods.agh]
-path = 'C:\Users\Shadow\Documents\arma-grappling-hook\.worktrees\shakedown-m10\.hemttout\build'
+path = '..\..\.hemttout\build'
 patch = "agh_main"
 
 # The players start 40 m west of the castle tower every rope check builds at [1300, 500].
