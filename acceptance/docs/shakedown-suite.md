@@ -1,12 +1,12 @@
 ---
 type: Documentation
 title: The M00 checks on Shakedown
-description: "How the M00 acceptance checks run as Shakedown checks: the project file and its three setups, one SQF file per check, the rope kit each rope check repeats, how each old check was rewritten, how to run them, and what the port left out."
+description: "How the M00 acceptance checks run as Shakedown checks: the project file and its three setups, one SQF file per check, the rope kit they share from the library folder, the late joiner, recorded events, how each old check was rewritten, how to run them, and what the port left out."
 ---
 
 # The M00 checks on Shakedown
 
-The M00 checks of `acceptance/README.md` also run as Shakedown checks, in `acceptance/shakedown/`. Shakedown starts the game, generates its own mission, resets the session in place between checks and writes one result file per run, so no mission folder, no `harness/run.ps1` and no RPT scan is needed. The checks hold the mod to the same contract as the PowerShell suite: `spec/07-tech-stack.md`, section 6, `docs/` and the stories. Shakedown's own documentation is in its repository, `docs/` (start at `docs/porting-a-suite.md`); its contract is `spec/contract/`.
+The M00 checks of `acceptance/README.md` also run as Shakedown checks, in `acceptance/shakedown/`. Shakedown starts the game, generates its own mission, resets the session in place between checks and writes one result file per run, so no mission folder, no `harness/run.ps1` and no RPT scan is needed. The suite is written for Shakedown 0.1.2, the first version with late clients (`skd_fnc_join`), the library folder and recorded events. The checks hold the mod to the same contract as the PowerShell suite: `spec/07-tech-stack.md`, section 6, `docs/` and the stories. Shakedown's own documentation is in its repository, `docs/` (start at `docs/porting-a-suite.md`); its contract is `spec/contract/`.
 
 ## Running it
 
@@ -31,7 +31,7 @@ shakedown session stop
 |---|---|---|---|
 | `sp-cba` | singleplayer | CBA, the mod | `CTL-01-keys`, `CTL-01-defaults`, `CTL-01-hold`, `US-009-1`, `US-009-1-freed`, `US-009-2`, `US-064-1`, `US-064-2`, `CLB-02-velocity` |
 | `sp-cba-ace` | singleplayer | CBA, ACE, the mod | `US-009-2`, `US-064-1`, `US-064-2` |
-| `dedicated-cba` | dedicated server, clients `p1` and `p2` | CBA, the mod | `US-009-1-freed`, `MP-01-drawn` |
+| `dedicated-cba` | dedicated server, clients `p1` and `p2`, and `p3` late (`late = 1`), which a check joins | CBA, the mod | `US-009-1-freed`, `MP-01-drawn` |
 
 The setups follow the rule of `acceptance/README.md`, "Which setup each check needs". `shakedown.toml` gives the mod's path relative to its own folder, `..\..\.hemttout\build`, the checkout's build. Each setup starts the players at `[1260, 480]` on VR, 40 m west of the castle tower the rope checks build at `[1300, 500]`.
 
@@ -44,11 +44,11 @@ One file per old check, under `tests/`, named as the old check, so the check id 
 | `CTL-01-keys`, `CTL-01-defaults` | Nothing but the frame: the keybinds are read on `p1` and asserted with `skd_fnc_expect`. |
 | `CTL-01-hold` | On the rope, climb down, climb up and let go are pressed with `skd_fnc_pressKey`, which calls the keybind's own code with its first bound key; off the rope, each key's down handler is called as CBA calls it, because `skd_fnc_pressKey` does not return the handler's result and "passes through" is that result being `false`. That a key returns `true` on the rope is not read. |
 | `US-009-1` | Every let go of the three missions in one check: the key while holding 14 m up, `agh_fnc_letGo` at the top, while climbing down and up 12 m up, and while holding 2, 3, 5, 8, 10 and 15 m up. Every case is tried and kept as evidence; the check fails at its end naming each case that did not hold. |
-| `US-009-1-freed` | The let gos at the top, while climbing down and while climbing up, the cases the dedicated run of the old suite ran; after each, `skd_fnc_expectEach` over the game clients. |
+| `US-009-1-freed` | The let gos at the top, while climbing down and while climbing up, the cases the dedicated run of the old suite ran. On a dedicated session `p3` joins once the rope is up, before the first let go, as the old suite's late client did. After each let go, `skd_fnc_expectEach` reads the holder and `agh_onRope` on every game client, and each client's recorded `agh_holderChanged` events give its holds and frees, waited for with `skd_fnc_waitEvent`. The old suite counted them once, after the last let go; the port counts them after each. |
 | `US-009-2`, `US-064-1` | Each its own let gos, 2 (for `US-009-2`), 3, 5, 8 and 10 m up, each against the game's own fall from the same point. |
 | `US-064-2` | The 15 m let go against the game's own fall. |
 | `CLB-02-velocity` | The let gos while climbing down and up. |
-| `MP-01-drawn` | The same nine samples: free, held at the top and freed, held 12 m up, moving down and freed, held 12 m up, moving up and freed; each still sample is `skd_fnc_expectEach` over the clients with a 3 s ceiling, each moving one is read once with `skd_fnc_onEach`. |
+| `MP-01-drawn` | `p3` joins once the rope is up, then the same nine samples over `p1`, `p2` and `p3`: free after the late joiner joined, held at the top and freed, held 12 m up, moving down and freed, held 12 m up, moving up and freed; each still sample is `skd_fnc_expectEach` over the clients with a 3 s ceiling, each moving one is read once with `skd_fnc_onEach`. |
 
 What the port changes in how the checks measure:
 
@@ -60,24 +60,25 @@ What the port changes in how the checks measure:
 
 ## The rope kit
 
-A Shakedown check takes no `#include`, so the helpers the missions shared in `missions/common/` are one block, "the rope kit", at the top of every rope check, the same text in each. Edit it in one check and copy it to the others. It holds:
+The helpers the missions shared in `missions/common/` live once, in Shakedown's library folder `tests/_lib/`, which `list` and `run` never take as a check. Shakedown compiles each file there on every machine when the session starts, after every mission or game restart and join, and after every `shakedown reload`, as `skd_lib_<file name>`. A file that does not compile fails every check, naming the file and the line. A check takes no `#include`: it reaches the library through those names.
 
-| Part | Runs on | Does |
+| File | Runs on | Does |
 |---|---|---|
-| `_kit` | sent to `p1` | Defines the `acc_fnc_` helpers there: the poll, the height above the surface below, ACE's full heal, coming to rest, the damage, get on from the top, climb down to a height, and the let go with its frame sampler. It installs one `agh_holderChanged` and one `agh_refused` handler per mission and empties their lists. |
-| `_rope` | the body | Creates the tower, has `p1` find the lip and pack `agh_placed_long` in a carryall, stands `p1` on the top, places the hook, and returns the anchor once `p1` draws it. |
-| `_standTop`, `_getOnTop`, `_descendTo` | the body | Stand at the lip, get on from the top, climb down to a height and hold; each asserts it got there. |
-| `_fast` | the body | The climb speeds at 2 m/s, with the cleanup that puts them back. |
+| `kit.sqf` (`skd_lib_kit`) | `p1`, through `["p1", { call skd_lib_kit }] call skd_fnc_on`, which `_rope` does | Defines the `acc_fnc_` helpers there: the poll, the height above the surface below, ACE's full heal, coming to rest, the damage, get on from the top, climb down to a height, and the let go with its frame sampler. It listens to no event. |
+| `rope.sqf` (`skd_lib_rope`) | the body | Returns a HashMap of the body's helpers, which each rope check takes into locals of the same names, since they call one another by name and `_getOnTop` reads the check's `_topPos`: `_rope` records `agh_refused` on `p1`, creates the tower, runs `kit.sqf` on `p1`, has `p1` find the lip and pack `agh_placed_long` in a carryall, stands `p1` on the top, places the hook, and returns the anchor once `p1` draws it; `_standTop`, `_getOnTop`, `_descendTo` stand at the lip, get on from the top, climb down to a height and hold, each asserting it got there; `_fast` sets the climb speeds to 2 m/s, with the cleanup that puts them back; `_refusals` gives the reasons of the `agh_refused` events `p1` raised since a given count. |
 
-`US-009-2` and `US-064-1` also share "the fall", one let go against the game's own falls. `MP-01-drawn` installs MP-01's bar on every client.
+What the mod raises is recorded, not listened to: `skd_fnc_record` at the point a check starts to care, `skd_fnc_events` or `skd_fnc_waitEvent` in the body to read it. `skd_fnc_events` can be called only from the body, so the "why" text of a get on, a climb down or a placement is put together in the body: `p1` returns what it saw, and the body adds the refusals. `US-009-1-freed` records `agh_holderChanged` on every game client; no other check reads it.
+
+`US-009-2` and `US-064-1` also share "the fall", one let go against the game's own falls, as a block in each. `MP-01-drawn` installs MP-01's bar on every client.
 
 ## State a check leaves
 
-The reset restores the players and deletes what a check created. It does not touch a client's own state, and a cleanup runs on the lead machine only: `p1` in singleplayer, the server on a dedicated session. So:
+The reset restores the players, brings the clients back as the session started (a late client that joined leaves again), and deletes what a check created. It does not touch a client's own state, and a cleanup runs on the lead machine only, unless it names another: `p1` in singleplayer, the server on a dedicated session. So:
 
 - `player allowDamage false` on `p1` is put back by a cleanup in singleplayer; in a dedicated check the body puts it back at its end, and a dedicated check that fails before its end leaves `p1` unhurtable for the next check.
-- The `agh_holderChanged` and `agh_refused` handlers stay for the mission, one each; each check empties their lists.
-- MP-01's bar stays defined on the clients.
+- The `acc_fnc_` helpers and `acc_a` stay defined on `p1`; the next rope check defines them again.
+- MP-01's bar stays defined on `p1` and `p2`.
+- No event handler stays: Shakedown removes every recorded event's handler on every machine at the end of the check, whatever its outcome.
 
 ## Time
 
@@ -93,7 +94,6 @@ The PowerShell suite on the same build took 122, 191 and 93 s for the same three
 
 ## Left out
 
-- **The late joiner** of `US-009-1-freed` and `MP-01-drawn`: Shakedown starts every client with the session and has no late client yet (its `MCH-01`, deferred). The PowerShell suite still runs it.
 - **The headless client** of the old dedicated run, which ran nothing.
 - **The cases one at a time** (`-Checks US-009-1#5`): a Shakedown check runs all its cases.
 - **Case `8x10`** of finding M00-004, which the old suite ran only when named.
