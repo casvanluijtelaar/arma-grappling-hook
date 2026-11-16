@@ -1,7 +1,7 @@
 // @check MP-01 Every machine with a player draws the rope as the server's rope, free, held, moving and freed
 // @tags MP-01 MP-01-drawn PR-05 PR-07 m00
 // @setups dedicated-cba
-// @timeout 300
+// @timeout 340
 
 // Ported from the M00 suite's MP-01-drawn (acceptance/README.md; PR-05 step 4, PR-07 step 5). The server's rope is
 // [anchor, [anchor] call agh_fnc_ropeHands] call agh_fnc_ropePose on the server (spec/07-tech-stack.md, section 6.5).
@@ -10,7 +10,9 @@
 // ground within 1 m across of the line straight down from its top, and its lowest point on the ground; and no point
 // lies within 100 m of the map origin. Sampled with the rope free, held at AT_TOP and 12 m up, while climbing down and
 // up at 2 m/s, and freed after each let go. A still rope may take 3 s to agree; a moving one is compared once, as the
-// server's rope arrives. The late joiner's case waits for Shakedown's MCH-01.
+// server's rope arrives. The late client p3 joins once the rope is up and before anything happens on it, as the late
+// client of the PowerShell suite did (missions/common/initServer.sqf, acc_rope.inc.sqf), and every sample holds it to
+// the same bar as p1 and p2 (missions/m00-let-go/mission/acc_climber.sqf, "free, after the late joiner joined").
 
 // ---------------------------------------------------------------- the rope kit
 // tests/_lib/kit.sqf defines the acc_fnc_ helpers on p1 once _rope runs it there; tests/_lib/rope.sqf holds the body's
@@ -25,6 +27,10 @@ private _refusals = _ropeKit get "refusals";
 // ---------------------------------------------------------------- end of the rope kit
 
 ([] call _rope) params ["_a", "_topPos"];
+// The late joiner: p3 (late = 1 in shakedown.toml) joins with the rope up, so it gets the rope as a player joining in
+// progress does. It joins before MP-01's bar is installed, so "clients" below includes it.
+["p3"] call skd_fnc_join;
+["clients", call skd_fnc_machines] call skd_fnc_evidence;
 [] call _fast;
 // Every game client gets MP-01's bar: [anchor, server's points] call acc_fnc_drawBar returns [holds, what it read].
 ["clients", {
@@ -95,7 +101,7 @@ private _letGo = {
     ["p1", { player call acc_fnc_settle }, [], 15] call skd_fnc_on;
 };
 
-["free", { ["free", "still"] call _drawn }] call skd_fnc_step;
+["free, after the late joiner joined", { ["free, after the late joiner joined", "still"] call _drawn }] call skd_fnc_step;
 
 ["held at the top and freed", {
     [] call _getOnTop;

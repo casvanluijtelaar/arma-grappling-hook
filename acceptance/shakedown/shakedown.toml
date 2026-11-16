@@ -30,5 +30,7 @@ spawn = [1260, 480]
 [setups.dedicated-cba]
 mode = "dedicated"
 clients = 2
+# p3 joins late, inside US-009-1-freed and MP-01-drawn, once the rope is up.
+late = 1
 mods = ["cba", "agh"]
 spawn = [1260, 480]
