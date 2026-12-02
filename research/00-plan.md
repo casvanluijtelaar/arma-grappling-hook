@@ -28,7 +28,7 @@ The research has one job: give the spec what it needs to fill the holes in the c
 
 ## Engine tests
 
-Where the Bohemia wiki is silent, vague or contradicted by players, an engine claim is settled by a test. A test is a mission and a script kept in `research/tests/<topic>/`, with a `README.md` that gives the game version, the mods loaded, the setup (singleplayer, hosted, dedicated), the steps and the observed result. The result is cited as the source. Tests run on the Windows machine with Arma 3 and a dedicated server that the implementation loop drives[^user]. Until a test has run there, the claim it would settle stays `(unconfirmed)` and the test is listed under the file's **Open questions**.
+Where the Bohemia wiki is silent, vague or contradicted by players, an engine claim is settled by a test. A test is a mission and a script kept in `research/tests/<topic>/`, with a `README.md` that gives the game version, the mods loaded, the setup (singleplayer, hosted, dedicated), the steps and the observed result. The result is cited as the source. Tests run on the machine with Arma 3 and a dedicated server that the implementation loop drives[^user]. Until a test has run there, the claim it would settle stays `(unconfirmed)` and the test is listed under the file's **Open questions**.
 
 ## Topics
 
@@ -246,11 +246,11 @@ Questions:
 
 **Output:** `research/14-test-automation.md`
 
-**Source of record:** the Bohemia wiki for startup parameters, server config, `description.ext` and the commands a harness relies on; HEMTT's documentation and release page; the test machine itself, inspected. A claim about installing or downloading backed only by a hosting guide is `(unconfirmed)`.
+**Source of record:** the Bohemia wiki for startup parameters, server config, `description.ext` and the commands a harness relies on; HEMTT's documentation and release page; the machine itself, inspected. A claim about installing or downloading backed only by a hosting guide is `(unconfirmed)`.
 
 Questions:
 
-1. What must the Windows test machine have installed, from where, and for which tests? (GEN-01, CMP-01, CMP-02, CMP-05)
+1. What must the machine that runs the tests have installed, from where, and for which tests? (GEN-01, CMP-01, CMP-02, CMP-05)
 2. How does a script start Arma 3 in singleplayer and on a local dedicated server with game clients and headless clients, past the lobby, with no person at the keyboard, and stop it again? (GEN-01)
 3. How does a script run a test in a running game and read its result? Which parts of a test stay with the user as in-game checks?
 4. What must each engine test in `research/tests/` change to run unattended?
@@ -266,7 +266,7 @@ Topics run as parallel agents where they do not depend on each other[^user]: 1, 
 ## Decisions from the user
 
 - CBA is required[^user].
-- Engine tests run on a Windows machine the implementation loop drives; the planning runs on macOS[^user].
+- Engine tests run on the machine the implementation loop drives[^user].
 - The Advanced Grappling repository shows what the mod offered, never how to build it[^user].
 - Everything is built new. CBA and ACE3 macros are used where needed[^user].
 - The mod is released under the GPL[^user].

@@ -1,7 +1,7 @@
 ---
 type: Specification
 title: Tech stack
-description: "The engineering principles of arma-grappling-hook, the stack with looked-up versions, the build and the gates, the source code folders, the contract the code and the acceptance suite are held to, how each choice serves each principle, and the alternatives rejected."
+description: "The engineering principles of arma-grappling-hook, the stack with looked-up versions and the machine it runs on, the build and the gates, the source code folders, the contract the code and the acceptance suite are held to, how checks run on Shakedown, how each choice serves each principle, and the alternatives rejected."
 status: stable
 generated: { by: "claude-code/writer", at: 2026-11-01T22:00:00+01:00 }
 verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
@@ -21,23 +21,27 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 
 ## 2. The stack
 
-Versions were looked up on 2026-11-01.
+Versions were looked up on 2026-11-01, Shakedown's on 2026-11-26.
 
 | Part | Version | Released | Role |
 |---|---|---|---|
 | Arma 3 | 2.22 (Stable; build 2.22.154089 ran the edge-probe test on 2026-10-31) | current; last mini-update 2026-09-30 | The game. The mod's `requiredVersion` is 2.22, the version it is built and checked on (PLAT-06). |
-| Arma 3 dedicated server | 2.22, shipped in the game folder; Steam app 233780 for Linux | as the game | Dedicated runs on the test machine; the Linux server (PLAT-02) runs in WSL2 on the same machine, installed with SteamCMD. |
+| Arma 3 dedicated server | 2.22, shipped in the game folder; Steam app 233780 for Linux | as the game | Dedicated sessions run through Shakedown; the Linux server (PLAT-02) runs in WSL2 on the same machine, installed with SteamCMD, on the setup SPK-06 settles (section 6.7). |
 | CBA_A3 | v3.19.0, Workshop 450814997 | 2026-08-11 | Required (CMP-04): settings, keybinds, extended event handlers, magazine wells, macros. Requires game 2.20. |
 | ACE3 | v3.21.2, Workshop 463939057 | 2026-08-18 | Optional (CMP-01): interaction, unconscious state, advanced throwing. Requires game 2.22 and CBA 3.18.5. |
 | Animated Grenade Throwing | no version number; Workshop 2935338016 | update of 2026-02-20 | Optional throw mod (CMP-02). |
 | Enhanced Movement Rework | no version number; Workshop 2034363662 | update of 2024-02-01 | Movement mod the mod works alongside (CMP-06). |
-| HEMTT | v1.23.1 | 2026-10-25 | Build, lint (`hemtt check`), pack, sign and release. |
-| Languages | SQF; Arma config (`config.cpp`, `.hpp`); `stringtable.xml` | — | All mod code. No extension, so no native code (PLAT-03). |
-| Windows PowerShell | 5.1, in Windows 11 | — | The test harness on the test machine. No Python on that machine. |
+| HEMTT | v1.23.1, the release build for the machine's platform | 2026-10-25 | Build, lint (`hemtt check`), pack, sign and release, and the name check of G2 (`hemtt script check_names`, section 5). |
+| Languages | SQF; Arma config (`config.cpp`, `.hpp`); `stringtable.xml`; Rhai for HEMTT's scripts | — | All mod code. No extension, so no native code (PLAT-03). |
+| Shakedown | 0.2.0, GitHub release `v0.2.0` | 2026-11-23 | The one way the backend's checks, the acceptance checks, the gates and the in-game checks run (section 6.7). Installed from the release with its installer (Shakedown 0.2.0, `docs/install.md`). |
 | Arma 3 Tools | the build Steam installs for game 2.22, Steam app 233800 | — | Binarizes the mod's models and animations, called by HEMTT. |
 | Blender | 4.2.23 LTS | — | Makes the mod's animations and models, run headless by script. The newest LTS inside the range the add-on below was tested on (2.90 to 4.4). |
 | Arma 3 Object Builder | v2.5.1, Blender add-on | 2025-04-23 | Imports and exports the game's model and animation formats from Blender. |
-| Git | as installed on the test machine | — | Trunk-based on `main`, pushed to `origin`. |
+| Git | as installed on the machine | — | Trunk-based on `main`, pushed to `origin` (section 6.7). |
+
+CBA_A3 v3.20.0 and ACE3 v3.21.3 were released on 2026-11-24, after the versions above were looked up. Shakedown starts no session whose CBA or ACE is another version than the project pins (section 6.7), and the Workshop updates both by itself, so M15 looks the versions up again and moves this table, `include/` and the pins to the versions the Workshop serves then (`plan/milestones/m15.md`).
+
+**The machine.** Every session, of every role, runs on the machine that holds the checkout, in its own git worktree, and that machine does everything: it builds and lints the mod, runs the name check, and runs Arma 3 for every gate and check that needs the game. Section 6.7 says how rounds take turns on it. Every check and gate runs through Shakedown or HEMTT, so none is written in a shell's own language or in Python.
 
 **Animations and models.** The first version ships the mod's own animation states (climb up, climb down, slide, hold, hold with a weapon, walk the wall, push off, swing free of the face, climb over into a crouch, at the top or onto a top beside the rope) and its own models. Work starts on vanilla placeholder states so nothing waits on them. The agents install and drive the toolchain above by themselves: Blender runs headless from a script, the add-on exports, HEMTT binarizes. A step that needs a person, such as installing Arma 3 Tools through Steam or accepting its license, is handed to the coordinator as numbered steps to follow, and the work resumes when it is done. Models and animations are released under the GPL with the rest of the mod; the README notes that Bohemia's Tools license restricts commercial use of content binarized with its tools, a question only Bohemia can settle.
 
@@ -45,17 +49,18 @@ Versions were looked up on 2026-11-01.
 
 ## 3. Source code folders
 
-The backend developer owns these. The test developer and the frontend developer do not open them; they run the harness through the commands in section 6.
+The backend developer owns these. The test developer and the frontend developer do not open them; they run the mod through Shakedown's commands, as section 6.7 says.
 
 | Folder | Holds |
 |---|---|
 | `addons/` | One folder per PBO, all names lower case, each with its `$PBOPREFIX$`. `main`: version, macros, `CfgPatches` of the mod, settings, remote-execution whitelist. `common`: the edge finder, the room check, hints, sounds, the request checks. `items`: the item classes, ammunition, models, icons. `rope`: the anchor and rope classes, the rope state and the server's rope handlers. `climb`: holding and moving the player, keys, stamina. `anims`: the animation states, with their Blender sources. `gun`: the grapple gun and its line. `throw`: finding thrown hooks (CBA fired handler, the Animated Grenade Throwing script). `eden`: the editor's "Hooked rope". `zeus`: Zeus placement and removal. `compat_ace`: everything that names ACE, with `skipWhenMissingDependencies = 1`. |
 | `include/` | The CBA and ACE3 headers the mod includes, unchanged, at the versions of section 2, with their license files. No Arma 3 game file is committed. |
-| `tests/` | The backend developer's unit, integration and end-to-end tests: one folder per test mission, written for the harness. |
-| `harness/` | The PowerShell runner for test missions, grown from `research/tests/run-test.ps1`, the gate scripts, and the scripts that install and drive every setup and tool by themselves. It serves `research/tests/`, `tests/` and `acceptance/`. |
-| `.hemtt/` | The HEMTT project: prefix, version source, launch profiles, signing. |
+| `tests/` | The backend developer's Shakedown project: `shakedown.toml`, the project file, with `tests = "."`; the backend's unit, integration and end-to-end tests as Shakedown checks, one `.sqf` file per check in a folder per area (`rope/`, `throw/`, `start/`, ...), the spikes in `spk/`, the in-game checks of G7 in `g7/`; the helpers they share in `_lib/`; and the rebuild that a reload runs (section 6.7). No other `.sqf` file lies under it, since Shakedown takes every one as a check. |
+| `tools/` | The scripts that install and drive a tool by themselves: the Blender and Object Builder scripts from M05, and the runner of the mod's own if SPK-04 or SPK-06 settles on one. Made by the first milestone that needs it (ORD-05). |
+| `.hemtt/` | The HEMTT project: prefix, version source, launch profiles, signing, and `scripts/check_names.rhai`, the name check of G2. |
+| `.mcp.json` | At the repository root, where every session starts: one Shakedown agent tools server per project, `shakedown mcp` with `--project` naming `tests` or the test developer's project folder (section 6.7). |
 
-`acceptance/` is the test developer's; `docs/` and `spec/` are documents. The repository root holds `LICENSE` and `README.md`.
+`acceptance/` is the test developer's, its Shakedown project included; `docs/` and `spec/` are documents. The repository root holds `LICENSE` and `README.md`.
 
 ## 4. The build
 
@@ -67,20 +72,20 @@ The backend developer owns these. The test developer and the frontend developer 
 
 ## 5. The gates
 
-A change lands on `main` when the gates of what it touched pass. A milestone is done when all pass.
+A change lands on `main` when the gates of what it touched pass. A milestone is done when all pass. G3 to G8 start the game (section 6.7). The setups named below are those of section 6.7; the selection is the checks' tags, as `--tag rope` for the area a change touched.
 
 | Gate | What it runs | Passes when |
 |---|---|---|
-| G1 Build | `hemtt check`, `hemtt build` (section 4) | No error, no warning. |
-| G2 Names | `harness/check-names.ps1` | Every file and folder under `addons/` is lower case and every path the config and scripts name matches a file in case (PLAT-02). |
-| G3 Unit | The touched area's test missions in singleplayer, through `-autotest`, with CBA, and with CBA and ACE | Every check passes; no script error in the RPT. |
-| G4 Integration | The touched area's test missions on a local dedicated server with two game clients, one headless client and one client joining late, and on a player-hosted server with one more client, with CBA and with CBA and ACE | As G3, on every machine. |
-| G5 Start | A dedicated server and a client with the mod and CBA but no ACE; the same with ACE | The server loads its mission, the client starts with no warning box, each logs no error from the mod (CMP-01, CMP-05). |
-| G6 Acceptance | The acceptance suite for the milestone, run by the test developer | Every check passes; findings are closed. |
-| G7 In game | The user's in-game checks of look and feel, in the harness's manual mode | The user signs them off in the milestone. |
-| G8 Release | The acceptance suite on a Linux dedicated server in WSL2; the performance run of PERF-05 and PERF-06; the release contents of GEN-03 | Each passes. |
+| G1 Build | `hemtt check`, `hemtt build --no-bin` (section 4) | No error, no warning. |
+| G2 Names | `hemtt script check_names`, the HEMTT script `.hemtt/scripts/check_names.rhai`, which reads the real file system and ends with HEMTT's `fatal` on the first name that fails | Every file and folder under `addons/` is lower case and every path the config and scripts name matches a file in case (PLAT-02). It gives the same result on a file system that ignores case as on one that does not, because it compares names as text, not by opening them. |
+| G3 Unit | `shakedown run --each-setup --tag <area>` in the backend's project, `tests/`, over its singleplayer setups `sp-cba` and `sp-cba-ace` | The run exits 0: every check passes in every setup. A script error on any machine fails its check. An `invalid` check, the environment's and not the mod's, is run again and never counts as a pass. |
+| G4 Integration | The same over the dedicated setups `dedicated-cba` and `dedicated-cba-ace`: a dedicated server, two game clients, one headless client and one game client that a check joins late; from M03 the player-hosted setups, and from M06 the Linux dedicated setups, on whatever setup SPK-04 and SPK-06 settle | As G3, on every machine. |
+| G5 Start | `shakedown run --each-setup --tag G5` in the backend's project, whose check `start/G5-start` runs in `dedicated-cba` and `dedicated-cba-ace`; then `shakedown logs` over each machine of each run | The session starts, which means the server loaded its mission and every client joined it; the check passes; and no machine's log of the run holds a `Warning Message` line, the text of a warning box, or a warning or error that names the mod (CMP-01, CMP-05). |
+| G6 Acceptance | The test developer's Shakedown project, `shakedown run --each-setup --tag <milestone>`, run by the test developer | Every check passes in every setup; findings are closed. A verify round runs a finding's checks with `--repeat 3` on each setup where the finding showed, and a `flaky` summary keeps the finding open. |
+| G7 In game | With the user at the machine: the backend's in-game checks of the milestone, `--tag G7`, each run alone with `shakedown run --setup <setup> <id>`: the check builds the situation and hands it over to the user with `skd_fnc_handOver` (section 6.7) | The user signs them off in the milestone. |
+| G8 Release | The acceptance suite on the Linux dedicated setup that SPK-06 settles, from M06; the performance run of PERF-05 and PERF-06; the release contents of GEN-03 | Each passes. |
 
-Every gate stops every process it started, pass or fail, and waits by polling with a ceiling, never by a fixed sleep.
+Every gate stops every process it started, pass or fail: a Shakedown session it started ends with `shakedown session stop`, after which `shakedown status` shows none, except a G7 hand over, which stays up while the user looks (section 6.7). Every gate waits by polling with a ceiling, never by a fixed sleep.
 
 ## 6. The contract
 
@@ -186,20 +191,68 @@ Reasons are `taken`, `noEdge`, `noRoom`, `noStamina`, `limit`, `switchedOff`, `o
 
 ### 6.7 How checks drive the game
 
-From `research/14-test-automation.md`:
+Every check, the backend's and the test developer's, the gates and the in-game checks run on Shakedown 0.2.0 (section 2), and on nothing else. A test developer writes checks from this section, `docs/` and Shakedown's own contract and documentation, without reading the source. Shakedown's documents are cited below by their path in its release, tag `v0.2.0`; its contract is `spec/contract/` there (`check-api.md`, `cli.md`, `mcp-tools.md`, `result-file.md`), and what it does not do is in its `spec/00-overview.md`, "Scope".
 
-- **The harness.** It installs and runs every setup the spec names by itself, with no person: singleplayer, a player-hosted server, a Windows dedicated server, and a Linux dedicated server in WSL2, each with any of the mod sets below. `harness/run.ps1 -Mission <folder>[,<folder>...] -Setup sp|hosted|dedicated|linux [-Clients n] [-LateClients n] [-HeadlessClients n] -Mods cba[,ace][,agt][,emr] [-CeilingSec n] [-StallSec n] [-NoAutoInit] [-Manual]` builds the mod with HEMTT, builds the missions, starts the processes, collects the results and stops every process it started; `harness/run.ps1 -Stop` stops a manual run. Several missions run one after another in one game start, because a start costs far more than most checks: in singleplayer as one `-autotest` list, on a server as its mission cycle, with every client joining each mission in progress. Each mission has its own ceiling and its own result.
-- **Stalls.** A run ends early, as a failure that names the stall, once no machine has logged a line for `-StallSec` seconds (`docs/harness.md` gives the default and why), instead of waiting out the ceiling.
-- **Singleplayer** runs through the game's `-autotest`: the mission ends with `END1` on pass and `LOSER` on fail, and the game's exit code is 0 or 1.
-- **Multiplayer** runs a local dedicated server with `loopback`, `kickDuplicate = 0`, BattlEye off, `verifySignatures = 0`, `persistent = 1`, a per-run `serverCommandPassword`, `skipLobby = 1` in the mission, game clients with `-connect`, and headless clients. With `-autoInit` every client joins in progress; `-NoAutoInit` lets clients be present from the start. At the last mission's `AGH_TEST|DONE` the harness stops every client and then the server.
-- **Player-hosted** runs start a game client with `-host` that loads the mission and starts it with no person in the lobby; the other clients join it as on a dedicated server.
-- **Linux** runs start the Linux dedicated server in WSL2 with the same `server.cfg`, and Windows game clients join it.
-- **Missions create everything they need by script**: units, buildings, ropes, items. No Eden step.
-- **Actions are called, not pressed.** A check calls the functions of 6.5, or engine commands for throwing and firing, on the machine where the unit is local, and asserts on 6.4 and 6.6. Key presses, looks and feel are in-game checks for the user, in the harness's manual mode.
-- **Result lines.** A check writes `AGH_CHECK|<check id>|PASS|<detail>` or `AGH_CHECK|<check id>|FAIL|<detail>` with `diag_log`, and each mission ends with `AGH_TEST|DONE`. On a dedicated server, `AGH_TEST|START|<name>` starts or restarts the client named `<name>`, and `AGH_TEST|KILL|<name>` ends its process, which the server sees as a crash.
-- **The result.** For each mission, the harness gathers every `AGH_` line and every script error that each machine's RPT logged during that mission into one `result.txt`, with the game version and the version of every mod loaded. A script error on any machine fails the mission.
-- **Waiting.** A check polls for the state or event it expects, with a ceiling, and never sleeps a fixed time.
-- **The mod's own log.** The mod writes to the RPT only its start line (`AGH|start|<version>`), errors, and one line per refused malformed request (`AGH|refused|<function>|<sender>`).
+**Two projects.** A Shakedown project is a folder with a `shakedown.toml` (`docs/project-file.md`). The backend's project is `tests/`; the test developer's is its own folder in `acceptance/`. Each owner edits only its own project, and each project's checks, library folder and setups are its owner's. Both declare the mods and the setups below under the same names, so a setup named in a finding, a check or a gate means the same in both. A project may add a setup of its own under another name.
+
+**The mods.** Each project declares, with paths relative to its own folder so a committed file works in every checkout and worktree:
+
+| Mod | `path` | `patch` | `version` |
+|---|---|---|---|
+| `cba` | the Workshop folder of CBA_A3, item 450814997 | `cba_main` | the `versionStr` of the CBA_A3 version of section 2 |
+| `ace` | the Workshop folder of ACE3, item 463939057 | `ace_main` | the `versionStr` of the ACE3 version of section 2 |
+| `agh` | the checkout's HEMTT build, `.hemttout/build` (section 4) | `agh_main` | none: it is the build under test |
+
+A `version` is the exact string the result file records for that mod; a start in which a machine loaded another version fails before any check runs, so a Workshop update stops every run until section 2, `include/` and the pins move together (`docs/starting-and-failed-starts.md`, "A mod in another version"). Mods `agt` (Animated Grenade Throwing) and `emr` (Enhanced Movement Rework) come in M11 and M13, with their setups.
+
+**The setups.** On the world `VR`, the mods loaded in the order shown, the framework's addon after them (`docs/project-file.md`):
+
+| Setup | `mode` | Machines | `mods` |
+|---|---|---|---|
+| `sp-cba` | `singleplayer` | `p1` | `cba`, `agh` |
+| `sp-cba-ace` | `singleplayer` | `p1` | `cba`, `ace`, `agh` |
+| `dedicated-cba` | `dedicated`, `clients = 2`, `headless = 1`, `late = 1` | `server`, `p1`, `p2`, `hc1`; `p3` joins late | `cba`, `agh` |
+| `dedicated-cba-ace` | the same | the same | `cba`, `ace`, `agh` |
+
+A check names the setups it runs in with `// @setups`; a check runs in singleplayer unless its promise needs more than one machine, and with ACE only when its promise concerns ACE or the run is the whole suite before a milestone closes. The player-hosted setups (from M03) and the Linux dedicated setups (from M06) run on whatever setup SPK-04 and SPK-06 settle: a setup Shakedown adds, or the smallest runner of the mod's own that runs the same check files (`plan/implementation-plan.md`, section 4). Shakedown 0.2.0 has neither, and nothing is built for them before the milestone that first needs them (ORD-05).
+
+**A check.** One `.sqf` file under the project's tests folder, with a header (`// @check <ID> <sentence>`, `// @tags`, `// @setups`, `// @timeout`, `// @reset`) and an SQF body; no `#include` and no macro, so a check writes `agh_fnc_getOn`, not a macro for it. Its id is its path under the tests folder without `.sqf`, such as `rope/US-009-1`. It is named by the ID it holds the mod to, a story's criterion or a requirement, and tagged with that ID, its milestone and the area it drives (`docs/writing-and-running-checks.md`; `spec/contract/check-api.md`, "The check file"). Helpers that several checks share are files of the library folder, `_lib/`, each compiled on every machine as `skd_lib_<file name>`.
+
+**Machines.** `server`, the game clients `p1` to `pN` and the headless clients `hc1` to `hcN`; the groups `all`, `clients` and `headless`. A check's body runs on the lead machine, `server` on a dedicated session and `p1` in singleplayer, and reaches every other machine with `skd_fnc_on` and the waits and assertions, which take the machine they run on; code sent to a machine sees only the `args` it is given. `["p1"] call skd_fnc_player` names a player's unit in every setup (`docs/dedicated-sessions.md`).
+
+**Building the scene.** The session plays one mission Shakedown generates, with `p1` at `spawn` and no mission file of the mod's. A check creates everything it needs by script, units, buildings and items, with `skd_fnc_create` and `skd_fnc_place`, and puts ropes up through the mod's own functions (6.5). No Eden step. Before every check the session is reset in place: everything any check created on any machine is deleted, and players, time and weather are restored. State the reset cannot name stays, such as `agh_ropeCount`, a variable on a unit or a CBA setting a check changed; a check that changes such state registers a `skd_fnc_cleanup` on the machine where it lives, and a check that needs a fresh mission says `// @reset mission` (`docs/reloading.md`, "A check that needs a fresh mission"). A check that needs a setting other than its default sets it on the server with CBA's `CBA_settings_fnc_set` and registers the cleanup that sets it back.
+
+**Late joiners, leaving and headless clients.** A dedicated setup's late client, `p3`, is not started with the session: the check joins it with `["p3"] call skd_fnc_join` at the point the promise needs, after the scene is built, as a player joins in progress, and raises its `@timeout` by about 40 s per join. `["p2"] call skd_fnc_leave` has the server kick the client, which it sees as a disconnect (`PlayerDisconnected`), and `skd_fnc_join` brings it back. The reset before the next check restores the machines the session started with. A check cannot make a client crash: a game process that ends without the runner asking makes the check `invalid` (`docs/outcomes-and-broken-sessions.md`), so the crash half of PLAT-09 waits on DEF-05. The headless client `hc1` runs no player code; a check asserts on it with `["hc1", { ... }] call skd_fnc_on` like on any machine.
+
+**Actions are called, not pressed.** A check calls the functions of 6.5 on the machine where the unit is local, through `skd_fnc_on`, and throws and fires with the engine's commands there. It uses a scroll-menu action of 6.3 as the player's own choice by its title, `["p1", target, "Get on rope"] call skd_fnc_useAction`, which waits until the action is offered and in reach; it presses a CBA keybind of 6.3 by its mod and action names, `["p1", "Grappling hooks", "agh_letGo"] call skd_fnc_pressKey`, which runs the keybind's code as a press does; and, from M10, it uses an ACE interaction action by its path of action names with `skd_fnc_useAceAction`, the paths named in 6.3 by M10 (`docs/ace-interaction.md`). A check cannot send a real key to the game's window. How a key, a look and a feel come across is an in-game check of G7. A check asserts on 6.4 and 6.6.
+
+**Events.** A check records the events of 6.6 on the machines it names with `["all", "agh_holderChanged"] call skd_fnc_record`, waits for one with `skd_fnc_waitEvent` and reads them, with each machine's clocks, with `skd_fnc_events`. Recording ends with the check (`spec/contract/check-api.md`, "Recording events").
+
+**Waiting.** A check waits with `skd_fnc_waitUntil`, `skd_fnc_expectOn`, `skd_fnc_expectEach` and `skd_fnc_expectAgree`, each with a ceiling, and never sleeps a fixed time; Shakedown's API has no sleep. `skd_fnc_expectAgree` with a tolerance holds MP-01's promise that machines read the same.
+
+**Results.** Each check execution ends `pass`, `fail` or `invalid`, with a reason when it is not `pass` (`docs/outcomes-and-broken-sessions.md`). `fail` is the mod's or the check's; `invalid` means the environment stopped the check from reaching a verdict, says nothing about the mod, and is run again. `shakedown run` exits 0 when every check passed, 1 when one failed or a repeated check was `flaky`, 2 when none failed and one was `invalid` or not run. Each run writes `result.json`, valid against Shakedown's `result.schema.json`, and each machine's log and each check's log lines, in the project's `.shakedown/runs/<run id>/`, which git ignores; the result records the game version and, by each mod's `patch`, the version every machine loaded. What a round keeps is the run's summary line, its run id and its result in the report or coverage file the round writes.
+
+**Script errors.** A script error on any machine during a check fails it, `fail` / `script-error`, naming the machine, the error, its file and line, and the step. A check that means to cause one wraps the code in `skd_fnc_expectError` (`docs/script-errors-and-logs.md`).
+
+**The mod's own log.** The mod writes to the RPT only its start line (`AGH|start|<version>`), errors, and one line per refused malformed request (`AGH|refused|<function>|<sender>`). Each check keeps every machine's log lines for it in the run folder, `checks/<n>/<machine>.log`, and `shakedown logs --machine <m> --run <id> --check <id> --grep <regex>` reads them; a promise about the RPT, such as AUTH-03's line logged once or G5's absent warning box, is judged from them.
+
+**The filter.** A check is selected by its id or its tags, `shakedown run <id>...` or `shakedown run --tag <tag>`, and `shakedown list` shows a selection without the game. A finding's `checks` key names check ids, and every check that proves a finding also carries the finding's ID as a tag, so `shakedown run --tag M01-003` reruns it. A case a check tries that a round must run alone, such as one height of a let go, is a check id or a tag of its own. `--each-setup` runs the selection in every setup its checks name, one session after the other, with no session running; against a kept session a run takes the setup that session has.
+
+**Repeats and slow steps.** `--repeat <n>` runs each selected check `n` times in a row, each with its own reset, and sums each up as `pass`, `fail`, `flaky` or `invalid` (`docs/every-setup-and-repeats.md`). The verify round of a finding runs its checks with `--repeat 3` on each setup where the finding showed and once on every other setup they name. Both projects keep `slow_step` at 10 s, Shakedown's default: a step longer than that, and a check that took more than half its `@timeout`, is flagged `slow` in the run's lines and the result, and a round names its slow steps in its report. A join, about 40 s, is always flagged and expected.
+
+**The health watch.** While a check runs, Shakedown watches each machine's frame rate, its answer time and its clocks, and ends a check `invalid` / `unhealthy` when a machine's mission time or frame number stands still, its frame rate falls under 10 a second or its answers take over 2 s, and `invalid` / `machine-lost` when a machine stops answering for 10 s or its process ends (`docs/outcomes-and-broken-sessions.md`). The game's clock stands still while the machine's display is disconnected or asleep (finding M00-002), so a run made then ends `invalid` and is run again with the display awake. Each check's `@timeout` and the run's ceiling, the sum of its checks' timeouts plus 60 s, end a check or a run that hangs.
+
+**A session kept up, and reload.** One Shakedown session serves every run and reload of one round's turn, so a change costs a mission restart and not a game start (`docs/reloading.md`). The backend's project declares, for the mod `agh`, `source = "../addons"`, `prefix = 'z\agh\addons'` and a `rebuild`: a command in `tests/` that copies the changed loose files of `addons/` to the same paths below `z\agh\addons` in the game folder, which the game reads through file patching, writes nothing the game holds, and exits 0 when the copy succeeded; when no game process runs, as at a game restart, it also runs `hemtt build --no-bin`. `shakedown reload` then applies the level each changed file needs: none for a check or a library file; `mission-restart` for a changed `.sqf` of the mod, after which every machine runs the new code, with each check's `reload` field `partial` until the next game restart for code a `postInit` took by value; `game-restart` for a new or deleted file and for config. The game reads the loose copy below `z\agh\addons` before the build, so a turn mirrors its own worktree's `addons/` there before its first `session start`, and no loose copy another worktree left decides what runs. The test developer's project watches no source: its checks and library reload at level none, and a new build of the mod comes with a new session.
+
+**In-game checks (G7).** Each look and feel a milestone's G7 asks for is a backend check in `tests/g7/`, tagged `G7` and with its milestone, that builds the situation in the setup it needs, makes sure by waits that what the user is to judge is there and in reach, and ends with `["p1", [<things to look for>]] call skd_fnc_handOver` to the game client whose window the user takes (`docs/handing-over.md`). Each runs alone, `shakedown run --setup <setup> <id>`, while the user is at the machine to take the client's window. The hand over ends the run with the session up and `ready`, the list of things on the client's screen under `Shakedown: look for`; the user plays from there, and the round records what the user says in the milestone and stops the session with `shakedown session stop` when the user is done. A hand over to `server` or a headless client is refused.
+
+**Agent tools.** `shakedown mcp` gives a Claude Code session every command as a tool, with the same results as the command line (`docs/agent-tools.md`). The repository root's `.mcp.json` declares one server per project, with `--project`, so a session started at the root has both. Every tool works, and a round looks into a failed check in the kept session with `inspect`, `exec`, `logs` and `errors` before it reloads or stops it.
+
+**A round works on its branch.** A round works on its branch, `<role>/<topic>`, in a worktree beside the checkout, and runs there everything its work needs, the game included; it fixes what fails where it fails and commits its results and fixes on the same branch. A subagent never pushes. The coordinator fast-forwards `main` to the branch once every gate of what it touched has passed, pushes `main` and deletes the branch. The results are commits: a gate's summary line and run id in `docs/milestones/mNN.md` for the backend, the coverage and findings files for the test developer, and the session's commit messages.
+
+**One session at a time.** The machine runs one Shakedown session at a time, which Shakedown enforces: a second `session start` is refused while one runs. Before its first run a round reads `shakedown status`: the machine is free when it shows no session. A session whose id has no folder under the round's own worktree, in `.shakedown/sessions/`, belongs to another round; the round waits, reading `shakedown status` once a minute for at most 30 minutes, and then stops and reports it, and never stops another round's session. A round leaves the machine free by `shakedown session stop` before its turn ends, pass or fail, and sees `shakedown status` show no session; the runner exits by itself 60 s later.
+
+**What the machine needs before a run,** which a round checks before its first run of a turn: `shakedown version` prints the version of section 2; Steam runs and is logged in, which `shakedown session start` checks before any game process starts and refuses naming it, so a round starts Steam and starts the session again; the drive of the game and the checkout has at least 10 GB free, read in the round's shell (Shakedown refuses a start under 2 GB on the drive of the project's `.shakedown` folder); the Workshop serves the CBA and ACE versions the projects pin, which the first `session start` checks; and the machine's display stays on, unlocked and awake for the turn, as the health watch needs.
 
 ## 7. How each choice serves each principle
 
@@ -223,7 +276,7 @@ From `research/14-test-automation.md`:
 | C14 The edge finder is a short probe at the landing point; the full scan only for placements | ✔ | · | · | ✔ | Under 1 ms per landing. |
 | C15 A rope break releases the holder and clears state | · | · | ✔ | · | Serves ROPE-07. |
 | C16 Lower-case names, no extension | · | · | · | · | Serves PLAT-02 and PLAT-03. |
-| C17 One PowerShell harness for engine tests, backend tests and acceptance | · | · | ✔ | · | JIP and crash are scripted (`START`, `KILL`), so P3 is checkable. |
+| C17 One test framework, Shakedown 0.2.0, for the backend's checks, the acceptance checks, the gates and the in-game checks, in two projects, one per owner | · | · | ✔ | · | A late join, a leave and a rejoin are scripted (`skd_fnc_join`, `skd_fnc_leave`), and `skd_fnc_expectAgree` compares every machine, so P3 is checkable; a crash is not, until DEF-05. One session serves a round's runs and a changed `.sqf` reloads by a mission restart, so a fix costs seconds, not a game start. |
 
 ## 8. Alternatives rejected
 
@@ -247,5 +300,7 @@ From `research/14-test-automation.md`:
 | Leaving a missed hook as a projectile | ACE's grenade pick-up takes it and it disappears by its fuse (test `throw-mod-hook`; THR-03). |
 | ACE as a hard dependency, or an ACE addon without `skipWhenMissingDependencies` | Stops a server without ACE at a warning (test `ace-optional-addon-start`; CMP-01). |
 | Scripted sounds to alert AI | Scripted sounds do not reach AI (test `ai-hearing`). |
-| A Python harness, or SteamCMD on the test machine | The machine has no Python; SteamCMD needs a logged-in account against Steam Guard, while the Steam client is already logged in. |
+| A test runner of the mod's own, in PowerShell or Python, beside or instead of Shakedown | A runner of the mod's own starts the game for every run and reads the RPT afterwards; Shakedown keeps a session up, reloads a changed `.sqf` by a mission restart, judges script errors per machine and step, and tells the environment's failure from the mod's (section 6.7). Two runners would split the checks and the gates. A runner of the mod's own comes only where SPK-04 or SPK-06 settles on one for a setup Shakedown lacks. |
+| SteamCMD to install the game | SteamCMD needs a logged-in account against Steam Guard, while the Steam client is already logged in. |
+| G2's name check as a shell script | A shell script ties G2 to one platform's shell. HEMTT, which the build needs anyway, runs a Rhai script from `.hemtt/scripts/` alike on every platform. |
 | An extension for performance | Needs a Linux build and breaks PLAT-03; nothing measured needs it. |

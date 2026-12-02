@@ -57,7 +57,7 @@ Notes: the "edge" helper did not land on the roof: the point 0.3 m inside the bo
 
 ### Manual run: Eden and Zeus
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC. The game was started by hand (`arma3_x64.exe` with `-mod=` CBA and `%TEMP%\aght-addons\@aght_eden`, `-world=empty`, its own `-profiles` folder), the user opened Eden on VR, placed a `Land_Cargo40_military_green_F` ("Cargo Container (Long, Military, Green)") and two helpers, saved the scenario, played it, and placed helpers through a Game Master module owned by the player. The quotes are theirs. The session's log lines, with repeated lines counted, are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+Observed by human:casvanluijtelaar at the screen. The game was started by hand (`arma3_x64.exe` with `-mod=` CBA and `%TEMP%\aght-addons\@aght_eden`, `-world=empty`, its own `-profiles` folder), the user opened Eden on VR, placed a `Land_Cargo40_military_green_F` ("Cargo Container (Long, Military, Green)") and two helpers, saved the scenario, played it, and placed helpers through a Game Master module owned by the player. The quotes are theirs. The session's log lines, with repeated lines counted, are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
 
 | Step | Observed | Logged |
 |---|---|---|

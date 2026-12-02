@@ -61,7 +61,7 @@ Notes:
 
 ### Manual run: what the clients draw
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the manual run above. The quotes are theirs. The selected log lines of the run are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+Observed by human:casvanluijtelaar at the screen, with the manual run above. The quotes are theirs. The selected log lines of the run are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
 
 | Step | Observed |
 |---|---|

@@ -1,19 +1,19 @@
 ---
 type: Documentation
 title: Building the mod
-description: "How the mod is built with HEMTT on the test machine, what the build holds, and where it lands."
+description: "How the mod is built with HEMTT, what the build holds, and where it lands."
 ---
 
 # Building the mod
 
-The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt` is on the path (on the test machine it is the WinGet install of HEMTT 1.23.1):
+The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt`, HEMTT 1.23.1, is on the path:
 
 ```
 hemtt check
 hemtt build --no-bin
 ```
 
-`hemtt check` lints the config and the SQF of every addon. `hemtt build --no-bin` packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The build does not binarize: the mod has no model or animation of its own yet, and binarizing needs Arma 3 Tools, which is not installed on the test machine (section 4 of the tech stack). Gate G1 runs both commands and fails on any warning (`harness/gates.ps1 -Gate G1`).
+`hemtt check` lints the config and the SQF of every addon. `hemtt build --no-bin` packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The build does not binarize: the mod has no model or animation of its own yet, and binarizing needs Arma 3 Tools, which is not installed (section 4 of the tech stack). Gate G1 runs both commands and fails on any warning (`harness/gates.ps1 -Gate G1`).
 
 ## What is built
 

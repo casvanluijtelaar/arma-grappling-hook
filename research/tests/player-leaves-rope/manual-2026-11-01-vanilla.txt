@@ -11,4 +11,4 @@ test=player-leaves-rope setup=sp clients=1 lateClients=0 hcs=0 mods= define= aut
  7:35:17 "AGHT_MANUAL|p1|Me: die while hanging (ends the mission)"
  7:35:22 <AutoTest result="FAILED">
  7:35:22  EndMode = KILLED
- 7:35:22  Mission = C:\Users\Shadow\AppData\Local\Temp\aght-player-leaves-rope-sp-20261101-072737\aght_player_leaves_rope.VR
+ 7:35:22  Mission = %TEMP%\aght-player-leaves-rope-sp-20261101-072737\aght_player_leaves_rope.VR

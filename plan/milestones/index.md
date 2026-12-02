@@ -1,7 +1,8 @@
 # Milestones
 
-* [M00 Walking skeleton](m00.md) - The build, the harness and the gates, and one placed rope that two clients and a late joiner see alike, got on, climbed with placeholder states, let go of and retrieved.
+* [M00 Walking skeleton](m00.md) - The build, the test runner and the gates, and one placed rope that two clients and a late joiner see alike, got on, climbed with placeholder states, let go of and retrieved.
 * [M01 Throw a hook onto an edge](m01.md) - The thrown hook, short and long: it catches on an edge within its rope's length and leaves a rope toward the thrower, and anywhere else it falls as a missed hook, decided by the server with the reworked edge finder.
+* [M15 Shakedown runs every check](m15.md) - Shakedown 0.2.0 becomes the only way the backend's checks, the acceptance checks, the gates and the in-game checks run, in two projects, one per owner, on the machine that holds the checkout; the PowerShell harness and the acceptance runner are retired.
 * [M02 Climb a rope](m02.md) - Everything a player does on a rope: climb, hold, slide, hang and swing on it as a weight under its top, walk the wall, push off it, step off onto a balcony or ledge beside it, hang at the top, climb over, stop at a rope's end, tire, stay on when hit, get the key hint, and place a hook to rappel down from the edge they stand on.
 * [M03 Share a rope](m03.md) - One rope for a whole squad on a player-hosted and a dedicated server: one holder at a time, refusals that say why, ropes that outlive their placer, actions that survive respawn and mission scripts, a smooth climber, and a broken rope that blocks nothing.
 * [M04 Ride the grapple gun](m04.md) - The grapple gun: one hook on a line, fired with a shot AI can hear, a motorised ride up that costs no stamina, a reel-in whenever the player gets off or the hook misses, a dry click while the hook is out, and nobody else on the line.

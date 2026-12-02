@@ -25,7 +25,7 @@ The research is in `research/10-throw-mods-launchers-buildings.md`, sections 2 a
 
 ## The gap
 
-- Runs B, C and D of `research/tests/gl-40mm-magwells/` have not run, because RHS, CUP and 3CB were not installed on the test machine.
+- Runs B, C and D of `research/tests/gl-40mm-magwells/` have not run, because RHS, CUP and 3CB were not installed on the machine the research ran on.
 - The modded rows of `research/tests/edge-probe/` have not run. They also wait on the reworked edge finder, which ROPE-03 needs for vanilla first.
 - No acceptance check names an RHS, CUP or 3CB launcher or building.
 

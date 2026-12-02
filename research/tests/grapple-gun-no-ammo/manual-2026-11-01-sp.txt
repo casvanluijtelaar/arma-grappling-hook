@@ -1,6 +1,6 @@
 test=grapple-gun-no-ammo setup=sp clients=1 lateClients=0 hcs=0 mods=hook-projectile/aght_t08 define= autoInit=True outcome=STOPPED seconds=461 manual=True
 --- sp arma3_x64_2026-11-01_08-04-52.rpt
-== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" "-autotest=C:\Users\Shadow\AppData\Local\Temp\aght-grapple-gun-no-ammo-sp-20261101-080451\autotest.cfg" "-profiles=C:\Users\Shadow\AppData\Local\Temp\aght-grapple-gun-no-ammo-sp-20261101-080451\sp" -name=p1 "-mod=C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08" -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
+== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" "-autotest=%TEMP%\aght-grapple-gun-no-ammo-sp-20261101-080451\autotest.cfg" "-profiles=%TEMP%\aght-grapple-gun-no-ammo-sp-20261101-080451\sp" -name=p1 "-mod=%TEMP%\aght-addons\@aght_t08" -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
  8:05:23 "AGHT_GUN owner=0 server=true START version=[""Arma 3"",""Arma3"",222,154089,""Stable"",true,""Windows"",""x64"",""""] uaeh=0"
  8:05:23 "AGHT_GUN owner=0 server=true STATE equipA weaponState=[""AGHT_gun_A"",""AGHT_gun_A"",""Single"",""AGHT_mag_gunhook"",1,1,0] handgunMags=[""AGHT_mag_gunhook""] ammoA=1 allMags=[[""AGHT_mag_gunhook"",1,true,2,""AGHT_gun_A"",1e+07,0]]"
  8:06:01 "AGHT_GUN owner=0 server=true defaultAction weapon=AGHT_gun_A ammo=1"

@@ -170,5 +170,5 @@ if (["AUTH-03-malformed", "AUTH-03-logged"] call acc_fnc_want && { _tNear isNotE
     } forEach _bad;
 };
 format ["AGH_INFO|AUTH-03-expected|%1", _drops] call _info;
-if (acc_clockStopped) then { diag_log text "AGH_CHECK|acc-clock|FAIL|the game's clock stood still during a throw: the run is rerun with the stream connected" };
+if (acc_clockStopped) then { diag_log text "AGH_CHECK|acc-clock|FAIL|the game's clock stood still during a throw: the run is rerun with the display awake" };
 if (isMultiplayer) then { acc_p1done = true; publicVariable "acc_p1done" } else { [true] call compile preprocessFileLineNumbers "agh_done.sqf" };

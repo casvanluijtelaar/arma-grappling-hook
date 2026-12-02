@@ -68,7 +68,7 @@ Notes: a first dedicated run stopped mid-climb with no error in any log; the rep
 
 ### Manual run: how it looks and feels
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, in singleplayer with the manual run above. The quotes are theirs. Each climb is 10 m up the face of a `Land_Cargo_Tower_V1_F`.
+Observed by human:casvanluijtelaar at the screen, in singleplayer with the manual run above. The quotes are theirs. Each climb is 10 m up the face of a `Land_Cargo_Tower_V1_F`.
 
 | Check | Observed |
 |---|---|

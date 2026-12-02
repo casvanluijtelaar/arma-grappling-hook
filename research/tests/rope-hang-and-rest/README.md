@@ -72,7 +72,7 @@ Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31
 
 ### Manual run: how the ropes look
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the manual run above. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+Observed by human:casvanluijtelaar at the screen, with the manual run above. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
 
 | Rope | Observed |
 |---|---|

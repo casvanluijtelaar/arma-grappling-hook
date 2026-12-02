@@ -100,5 +100,5 @@ if (["ROPE-02"] call acc_fnc_want) then {
             if (_c isEqualTo []) then { -1 } else { ((_c#1) distance _T) toFixed 2 }, _s]] call acc_fnc_log;
     } forEach [["agh_hook_long", 20, "catch", "top"], ["agh_hook_short", 20, "miss", "top"], ["agh_hook_short", 0, "catch", "face"]];
 };
-if (acc_clockStopped) then { diag_log text "AGH_CHECK|acc-clock|FAIL|the game's clock stood still during a throw: the run is rerun with the stream connected" };
+if (acc_clockStopped) then { diag_log text "AGH_CHECK|acc-clock|FAIL|the game's clock stood still during a throw: the run is rerun with the display awake" };
 if (isMultiplayer) then { acc_p1done = true; publicVariable "acc_p1done" } else { [true] call compile preprocessFileLineNumbers "agh_done.sqf" };

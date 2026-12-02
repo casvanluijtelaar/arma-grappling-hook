@@ -122,7 +122,7 @@ How to stop breaking, for ROPE-06 `(inference)`:
 ## 6. Cost and a rope limit
 
 - The wiki states no cost and no limit on the number of ropes. Per rope it states up to 63 segment objects[^ropecreate][^ropesegments].
-- No published figure was found. On the test machine, a dedicated server and one client near the ropes kept their frame rates at their caps (server about 47.6, client about 120) with 0, 10, 25, 50 and 100 still 30 m ropes, up to 6,000 segments[^t-count]. A cost below those caps does not show, and swinging or climbed ropes were not measured.
+- No published figure was found. On the machine the research ran on, a dedicated server and one client near the ropes kept their frame rates at their caps (server about 47.6, client about 120) with 0, 10, 25, 50 and 100 still 30 m ropes, up to 6,000 segments[^t-count]. A cost below those caps does not show, and swinging or climbed ropes were not measured.
 - **Proposed default, provisional:** 20 ropes up at once per server, counting editor and Zeus ropes. `(inference)`: a milsim mission rarely needs more than one or two ropes per fire team; 20 covers a platoon assault with spares; each rope is up to 63 physics objects plus its helpers, so 20 ropes are up to about 1,300 simulated objects. Test `rope-count-performance` found no cost from still ropes under the frame-rate caps[^t-count], so it does not replace this value.
 
 ## 7. Does a physics rope suit a climbable rope?
@@ -142,7 +142,7 @@ How to stop breaking, for ROPE-06 `(inference)`:
 - **ROPE-05**: `ropeCreate` has a global effect, so every player, including one who joins in progress, sees the rope from its anchor; but each machine simulates the free end itself, and on a dedicated server two clients and the server put it up to about 25 m apart (test `rope-mp-sync`[^t-sync]). A rope with a free end is not seen alike by every player, so ROPE-05 needs a rope whose bottom does not depend on each machine's simulation, or a looser promise `(inference)`.
 - **ROPE-06**: the mod defines its own rope class with high stretch limits and keeps ropes from taking damage; in test `rope-break` neither a demolition charge, 30 rifle bullets aimed at the rope, nor a 7.5 t load broke a vanilla rope[^t-break].
 - **FB-01**: "taut" is met by a rope whose length is close to the anchor-to-ground distance; spare length lies at the bottom.
-- **CFG-03**: provisional default limit 20 ropes per server, editor and Zeus ropes included; 100 still ropes cost nothing visible under the frame-rate caps of the test machine[^t-count], so the limit is a choice for the spec, not an engine bound.
+- **CFG-03**: provisional default limit 20 ropes per server, editor and Zeus ropes included; 100 still ropes cost nothing visible under the frame-rate caps of the machine the research ran on[^t-count], so the limit is a choice for the spec, not an engine bound.
 - **CLB-01**: the climber is moved by script, and the rope is split at the climber (ACE3's pattern) so it runs through their hands.
 - **CLB-07**: the bottom end of a rope is known from `ropeEndPosition` on the server, so a climber can be stopped there; a client's `ropeEndPosition` for a server rope can be far from the server's[^t-sync], so the stop comes from the server's value or the rope's length `(inference)`.
 - **MP-01, MP-04**: ropes are created and changed only on the server; `ropeUnwind` runs where the rope is local.

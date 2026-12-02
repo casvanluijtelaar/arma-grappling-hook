@@ -26,7 +26,7 @@ Settles the `(unconfirmed)` claims of section 2 of `research/10-throw-mods-launc
 
 ## Steps
 
-The test runs through `research/tests/run-test.ps1`[^r14] in singleplayer on VR; its `init.sqf` runs `dump_40mm_wells.sqf` at mission start and ends the run. Only run A can run: RHS, CUP and 3CB are not installed on the test machine.
+The test runs through `research/tests/run-test.ps1`[^r14] in singleplayer on VR; its `init.sqf` runs `dump_40mm_wells.sqf` at mission start and ends the run. Only run A can run: RHS, CUP and 3CB were not installed.
 
 ```
 powershell -File research/tests/run-test.ps1 -Test gl-40mm-magwells -Setup sp -Mods cba,hook-projectile/aght_t08

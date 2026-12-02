@@ -40,7 +40,7 @@ All values are server settings unless marked fixed. Real-world ranges come from 
 | Slide down | 3 m/s | No source (inference)[^r11]; a fall from 2 m, about 6 m/s at landing, does no damage, and from 3 m starts to hurt the legs[^r05], so 3 m/s at the bottom is safe `(inference)`. The user found it right in game[^r05]. |
 | Motor speed | 1.0 m/s | Real powered ascenders run 0.4–1.1 m/s[^r11]. 1.0 m/s rather than the 0.66 m/s mid-range, so the motor is "much faster than climbing" (GUN-02) at three times the hand climb. The user found it right in game, and faster[^r05]. |
 | Load factor on hand climb | speed × (1 − load share), floor 0.3 | No source quantifies it[^r11]; the engine exposes `load`[^r05]. Design choice. |
-| Rope limit per server | 20, editor and Zeus ropes included | No documented cost[^r04]; rope cost grows with length and count[^r03]. 100 still ropes cost nothing visible under the test machine's frame-rate caps[^r04], so 20 is a design choice, not an engine bound. |
+| Rope limit per server | 20, editor and Zeus ropes included | No documented cost[^r04]; rope cost grows with length and count[^r03]. 100 still ropes cost nothing visible under the frame-rate caps of the machine the research ran on[^r04], so 20 is a design choice, not an engine bound. |
 | Item weight: thrown hook / placed hook, short / long | 1.6 kg / 3.0 kg | Hook 0.8 kg plus 9 mm rope at 55 g/m or 11 mm rope at 75 g/m[^r11]. |
 | Item weight: 40mm grapple round, short / long | 1.1 kg / 2.5 kg | 0.25 kg round plus the same ropes (inference)[^r11]. |
 | Item weight: grapple gun | 5 kg | Real launchers weigh 4.4–7.2 kg[^r11]. |
@@ -106,7 +106,7 @@ Each gap names the ID, what the research found, and a recommendation.
 
 ## 4. Tests that most change the spec
 
-Every test in `research/tests/` has run unattended on the Windows machine, and the user did the in-game checks on 2026-11-01; each topic file cites the results. What they decided, and what is still open:
+Every test in `research/tests/` has run unattended, and the user did the in-game checks on 2026-11-01; each topic file cites the results. What they decided, and what is still open:
 
 - `rope-break`: nothing tried broke a vanilla engine rope, so ROPE-06 can rest on engine ropes; a bullet known to strike a rope, and multiplayer, are untested[^r04].
 - `player-hold-methods`: all three hold methods keep the player steady and feel smooth to the climber; to a watcher `setPosASL` looks jittery, so CLB-01 uses `setVelocityTransformation` or `attachTo`. No ladder state suits a rope (CLB-03, CLB-06)[^r05].

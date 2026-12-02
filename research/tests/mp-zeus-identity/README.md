@@ -64,7 +64,7 @@ Notes:
 
 ### Manual run: a placement in the Zeus interface
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with `run-test.ps1 -Test mp-zeus-identity -Setup dedicated -Clients 2 -Mods cba -Manual`. The server made the client named p1 Zeus. The user opened Zeus in p1's window and placed a crate stack; Zeus opened and the object appeared where it was placed. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+Observed by human:casvanluijtelaar at the screen, with `run-test.ps1 -Test mp-zeus-identity -Setup dedicated -Clients 2 -Mods cba -Manual`. The server made the client named p1 Zeus. The user opened Zeus in p1's window and placed a crate stack; Zeus opened and the object appeared where it was placed. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
 
 | Machine | `CuratorObjectPlaced` |
 |---|---|

@@ -77,7 +77,7 @@ The server makes the same five drops east of p1, and a hint lists them. The play
 
 ### Manual run: taking a hook as a player
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the manual run above. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+Observed by human:casvanluijtelaar at the screen, with the manual run above. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
 
 | Check | Observed | Logged |
 |---|---|---|

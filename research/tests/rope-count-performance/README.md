@@ -45,7 +45,7 @@ Each pass samples the server's and the client's frame rate once a second for 30 
 | 50 | 3,000 | 47.6 | 47.3 | 119.9 | not run | not run |
 | 100 | 6,000 | 47.7 | 47.5 | 120.0 | not run | not run |
 
-Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Hardware: one cloud machine for server and client, AMD EPYC 9354 (8 logical processors), 16 GB, NVIDIA RTX 2000 Ada; server without `-limitFPS` · Date: 2026-10-31
+Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Hardware: one machine for server and client; server without `-limitFPS` · Date: 2026-10-31
 
 Notes:
 

@@ -27,14 +27,14 @@ The threat is a player with a modified client who can run any script on their ow
 
 ## 2. Multiplayer performance and the cost of a rope
 
-The test machine is the Windows machine in `research/14-test-automation.md`; frame rates measured there are compared with each other, not with players' machines. The targets in PERF-03, PERF-05 and PERF-06 are set without a source; the user confirms them on the first performance run.
+Frame rates and costs are measured on the machine the checks run on and compared with each other, not with players' machines. The targets in PERF-03, PERF-05 and PERF-06 are set without a source; the user confirms them on the first performance run.
 
 - **PERF-01** A rope nobody is on costs no per-frame script on any machine and sends nothing over the network. A rope costs its anchor object and, on each machine with a player, the local simple objects it is drawn with: one for every 0.3 m of rope, 100 for the long 30 m rope, never more than 334 for a rope of 100 m, each drawn to the object view distance (ROPE-05).
 - **PERF-02** A rope someone is on costs per-frame script on the climber's machine for the climb, its swing and its keep-out (CLB-14) and its look for a top to step off onto at most twice a second (CLB-15), within the cost SPK-08 allows, and on each machine with a player for drawing the rope through the climber's hands, which poses the rope again at most 20 times a second, and nothing over the network beyond the engine's own sync of the climber. The rope that swings (ROPE-09, M14) adds per frame, on each machine that draws a held rope, only the cost SPK-07 allows, its collision included, and once settled costs nothing per frame (PERF-01).
 - **PERF-03** Rope state is sent only when it changes: a rope going up, coming down, or its holder changing. The climber's movement reaches others through the engine's own sync of the unit, not through the mod's broadcasts. The server sends a climber's height to other machines no more than 10 times a second.
 - **PERF-04** A player who joins in progress receives each rope as one entry, with its state; there is no broadcast of all ropes at once, and a removed rope leaves nothing in the join queue.
-- **PERF-05** With the rope limit's 20 ropes up and two players climbing, the server's and a client's average frame rate on the test machine stay within 5% of the same mission with no ropes.
-- **PERF-06** Deciding one catch or miss costs the server under 1 ms on the test machine, and a placement under 5 ms. The edge finder measured in research cost under 0.62 ms per call.
+- **PERF-05** With the rope limit's 20 ropes up and two players climbing, the server's and a client's average frame rate stay within 5% of the same mission with no ropes.
+- **PERF-06** Deciding one catch or miss costs the server under 1 ms on the machine the checks run on, and a placement under 5 ms. The edge finder measured in research cost under 0.62 ms per call.
 - **PERF-07** The rope limit (CFG-03) bounds the total cost; its default is 20 and an admin can lower or raise it.
 
 ## 3. Platforms

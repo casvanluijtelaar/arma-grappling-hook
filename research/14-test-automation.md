@@ -1,7 +1,7 @@
 ---
 type: Research
 title: "Running Arma 3 tests without a person"
-description: "What the Windows test machine needs installed, how a script starts Arma 3 in singleplayer and on a local dedicated server with clients and headless clients, and how it drives a test and reads its result, so the engine tests and the mod's own tests run unattended."
+description: "What the machine that runs the tests needs installed, how a script starts Arma 3 in singleplayer and on a local dedicated server with clients and headless clients, and how it drives a test and reads its result, so the engine tests and the mod's own tests run unattended."
 status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T05:50:00-07:00 }
 sources:
@@ -14,7 +14,7 @@ sources:
   - { id: hemtt-launch, resource: "https://hemtt.dev/commands/launch", read: 2026-10-31 }
   - { id: hemtt-rel, resource: "https://api.github.com/repos/BrettMayson/HEMTT/releases/latest (tag v1.23.1, published 2026-10-25)", read: 2026-10-31 }
   - { id: steamcmd, resource: "https://www.renode.space/blog/steamcmd-login-and-steam-guard; https://billet.gg/guides/arma-3-dedicated-server-steamcmd", read: 2026-10-31 }
-  - { id: machine, resource: "The Windows test machine, inspected with PowerShell (Win32_Processor, Win32_ComputerSystem, Win32_VideoController, Steam libraryfolders.vdf, PATH)", read: 2026-10-31 }
+  - { id: machine, resource: "The machine the research ran on, inspected (processors, memory, display adapters, Steam libraryfolders.vdf, PATH)", read: 2026-10-31 }
   - { id: tests, resource: "research/tests/", read: 2026-10-31 }
   - { id: plan, resource: "research/00-plan.md", read: 2026-10-31 }
   - { id: r09, resource: "research/09-cba-and-ace.md", read: 2026-10-31 }
@@ -30,17 +30,17 @@ sources:
 
 # Running Arma 3 tests without a person
 
-The engine tests in `research/tests/` run on the Windows machine with Arma 3 and a dedicated server that the implementation loop drives[^plan]. The mod's own integration and end-to-end tests and the acceptance suite need the same machine. This file answers three questions for all of them: what the machine needs installed, how a script starts the game, and how a script runs a test and reads its result.
+The engine tests in `research/tests/` run on the machine with Arma 3 and a dedicated server that the implementation loop drives[^plan]. The mod's own integration and end-to-end tests and the acceptance suite need the same machine. This file answers three questions for all of them: what the machine needs installed, how a script starts the game, and how a script runs a test and reads its result.
 
-## 1. The test machine
+## 1. The machine
 
-The machine is a cloud Windows 11 virtual machine: 8 logical processors of an AMD EPYC 9354, 16 GB of memory, an NVIDIA RTX 2000 Ada beside a Red Hat QXL display adapter, and one disk, `C:`[^machine]. Steam is installed at `C:\Program Files (x86)\Steam` with one library folder on `C:`[^machine]. Arma 3 with the Global Mobilization and S.O.G. Prairie Fire creator DLC takes 113 GB there, and 193 GB stay free for RHS, CUP and 3CB[^machine].
+The tests run on one machine with Steam and Arma 3 installed[^machine]. Arma 3 with the Global Mobilization and S.O.G. Prairie Fire creator DLC takes 113 GB, and RHS, CUP and 3CB need room beside it[^machine].
 
 What follows from that `(inference)`:
 
-- Memory is the limit on how many machines one test can run. A dedicated server and two full game clients fit; more players than that are headless clients (section 3).
-- Frame rates measured here can be compared with each other, not with a player's PC or a rented server. `rope-count-performance` reports relative costs only.
-- A cloud machine may stop rendering, or shut down, when nobody is connected to it. With a person connected through Shadow PC, a game window renders, takes mouse and keys, and plays sound[^msmoke], so the in-game checks can be done on this machine. Whether it keeps rendering with no session open is not known (see Open questions).
+- Memory is the limit on how many machines one test can run. On the machine the research ran on, a dedicated server and two full game clients fit; more players than that are headless clients (section 3).
+- Frame rates measured on it can be compared with each other, not with a player's PC or a rented server. `rope-count-performance` reports relative costs only.
+- With a person at the machine, a game window renders, takes mouse and keys, and plays sound[^msmoke], so the in-game checks are done on it. Whether it keeps rendering while its display is off or locked is not known (see Open questions).
 - **Steam must be running and logged in.** Started without the Steam client, `arma3_x64.exe` exits at once with code 53 and Steam starts the game through the launcher instead[^msmoke]; after a restart of the machine, Steam is started before any run.
 
 ## 2. What to install
@@ -75,7 +75,7 @@ Every executable is started directly, never through the Arma 3 Launcher; startin
 
 `arma3_x64.exe -autotest=<path to a config>` runs a list of missions one after another "in special mode". A mission that ends with anything other than `END1` is logged in the RPT as an `<AutoTest result="FAILED">` block with its `EndMode` and path, and if any mission failed the game returns an error level to the caller[^startup]. The config is a `class TestMissions` with one class per mission, each with `campaign = ""` and `mission` as a path; a relative path is relative to the Arma 3 folder, or to the `-profiles` folder when one is given[^startup]. The wiki advises simple worlds such as VR to keep loading short[^startup]. A mission passes with `endMission "END1"` and fails with `endMission "LOSER"`[^endmission].
 
-On the test machine the game closes by itself after the last mission, with exit code `1` when a mission failed and `0` when all passed; a passing and a failing mission with CBA and ACE loaded took 31 s altogether[^autotest]. A mission folder anywhere on disk runs when listed by absolute path, so test missions stay in the repository[^autotest]. A pass writes nothing to the RPT[^autotest], so a test mission logs its own result lines as well as ending with `END1` or `LOSER`. The harness still stops the process itself after a ceiling, for a mission that never ends. Under `-autotest` the game does not show the warning box for an addon whose required addon is missing: it logs the warning and goes on, where a normal start waits at the box until it is clicked away[^t-addon].
+The game closes by itself after the last mission, with exit code `1` when a mission failed and `0` when all passed; a passing and a failing mission with CBA and ACE loaded took 31 s altogether[^autotest]. A mission folder anywhere on disk runs when listed by absolute path, so test missions stay in the repository[^autotest]. A pass writes nothing to the RPT[^autotest], so a test mission logs its own result lines as well as ending with `END1` or `LOSER`. The harness still stops the process itself after a ceiling, for a mission that never ends. Under `-autotest` the game does not show the warning box for an addon whose required addon is missing: it logs the warning and goes on, where a normal start waits at the box until it is clicked away[^t-addon].
 
 ### Multiplayer: a local dedicated server, clients and headless clients
 
@@ -105,7 +105,7 @@ The test mission sets `skipLobby = 1` in `description.ext`: a joining player byp
 
 The run ends from inside: the server, when the test is done, calls `"<serverCommandPassword>" serverCommand "#shutdown"`; the password form of `serverCommand` works from the server without an admin login[^servercmd]. The server then exits, but the game client and headless client stay running[^smoke], so the harness stops every process it started before it returns, whether the run ended by itself or not.
 
-The `harness-smoke` test runs this whole chain on the test machine: server mission up in 16 s, a headless client and a game client reporting to the server within 23 s of starting, shutdown, and nothing left running, in 60 s altogether[^smoke]. The mission is a hand-written `mission.sqm` with no Eden step[^smoke].
+The `harness-smoke` test runs this whole chain: server mission up in 16 s, a headless client and a game client reporting to the server within 23 s of starting, shutdown, and nothing left running, in 60 s altogether[^smoke]. The mission is a hand-written `mission.sqm` with no Eden step[^smoke].
 
 ### The engine-test runner
 
@@ -183,7 +183,7 @@ The setups are read from each README's text[^tests]. A **player-hosted** server 
 - How is a player-hosted server started and its mission loaded without a person in the lobby? `-host`[^startup] starts it; nothing read here shows the rest.
 - On the server, `remoteExecutedOwner` read `0` for a headless client's `remoteExecCall` and the client's own ID for a game client's, in one run[^smoke]. If that holds, an owner check that compares `remoteExecutedOwner` with the sender's unit treats headless clients differently. `mp-remote-owner` settles it.
 - Which paths can `loadFile` read with `-filePatching` from outside a mod folder? Decides whether the command-file loop in section 4 works as described. The `loadFile` page could not be read.
-- Does the machine keep rendering a game window when nobody is connected to it, and does it shut down when idle? A game client joined and ran while a remote session was connected[^smoke], and a person connected through Shadow PC saw, used and heard a manual run[^msmoke]. On 2026-11-01 the machine switched off twice during manual runs, for a reason not known, and came back with `%TEMP%` empty, so a run folder does not outlive the machine; results worth keeping are copied into the repository.
+- Does the machine keep rendering a game window while its display is off or locked, and does it shut down when idle? A game client joined and ran while a display session was open[^smoke], and a person at the machine saw, used and heard a manual run[^msmoke]. On 2026-11-01 the machine switched off twice during manual runs, for a reason not known, and came back with `%TEMP%` empty, so a run folder does not outlive the machine; results worth keeping are copied into the repository.
 - Can SteamCMD fetch the dedicated server anonymously? Only community guides were read, and they disagree on ownership[^steamcmd]. Not needed while the Steam client is logged in.
 - The live wiki returns HTTP 403 and the Wayback Machine rate-limited part of this reading; the Dedicated Server, Headless Client and `loadFile` pages are still to be read.
 
@@ -196,7 +196,7 @@ The setups are read from each README's text[^tests]. A **player-hosted** server 
 [^hemtt-launch]: https://hemtt.dev/commands/launch
 [^hemtt-rel]: https://api.github.com/repos/BrettMayson/HEMTT/releases/latest (tag v1.23.1, published 2026-10-25)
 [^steamcmd]: https://www.renode.space/blog/steamcmd-login-and-steam-guard; https://billet.gg/guides/arma-3-dedicated-server-steamcmd
-[^machine]: The Windows test machine, inspected with PowerShell, 2026-10-31, before and after Arma 3 was installed
+[^machine]: The machine the research ran on, inspected 2026-10-31, before and after Arma 3 was installed
 [^tests]: research/tests/
 [^plan]: research/00-plan.md
 [^r09]: research/09-cba-and-ace.md

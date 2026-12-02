@@ -339,6 +339,6 @@ if (isMultiplayer && { ["US-001-2"] call acc_fnc_want } && { _anchors isNotEqual
     private _in = [{ !isNil "acc_ready_p3" }, 180] call acc_fnc_poll;
     if (_in) then { ["final", _anchors, ["p1", "p2", "p3"]] call acc_fnc_cmpAll } else { ["US-001-2", false, "samePlace final: the late joiner p3 never came in"] call acc_fnc_log };
 };
-if (acc_clockStopped) then { diag_log text "AGH_CHECK|acc-clock|FAIL|the game's clock stood still during a throw: the run is rerun with the stream connected" };
+if (acc_clockStopped) then { diag_log text "AGH_CHECK|acc-clock|FAIL|the game's clock stood still during a throw: the run is rerun with the display awake" };
 diag_log text format ["AGH_INFO|throws|%1", _n];
 if (isMultiplayer) then { acc_p1done = true; publicVariable "acc_p1done" } else { [true] call compile preprocessFileLineNumbers "agh_done.sqf" };

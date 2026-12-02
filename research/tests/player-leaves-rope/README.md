@@ -80,7 +80,7 @@ Notes: leg damage rises about 0.1 per metre from 3 m and reaches 0.99 at 12 m; t
 
 ### Manual run: how a held unit looks unconscious, dead or hurt
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the manual run above. Units are held by `attachTo` a hidden helper 6 m up, in `LadderCivilStatic`. The quotes are theirs. The run's log lines are in [manual-2026-11-01-vanilla.txt](manual-2026-11-01-vanilla.txt).
+Observed by human:casvanluijtelaar at the screen, with the manual run above. Units are held by `attachTo` a hidden helper 6 m up, in `LadderCivilStatic`. The quotes are theirs. The run's log lines are in [manual-2026-11-01-vanilla.txt](manual-2026-11-01-vanilla.txt).
 
 | Case | Observed | Logged |
 |---|---|---|

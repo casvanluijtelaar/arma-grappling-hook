@@ -21,7 +21,7 @@ sources:
 
 ## Setup
 
-The test runs through `research/tests/run-test.ps1`[^r14] on VR, vanilla only (RHS, CUP and 3CB are not installed on the test machine). `init.sqf` runs the row and, under the runner, ends the run.
+The test runs through `research/tests/run-test.ps1`[^r14] on VR, vanilla only (RHS, CUP and 3CB were not installed). `init.sqf` runs the row and, under the runner, ends the run.
 
 ## Steps
 

@@ -1,8 +1,8 @@
 test=throw-mod-hook setup=sp clients=1 lateClients=0 hcs=0 mods=cba,ace,hook-projectile/aght_t08 define= autoInit=True outcome=STOPPED seconds=928 manual=True
 --- sp arma3_x64_2026-11-01_07-42-49.rpt
-== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" "-autotest=C:\Users\Shadow\AppData\Local\Temp\aght-throw-mod-hook-sp-20261101-074245\autotest.cfg" "-profiles=C:\Users\Shadow\AppData\Local\Temp\aght-throw-mod-hook-sp-20261101-074245\sp" -name=p1 "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\463939057;C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08" -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
- 7:43:02 C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08\addons\aght_t08_aght_t08.pbo - 0.0.0.0
- 7:43:02 @aght_t08                                          | @aght_t08            | false      | false      | GAME DIR             | 8a97e9b849b9291582ef16fa97167e66570200f4 | c4377f36  | C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t08
+== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" "-autotest=%TEMP%\aght-throw-mod-hook-sp-20261101-074245\autotest.cfg" "-profiles=%TEMP%\aght-throw-mod-hook-sp-20261101-074245\sp" -name=p1 "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\463939057;%TEMP%\aght-addons\@aght_t08" -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
+ 7:43:02 %TEMP%\aght-addons\@aght_t08\addons\aght_t08_aght_t08.pbo - 0.0.0.0
+ 7:43:02 @aght_t08                                          | @aght_t08            | false      | false      | GAME DIR             | 8a97e9b849b9291582ef16fa97167e66570200f4 | c4377f36  | %TEMP%\aght-addons\@aght_t08
  7:43:22 [CBA] (xeh) INFO: [454,33.597,0] PostInit started. MISSIONINIT: missionName=aght_throw_mod_hook, missionVersion=54, worldName=VR, isMultiplayer=false, isServer=true, isDedicated=false, CBA_isHeadlessClient=false, hasInterface=true, didJIP=false
  7:43:23 AGHT_THROW|READY|t=34.63|[["Arma 3","Arma3",222,154089,"Stable",true,"Windows","x64",""],19]
  7:43:49 AGHT_THROW|SCAN_FOUND|t=60.30|["AGHT_ammo_hook_grenadeSim",[1005.09,1000.57,6.49559],[0,0,0],true]

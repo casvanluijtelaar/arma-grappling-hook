@@ -67,7 +67,7 @@ Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-10-31
 
 ### Manual run: aiming and firing while held
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the manual run above: held 3 m up by `attachTo` a hidden helper, a target 20 m ahead. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+Observed by human:casvanluijtelaar at the screen, with the manual run above: held 3 m up by `attachTo` a hidden helper, a target 20 m ahead. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
 
 | Held with | Aim and sights | Fire, reload | Looks |
 |---|---|---|---|

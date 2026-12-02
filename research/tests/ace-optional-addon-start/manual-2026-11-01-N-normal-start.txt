@@ -1,9 +1,9 @@
 normal start (no -autotest), CBA and @aght_t09_noskip, no ACE, to the main menu
 =====================================================================
 == C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe
-== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" "-profiles=C:\Users\Shadow\AppData\Local\Temp\aght-popup-manual-20261101-095637\p1" -name=p1 "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\c
+== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" "-profiles=%TEMP%\aght-popup-manual-20261101-095637\p1" -name=p1 "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\c
 =====================================================================
  9:56:49 Warning Message: Addon 'aght_t09_noskip' requires addon 'ace_main'
 10:03:42 Warning Message: Addon 'aght_t09_noskip' requires addon 'ace_main'
-10:03:43 C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_t09_noskip\addons\aght_t09_noskip_aght_t09_noskip.pbo - 0.0.0.0
-10:03:43 @aght_t09_noskip                                   | @aght_t09_noskip     | false      | false      | GAME DIR             | fd753770418c736666e707ac22ddab852bc0ace3 | cf27953   | C:\Users\Shadow\AppData\Local\T
+10:03:43 %TEMP%\aght-addons\@aght_t09_noskip\addons\aght_t09_noskip_aght_t09_noskip.pbo - 0.0.0.0
+10:03:43 @aght_t09_noskip                                   | @aght_t09_noskip     | false      | false      | GAME DIR             | fd753770418c736666e707ac22ddab852bc0ace3 | cf27953   | %TEMP%

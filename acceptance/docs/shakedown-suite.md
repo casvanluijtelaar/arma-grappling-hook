@@ -82,7 +82,7 @@ The reset restores the players, brings the clients back as the session started (
 
 ## Time
 
-Measured on the test machine on 2026-11-13, each `shakedown run --setup` with its session start and stop:
+Measured on 2026-11-13, each `shakedown run --setup` with its session start and stop:
 
 | Setup | Seconds per run | Checks run |
 |---|---|---|

@@ -16,7 +16,7 @@ test=mp-zeus-identity setup=dedicated clients=2 lateClients=0 hcs=0 mods=cba,ede
  9:55:02 "AGHT_EDEN init 1ee6f438b80# 19: sign_arrow_large_f.p3d AGHT_RopeHelper REMOTE isServer=true local=false time=197.096 posASL=[1000.86,1009.34,5] dir=0"
  9:55:02 "AGHT_EDEN removed 1ee6f438b80# 19: sign_arrow_large_f.p3d AGHT_RopeHelper REMOTE: no edge"
 --- p1 arma3_x64_2026-11-01_09-51-46.rpt
-== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" -connect=127.0.0.1 -port=2402 -password=******** "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_eden" -filePatching "-profiles=C:\Users\Shadow\AppData\Local\Temp\aght-mp-zeus-identity-dedicated-20261101-095122\p1" -name=p1 -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
+== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" -connect=127.0.0.1 -port=2402 -password=******** "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;%TEMP%\aght-addons\@aght_eden" -filePatching "-profiles=%TEMP%\aght-mp-zeus-identity-dedicated-20261101-095122\p1" -name=p1 -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
  9:52:23 "AGHT_ZEUS client is Zeus logic=L Bravo 2-3:1 localHere=true"
  9:53:11 "AGHT_ZEUS placed on client clientOwner=4 curator=L Bravo 2-3:1 entity=2051a91ab00# 11: cargo40_military_green_f.p3d Land_Cargo40_military_green_F localEntity=true"
  9:53:36 "AGHT_EDEN init 2052120a080# 12: sign_arrow_large_f.p3d AGHT_RopeHelper isServer=false local=true time=110.752 posASL=[1008.13,1001.79,5] dir=0"
@@ -38,7 +38,7 @@ test=mp-zeus-identity setup=dedicated clients=2 lateClients=0 hcs=0 mods=cba,ede
  9:55:02 "AGHT_ZEUS placed on client clientOwner=4 curator=L Bravo 2-3:1 entity=20522cc1600# 17: sign_arrow_large_f.p3d AGHT_RopeHelper localEntity=true"
  9:55:02 "AGHT_EDEN zeus placed 20522cc1600# 17: sign_arrow_large_f.p3d AGHT_RopeHelper edge=[] clientOwner=4 posASL=[1000.86,1009.34,5] dir=0"
 --- p2 arma3_x64_2026-11-01_09-51-46.rpt
-== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" -connect=127.0.0.1 -port=2402 -password=******** "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;C:\Users\Shadow\AppData\Local\Temp\aght-addons\@aght_eden" -filePatching "-profiles=C:\Users\Shadow\AppData\Local\Temp\aght-mp-zeus-identity-dedicated-20261101-095122\p2" -name=p2 -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
+== "C:\Program Files (x86)\Steam\steamapps\common\Arma 3\arma3_x64.exe" -connect=127.0.0.1 -port=2402 -password=******** "-mod=C:\Program Files (x86)\Steam\steamapps\workshop\content\107410\450814997;%TEMP%\aght-addons\@aght_eden" -filePatching "-profiles=%TEMP%\aght-mp-zeus-identity-dedicated-20261101-095122\p2" -name=p2 -window -noPause -noPauseAudio -skipIntro -noSplash -world=empty -showScriptErrors 
  9:52:23 "AGHT_ZEUS client not Zeus logic=<NULL-object>"
  9:53:36 "AGHT_EDEN init 1a7a5642b00# 11: sign_arrow_large_f.p3d AGHT_RopeHelper REMOTE isServer=false local=false time=110.445 posASL=[1008.13,1001.79,5] dir=0"
  9:53:50 "AGHT_EDEN init 1a7a5642080# 12: sign_arrow_large_f.p3d AGHT_RopeHelper REMOTE isServer=false local=false time=124.32 posASL=[1007.79,997.306,5] dir=0"

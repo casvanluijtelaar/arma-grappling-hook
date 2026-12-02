@@ -91,7 +91,7 @@ powershell -ExecutionPolicy Bypass -Command "& ./research/tests/run-test.ps1 -Te
 
 ### Manual run: the inventory, the fire key and a second client
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the manual runs above. The quotes are theirs. The runs' log lines, without the repeated `HITPART` lines of a slug sliding down the wall, are in [manual-2026-11-01-sp.txt](manual-2026-11-01-sp.txt) and [manual-2026-11-01-dedicated.txt](manual-2026-11-01-dedicated.txt).
+Observed by human:casvanluijtelaar at the screen, with the manual runs above. The quotes are theirs. The runs' log lines, without the repeated `HITPART` lines of a slug sliding down the wall, are in [manual-2026-11-01-sp.txt](manual-2026-11-01-sp.txt) and [manual-2026-11-01-dedicated.txt](manual-2026-11-01-dedicated.txt).
 
 | Check | Observed | Logged |
 |---|---|---|

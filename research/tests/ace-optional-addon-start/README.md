@@ -69,7 +69,7 @@ One addon without `skipWhenMissingDependencies` whose required addon is missing 
 
 ### Manual runs: what the client shows
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC. The quotes are theirs. The runs' log lines are in [manual-2026-11-01-S.txt](manual-2026-11-01-S.txt) and [manual-2026-11-01-N-client.txt](manual-2026-11-01-N-client.txt).
+Observed by human:casvanluijtelaar at the screen. The quotes are theirs. The runs' log lines are in [manual-2026-11-01-S.txt](manual-2026-11-01-S.txt) and [manual-2026-11-01-N-client.txt](manual-2026-11-01-N-client.txt).
 
 | Run | Observed | Logged |
 |---|---|---|

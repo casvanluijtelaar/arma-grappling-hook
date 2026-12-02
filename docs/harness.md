@@ -6,7 +6,9 @@ description: "How harness/run.ps1 runs test missions in singleplayer or on a loc
 
 # The harness and the gates
 
-The harness is `harness/run.ps1`, the PowerShell runner of `spec/07-tech-stack.md`, section 6.7. It serves the backend tests in `tests/`, the acceptance suite in `acceptance/` and the research tests in `research/tests/`. It runs in Windows PowerShell 5.1 on the test machine, with nobody at the keyboard; Steam must be running and logged in. Commands below run from the repository root in a PowerShell started with `powershell -ExecutionPolicy Bypass`.
+This page is how the built tests and gates run until M15 is built. `spec/07-tech-stack.md`, sections 5 and 6.7, specifies them on Shakedown 0.2.0, and M15 replaces this harness and `acceptance/run.ps1` with it and this page with one on the backend's Shakedown project (`plan/milestones/m15.md`). Rounds that run before then still use the commands below.
+
+The harness is `harness/run.ps1`, the PowerShell runner of `spec/07-tech-stack.md`, section 6.7. It serves the backend tests in `tests/`, the acceptance suite in `acceptance/` and the research tests in `research/tests/`. It runs in Windows PowerShell 5.1, with nobody at the keyboard; Steam must be running and logged in. Commands below run from the repository root in a PowerShell started with `powershell -ExecutionPolicy Bypass`.
 
 ## Running missions
 
@@ -82,11 +84,11 @@ A machine's log belongs to a mission from the engine's `Starting mission:` line 
 
 A run whose machines have all gone quiet has hung: a client stuck at a screen, a server stuck at a start-up warning, a script waiting on something that will not come. The harness watches every machine's log and ends the run once none has logged a line for `-StallSec` seconds, as a failure: the mission's outcome is `STALL` and its verdict names the stall and each machine's last line, for example `stall: no machine logged a line for 90 s (last line: p1 11:36:43, server 11:36:45)`.
 
-The default is 90 s. The longest silence across every machine in a passing run on the test machine, over 110 runs of 2026-11-02 and 2026-11-03, was 57 s (`m00-let-go` in singleplayer); 90 s leaves room above it and still ends a hung run long before a ceiling of 600 s or 900 s. A mission that waits longer than that in silence logs a line while it waits, or the run passes a larger `-StallSec`.
+The default is 90 s. The longest silence across every machine in a passing run, over 110 runs of 2026-11-02 and 2026-11-03, was 57 s (`m00-let-go` in singleplayer); 90 s leaves room above it and still ends a hung run long before a ceiling of 600 s or 900 s. A mission that waits longer than that in silence logs a line while it waits, or the run passes a larger `-StallSec`.
 
 ## Start options
 
-The game starts with `-skipIntro -noSplash -world=empty -noPause -noPauseAudio -window -showScriptErrors`, and `-noSound` unless the run is manual. Options said to cut load time were measured on the test machine (4 CPU cores) on 2026-11-03 with `tests/g5-start`, each in two runs, as the seconds from a machine's start to its first mission line. The dedicated runs had one server, one headless client and two game clients starting together; the option went to the machines named.
+The game starts with `-skipIntro -noSplash -world=empty -noPause -noPauseAudio -window -showScriptErrors`, and `-noSound` unless the run is manual. Options said to cut load time were measured on 2026-11-03 with `tests/g5-start`, each in two runs, as the seconds from a machine's start to its first mission line. The dedicated runs had one server, one headless client and two game clients starting together; the option went to the machines named.
 
 | Option | Singleplayer | Dedicated: server / headless client / p1 / p2 | Kept |
 |---|---|---|---|

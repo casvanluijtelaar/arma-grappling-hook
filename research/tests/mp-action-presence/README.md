@@ -75,7 +75,7 @@ Notes:
 
 ### Manual run: what the scroll menu shows
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with `run-test.ps1 -Test mp-action-presence -Setup dedicated -Clients 1 -LateClients 1 -Mods cba -NoAutoInit -Manual`. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
+Observed by human:casvanluijtelaar at the screen, with `run-test.ps1 -Test mp-action-presence -Setup dedicated -Clients 1 -LateClients 1 -Mods cba -NoAutoInit -Manual`. The quotes are theirs. The run's log lines are in [manual-2026-11-01.txt](manual-2026-11-01.txt).
 
 | Client | Observed in the scroll menu | Logged after respawn |
 |---|---|---|

@@ -111,7 +111,7 @@ Which wells RHS, CUP and 3CB launchers use is in [10-throw-mods-launchers-buildi
 
 For CTL-03 the mod's ACE actions belong on classes, added on every client, never on single objects from one machine (inference).
 
-**In the game.** With ACE loaded, ACE interaction on a test hook lying in a ground weapon holder offered a drag and no pick-up; the vanilla "Take" in the scroll menu and the inventory still took it[^t-drop]. ACE's own pick-up was offered on a thrown hook that was still a projectile (section 8)[^t-throw]. The user had no Windows key over Shadow PC and bound ACE interaction to another key under Controls, "Configure Addons"[^t-throw].
+**In the game.** With ACE loaded, ACE interaction on a test hook lying in a ground weapon holder offered a drag and no pick-up; the vanilla "Take" in the scroll menu and the inventory still took it[^t-drop]. ACE's own pick-up was offered on a thrown hook that was still a projectile (section 8)[^t-throw]. The Windows key did not reach the game, so the user bound ACE interaction to another key under Controls, "Configure Addons"[^t-throw].
 
 ## 7. ACE unconscious state (CLB-05, US-021)
 

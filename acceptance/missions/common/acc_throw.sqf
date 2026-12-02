@@ -297,7 +297,7 @@ acc_fnc_throw = {
         };
     };
     removeMissionEventHandler ["EachFrame", _eh];
-    // The game's clock stands still while the test machine's stream is cut (acceptance/README.md): such a run is rerun.
+    // The game's clock stands still while the machine's display is disconnected (acceptance/README.md): such a run is rerun.
     if ((diag_tickTime - _tk) > 4 && { (time - _tf) < 0.5 }) then { acc_clockStopped = true; diag_log text format ["AGH_INFO|clock|stood still: %1 s real, %2 s game", diag_tickTime - _tk, time - _tf] };
     // Sounds of this decision: those raised after the throw (they come with the decision, the same frame on the server).
     [{ count acc_snds > _nSnd0 }, 2] call acc_fnc_poll;

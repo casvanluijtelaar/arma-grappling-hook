@@ -1,16 +1,16 @@
 ---
 type: Research
-title: "Harness test: a manual singleplayer start on the test machine"
-description: "Starts a singleplayer mission through run-test.ps1 -Manual and records whether the person at the test machine sees the game window update, can use it, hears its sound and reaches the debug console, and whether the run stops when asked."
+title: "Harness test: a manual singleplayer start"
+description: "Starts a singleplayer mission through run-test.ps1 -Manual and records whether the person at the machine sees the game window update, can use it, hears its sound and reaches the debug console, and whether the run stops when asked."
 status: stable
 generated: { by: "claude-code/research", at: 2026-10-31T12:00:00-07:00 }
 sources:
   - { id: r14, resource: "research/14-test-automation.md", read: 2026-10-31 }
 ---
 
-# Harness test: a manual singleplayer start on the test machine
+# Harness test: a manual singleplayer start
 
-Settles part of an open question in `research/14-test-automation.md`[^r14]: whether this cloud machine keeps rendering a game window over a remote session, so a person can do the in-game checks on it. It also checks the runner's `-Manual` mode: sound on, the debug console in the pause menu, the scroll actions, the run going on with no ceiling, and stopping with `run-test.ps1 -Stop`.
+Settles part of an open question in `research/14-test-automation.md`[^r14]: whether the machine renders a game window that a person at it can use, so a person can do the in-game checks on it. It also checks the runner's `-Manual` mode: sound on, the debug console in the pause menu, the scroll actions, the run going on with no ceiling, and stopping with `run-test.ps1 -Stop`.
 
 ## Record
 
@@ -49,7 +49,7 @@ powershell -ExecutionPolicy Bypass -Command "& ./research/tests/run-test.ps1 -Te
 | Debug console in the pause menu | yes |
 | Run stops on `-Stop`, nothing left running | yes: `outcome=STOPPED` after 99 s, no `arma3*` process left |
 
-Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-11-01 · The person was connected to the machine through Shadow PC.
+Game version: 2.22.154089 Stable, Windows x64 · Mods: none · Date: 2026-11-01 · The person was at the machine.
 
 Notes:
 

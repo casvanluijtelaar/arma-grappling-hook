@@ -14,7 +14,7 @@ The server builds the scene and the player `p1` puts a long rope up. The scene i
 
 ## What it showed on 2026-11-03
 
-In four game starts, 222 let gos in thirteen missions, the game's clock never stopped and every let go held to the rope's line dropped the player at once: 146 on the containers, 72 on the castle tower, one of them with the game minimised, where `isGameFocused` was false, the frame rate about 32 and the clock ran on. The keep-alive key of the test machine (F15, every 60 s) reaches the game as `AGH_T|key|0` and changed nothing. Of the four let gos held into the wall, the two from 0.2 m and 0.4 m fell; the two from 0.6 m and 0.9 m left the player standing 2.8 m up inside the containers' face, with the clock running, which the mod never does from a line that hangs clear of the wall.
+In four game starts, 222 let gos in thirteen missions, the game's clock never stopped and every let go held to the rope's line dropped the player at once: 146 on the containers, 72 on the castle tower, one of them with the game minimised, where `isGameFocused` was false, the frame rate about 32 and the clock ran on. The machine's keep-alive key (F15, every 60 s) reaches the game as `AGH_T|key|0` and changed nothing. Of the four let gos held into the wall, the two from 0.2 m and 0.4 m fell; the two from 0.6 m and 0.9 m left the player standing 2.8 m up inside the containers' face, with the clock running, which the mod never does from a line that hangs clear of the wall.
 
 ## How to run it
 

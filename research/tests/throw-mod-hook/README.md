@@ -82,7 +82,7 @@ Notes:
 
 ### Manual run A: ACE's own throw and pick-up
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the first manual command above. The quotes are theirs. The run's log lines, without the idle `GESTURE` lines, are in [manual-2026-11-01-ace.txt](manual-2026-11-01-ace.txt).
+Observed by human:casvanluijtelaar at the screen, with the first manual command above. The quotes are theirs. The run's log lines, without the idle `GESTURE` lines, are in [manual-2026-11-01-ace.txt](manual-2026-11-01-ace.txt).
 
 | Check | Observed | Logged |
 |---|---|---|
@@ -91,7 +91,7 @@ Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, w
 | Vanilla throw (G) with ACE loaded | thrown | `ENGINE_FIREDMAN`, `ENGINE_FIRED`, `ACE_FIREDPLAYER`, `CBA_XEH_FIRED`, `SCAN_FOUND`; no `ACE_THROWABLETHROWN`, as in run A above |
 | Thrown hook on the ground | it "explodes and disappears after a while" | `PROJ_DELETED` 58 s after one ACE throw and 20 s after one vanilla throw |
 | Pick-up in the scroll menu | none offered, for hooks thrown either way | — |
-| Pick-up in ACE interaction | offered on a hook thrown with Shift+G, and it picks the hook up. The first tries were made before the user could open ACE interaction (no Windows key over Shadow PC; rebound under Configure Addons) | — |
+| Pick-up in ACE interaction | offered on a hook thrown with Shift+G, and it picks the hook up. The first tries were made before the user could open ACE interaction (the Windows key did not reach the game; rebound under Configure Addons) | — |
 | What the pick-up gives back | "pick up did not give it back to me". Counted with the console line: "I had 2, threw one with Shift+G, had 1, picked it up, still had 1" | the ACE throw at 07:57:03 (RPT clock); no `PROJ_DELETED` for it was logged before the run was stopped. "Give me 5 more test hooks" was used 13 s before that throw, so the count of 2 may have been taken before it |
 
 Game version: 2.22.154089 Stable, Windows x64 · Mods: CBA_A3 (Workshop 450814997), ACE3 (463939057), `@aght_t08` built by HEMTT, as subscribed on 2026-11-01 · Date: 2026-11-01 · Setup: singleplayer.
@@ -99,7 +99,7 @@ Game version: 2.22.154089 Stable, Windows x64 · Mods: CBA_A3 (Workshop 45081499
 
 ### Manual run G: Animated Grenade Throwing's own throw
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with the second manual command above. The quotes are theirs. The run's log lines, without the idle `GESTURE` lines, are in [manual-2026-11-01-agt.txt](manual-2026-11-01-agt.txt).
+Observed by human:casvanluijtelaar at the screen, with the second manual command above. The quotes are theirs. The run's log lines, without the idle `GESTURE` lines, are in [manual-2026-11-01-agt.txt](manual-2026-11-01-agt.txt).
 
 | Check | Observed | Logged |
 |---|---|---|

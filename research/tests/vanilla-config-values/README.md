@@ -61,7 +61,7 @@ Every class is found (`MISSING` lines only for classes that do not exist in this
 
 ### Manual run: the Arsenal
 
-Observed by human:casvanluijtelaar at the screen, connected through Shadow PC, with `run-test.ps1 -Test vanilla-config-values -Setup sp -Mods hook-projectile/aght_t08 -Manual`, which gives the scroll action "Open the Virtual Arsenal" instead of running `dump.sqf`. The user looked for the two test hooks among the throwables, `AGHT_gun_A` and `AGHT_gun_B` among the handguns, and the test 40mm hooks among the MX 3GL's magazines: "everything is there, ammos, grenades, guns". The throwables and magazines are in the boxes on the right of the Arsenal screen.
+Observed by human:casvanluijtelaar at the screen, with `run-test.ps1 -Test vanilla-config-values -Setup sp -Mods hook-projectile/aght_t08 -Manual`, which gives the scroll action "Open the Virtual Arsenal" instead of running `dump.sqf`. The user looked for the two test hooks among the throwables, `AGHT_gun_A` and `AGHT_gun_B` among the handguns, and the test 40mm hooks among the MX 3GL's magazines: "everything is there, ammos, grenades, guns". The throwables and magazines are in the boxes on the right of the Arsenal screen.
 
 Game version: 2.22.154089 Stable, Windows x64 · Mods: `@aght_t08` built by HEMTT · Date: 2026-11-01 · Setup: singleplayer.
 

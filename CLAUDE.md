@@ -12,7 +12,7 @@ Walk the `index.md` of a bundle root to the one file a task needs. Do not load w
 - **`plan/index.md`** is the order of the work. `plan/milestones/mNN.md` holds a milestone's goal, demo, stories, exit criteria and `state`. `plan/deferred/` holds deferred work.
 - **`docs/index.md`** is how the built mod works. `docs/milestones/mNN.md` reports what each finished milestone built.
 - **`coordinator.md`** is the coordinator's playbook: how a coordinator session runs the build and test loop. Needed only by a coordinator.
-- **`acceptance/`** is the test developer's. `acceptance/findings/mNN/` holds the findings, `acceptance/coverage/mNN.md` the last full run of each milestone, `acceptance/docs/` how the harness works.
+- **`acceptance/`** is the test developer's. `acceptance/findings/mNN/` holds the findings, `acceptance/coverage/mNN.md` the last full run of each milestone, `acceptance/docs/` how the suite works.
 
 ## Which role you are working in
 
@@ -61,9 +61,13 @@ A **test** is written from the source by the backend developer. A **check** is w
 - **Never use memory.** Anything a session learned goes into a file in this repository: a working rule into this file, what to build into `spec/`, in what order into `plan/`, how the built mod works into `docs/`. If a fact is worth remembering, it is worth committing.
 - **Spec changes are grounded in the research and the spec, never in what the code does.** Where they cannot settle a question, change nothing and report it with the readings you see.
 - **No TODO markers in code.** Deferred work goes into `plan/deferred/` as a `Deferred` concept with the sections summary, current behaviour, the gap, options, recommendation and acceptance criteria.
-- **Nothing is left running.** A test run stops every process and server it started, whether it passed or failed. If something must stay up, say so and give the command that stops it.
+- **Where work runs.** Every session, of every role, runs on the machine that holds the checkout, in its own worktree, and runs everything there: the build, the gates and every check that starts Arma 3 (`spec/07-tech-stack.md`, section 6.7).
+- **A round works on its branch.** A round works on `<role>/<topic>` in its own worktree. The coordinator fast-forwards `main` to it only once every gate of what it touched has passed. A subagent never pushes.
+- **One Shakedown session at a time.** Before its first run a round reads `shakedown status`; the machine is free when it shows no session. A session whose id has no folder in the round's own `.shakedown/sessions/` is another round's: wait, reading `shakedown status` once a minute for at most 30 minutes, then stop and report it. Never stop another round's session.
+- **Before the first run of a turn**, check: `shakedown version` prints the version `spec/07-tech-stack.md`, section 2, names; Steam runs and is logged in (`shakedown session start` refuses and names it when not); the drive of the game and the checkout has at least 10 GB free; the machine's display stays on, unlocked and awake for the run (finding M00-002); and the round's own `addons/` is mirrored into the game folder's loose copy before the first `session start` (section 6.7).
+- **Nothing is left running.** A Shakedown session may stay up across the runs and reloads of one round's turn. Before the turn ends, pass or fail, the round runs `shakedown session stop` and sees `shakedown status` show no session; the runner exits by itself 60 s later and takes every game process with it. The one session that outlives a turn's runs is a G7 hand over, which stays up while the user looks and is stopped by the round when the user is done. Every other process a test run starts it stops, whether it passed or failed. If something must stay up, say so and give the command that stops it.
 - **Look up versions instead of recalling them.** Every tool and dependency version is looked up at the time of the change.
 - **Run only the tests the turn touched.** Before a turn ends, run the tests of what you changed. Never sleep a fixed time in a test; poll for the outcome with a ceiling.
-- **The user does the visual checks.** In-game look and feel is checked by the user, not by screenshots.
-- **Git is trunk based.** All work lands on `main`, and `main` is pushed to `origin` (https://github.com/casvanluijtelaar/arma-grappling-hook) after each commit. When several sessions work at once, each works in its own git worktree beside this checkout and fast-forward merges back to `main`. Never use `git stash`.
-- **Committing is the user's call.** Wait to be asked, unless a coordinator's prompt says otherwise.
+- **The user does the visual checks.** In-game look and feel is checked by the user, not by screenshots, from a G7 check that builds the situation and hands it over with `skd_fnc_handOver` while the user is at the machine. A hand over waits for the user.
+- **Git is trunk based.** All work lands on `main`, and `main` is pushed to `origin` (https://github.com/casvanluijtelaar/arma-grappling-hook) after each commit. When several sessions work at once, each works in its own git worktree beside the checkout and fast-forward merges back to `main`. Never use `git stash`.
+- **Pushing is the user's call.** Wait to be asked, unless a coordinator's prompt says otherwise.
