@@ -45,7 +45,7 @@ Either way the server raises `agh_decided`, `[unit, itemClass, "catch" | "miss",
 
 ## The edge finder
 
-`agh_fnc_findEdge` is the landing decision of ROPE-03, moved into the mod from SPK-03 (`tests/spk-03-edge-finder/`, `docs/milestones/m01.md`). Every ray is on the geometry LOD, with the view geometry where a model has none, and skips the thrower (`agh_fnc_edgeRay`). It reads the edge settings `agh_edgeTopNormal` (0.8), `agh_edgeTopDepth` (0.15 m), `agh_edgeDrop` (1.5 m), `agh_edgeCatchHeight` (1.0 m) and `agh_edgeCatchDepth` (3.0 m).
+`agh_fnc_findEdge` is the landing decision of ROPE-03, moved into the mod from SPK-03 (`docs/milestones/m01.md`). Every ray is on the geometry LOD, with the view geometry where a model has none, and skips the thrower (`agh_fnc_edgeRay`). It reads the edge settings `agh_edgeTopNormal` (0.8), `agh_edgeTopDepth` (0.15 m), `agh_edgeDrop` (1.5 m), `agh_edgeCatchHeight` (1.0 m) and `agh_edgeCatchDepth` (3.0 m).
 
 1. It finds the touched surface again with a ray along the hook's arrival, 0.25 m either side of the touched point (along the normal, into the surface, for a report without a usable arrival), and checks its host (`agh_fnc_isEdgeHost`): terrain or a static object, not a vehicle, person or animal, not a weapon holder, and not a tree, bush or fence by the map's type or the class and model path.
 2. **On a top**, as level as the top normal, it drags the hook back toward the origin across it in 0.1 m steps, up to the catch depth (`agh_fnc_edgeWalk`). Each probe starts the catch height above the surface and reaches the drop below it, so the hook goes up and over what rises in its way and down any step. A railing thinner than a step is found by a ray along the walk at the hook's height.

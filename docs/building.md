@@ -13,7 +13,7 @@ hemtt check
 hemtt build --no-bin
 ```
 
-`hemtt check` lints the config and the SQF of every addon. `hemtt build --no-bin` packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The build does not binarize: the mod has no model or animation of its own yet, and binarizing needs Arma 3 Tools, which is not installed (section 4 of the tech stack). Gate G1 runs both commands and fails on any warning (`harness/gates.ps1 -Gate G1`).
+`hemtt check` lints the config and the SQF of every addon. `hemtt build --no-bin` packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The build does not binarize: the mod has no model or animation of its own yet, and binarizing needs Arma 3 Tools, which is not installed (section 4 of the tech stack). Gate G1 runs both commands and fails on any warning.
 
 ## What is built
 

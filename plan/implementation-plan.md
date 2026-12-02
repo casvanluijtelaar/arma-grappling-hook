@@ -9,7 +9,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T22:19:10+01:00 }]
 
 # Implementation plan
 
-The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) is covered by some milestone. M15, which changes how the mod is tested and builds no story, has no stories; its `requirements` are those whose text states how the checks run, edited in place by it. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them, and DEF-03 is M14.
+The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them, and DEF-03 is M14.
 
 ## 1. Phases and releases
 
@@ -17,9 +17,9 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 
 | Phase | Name | Milestones | Release | What a player gets |
 |---|---|---|---|---|
-| 1 | Up the wall | M00, M01, M15, M02–M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun; climbing with the mod's own animations; ropes shared by a squad on a Windows or Linux dedicated server, with CBA alone. |
+| 1 | Up the wall | M00–M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun; climbing with the mod's own animations; ropes shared by a squad on a Windows dedicated server, with CBA alone. |
 | 2 | Every item, every mission | M07–M09 | 0.2.0 | The 40mm grapple round and every item as ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
-| 3 | The full first version | M10–M13 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; every story of the spec but those of M14. |
+| 3 | The full first version | M10–M13, M16 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; the player-hosted server and the Linux dedicated server; every story of the spec but those of M14. |
 | 4 | A rope that swings | M14 | 1.1.0 | A rope that swings below the climber's hands, settles, and lies over every lip that sticks out below its anchor, climbed past them. |
 
 ## 2. The order of the milestones
@@ -28,19 +28,19 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 |---|---|---|---|---|
 | 0 | [M00 Walking skeleton](milestones/m00.md) | 1 | SPK-01, SPK-02 | A player places a hook, a second player gets on, climbs and lets go, and the first retrieves the rope, while both clients and a late joiner see the same rope. |
 | 1 | [M01 Throw a hook onto an edge](milestones/m01.md) | 1 | SPK-03 | A thrown hook catches on a roof edge and leaves a rope, and thrown at a wall face it falls as a missed hook. |
-| 2 | [M15 Shakedown runs every check](milestones/m15.md) | 1 | SPK-09 | A change made in a round's worktree passes G1, G2 and `shakedown list` there, and one kept Shakedown session in the same worktree reloads it and reruns the checks a finding names, while `shakedown run --each-setup` runs every backend and acceptance check of M00 and M01 with no harness left in the repository. |
-| 3 | [M02 Climb a rope](milestones/m02.md) | 1 | SPK-08 | A player places a hook, bounds down the wall with push offs, swings to a balcony to the side and steps onto it, slides down, climbs back up, hangs at the top and climbs over into a crouch. |
-| 4 | [M03 Share a rope](milestones/m03.md) | 1 | SPK-04 | Two players race for one rope on a player-hosted server and on a dedicated server, and exactly one gets on while the other is told why. |
-| 5 | [M04 Ride the grapple gun](milestones/m04.md) | 1 | — | A player fires the grapple gun at a roof, rides the line up, climbs over, and the line reels in. |
-| 6 | [M05 The mod's own animations and models](milestones/m05.md) | 1 | SPK-05 | A player climbs, hangs, turns and fires a pistol on the rope, and climbs over, in the mod's own animation states. |
-| 7 | [M06 First release on a real server](milestones/m06.md) | 1 | SPK-06 | Release 0.1.0 runs on a Linux dedicated server with 20 ropes up and two players climbing, at the frame rate of the same mission without ropes. |
-| 8 | [M07 Fire a grapple round](milestones/m07.md) | 2 | — | A grapple round fired from an MX 3GL puts a rope on an edge beyond throwing reach. |
-| 9 | [M08 Server admin controls](milestones/m08.md) | 2 | — | An admin switches the thrown hook off and sets the rope limit to 2, and players see both rules hold. |
-| 10 | [M09 Ropes placed in the editor](milestones/m09.md) | 2 | — | A mission maker places ropes in the editor, is warned about one with no edge, and the mission starts with exactly one rope at each good one. |
-| 11 | [M10 ACE3](milestones/m10.md) | 3 | — | With ACE loaded, a player throws a hook with ACE's advanced throw, gets on through ACE interaction, and falls off when ACE knocks them out. |
-| 12 | [M11 Animated Grenade Throwing](milestones/m11.md) | 3 | — | With Animated Grenade Throwing loaded, a hook thrown with its animation catches, with and without the admin's entry. |
-| 13 | [M12 Zeus places and removes ropes](milestones/m12.md) | 3 | — | Zeus puts a rope on a cliff mid-mission and takes another down with a player on it. |
-| 14 | [M13 Enhanced Movement Rework](milestones/m13.md) | 3 | — | With Enhanced Movement Rework loaded, a player climbs a rope and cannot vault onto it, and release 1.0.0 is cut. |
+| 2 | [M02 Climb a rope](milestones/m02.md) | 1 | SPK-08 | A player places a hook, bounds down the wall with push offs, swings to a balcony to the side and steps onto it, slides down, climbs back up, hangs at the top and climbs over into a crouch. |
+| 3 | [M03 Share a rope](milestones/m03.md) | 1 | — | Two players race for one rope on a dedicated server, and exactly one gets on while the other is told why. |
+| 4 | [M04 Ride the grapple gun](milestones/m04.md) | 1 | — | A player fires the grapple gun at a roof, rides the line up, climbs over, and the line reels in. |
+| 5 | [M05 The mod's own animations and models](milestones/m05.md) | 1 | SPK-05 | A player climbs, hangs, turns and fires a pistol on the rope, and climbs over, in the mod's own animation states. |
+| 6 | [M06 First release on a real server](milestones/m06.md) | 1 | — | Release 0.1.0 runs on a Windows dedicated server with 20 ropes up and two players climbing, at the frame rate of the same mission without ropes. |
+| 7 | [M07 Fire a grapple round](milestones/m07.md) | 2 | — | A grapple round fired from an MX 3GL puts a rope on an edge beyond throwing reach. |
+| 8 | [M08 Server admin controls](milestones/m08.md) | 2 | — | An admin switches the thrown hook off and sets the rope limit to 2, and players see both rules hold. |
+| 9 | [M09 Ropes placed in the editor](milestones/m09.md) | 2 | — | A mission maker places ropes in the editor, is warned about one with no edge, and the mission starts with exactly one rope at each good one. |
+| 10 | [M10 ACE3](milestones/m10.md) | 3 | — | With ACE loaded, a player throws a hook with ACE's advanced throw, gets on through ACE interaction, and falls off when ACE knocks them out. |
+| 11 | [M11 Animated Grenade Throwing](milestones/m11.md) | 3 | — | With Animated Grenade Throwing loaded, a hook thrown with its animation catches, with and without the admin's entry. |
+| 12 | [M12 Zeus places and removes ropes](milestones/m12.md) | 3 | — | Zeus puts a rope on a cliff mid-mission and takes another down with a player on it. |
+| 13 | [M13 Enhanced Movement Rework](milestones/m13.md) | 3 | — | With Enhanced Movement Rework loaded, a player climbs a rope and cannot vault onto it. |
+| 14 | [M16 Player-hosted and Linux servers](milestones/m16.md) | 3 | SPK-04, SPK-06 | Two players race for one rope on a player-hosted server and exactly one gets on, and release 1.0.0 runs on a Linux dedicated server as on a Windows one. |
 | 15 | [M14 A rope that swings](milestones/m14.md) | 4 | SPK-07 | A rope thrown onto a roof with a lower roof below it lies over both edges, swings below a climber who pushes off and walks the wall, and settles, the same on two clients and a late joiner. |
 
 ## 3. Rules behind the order
@@ -49,17 +49,17 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 - **ORD-02 CBA alone until a later mod is needed.** ACE3, Animated Grenade Throwing, Enhanced Movement Rework, the Linux dedicated server and Zeus each come in the first milestone that needs them. Every milestone before that milestone can be demoed with CBA alone, in singleplayer and on a dedicated server. ACE3 is loaded in gates G3 to G5 from M00 on, so nothing built before M10 breaks with ACE present.
 - **ORD-03 Stub, do not wait.** The order is not set by dependency depth. Where a feature looks like a dependency of another, it is stubbed (section 5) and the milestone that needs it goes ahead.
 - **ORD-04 A spike before the unproven.** Each milestone that depends on something no test has proven starts with a spike (section 4). The milestone's build starts once the spike passes, or once its fallback is in place and, where the fallback changes what the spec promises, the user has agreed the change.
-- **ORD-05 Infrastructure when first needed.** Folders, addons, settings, test setups, hints and docs pages are built in the first milestone that needs them (section 6), never ahead. M15 moves every check onto Shakedown and builds no setup Shakedown lacks: the player-hosted setup comes with SPK-04 before M03, the Linux dedicated setup with SPK-06 before M06, and no test or check uses either before then.
+- **ORD-05 Infrastructure when first needed.** Folders, addons, settings, test setups, hints and docs pages are built in the first milestone that needs them (section 6), never ahead. Every check runs on Shakedown, and a setup Shakedown lacks is added to Shakedown by the spike before the milestone that needs it: the player-hosted setup with SPK-04 and the Linux dedicated setup with SPK-06, both before M16, and no test or check uses either before then.
 - **ORD-06 A story lands where all of it passes.** A story lands in the one milestone in which every one of its acceptance criteria passes. An earlier milestone that builds part of a story names the criteria it makes pass in its exit criteria, and those criteria are checked from then on.
-- **ORD-07 Linux is first needed at the first release.** Gate G8 runs the acceptance suite on a Linux dedicated server. The first milestone that needs Linux is therefore the last milestone of phase 1, M06.
+- **ORD-07 Singleplayer and the Windows dedicated server first.** Every milestone up to M13 is built and checked in singleplayer and on a Windows dedicated server, the core the user named on 2026-12-02 (`human:casvanluijtelaar`). The player-hosted server and the Linux dedicated server come together in M16, the last milestone of phase 3, so release 1.0.0 keeps GEN-01's promise while releases 0.1.0 and 0.2.0 run on a Windows dedicated server.
 - **ORD-08 Own animations in the first release.** Placeholder vanilla states carry every milestone up to M05, which replaces them. Release 0.1.0 ships the mod's own animation states and models.
-- **ORD-09 Gate scope grows with the setups.** Gate G4 runs the dedicated setups from M00, on Shakedown from M15, and adds the player-hosted setups from M03, on whatever setup SPK-04 settles, rerunning every earlier backend check that names a dedicated setup on it. G8 runs at M06, M09, M13 and M14, its Linux part on whatever setup SPK-06 settles.
+- **ORD-09 Gate scope grows with the setups.** Gate G4 runs the dedicated setups from M00 and adds the player-hosted and Linux dedicated setups from M16, on the setups SPK-04 and SPK-06 add to Shakedown, rerunning every earlier backend check that names a dedicated setup on them. G8 runs at M06, M09, M16 and M14, its Linux part from M16.
 - **ORD-10 The rope that swings comes last.** The user's decision of 2026-11-04 (`human:casvanluijtelaar`) puts the rope that swings in a milestone of its own after the last of the first version. The posed rope carries every milestone before it: the climber who hangs and swings on the rope as a weight, walks the wall, pushes off and steps off beside it (CLB-11, CLB-12, CLB-14, CLB-15) needs only a rope taut from the lip to their hands, which the posed rope draws through the hands every machine sees, so it lands in M02 after SPK-08; what needs the rope to swing or to lie over the lips below its anchor (ROPE-09, ROPE-10, CLB-13) waits for M14 and its spike.
-- **ORD-11 One way to test before the next feature.** M15 makes Shakedown the only way the checks, the gates and the in-game checks run, after M01 closes and before M02 starts, the user's decision of 2026-11-26 (`human:casvanluijtelaar`). M02's swing and every later milestone are then tested on it from their first check, and no check is written twice, once for the harness and once for Shakedown.
+- **ORD-11 One way to test.** Every check, the backend's and the test developer's, every gate and every in-game check runs on Shakedown and on nothing else, the user's decisions of 2026-11-26 and 2026-12-02 (`human:casvanluijtelaar`). M00 and M01 write the backend's tests and the gates on it, and their acceptance rounds are written again from the start on it, in `tests/acceptance/m00/` and `tests/acceptance/m01/`, before M02 starts.
 
 ## 4. Spikes
 
-A spike is a set of Shakedown checks in `tests/spk/` of the backend's project, named and tagged by the spike's ID, and a result in the report of the milestone it comes before, `docs/milestones/mNN.md`; SPK-09 also proves steps outside the game: the build, the name check, the listing and the turns rounds take. Each polls for its outcome with a ceiling and stops every process it started. SPK-01 to SPK-03 ran as test missions on the runners of their time, the research runner `research/tests/run-test.ps1` and the PowerShell harness M15 retires; their results are in `docs/milestones/m00.md` and `m01.md`, and of their missions SPK-03's edge finder run lives on as Shakedown checks (M15).
+A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and tagged by the spike's ID, and a result in the report of the milestone it comes before, `docs/milestones/mNN.md`. Each polls for its outcome with a ceiling and stops every process it started. SPK-01 to SPK-03 ran as test missions on the runners of their time, the research runner `research/tests/run-test.ps1` and a PowerShell runner since removed; their results are in `docs/milestones/m00.md` and `m01.md`, and SPK-03's edge finder run is written again as Shakedown checks in M01.
 
 ### SPK-01 A rope held at both ends is drawn alike on every machine
 
@@ -89,11 +89,11 @@ A spike is a set of Shakedown checks in `tests/spk/` of the backend's project, n
 
 ### SPK-04 A player-hosted session with no person, under Shakedown
 
-- **Before:** M03. **Serves:** GEN-01, PLAT-01, gate G4.
+- **Before:** M16. **Serves:** GEN-01, PLAT-01, gate G4.
 - **Unproven:** research could not start a hosted server and its mission without a person in the lobby (`research/14-test-automation.md`), and Shakedown 0.2.0 has no player-hosted session: it is out of its scope until a spike shows an unattended way to start one (Shakedown 0.2.0, `spec/00-overview.md`, "Scope").
-- **Run:** first, the setup is added to Shakedown: the spike gives Shakedown's project the way to start a game client with `-host` that loads and starts the session mission with no input, a server config that names the mission with `persistent` and `-autoInit` tried first, then the mission's `skipLobby` with a scripted host start, and a second client that joins it, and takes the Shakedown release that has it into section 2 of `spec/07-tech-stack.md`. The backend's project declares the setups `hosted-cba` and `hosted-cba-ace`, the host `p1` and one more client.
-- **Pass:** every backend check of M00 to M02 that names a dedicated setup also passes on the hosted setups, run with `shakedown run --each-setup`; the result file names every machine and its mod versions; every process is stopped; and `--repeat 10` of M00's rope checks finishes within their ceilings with no hang and no `invalid`.
-- **Fallback:** the other route, the smallest runner of the mod's own in `tools/` that starts the host and the joining client with no person, loads the mod and Shakedown's addon so the same check files run there, reports each check's outcome and script errors as Shakedown's result does, and stops every process it started. If neither route passes, hosted runs would need a person at each release, which changes GEN-01's promise that the checks run every setup by themselves, so it goes to the user before M03 starts.
+- **Run:** first, the setup is added to Shakedown: the spike gives Shakedown's project the way to start a game client with `-host` that loads and starts the session mission with no input, a server config that names the mission with `persistent` and `-autoInit` tried first, then the mission's `skipLobby` with a scripted host start, and a second client that joins it, and takes the Shakedown release that has it into section 2 of `spec/07-tech-stack.md`. `shakedown.toml` declares the setups `hosted-cba` and `hosted-cba-ace`, the host `p1` and one more client.
+- **Pass:** every backend check of M00 to M13 that names a dedicated setup also passes on the hosted setups, run with `shakedown run --each-setup`; the result file names every machine and its mod versions; every process is stopped; and `--repeat 10` of M00's rope checks finishes within their ceilings with no hang and no `invalid`.
+- **Fallback:** none that runs checks outside Shakedown (ORD-11). If Shakedown cannot be given an unattended hosted session, hosted runs would need a person at each release, which changes GEN-01's promise that the checks run every setup by themselves, so it goes to the user before M16 builds on it.
 
 ### SPK-05 The animation toolchain run by script
 
@@ -105,11 +105,11 @@ A spike is a set of Shakedown checks in `tests/spk/` of the backend's project, n
 
 ### SPK-06 The Linux dedicated server in WSL2, under Shakedown
 
-- **Before:** M06. **Serves:** GEN-01, PLAT-02, PLAT-03, PLAT-04, gate G8.
+- **Before:** M16. **Serves:** GEN-01, PLAT-02, PLAT-03, PLAT-04, gate G8.
 - **Unproven:** no test has run the Linux server. Research notes that SteamCMD needs an account logged in past Steam Guard. Shakedown 0.2.0 has no Linux dedicated server; its extension is written so it builds for Linux (Shakedown 0.2.0, `spec/00-overview.md`, "Scope").
-- **Run:** a script installs the Linux dedicated server (Steam app 233780) with CBA and the mod in WSL2; the SteamCMD login goes to the coordinator as numbered steps. First, the setup is added to Shakedown: a dedicated mode whose server runs in WSL2 with the session's server config and the Linux build of Shakedown's extension, joined by Windows game clients and a headless client, taken into section 2 of `spec/07-tech-stack.md` with the release that has it. The backend's project declares the setups `linux-cba` and `linux-cba-ace`, shaped as `dedicated-cba`.
-- **Pass:** every backend check of M00 to M05 that names a dedicated setup passes on the Linux setups with `shakedown run --each-setup`, M00's rope checks with the late client `p3` among them; the server's RPT has no missing-file or missing-addon error; and every process in WSL2 and on Windows is stopped.
-- **Fallback:** the other route, the smallest runner of the mod's own in `tools/` that starts the server in WSL2 and the Windows clients, with Shakedown's addon loaded so the same check files run, and stops every process it started. If neither route passes, the Linux step of G8 waits on the user's choice of a Linux host, a change to what GEN-01 and PLAT-02 promise goes to the user, and M06 does not close without it.
+- **Run:** a script installs the Linux dedicated server (Steam app 233780) with CBA and the mod in WSL2; the SteamCMD login goes to the coordinator as numbered steps. First, the setup is added to Shakedown: a dedicated mode whose server runs in WSL2 with the session's server config and the Linux build of Shakedown's extension, joined by Windows game clients and a headless client, taken into section 2 of `spec/07-tech-stack.md` with the release that has it. `shakedown.toml` declares the setups `linux-cba` and `linux-cba-ace`, shaped as `dedicated-cba`.
+- **Pass:** every backend check of M00 to M13 that names a dedicated setup passes on the Linux setups with `shakedown run --each-setup`, M00's rope checks with the late client `p3` among them; the server's RPT has no missing-file or missing-addon error; and every process in WSL2 and on Windows is stopped.
+- **Fallback:** none that runs checks outside Shakedown (ORD-11). If the setup cannot be added to Shakedown in WSL2, the Linux step of G8 waits on the user's choice of a Linux host, a change to what GEN-01 and PLAT-02 promise goes to the user, and M16 does not close without it.
 
 ### SPK-07 A rope that swings and lies over the lips below it, alike on every machine
 
@@ -139,18 +139,6 @@ A spike is a set of Shakedown checks in `tests/spk/` of the backend's project, n
   - Let go: the climber's machine sets the released unit's velocity to the swing's with `setVelocity`, on its own machine (P2), and the engine's fall takes it from there; CLB-02 holds as written.
   - Step off: the placement scan is fitted to look from the climber's feet, as SPK-03 fitted it to the placer's; if a target still fails, CLB-15, US-070 criterion 4 and US-071 go to the user with the readings and move to a later milestone, while the swing, walking the wall, pushing off and letting go into an opening stay in M02.
 
-### SPK-09 One machine runs the whole loop
-
-- **Before:** M15, first in it (ORD-04). **Serves:** gates G1 to G7 as section 5 of `spec/07-tech-stack.md` places them, its section 6.7, and CLAUDE.md's working rules.
-- **Unproven:** nothing in this repository has run a HEMTT script, listed both Shakedown projects from one worktree, carried a round from its worktree through Shakedown's gates to `main`, or had two rounds take turns on one Shakedown session.
-- **Run:**
-  - In a worktree: HEMTT v1.23.1 runs `hemtt check` and `hemtt build --no-bin` on `main`; `hemtt script check_names` runs G2, once on `main` and once with a path in a config that names a file in another case and a folder with a capital letter, made in the worktree and thrown away. `shakedown version`, and `shakedown list` of the backend's project and of the test developer's, print every check with its setups; a Claude Code session started at the worktree's root gets both projects' agent tools from `.mcp.json`, and every tool answers.
-  - In the same worktree: the round checks what the machine needs before a run (section 6.7), runs one check of each project in each of its setups and a G7 hand over with the user at the machine, and commits the outcomes on its branch. The coordinator fast-forwards `main` to it.
-  - Turns: while one round keeps a Shakedown session up, a second round, in another worktree, finds it with `shakedown status`, waits by the rule of section 6.7, and starts once the first has stopped its session. With Steam closed, `shakedown session start` refuses and names Steam.
-- **Pass:** G1 and G2 pass on `main`, and G2 fails on each planted name; `shakedown list` prints the checks and setups of both projects; the agent tools answer; the round's branch lands on `main` with no subagent pushing; the second round starts only after the first left the machine free, and `shakedown status` shows no session after each; the Steam refusal names Steam. The time from a commit in the round's worktree to its first outcome is recorded.
-- **Fallback,** part by part, none of which changes what the spec promises:
-  - `.mcp.json` with `--project` does not start a project's tools: a session that needs them starts in that project's folder, beside a `.mcp.json` of its own.
-
 ## 5. Stubs
 
 | Stubbed | Stand-in | Until |
@@ -162,27 +150,27 @@ A spike is a set of Shakedown checks in `tests/spk/` of the backend's project, n
 | The item switches (CFG-02) | Every item on | M08 |
 | The rope limit (CFG-03) | No limit; the rope count is kept from M00 | M08 |
 | ACE interaction, unconscious state and throw | The interaction menu and the game's own life state and throw | M10 |
-| The player-hosted setups in G4 | Dedicated and singleplayer only | M03, on the setup SPK-04 settles |
-| The Linux dedicated setups | Windows dedicated only | M06, on the setup SPK-06 settles |
+| The player-hosted setups in G4 | Dedicated and singleplayer only | M16, on the setup SPK-04 adds to Shakedown |
+| The Linux dedicated setups | Windows dedicated only | M16, on the setup SPK-06 adds to Shakedown |
 
 ## 6. Infrastructure, by the milestone that first needs it
 
 | Milestone | Built |
 |---|---|
-| M00 | The source folders of `spec/07-tech-stack.md`, section 3: `addons/` with `main`, `common`, `items`, `rope` and `climb`, `include/`, `tests/`, `.hemtt/`. The HEMTT build and gates G1 to G5, run by a test runner of the mod's own in singleplayer and on a dedicated server with clients, late clients, headless clients and the mod sets `cba` and `cba,ace`, and by a name check, which M15 replaces with Shakedown and a HEMTT script. The GPL-2.0-or-later notice on every source file. The remote-execution whitelist, the request checks of AUTH-02 and AUTH-03, the rope state and its join-in-progress entry, the rope count, the hint display, the settings for rope lengths and hand climb speeds, the keybinds climb up, climb down and let go, and let go in the scroll menu. |
-| M01 | `addons/throw`, the catch and miss sounds, the missed hook's ground holder, the edge and thrown-reach settings. |
-| M15 | The backend's Shakedown project in `tests/`: `shakedown.toml` with the mods and setups of `spec/07-tech-stack.md`, section 6.7, the version pins, the reload's `source`, `prefix` and rebuild, the library folder, and every backend test ported to Shakedown checks; the in-game checks in `tests/g7/`; G2's `.hemtt/scripts/check_names.rhai`; the root `.mcp.json`. The test developer's project in `acceptance/`, with every acceptance check of M00 and M01, by its owner. `harness/` and `acceptance/run.ps1` removed. |
+| M00 | The source folders of `spec/07-tech-stack.md`, section 3: `addons/` with `main`, `common`, `items`, `rope` and `climb`, `include/`, `tests/`, `.hemtt/`. The HEMTT build and gates G1 to G7 on Shakedown: the project file `shakedown.toml` at the root with the mods and setups of `spec/07-tech-stack.md`, section 6.7, the version pins and the reload's `source`, `prefix` and rebuild; the tests folder `tests/` with M00's backend tests in `tests/backend/`, the in-game checks in `tests/backend/g7/` and the library folder `tests/_lib/`; G2's `.hemtt/scripts/check_names.rhai`; the root `.mcp.json`. The test developer's checks in `tests/acceptance/`, one folder per milestone, by its owner. The GPL-2.0-or-later notice on every source file. The remote-execution whitelist, the request checks of AUTH-02 and AUTH-03, the rope state and its join-in-progress entry, the rope count, the hint display, the settings for rope lengths and hand climb speeds, the keybinds climb up, climb down and let go, and let go in the scroll menu. |
+| M01 | `addons/throw`, the catch and miss sounds, the missed hook's ground holder, the edge and thrown-reach settings. M01's backend tests as Shakedown checks. |
 | M02 | The keybinds slide, climb over, move left, move right and push off and their scroll-menu actions, with those of climb up and climb down, the key hint, stamina, the room check, the slide, the climber's swing with its keep-out and the step off (CLB-14, CLB-15), the sideways speed, load-floor and room settings, the player documentation in `docs/`. |
-| M03 | The player-hosted setups SPK-04 settles, the disconnect handler, re-adding the player's actions on every unit change. |
+| M03 | The disconnect handler, re-adding the player's actions on every unit change. |
 | M04 | `addons/gun`, the grapple gun's settings. |
 | M05 | `addons/anims`; `tools/` with the Blender and Object Builder scripts. |
-| M06 | The Linux dedicated setups SPK-06 settles, the performance run, the release contents of GEN-03, the signing key, the server admin documentation. |
+| M06 | The performance run, the release contents of GEN-03, the signing key, the server admin documentation. |
 | M08 | The item switches and the rope limit. |
 | M09 | `addons/eden`. |
 | M10 | `addons/compat_ace`. |
-| M11 | Mod `agt` and its setups in the backend's Shakedown project, and in the test developer's by its owner. |
+| M11 | Mod `agt` and its setups in `shakedown.toml`. |
 | M12 | `addons/zeus`. |
-| M13 | Mod `emr` and its setups in the backend's Shakedown project, and in the test developer's by its owner. |
+| M13 | Mod `emr` and its setups in `shakedown.toml`. |
+| M16 | The player-hosted setups SPK-04 adds and the Linux dedicated setups SPK-06 adds, in `shakedown.toml`. |
 | M14 | The rope that swings and its collision set in `addons/rope`; the performance run with held ropes swinging. |
 
 ## 7. What every milestone's exit criteria hold

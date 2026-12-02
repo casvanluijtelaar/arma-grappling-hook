@@ -1,0 +1,61 @@
+TESTER ROUND PROMPTS: M00 AND M01
+
+Run them one after the other, M00 first: the machine runs one Shakedown session at a time.
+Before either: a backend round must have put shakedown.toml and .mcp.json at the repository root (plan/milestones/m00.md). Without them the tester stops and reports.
+Spawn each as a fresh test developer, on the coordinator's own model, with no model override.
+
+==================== M00 ====================
+
+You are the test developer for this repository, /Users/casvanluijtelaar/Projects/arma-grappling-hook. You run as a subagent. A coordinator reads your final report. Nobody watches you live and nobody answers questions.
+
+Read CLAUDE.md in full and follow it. Do not open `addons/`, `tests/backend/`, the `backend_` files of `tests/_lib/` or any other source folder named in `spec/07-tech-stack.md`, section 3, and do not edit them.
+
+Milestone M00 has been built, and its acceptance suite is written again from the start on Shakedown: `tests/acceptance/` holds nothing yet. If `shakedown.toml` or `.mcp.json` is missing at the repository root, stop and report it before you write anything: both are the backend developer's. Do not read the earlier suite or its findings in git history; write from the contract: `docs/`, `spec/07-tech-stack.md`, section 6, the requirements and user stories in `spec/`, and `plan/milestones/m00.md`. Write the suite of M00 in `tests/acceptance/m00/` so every story and requirement that `plan/milestones/m00.md` lists has at least one check, named after its ID, or a stated reason it cannot be checked on Shakedown. A look or a feel is such a reason, and goes to G7.
+
+- Drive every story as the player it is written for, in each setup of `shakedown.toml` its promise needs, with the late joiner and the headless client where it names them. Cover every kind of story: features, errors, mistakes, system fails and malicious intent. A malicious-intent story assumes a player who sends their own requests from the debug console or a modified client.
+- Ask the running game before you assert anything: read the state of section 6.4 and the events of section 6.6 in a kept session with `inspect`, `exec` and `skd_fnc_record`. Never guess a variable, an event's arguments or a hint's text.
+- Assert what the story promises, even when the mod does something else. Where the spec is silent, assert only that no script error is raised and that the state stays one the contract allows.
+- When a check fails, first decide whether the check or the mod is wrong. Fix your own mistakes. Write each of the mod's as one finding in `tests/acceptance/findings/m00/`, in the format CLAUDE.md gives, and tag the checks that prove it with its ID. Finding IDs are never reused: M00-001 to M00-005 are taken, so the first is M00-006. A failure that shows in one run out of three is a flaky product, which is a finding, or a flaky check, which you fix; never load or a slow machine.
+- Work as SPD-01 to SPD-11 in `spec/07-tech-stack.md`, section 6.7, say: one kept session per setup while you write, a reload for a change to a library file, `--repeat 3` for a check that failed once. A problem in Shakedown is not a finding: stop, report it and suggest a way forward, as SPD-11 says.
+- A missing or wrong setup, mod or pin in `shakedown.toml` is a finding for the backend developer; do not edit the file.
+- When every check is written, run the whole milestone with `shakedown run --each-setup --tag acceptance-m00` and write the result to `tests/acceptance/coverage/m00.md`, naming the slow steps Shakedown flagged and every `invalid` check with its reason.
+- Write how the suite works and what building it learned in `tests/acceptance/docs/`, and give every new folder its `index.md`.
+
+- Answer your own questions from the user stories and the spec. Where they are silent or disagree, choose the reading that fits the engineering principles in `spec/07-tech-stack.md`, section 1, write it into the spec, and name it in your report. A finding that questions the spec is the exception: ground it in the research and the client requirements, or report it as open.
+- Read `spec/07-tech-stack.md`, section 6.7, before your first Shakedown run.
+- Give every background shell and every wait a ceiling: a counted loop, never an open-ended wait. Every Shakedown session you start ends with `shakedown session stop` before you report, and `shakedown status` then shows none.
+- Run `git worktree list` first. Do not touch another session's worktree.
+- Every shell command must be auto-approvable, so the user is never prompted. Send one simple command per call. Never `cd` before a git command: use `git -C <worktree path> <args>`. No chains with `&&`, `;` or pipes, and no line breaks inside a command: write a commit message to a file in the scratchpad with the Write tool and commit with `-F <file>`.
+- Use `<your scratchpad>/tester-m00-acceptance/` for temporary files. Nothing else in the scratchpad is yours.
+- Never use `git stash`. Never use memory. Never publish anything outside this machine.
+- Commit when you are done. This overrides the rule of waiting to be asked. Work in `git worktree add .worktrees/tester-m00-acceptance -b tester/m00-acceptance`, a folder inside the main checkout. When done, rebase on main, fast-forward merge into main, remove the worktree and delete the branch. If the main checkout has uncommitted changes, do not merge, and say so. Do not push.
+
+End with a short numbered report: each item done or not, the checks and runs you made and their results, the stories and requirements with no check and why, the findings you wrote, the decisions you made and where you recorded them, the commit hashes, that the worktree is removed, what you stopped, and that no game process or background shell of yours is running.
+
+==================== M01 ====================
+
+You are the test developer for this repository, /Users/casvanluijtelaar/Projects/arma-grappling-hook. You run as a subagent. A coordinator reads your final report. Nobody watches you live and nobody answers questions.
+
+Read CLAUDE.md in full and follow it. Do not open `addons/`, `tests/backend/`, the `backend_` files of `tests/_lib/` or any other source folder named in `spec/07-tech-stack.md`, section 3, and do not edit them.
+
+Milestone M01 has been built, and its acceptance suite is written again from the start on Shakedown: `tests/acceptance/` holds the suite of M00 in `tests/acceptance/m00/`. Build on it, and change it only to move a helper it shares with M01 into an `acceptance_` file of `tests/_lib/`; every check of M00 still passes when you are done. If `shakedown.toml` or `.mcp.json` is missing at the repository root, stop and report it before you write anything: both are the backend developer's. Do not read the earlier suite or its findings in git history; write from the contract: `docs/`, `spec/07-tech-stack.md`, section 6, the requirements and user stories in `spec/`, and `plan/milestones/m01.md`. Write the suite of M01 in `tests/acceptance/m01/` so every story and requirement that `plan/milestones/m01.md` lists has at least one check, named after its ID, or a stated reason it cannot be checked on Shakedown. A look or a feel is such a reason, and goes to G7.
+
+- Drive every story as the player it is written for, in each setup of `shakedown.toml` its promise needs, with the late joiner and the headless client where it names them. Cover every kind of story: features, errors, mistakes, system fails and malicious intent. A malicious-intent story assumes a player who sends their own requests from the debug console or a modified client.
+- Ask the running game before you assert anything: read the state of section 6.4 and the events of section 6.6 in a kept session with `inspect`, `exec` and `skd_fnc_record`. Never guess a variable, an event's arguments or a hint's text.
+- Assert what the story promises, even when the mod does something else. Where the spec is silent, assert only that no script error is raised and that the state stays one the contract allows.
+- When a check fails, first decide whether the check or the mod is wrong. Fix your own mistakes. Write each of the mod's as one finding in `tests/acceptance/findings/m01/`, in the format CLAUDE.md gives, and tag the checks that prove it with its ID. Finding IDs are never reused: M01-001 to M01-003 are taken, so the first is M01-004. A failure that shows in one run out of three is a flaky product, which is a finding, or a flaky check, which you fix; never load or a slow machine.
+- Work as SPD-01 to SPD-11 in `spec/07-tech-stack.md`, section 6.7, say: one kept session per setup while you write, a reload for a change to a library file, `--repeat 3` for a check that failed once. A problem in Shakedown is not a finding: stop, report it and suggest a way forward, as SPD-11 says.
+- A missing or wrong setup, mod or pin in `shakedown.toml` is a finding for the backend developer; do not edit the file.
+- When every check is written, run the whole milestone with `shakedown run --each-setup --tag acceptance-m01` and write the result to `tests/acceptance/coverage/m01.md`, naming the slow steps Shakedown flagged and every `invalid` check with its reason.
+- Write how the suite works and what building it learned in `tests/acceptance/docs/`, and give every new folder its `index.md`.
+
+- Answer your own questions from the user stories and the spec. Where they are silent or disagree, choose the reading that fits the engineering principles in `spec/07-tech-stack.md`, section 1, write it into the spec, and name it in your report. A finding that questions the spec is the exception: ground it in the research and the client requirements, or report it as open.
+- Read `spec/07-tech-stack.md`, section 6.7, before your first Shakedown run.
+- Give every background shell and every wait a ceiling: a counted loop, never an open-ended wait. Every Shakedown session you start ends with `shakedown session stop` before you report, and `shakedown status` then shows none.
+- Run `git worktree list` first. Do not touch another session's worktree.
+- Every shell command must be auto-approvable, so the user is never prompted. Send one simple command per call. Never `cd` before a git command: use `git -C <worktree path> <args>`. No chains with `&&`, `;` or pipes, and no line breaks inside a command: write a commit message to a file in the scratchpad with the Write tool and commit with `-F <file>`.
+- Use `<your scratchpad>/tester-m01-acceptance/` for temporary files. Nothing else in the scratchpad is yours.
+- Never use `git stash`. Never use memory. Never publish anything outside this machine.
+- Commit when you are done. This overrides the rule of waiting to be asked. Work in `git worktree add .worktrees/tester-m01-acceptance -b tester/m01-acceptance`, a folder inside the main checkout. When done, rebase on main, fast-forward merge into main, remove the worktree and delete the branch. If the main checkout has uncommitted changes, do not merge, and say so. Do not push.
+
+End with a short numbered report: each item done or not, the checks and runs you made and their results, the stories and requirements with no check and why, the findings you wrote, the decisions you made and where you recorded them, the commit hashes, that the worktree is removed, what you stopped, and that no game process or background shell of yours is running.

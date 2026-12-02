@@ -26,7 +26,7 @@ The rope does not hang as gravity pulls it beyond its pose, does not swing when 
 
 ## Options, with the readings that ruled each out
 
-Readings are from SPK-01 (2026-11-02) and its follow-up (2026-11-03), game 2.22.154089, on a local dedicated server with two clients and a late joiner; `tests/spk-01-rope-both-ends/` runs each.
+Readings are from SPK-01 (2026-11-02) and its follow-up (2026-11-03), game 2.22.154089, on a local dedicated server with two clients and a late joiner; its test mission, `tests/spk-01-rope-both-ends/`, is in git at `0709033`.
 
 1. **An engine rope the server makes, held at both ends** (SPK-01). Clients drew a 15 m rope as a straight line from the lip to the foot, 3.8 m off the server's, which hung it down the face with its spare length on the ground; a late joiner drew every rope of an attached anchor at the map origin for the whole run; a rope from a free anchor came 0.9 m to 11.7 m off. Moving the drawn point with `ropeUnwind` changed segment counts and put segments at the map origin on the server itself.
 2. **An engine rope every machine makes for itself from local helpers** (follow-up, run 1). `ropeCreate` from objects made with `createVehicleLocal` is still global: each player added a copy of all 8 ropes to every machine, 32 on the server after p3 joined twice. No client simulated its own rope as the server did: every client rope stayed a straight line while the server's 30-segment rope hung and laid 21 segments on the ground, 2.2 m to 2.6 m off. A rope unwound after it was made, and the split ropes that followed a moving point with `ropeUnwind`, put points at the map origin on the server and the clients, up to 1,480 m off.

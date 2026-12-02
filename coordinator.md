@@ -14,17 +14,17 @@ The coordinator runs on the machine that holds the checkout, where every gate ru
 
 1. **Spikes.** If `plan/implementation-plan.md`, section 4, names a spike before the milestone, a backend developer runs it first. If the spike fails and its fallback changes what the spec promises, stop for the user (ORD-04).
 2. **Build.** A backend developer builds the milestone from `plan/milestones/mNN.md`. If the report leaves deliverables open, spawn another backend round on what remains. A backend round decides which open items are this milestone's by the milestone's `stories` and `requirements` keys and its exit criteria, builds those, and moves the rest into the milestone that owns them. It may not defer something because it is hard. Work that belongs to no milestone goes into `plan/deferred/`.
-3. **Test.** When the backend reports the milestone built, spawn a test developer. It writes acceptance checks until every story and requirement of the milestone has a check, or a stated reason it cannot be checked by the harness. A look or a feel is such a reason, and goes to G7. If a tester calls testing done but lists stories it did not drive, spawn another tester round for those before the fix loop.
-4. **Fix.** Show the user the new findings and go on without waiting. Spawn a backend developer on the open findings in `acceptance/findings/mNN/`. The backend grounds a finding that questions the spec before it fixes it (see "When to stop and ask the user").
+3. **Test.** When the backend reports the milestone built, spawn a test developer. It writes acceptance checks until every story and requirement of the milestone has a check, or a stated reason it cannot be checked on Shakedown. A look or a feel is such a reason, and goes to G7. If a tester calls testing done but lists stories it did not drive, spawn another tester round for those before the fix loop.
+4. **Fix.** Show the user the new findings and go on without waiting. Spawn a backend developer on the open findings in `tests/acceptance/findings/mNN/`. The backend grounds a finding that questions the spec before it fixes it (see "When to stop and ask the user").
 5. **Verify.** Spawn a fresh test developer to verify every new `addressed` entry from the contract and record it in the finding's `verified` key. A finding that does not hold becomes a new numbered finding.
-6. Repeat 4 and 5 until the verifying tester says yes: every finding closed and coverage complete in `acceptance/coverage/mNN.md`.
+6. Repeat 4 and 5 until the verifying tester says yes: every finding closed and coverage complete in `tests/acceptance/coverage/mNN.md`.
 7. **Gates.** A backend round runs G1 to G5 on `main` for everything the milestone touched, on the setups ORD-09 names. The tester's last verify runs the whole acceptance suite once (G6). In the last milestone of a phase, G8 runs too.
 8. **In game.** Stop for the user's G7 checks (see "When to stop and ask the user").
-9. **Close.** A small backend round records the G7 sign-off in the milestone, sets its `state` to `done`, writes or completes `docs/milestones/mNN.md`, and names the next milestone. In the last milestone of a phase it runs `hemtt release`. Publishing the release is the user's call.
+9. **Close.** A small backend round records the G7 sign-off in the milestone, sets its `state` to `complete`, writes or completes `docs/milestones/mNN.md`, and names the next milestone. In the last milestone of a phase it runs `hemtt release`. Publishing the release is the user's call.
 
 ### Keep the fix loop narrow
 
-- Every finding names the checks that prove it in its `checks` key. The acceptance suite takes a filter that runs only the named checks. The first tester round builds that filter if the suite lacks it, and documents it in `acceptance/README.md`.
+- Every finding names the checks that prove it in its `checks` key, and each of those checks carries the finding's ID as a tag, so `shakedown run --tag <finding ID>` runs only them (`spec/07-tech-stack.md`, section 6.7).
 - A backend fix round runs the checks its findings name, through the filter, before it hands back. It never reads their source. A finding whose checks stay red is not addressed.
 - A backend round runs only the test missions of the area it touched, and the gates that area needs. Never the whole of G3 and G4 while the milestone is being built.
 - A verify round runs only the checks behind the new `addressed` entries, through the filter. It runs them three times on each setup where the finding showed (the flake check), and once on every other setup the checks run on.
@@ -38,8 +38,9 @@ The coordinator goes from one step of the loop to the next by itself. Fix and ve
 |---|---|---|
 | A finding questions the spec, and the research and the client requirements cannot settle it | Show the user the finding and the backend's report. Fix nothing for it. Other findings go on. | Nothing. The user decides. |
 | A spike fails and its fallback changes what the spec promises | Show the user the spike's result and the fallback. Build nothing that depends on it. | Nothing. The user decides. |
-| G7: the milestone's in-game checks | Give the user the list of checks from the milestone's exit criteria and the harness command for each in manual mode, one at a time. A backend round records what the user saw. | Nothing. Only the user can look. |
+| G7: the milestone's in-game checks | Give the user the list of checks from the milestone's exit criteria, and run each G7 check's hand over (`skd_fnc_handOver`) one at a time while the user is at the machine. A backend round records what the user saw. | Nothing. Only the user can look. |
 | The end of a milestone | Report that the milestone is done and ask whether to start the next. | "Go on to the next milestone without asking." The coordinator then reports and starts the next milestone, and still stops at G7. |
+| A round reports a problem in Shakedown (SPD-11) | Show the user the round's report and the way forward it suggests. Start no round that needs what is broken. | Nothing. The user decides. |
 | An agent the user stopped | Report what is left and ask (see "Interruptions"). | Nothing. |
 
 **Findings that question the spec.** A finding questions the spec when its fix would change what a story, requirement or spec document says. The backend round that takes it grounds the change in the research and the client requirements, never in what the code does. It changes the spec only when they support the change with confidence, and its report names the sources. When they do not, it changes nothing for that finding and reports the open question with the readings it sees. Then the coordinator stops for that finding.
@@ -57,12 +58,13 @@ Every prompt uses the frame below. Fill in the parts in brackets.
 
 > You are the [backend developer | test developer | technical writer] for this repository, [repository path]. You run as a subagent. A coordinator reads your final report. Nobody watches you live and nobody answers questions.
 >
-> Read CLAUDE.md in full and follow it. [For a tester: Do not open `addons/`, `tests/` or any other source folder named in `spec/07-tech-stack.md`, section 3, and do not edit them.] [For a backend developer: Of `acceptance/`, read only `acceptance/README.md` and `acceptance/findings/`. Do not edit any check.]
+> Read CLAUDE.md in full and follow it. [For a tester: Do not open `addons/`, `tests/backend/`, the `backend_` files of `tests/_lib/` or any other source folder named in `spec/07-tech-stack.md`, section 3, and do not edit them.] [For a backend developer: Of `tests/acceptance/`, read only `tests/acceptance/findings/`. Do not edit any check.]
 >
 > [The task, pointing at files. No summary of findings and no suggested fix. No list of what to test.]
 >
 > - Answer your own questions from the user stories and the spec. Where they are silent or disagree, choose the reading that fits the engineering principles in `spec/07-tech-stack.md`, section 1, write it into the spec, and name it in your report. A finding that questions the spec is the exception: ground it in the research and the client requirements, or report it as open.
-> - Give every background shell and every wait a ceiling: a counted loop, never an open-ended wait. Every harness run stops every process it started. Before you report, list the `arma3_x64` and `arma3server_x64` processes and stop any you started, by id, never by name.
+> - Read `spec/07-tech-stack.md`, section 6.7, before your first Shakedown run.
+> - Give every background shell and every wait a ceiling: a counted loop, never an open-ended wait. Every Shakedown session you start ends with `shakedown session stop` before you report, and `shakedown status` then shows none.
 > - Run `git worktree list` first. Do not touch another session's worktree.
 > - Every shell command must be auto-approvable, so the user is never prompted. Send one simple command per call. Never `cd` before a git command: use `git -C <worktree path> <args>`. No chains with `&&`, `;` or pipes, and no line breaks inside a command: write a commit message to a file in the scratchpad with the Write tool and commit with `-F <file>`.
 > - Use `[scratchpad]/[worktree name]/` for temporary files. Nothing else in the scratchpad is yours.
@@ -89,7 +91,7 @@ Every prompt uses the frame below. Fill in the parts in brackets.
 
 - Point the agent at the findings folder and the contract. Do not summarise the findings or suggest fixes. It reads them itself.
 - It runs the checks its findings name, through the suite's filter, and confirms them green before it writes an `addressed` entry. A failing check is fixed in the mod, never in the check.
-- Each fix comes with a test mission in `tests/` that proves it, ideally one confirmed to fail without the fix.
+- Each fix comes with a test in `tests/backend/` that proves it, ideally one confirmed to fail without the fix.
 - A round that changes a rule searches every live document for that rule first, and fixes every place it is stated.
 - A round that rewrites a hint or message runs every test that asserts its text.
 - Backend rounds sometimes report defects they saw and did not fix. Send the round back to fix them.
@@ -97,25 +99,23 @@ Every prompt uses the frame below. Fill in the parts in brackets.
 
 ## Checks after every report
 
-Run these in PowerShell before reporting to the user or spawning the next agent:
+Run these before reporting to the user or spawning the next agent, one command per call:
 
-```powershell
-$R = '<repository path>'
-git -C $R log --oneline -3
-git -C $R status --short
-git -C $R status -sb | Select-Object -First 1      # commits ahead of origin
-git -C $R worktree list
-Get-Process arma3_x64, arma3server_x64 -ErrorAction SilentlyContinue | Select-Object Id, ProcessName, StartTime
-Get-PSDrive C | Select-Object Used, Free
+```
+git -C <repository path> log --oneline -3
+git -C <repository path> status --short
+git -C <repository path> status -sb        # commits ahead of origin
+git -C <repository path> worktree list
+shakedown status                           # no session left running
 ```
 
-Look for an agent's worktree left behind, game or server processes from an interrupted run, and run folders piling up under `%TEMP%`. Then push `main` to `origin`, as CLAUDE.md's git rule says, once the checks are clean.
+Look for an agent's worktree left behind, a Shakedown session or a game process from an interrupted run, free space on the drive of the game and the checkout, and run folders piling up under `.shakedown/runs/`. Then push `main` to `origin`, as CLAUDE.md's git rule says, once the checks are clean.
 
 If an agent was denied a command, do not run it for the agent. Tell the user and offer the command.
 
 ## Machine hygiene
 
-- Steam must be running and logged in before any harness run; without it `arma3_x64.exe` exits at once.
+- Steam must be running and logged in before a Shakedown session starts; `shakedown session start` refuses and names Steam without it.
 - A game window renders only while the machine's display is on and unlocked; unattended runs do not need a window, but the game's clock stands still while the display sleeps (finding M00-002), so keep it awake for a run.
 
 ## Interruptions
@@ -127,6 +127,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 
 - 2026-11-02: A coordinator drives the backend and tester loop, from M00 on.
 - 2026-11-02: This playbook lives in the repository, so every coordinator session finds it in its checkout.
+- 2026-12-02: Every check, gate and in-game check runs on Shakedown and on nothing else. The acceptance suite was cleared, and the M00 and M01 tester rounds are written again from the start in `tests/acceptance/m00/` and `tests/acceptance/m01/`; the earlier suite, its findings and its coverage are in git at `0709033`. M15 is deleted: M00 and M01 move the backend's tests and the gates to Shakedown. Singleplayer and the Windows dedicated server are the core; the player-hosted and Linux dedicated servers are M16, at the end of phase 3.
 
 ## Knowledge about the tooling
 
@@ -134,3 +135,5 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 - 2026-11-02: Git has no user identity on this machine. Subagents commit with the repository's existing author through per-command `-c user.name=... -c user.email=...`, and leave the git config unchanged.
 
 ## State of the loop
+
+- 2026-12-02: M00 and M01 are `in-progress`. Next: the M00 and M01 tester rounds on Shakedown, and backend rounds that move M00's and M01's tests and gates to Shakedown.

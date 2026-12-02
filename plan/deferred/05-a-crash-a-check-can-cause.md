@@ -16,7 +16,7 @@ PLAT-09, US-029 criterion 1 and US-031 criterion 1 promise what happens when a p
 
 ## Current behaviour
 
-`skd_fnc_leave` has the server kick the client, which the server sees as a disconnect, and `skd_fnc_join` brings it back (Shakedown 0.2.0, `spec/contract/check-api.md`, "Joining and leaving"). A game process that ends without the runner asking is a lost machine: the check running ends `invalid` / `machine-lost` and the session is broken (`docs/outcomes-and-broken-sessions.md`). Shakedown's fixture mod can crash a client on demand, but a release holds no fixture mod (`docs/install.md`), and failure simulation is not in its contract yet (`spec/contract/check-api.md`, "Not in this contract yet"). Before M15, `tests/m00-placed-rope` ended the placer's process through the harness, and M15 ports that step as a leave.
+`skd_fnc_leave` has the server kick the client, which the server sees as a disconnect, and `skd_fnc_join` brings it back (Shakedown 0.2.0, `spec/contract/check-api.md`, "Joining and leaving"). A game process that ends without the runner asking is a lost machine: the check running ends `invalid` / `machine-lost` and the session is broken (`docs/outcomes-and-broken-sessions.md`). Shakedown's fixture mod can crash a client on demand, but a release holds no fixture mod (`docs/install.md`), and failure simulation is not in its contract yet (`spec/contract/check-api.md`, "Not in this contract yet"). M00's check of the placer leaving uses `skd_fnc_leave` in place of a crash.
 
 ## The gap
 

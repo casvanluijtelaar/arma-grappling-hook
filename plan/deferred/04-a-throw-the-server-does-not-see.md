@@ -35,4 +35,4 @@ Option 1: the server sees the hook itself, as it sees a vanilla throw, and the t
 ## Acceptance criteria
 
 - With Animated Grenade Throwing and without the admin's entry, a hook thrown at an edge catches and one thrown at a wall face misses, in singleplayer and on a dedicated server.
-- A forged or repeated report still leaves neither a rope nor a missed hook (`tests/m01-forged-landing`).
+- A forged or repeated report still leaves neither a rope nor a missed hook (M01's backend checks of forged landing reports).

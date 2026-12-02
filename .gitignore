@@ -4,3 +4,4 @@
 .hemttprivatekey
 .biprivatekey
 *.biprivatekey
+.shakedown/
