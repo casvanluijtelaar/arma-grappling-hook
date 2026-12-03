@@ -1,6 +1,6 @@
 # Milestones
 
-* [M00 Walking skeleton](m00.md) - The build, the gates on Shakedown, and one placed rope that two clients and a late joiner see alike, got on, climbed with placeholder states, let go of and retrieved.
+* [M00 Walking skeleton](m00.md) - The build, the gates with the checks on Shakedown, and one placed rope that two clients and a late joiner see alike, got on, climbed with placeholder states, let go of and retrieved.
 * [M01 Throw a hook onto an edge](m01.md) - The thrown hook, short and long: it catches on an edge within its rope's length and leaves a rope toward the thrower, and anywhere else it falls as a missed hook, decided by the server with the reworked edge finder.
 * [M02 Climb a rope](m02.md) - Everything a player does on a rope: climb, hold, slide, hang and swing on it as a weight under its top, walk the wall, push off it, step off onto a balcony or ledge beside it, hang at the top, climb over, stop at a rope's end, tire, stay on when hit, get the key hint, and place a hook to rappel down from the edge they stand on.
 * [M03 Share a rope](m03.md) - One rope for a whole squad on a dedicated server: one holder at a time, refusals that say why, ropes that outlive their placer, actions that survive respawn and mission scripts, a smooth climber, and a broken rope that blocks nothing.

@@ -242,7 +242,7 @@ The wiki recommends testing every mission in singleplayer, on a player-hosted se
 - **MP-03**: ropes are always created by the server, never by the throwing client.
 - **ROPE-04**: one holder per rope, set only by the server's unscheduled claim handler.
 - **CTL-03**: rope actions are added on every machine with an interface when the rope appears there, including through the JIP queue; player actions are re-added after respawn. Actions call functions, never file paths.
-- **GEN-01**: the mod uses `isServer` for server code and `hasInterface` for player code, never `isDedicated`, never `-2` alone as "all players"; the acceptance suite runs singleplayer, hosted and dedicated.
+- **GEN-01**: the mod uses `isServer` for server code and `hasInterface` for player code, never `isDedicated`, never `-2` alone as "all players"; the checks run in singleplayer and on a dedicated server, and on a player-hosted server from M16.
 - **MSN-02**: Zeus requests are accepted only when the sender owns a unit with an assigned curator logic; Zeus places a helper object that the server turns into a rope. `CuratorObjectPlaced` fires only on the Zeus machine, while the helper's `init` handler also runs on the server[^t-zeus][^t-eden]. Zeus drops the helper on the ground under the cursor, so the spec must say how Zeus picks a roof lip (US-040)[^t-eden].
 - **US-030**: covered by the JIP sync above; test `mp-jip-state`.
 - **US-034**: a forged unit fails the owner check; occupied and retrieve-while-occupied are refused by server state.
@@ -254,7 +254,7 @@ The wiki recommends testing every mission in singleplayer, on a player-hosted se
 
 ## Open questions
 
-- Player-hosted servers: every multiplayer test above ran on a dedicated server only, because a hosted server has no unattended start yet (`research/14-test-automation.md`). What `remoteExecutedOwner` and `owner` return for the host, the claim race with the host as a claimer, a client leaving a hosted server, the host as Zeus, and actions on the host stay open.
+- Player-hosted servers: every multiplayer test above ran on a dedicated server only, because no runner then started a hosted server unattended (`research/14-test-automation.md`); SPK-04 adds that setup to Shakedown before M16. What `remoteExecutedOwner` and `owner` return for the host, the claim race with the host as a claimer, a client leaving a hosted server, the host as Zeus, and actions on the host stay open.
 - Test `mp-claim-race`: the unscheduled handler held in 50 rounds and so did the scheduled one; the run does not show when the scheduler resumes a suspended script, so the scheduling argument in section 5 stays `(inference)` for the scheduled form.
 - Test `mp-zeus-identity`: the curator was assigned by script, not by an Eden Game Master module, and ZEN was not loaded; either may change where the logic is local.
 - How does Zeus place a rope on a roof lip? Zeus put the helper on the ground under the cursor, facing 0°[^t-eden]. Whether ZEN, a placement mode, or a server search upward from the placed point gives a lip is open (US-040).

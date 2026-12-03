@@ -12,11 +12,11 @@ generated: { by: "claude-code/backend", at: 2026-11-26T19:47:46+01:00 }
 
 ## Summary
 
-PLAT-09, US-029 criterion 1 and US-031 criterion 1 promise what happens when a player's game leaves the mission or crashes. Under Shakedown 0.2.0 a check can make a client leave, and cannot make one crash (`spec/07-tech-stack.md`, section 6.7, "Late joiners, leaving and headless clients").
+PLAT-09, US-029 criterion 1 and US-031 criterion 1 promise what happens when a player's game leaves the mission or crashes. Under Shakedown 0.2.1 a check can make a client leave, and cannot make one crash (`spec/07-tech-stack.md`, section 6.7, "Late joiners, leaving and headless clients").
 
 ## Current behaviour
 
-`skd_fnc_leave` has the server kick the client, which the server sees as a disconnect, and `skd_fnc_join` brings it back (Shakedown 0.2.0, `spec/contract/check-api.md`, "Joining and leaving"). A game process that ends without the runner asking is a lost machine: the check running ends `invalid` / `machine-lost` and the session is broken (`docs/outcomes-and-broken-sessions.md`). Shakedown's fixture mod can crash a client on demand, but a release holds no fixture mod (`docs/install.md`), and failure simulation is not in its contract yet (`spec/contract/check-api.md`, "Not in this contract yet"). M00's check of the placer leaving uses `skd_fnc_leave` in place of a crash.
+`skd_fnc_leave` has the server kick the client, which the server sees as a disconnect, and `skd_fnc_join` brings it back (Shakedown 0.2.1, `engineering/spec/contract/check-api.md`, "Joining and leaving"). A game process that ends without the runner asking is a lost machine: the check running ends `invalid` / `machine-lost` and the session is broken (`docs/outcomes-and-broken-sessions.md`). Shakedown's fixture mod can crash a client on demand, but a release holds no fixture mod (`docs/install.md`), and failure simulation is not in its contract yet (`engineering/spec/contract/check-api.md`, "Not in this contract yet"). M00's check of the placer leaving uses `skd_fnc_leave` in place of a crash.
 
 ## The gap
 
@@ -26,7 +26,7 @@ A crash differs from a kick in what the server sees: no disconnect message, the 
 
 1. Shakedown gains a way for a check to end a client's process that the runner expects, such as a crash mode of `skd_fnc_leave` or the failure simulation its contract names, and records it as the check's own act rather than a lost machine. The mod's checks then cover the crash as they cover the leave.
 2. The mod's backend tests load a test-only addon of the mod's own with an extension that ends its process on demand, as Shakedown's fixture does, with the check marking that machine's end as expected. It needs Shakedown to accept a planned end, which is option 1's half anyway.
-3. The checks cover the leave, and the user checks the crash by hand in M03's G7, ending a client's process from the test machine while a check holds the situation through a hand over. It gives up running that half by itself, which GEN-01 promises, so it goes to the user.
+3. The checks cover the leave, and the user checks the crash by hand in M03's G7, ending a client's process on the machine while a check holds the situation through a hand over. It gives up running that half by itself, which GEN-01 promises, so it goes to the user.
 
 ## Recommendation
 

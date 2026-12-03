@@ -34,7 +34,7 @@ The test runs through `research/tests/run-test.ps1`[^r14], which builds the miss
 powershell -File research/tests/run-test.ps1 -Test mp-disconnect -Setup dedicated -Clients 2 -Mods cba -CeilingSec 900
 ```
 
-The `AGHT_DC` lines of every machine are in `result.txt` in the run folder under `%TEMP%`. The player-hosted repeat has no unattended start yet.
+The `AGHT_DC` lines of every machine are in `result.txt` in the run folder under `%TEMP%`. The player-hosted repeat was not run; SPK-04 adds that setup to Shakedown before M16.
 
 ## Expected
 

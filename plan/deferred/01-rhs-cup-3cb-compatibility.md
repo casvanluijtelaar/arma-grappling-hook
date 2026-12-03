@@ -37,7 +37,7 @@ The research is in `research/10-throw-mods-launchers-buildings.md`, sections 2 a
 
 ## Recommendation
 
-First rerun `gl-40mm-magwells` with the three mod sets installed, and `edge-probe` once the edge finder is reworked. Take option 1 where the results allow it, and option 2 only for the launchers and buildings that fail.
+First write runs B, C and D of `gl-40mm-magwells` and the modded rows of `edge-probe` as backend Shakedown checks, in setups with RHS, CUP and 3CB that `shakedown.toml` then declares, and run the edge probe's rows once the edge finder is reworked. Take option 1 where the results allow it, and option 2 only for the launchers and buildings that fail.
 
 ## Acceptance criteria
 

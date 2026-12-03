@@ -15,20 +15,20 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 
 | Kind | Stories | Share |
 |---|---|---|
-| feature | 30 | 41% |
+| feature | 30 | 40% |
 | error | 11 | 15% |
 | mistake | 11 | 15% |
-| system fail | 15 | 20% |
+| system fail | 16 | 21% |
 | malicious intent | 7 | 9% |
-| **all** | **74** | |
+| **all** | **75** | |
 
-44 of 74 stories (59%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
+45 of 75 stories (60%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
 
 ## Requirement to stories
 
 | Requirement | Stories |
 |---|---|
-| GEN-01 | US-033, US-046, US-056 |
+| GEN-01 | US-033, US-046, US-056, US-075 |
 | GEN-02 | US-012 |
 | GEN-03 | US-063 |
 | GEN-04 | US-063 |
@@ -121,7 +121,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | PERF-05 | US-065, US-068 |
 | PERF-06 | US-065 |
 | PERF-07 | US-047 |
-| PLAT-01 | US-046 |
+| PLAT-01 | US-046, US-075 |
 | PLAT-02 | US-056 |
 | PLAT-03 | US-056 |
 | PLAT-04 | US-056 |

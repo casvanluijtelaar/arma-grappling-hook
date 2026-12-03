@@ -16,6 +16,6 @@ As a mission maker, I want to place hooked ropes on buildings and cliffs in the 
 ## Acceptance criteria
 
 1. In the editor I can place a Hooked rope near an edge, and it snaps to the lip and faces out over the drop.
-2. When the mission starts, in singleplayer, on a hosted and on a dedicated server, exactly one rope is up there, and it works like any other rope.
+2. when the mission starts, in singleplayer and on a dedicated server, exactly one rope is up there, and it works like any other rope.
 3. An init that runs on every machine, or a respawn module, adds no second rope.
 4. Every editor rope goes up even beyond the rope limit, and saving warns me when the mission places more ropes than the limit.

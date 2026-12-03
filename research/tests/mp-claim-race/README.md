@@ -35,7 +35,7 @@ The test runs through `research/tests/run-test.ps1`[^r14], which builds the miss
 powershell -File research/tests/run-test.ps1 -Test mp-claim-race -Setup dedicated -Clients 2 -Mods cba -CeilingSec 900
 ```
 
-The server runs 50 rounds of the unscheduled handler, then 50 rounds of the scheduled handler, 4 s each. In each round it sends every client a server time; both clients send their claim in the first frame where `serverTime` reaches it. The `AGHT_RACE` lines of every machine are in `result.txt` in the run folder under `%TEMP%`. The player-hosted repeat has no unattended start yet.
+The server runs 50 rounds of the unscheduled handler, then 50 rounds of the scheduled handler, 4 s each. In each round it sends every client a server time; both clients send their claim in the first frame where `serverTime` reaches it. The `AGHT_RACE` lines of every machine are in `result.txt` in the run folder under `%TEMP%`. The player-hosted repeat was not run; SPK-04 adds that setup to Shakedown before M16.
 
 ## Expected
 

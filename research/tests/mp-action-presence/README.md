@@ -45,7 +45,7 @@ On each client the mission:
 2. in multiplayer, kills the player with `setDamage 1`, waits for the respawned unit, and logs again (`AGHT_ACT respawned`); singleplayer has no respawn;
 3. tells the server it is done; the server then starts the late client, which does the same.
 
-The player-hosted setup has no unattended start yet.
+The player-hosted setup was not run; SPK-04 adds it to Shakedown before M16.
 
 ## Expected
 

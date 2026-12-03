@@ -26,7 +26,7 @@ The coordinator runs on the machine that holds the checkout, where every gate ru
 
 - Every finding names the checks that prove it in its `checks` key, and each of those checks carries the finding's ID as a tag, so `shakedown run --tag <finding ID>` runs only them (`spec/07-tech-stack.md`, section 6.7).
 - A backend fix round runs the checks its findings name, through the filter, before it hands back. It never reads their source. A finding whose checks stay red is not addressed.
-- A backend round runs only the test missions of the area it touched, and the gates that area needs. Never the whole of G3 and G4 while the milestone is being built.
+- A backend round runs only the checks of the area it touched, and the gates that area needs. Never the whole of G3 and G4 while the milestone is being built.
 - A verify round runs only the checks behind the new `addressed` entries, through the filter. It runs them three times on each setup where the finding showed (the flake check), and once on every other setup the checks run on.
 - The whole acceptance suite runs twice per milestone: once when the tester's first round is done, and once at the last verify before the milestone closes.
 
@@ -116,7 +116,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 ## Machine hygiene
 
 - Steam must be running and logged in before a Shakedown session starts; `shakedown session start` refuses and names Steam without it.
-- A game window renders only while the machine's display is on and unlocked; unattended runs do not need a window, but the game's clock stands still while the display sleeps (finding M00-002), so keep it awake for a run.
+- A game window renders only while the machine's display is on and unlocked; unattended runs do not need a window, but the game's clock stands still while the display sleeps, so keep it awake for a run.
 
 ## Interruptions
 

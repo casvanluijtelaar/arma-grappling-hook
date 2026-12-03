@@ -72,7 +72,7 @@ These are needed for checks. They follow from arm's reach, network lag and how a
 
 ## 2. General
 
-- **GEN-01** Every requirement here holds in singleplayer, on a player-hosted server and on a dedicated server, on Windows and on Linux. Each process in `03-processes.md` runs the same steps in each. The checks run in every one of these setups by themselves, with no person, on the setups of `07-tech-stack.md`, section 6.7, all of them on Shakedown.
+- **GEN-01** Every requirement here holds in singleplayer, on a player-hosted server and on a dedicated server, on Windows and on Linux. Each process in `03-processes.md` runs the same steps in each. The checks run in every one of these setups by themselves, with no person, on Shakedown: in singleplayer and on the Windows dedicated server from M00, and on the player-hosted and Linux dedicated servers from M16, when SPK-04 and SPK-06 add them (`07-tech-stack.md`, section 6.7).
 - **GEN-02** Where a default is chosen, it is the slower, more costly, more realistic one the research supports: the values above.
 - **GEN-03** Every release contains: the GPL-2.0 license text; a copyright and no-warranty notice; a README that names the license, says players and units may modify, repack and redistribute the mod under it, credits CBA and ACE3 for the macros the mod includes, and says where the complete source is. The mod's own source files carry a GPL-2.0-or-later notice. `07-tech-stack.md` says how.
 - **GEN-04** No class name, file name, setting or text in the mod depends on the release name. The release name, logo and preview pictures use no Bohemia, CBA or ACE3 logo and do not suggest an official release of any of them.

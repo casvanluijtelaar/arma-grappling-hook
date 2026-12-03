@@ -36,7 +36,7 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 - Rebindable keys, interaction-menu actions and ACE interaction (CTL).
 - Join in progress, disconnects, respawn and server authority (MP, `06-non-functional-requirements.md`).
 - Vanilla Arma 3 with CBA, with and without ACE3, with ACE3 Advanced Throwing and with Animated Grenade Throwing, alongside Enhanced Movement Rework (CMP).
-- Singleplayer, player-hosted and dedicated servers, Windows and Linux dedicated servers (GEN-01), each run by the checks by themselves (`07-tech-stack.md`, section 6.7).
+- Singleplayer, player-hosted and dedicated servers, Windows and Linux dedicated servers (GEN-01), each run by the checks by themselves, the player-hosted and Linux servers from M16 (`07-tech-stack.md`, section 6.7).
 - The mod's own animation states for climbing, holding, sliding, walking the wall, pushing off, swinging, weapons on the rope and climbing over.
 
 ## Later versions

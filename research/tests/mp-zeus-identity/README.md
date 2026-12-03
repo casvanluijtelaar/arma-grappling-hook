@@ -34,7 +34,7 @@ powershell -File research/tests/run-test.ps1 -Test mp-zeus-identity -Setup dedic
 4. The other client sends `[player, "place"]`.
 5. The other client sends `[AGHT_zeusUnit, "place"]`, naming the Zeus unit (forged).
 
-The server ends the run when the three requests have arrived. The player-hosted repeat has no unattended start yet.
+The server ends the run when the three requests have arrived. The player-hosted repeat was not run; SPK-04 adds that setup to Shakedown before M16.
 
 ## Expected
 

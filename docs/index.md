@@ -9,4 +9,4 @@ description: "How the built mod realises the spec, and what each finished milest
 * [Building the mod](building.md) - How the mod is built with HEMTT, what the build holds, and where it lands.
 * [The placed rope](placed-rope.md) - How a placed hook puts a rope up, how every machine draws it, how a player gets on, climbs, lets go and retrieves it, what the server checks, which state and events show it, and what is not built yet.
 * [The thrown hook](thrown-hook.md) - How a thrown hook is found in flight on the thrower's machine, how its first contact reaches the server, how the server decides catch or miss with the edge finder, what a catch and a miss leave, which state, events and sounds show it, and what is not built yet.
-* [Milestone reports](milestones/) - one Milestone Report per finished milestone/
+* [Milestone reports](milestones/) - one Milestone Report per milestone that has been built: what it built, what it waits on, and its spike results.

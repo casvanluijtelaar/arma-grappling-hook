@@ -35,7 +35,7 @@ powershell -File research/tests/run-test.ps1 -Test mp-remote-owner -Setup dedica
 powershell -File research/tests/run-test.ps1 -Test mp-remote-owner -Setup dedicated -Clients 2 -HeadlessClients 1 -Mods cba
 ```
 
-Each prints the `AGHT_` lines of every machine and writes them to `result.txt` in its run folder under `%TEMP%`. The player-hosted setup has no unattended start yet (see `research/14-test-automation.md`[^r14]).
+Each prints the `AGHT_` lines of every machine and writes them to `result.txt` in its run folder under `%TEMP%`. The player-hosted setup was not run; SPK-04 adds it to Shakedown before M16 (see `research/14-test-automation.md`[^r14]).
 
 ## Expected
 

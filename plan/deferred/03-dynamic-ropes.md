@@ -36,7 +36,7 @@ Readings are from SPK-01 (2026-11-02) and its follow-up (2026-11-03), game 2.22.
 
 ## Recommendation
 
-Try option 5 first, then option 4, each with collision against the surfaces below the anchor found once per rope, in SPK-07 before M14, with the follow-up's mission as the measure: the 1 m bar of MP-01, still and moving, the late joiner and a client joining while the rope moves, no point at the map origin, plus the cost on a client with two held ropes against PERF-05. SPK-07 also asks for half the bar as margin, a real climber's hands and the rope lying over the lips below the anchor. Keep the posed rope unless one passes.
+Try option 5 first, then option 4, each with collision against the surfaces below the anchor found once per rope, in SPK-07 before M14, with the follow-up's mission as the measure: the 1 m bar of MP-01, still and moving, the late client joining once the rope is up and joining again while the rope moves, no point at the map origin, plus the cost on a client with two held ropes against PERF-05. SPK-07 also asks for half the bar as margin, a real climber's hands and the rope lying over the lips below the anchor. Keep the posed rope unless one passes.
 
 ## Acceptance criteria
 
