@@ -21,7 +21,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 
 ## 2. The stack
 
-Versions were looked up on 2026-11-01, Shakedown's on 2026-12-03, CBA_A3's and ACE3's on 2026-12-08.
+Versions were looked up on 2026-11-01, Shakedown's on 2026-12-03, CBA_A3's, ACE3's and HEMTT's on 2026-12-08.
 
 | Part | Version | Released | Role |
 |---|---|---|---|
@@ -31,7 +31,7 @@ Versions were looked up on 2026-11-01, Shakedown's on 2026-12-03, CBA_A3's and A
 | ACE3 | v3.21.4 (`ace_main` `versionStr` 3.21.4.117), Workshop 463939057 | 2026-11-28 | Optional (CMP-01): interaction, unconscious state, advanced throwing. Requires game 2.22 and CBA 3.18.5. |
 | Animated Grenade Throwing | no version number; Workshop 2935338016 | update of 2026-02-20 | Optional throw mod (CMP-02). |
 | Enhanced Movement Rework | no version number; Workshop 2034363662 | update of 2024-02-01 | Movement mod the mod works alongside (CMP-06). |
-| HEMTT | v1.23.1, the release build for the machine's platform | 2026-10-25 | Build, lint (`hemtt check`), pack, sign and release, and the name check of G2 (`hemtt script check_names`, section 5). |
+| HEMTT | 1.24.0, GitHub release `v1.24.0`, the release build for the machine's platform (`windows-x64.zip` on Windows) | 2026-12-04 | Build, lint (`hemtt check`), pack, sign and release, and the name check of G2 (`hemtt script check_names`, section 5). |
 | Languages | SQF; Arma config (`config.cpp`, `.hpp`); `stringtable.xml`; Rhai for HEMTT's scripts | — | All mod code. No extension, so no native code (PLAT-03). |
 | Shakedown | 0.2.1, GitHub release `v0.2.1` | 2026-12-03 | The one way the backend's checks, the acceptance checks and the in-game checks run, and with them gates G3 to G7 (section 6.7). Installed from the release with its installer (Shakedown 0.2.1, `docs/install.md`). |
 | Arma 3 Tools | the build Steam installs for game 2.22, Steam app 233800 | — | Binarizes the mod's models and animations, called by HEMTT. |
@@ -40,6 +40,8 @@ Versions were looked up on 2026-11-01, Shakedown's on 2026-12-03, CBA_A3's and A
 | Git | as installed on the machine | — | Trunk-based on `main`, pushed to `origin` (section 6.7). |
 
 Shakedown starts no session whose CBA or ACE is another version than the project pins (section 6.7), and the Workshop updates both by itself, so a Workshop update moves this table, `include/` and the pins in `shakedown.toml` together. Where each was looked up on 2026-12-08: the newest GitHub releases, `api.github.com/repos/CBATeam/CBA_A3/releases` (v3.20.0, published 2026-11-24) and `api.github.com/repos/acemod/ACE3/releases` (v3.21.4, published 2026-11-28); the Workshop folders `C:\SteamLibrary\steamapps\workshop\content\107410\450814997` and `...\463939057` after Steam updated them, whose `mod.cpp` names CBA_A3 v3.20.0 and ACE3 v3.21.4; the `versionStr` every machine loaded, as the result file of Shakedown run `r-20261208-183234-2` records it, from which the pins are copied; the required game and CBA versions in each tag's `addons/main/script_mod.hpp`; and the headers in `include/`, copied unchanged from CBA_A3's tag `v3.20.0`. Shakedown 0.2.1 is the release `v0.2.1` (`api.github.com/repos/casvanluijtelaar/shakedown/releases/tags/v0.2.1`), installed with its `install.ps1`.
+
+HEMTT 1.24.0 is the release `v1.24.0`, the newest on 2026-12-08 (`api.github.com/repos/BrettMayson/HEMTT/releases/tags/v1.24.0` and `.../releases/latest`, published 2026-12-04), the user's choice for the project. It is installed from the release's zip for the platform, checked against the SHA-256 digest the release lists for that asset (`windows-x64.zip`: `641f5ea028342c9f1950a2fc53ad3ebb2e4bf3deba72d9fbf551dda2460d8a86`), and unpacked into a folder on the path, on Windows `%LOCALAPPDATA%\Programs\HEMTT`; `hemtt --version` then prints `hemtt 1.24.0`. The winget package `BrettMayson.HEMTT` is not a way to install it: it installs HEMTT's launcher (`hemtt/launcher`), not HEMTT. Every round builds with the one HEMTT on the path, so the version the gates run is the version this table names.
 
 **The machine.** Every session, of every role, runs on the machine that holds the checkout, in its own git worktree, and that machine does everything: it builds and lints the mod, runs the name check, and runs Arma 3 for every gate and check that needs the game. Section 6.7 says how rounds take turns on it. Every check and gate runs through Shakedown or HEMTT, so none is written in a shell's own language or in Python.
 
@@ -77,7 +79,7 @@ A change lands on `main` when the gates of what it touched pass. A milestone is 
 
 | Gate | What it runs | Passes when |
 |---|---|---|
-| G1 Build | `hemtt check`, `hemtt build --no-bin` (section 4) | No error, no warning. |
+| G1 Build | `hemtt check`, `hemtt build --no-bin` (section 4) | No error, no warning. A `WARN` line of HEMTT's own log is a warning too, as one about the game's wiki: HEMTT lints the SQF and the required version against its copy of the wiki, and a copy it fell back to can be older than the game. |
 | G2 Names | `hemtt script check_names`, the HEMTT script `.hemtt/scripts/check_names.rhai`, which reads the real file system and ends with HEMTT's `fatal` on the first name that fails | Every file and folder under `addons/` is lower case and every path the config and scripts name matches a file in case (PLAT-02). It gives the same result on a file system that ignores case as on one that does not, because it compares names as text, not by opening them. |
 | G3 Unit | `shakedown run --each-setup --tag backend-<area>` over the backend's checks in the singleplayer setups `sp-cba` and `sp-cba-ace` | The run exits 0: every check passes in every setup. A script error on any machine fails its check. An `invalid` check, the environment's and not the mod's, is run again and never counts as a pass. |
 | G4 Integration | The same over the dedicated setups `dedicated-cba` and `dedicated-cba-ace`: a dedicated server, two game clients, one headless client and one game client that a check joins late; from M16 the player-hosted setups and the Linux dedicated setups, which SPK-04 and SPK-06 add to Shakedown | As G3, on every machine. |

@@ -6,14 +6,28 @@ description: "How the mod is built with HEMTT, what the build holds, and where i
 
 # Building the mod
 
-The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt`, HEMTT 1.23.1, is on the path:
+The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt`, HEMTT 1.24.0, is on the path:
 
 ```
 hemtt check
 hemtt build --no-bin
 ```
 
-`hemtt check` lints the config and the SQF of every addon. `hemtt build --no-bin` packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The build does not binarize: the mod has no model or animation of its own yet, and binarizing needs Arma 3 Tools, which is not installed (section 4 of the tech stack). Gate G1 runs both commands and fails on any warning.
+`hemtt check` lints the config and the SQF of every addon. `hemtt build --no-bin` packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The build does not binarize: the mod has no model or animation of its own yet, and binarizing needs Arma 3 Tools, which is not installed (section 4 of the tech stack). Gate G1 runs both commands and fails on any warning, a `WARN` line of HEMTT's own log included.
+
+## Installing HEMTT
+
+HEMTT 1.24.0 comes from its GitHub release `v1.24.0` (`https://github.com/BrettMayson/HEMTT/releases/tag/v1.24.0`). On Windows:
+
+1. Download the asset `windows-x64.zip` and check its SHA-256 against the digest the release lists, `641f5ea028342c9f1950a2fc53ad3ebb2e4bf3deba72d9fbf551dda2460d8a86`.
+2. Unpack it into `%LOCALAPPDATA%\Programs\HEMTT` and put that folder on the user's path.
+3. In a new shell, `hemtt --version` prints `hemtt 1.24.0`.
+
+The winget package `BrettMayson.HEMTT` installs HEMTT's launcher (`hemtt/launcher`), not HEMTT, so it does not install the build tool.
+
+## The game's wiki
+
+`hemtt check` and `hemtt build` load the game's wiki, the command list and the current stable game version they lint against, as a git clone in `%LOCALAPPDATA%\acemod\arma3-wiki\data`. When HEMTT cannot open or clone it, it logs `WARN Failed to load Arma 3 wiki from git, falling back to bundled version` and lints against the copy built into the HEMTT release, which fails G1. `hemtt check -vv` names the reason on the `TRACE` line before it. A folder there that is not a clone HEMTT can open, such as one owned by another account, which git refuses as unsafe, makes the clone fail with "exists and is not an empty directory". The folder is outside the checkout and belongs to the machine, so it is the user who repairs it (`docs/milestones/m00.md`, the G1 criterion).
 
 ## What is built
 
