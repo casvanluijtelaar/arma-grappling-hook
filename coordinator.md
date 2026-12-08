@@ -137,3 +137,4 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 ## State of the loop
 
 - 2026-12-02: M00 and M01 are `in-progress`. Next: the M00 and M01 tester rounds on Shakedown, and backend rounds that move M00's and M01's tests and gates to Shakedown.
+- 2026-12-08: The backend round that sets up the Shakedown project is merged (683a923, pushed). Stopped for the user on SPD-11: every dedicated server start of Shakedown 0.2.1 logs the warning "dependent on downloadable content that has been deleted. a3_characters_f", from the `addons[]` of Shakedown's generated `mission.sqm`, and G5 fails on it. Also open for the user: G1 warns BSW1 because the installed HEMTT is 1.18.2 while section 2 names 1.23.1 (1.24.0 is out). Left of M00 after that: the round that ports the backend tests to `tests/backend/`, G2's `check_names.rhai`, G3 and G4 on Shakedown, the first `tests/_lib/` file, then the tester rounds, G6 and the second G7 look.
