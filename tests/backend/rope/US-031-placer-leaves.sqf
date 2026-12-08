@@ -38,7 +38,7 @@ private _b = ["p1", "agh_placed_short", _scene get "onTopB", 180] call (bk_rope 
     ["p2", { [_this select 0] call (call skd_lib_backend_rope get "landed") }, "p2 lands", 15, [_p2]] call skd_fnc_waitUntil;
     ["p2", { _this call (call skd_lib_backend_rope get "stopKeepAlive"); _this call (call skd_lib_backend_rope get "heal") }, [_p2]] call skd_fnc_on;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 5, [_b]] call skd_fnc_waitUntil;
-    ["p2", { lifeState (_this select 0) in ["HEALTHY", "INJURED"] }, "p2 is healed and awake", 15, [_p2]] call skd_fnc_waitUntil;
+    ["p2", { if !(lifeState (_this select 0) in ["HEALTHY", "INJURED"]) then { _this call (call skd_lib_backend_rope get "heal") }; lifeState (_this select 0) in ["HEALTHY", "INJURED"] }, "p2 is healed and awake", 15, [_p2]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["p2 retrieves the rope from the top", {

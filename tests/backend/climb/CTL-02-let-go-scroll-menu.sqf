@@ -53,7 +53,7 @@ private _b = ["p1", "agh_placed_short", _scene get "onTopB", 180] call (bk_rope 
     ["the engine's fall damage", _dmg] call skd_fnc_evidence;
     [_dmg, ">", 0, "the engine deals fall damage to a player who lets go 15 m up"] call skd_fnc_expect;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 5, [_b]] call skd_fnc_waitUntil;
-    ["p1", { lifeState (_this select 0) in ["HEALTHY", "INJURED"] }, "p1 is healed and awake", 15, [_p1]] call skd_fnc_waitUntil;
+    ["p1", { if !(lifeState (_this select 0) in ["HEALTHY", "INJURED"]) then { _this call (call skd_lib_backend_rope get "heal") }; lifeState (_this select 0) in ["HEALTHY", "INJURED"] }, "p1 is healed and awake", 15, [_p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["p1 retrieves the rope from the top", {

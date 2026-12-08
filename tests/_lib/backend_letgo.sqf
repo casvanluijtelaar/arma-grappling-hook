@@ -13,7 +13,9 @@
 // before the let go), height, off (OFF in the frame of the let go), lower (seconds until 5 cm lower, or
 // -1), rest (height above the ground once landed, or -1), real and game (the seconds of the 5 cm wait on
 // the real and the game clock), fps (the frame rate the let go ran at), fast and last (each part of the
-// way down: [state, seconds, metres, state after]), or error.
+// way down: [state, seconds, metres, state after]), hold (the hold as it last stood before the let go or
+// its end: state, input, z, bottomZ, topZ, ground, life state, alive, frame; and the frame of the reading),
+// or error.
 
 params ["_u", "_a", "_height", "_wait", "_ground"];
 private _lib = call skd_lib_backend_rope;
@@ -26,6 +28,15 @@ if !((_u getVariable ["agh_climbState", "OFF"]) isEqualTo "AT_TOP") exitWith {
     _out set ["error", format ["not on the rope: %1", _u getVariable ["agh_climbState", "OFF"]]];
     _out
 };
+// Each frame until the let go, the hold as it last stood, so a hold that ends early says how it stood.
+bk_holdSeen = [];
+bk_holdEh = addMissionEventHandler ["EachFrame", {
+    if (!isNil "agh_climb_hold") then {
+        private _m = agh_climb_hold;
+        bk_holdSeen = [_m get "state", _m get "input", _m get "z", _m get "bottomZ", _m get "topZ", _m get "ground",
+            lifeState (_m get "unit"), alive (_m get "unit"), diag_frameNo];
+    };
+}];
 private _speed = agh_speedDown;
 agh_speedDown = 5;
 private _fast = [_u, "down", (((getPosASL _u) select 2) - _ground) - _height - 1.5, 10] call (_lib get "climb");
@@ -54,6 +65,8 @@ if (_wait != 0) then {
     };
     _u call _letGo;
 };
+removeMissionEventHandler ["EachFrame", bk_holdEh];
+_out set ["hold", bk_holdSeen + [diag_frameNo]];
 if !("z" in bk_letGoAt) exitWith {
     _out set ["error", "the let go did not run"];
     _out
