@@ -128,6 +128,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 - 2026-11-02: A coordinator drives the backend and tester loop, from M00 on.
 - 2026-11-02: This playbook lives in the repository, so every coordinator session finds it in its checkout.
 - 2026-12-02: Every check, gate and in-game check runs on Shakedown and on nothing else. The acceptance suite was cleared, and the M00 and M01 tester rounds are written again from the start in `tests/acceptance/m00/` and `tests/acceptance/m01/`; the earlier suite, its findings and its coverage are in git at `0709033`. M15 is deleted: M00 and M01 move the backend's tests and the gates to Shakedown. Singleplayer and the Windows dedicated server are the core; the player-hosted and Linux dedicated servers are M16, at the end of phase 3.
+- 2026-12-09: The user, going to bed, asked the coordinator to finish the rounds of `prompts-m00-m01.txt` and the work after them on its own: the M00 tester round, the fix and verify loop, the M01 tester round and its loop. The stops of "When to stop and ask the user" still hold; what waits for the user is written up for the morning.
 
 ## Knowledge about the tooling
 
