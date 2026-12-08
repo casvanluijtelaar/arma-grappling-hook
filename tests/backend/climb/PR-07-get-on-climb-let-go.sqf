@@ -1,6 +1,6 @@
 // @check PR-07 A player gets on from below, climbs up and down, lets go 2 m up, and climbs down to the ground, seen alike on every machine
 // @tags backend backend-m00 backend-climb PR-06 PR-07 PR-09 US-009 CLB-02 MP-01
-// @setups sp-cba sp-cba-ace dedicated-cba dedicated-cba-ace
+// @setups sp-cba sp-cba-ace dedicated-two-cba dedicated-two-cba-ace
 // @timeout 180
 
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -62,11 +62,29 @@ if (_dedicated) then {
 private _bottom = [_cm, { (getPosASL (_this select 0)) select 2 }, [_cu]] call skd_fnc_on;
 
 ["the climber climbs 2 m up, drawn through the hands on every machine on the way", {
-    [_cm, { [_this select 0, "up"] call agh_fnc_setClimbInput; true }, [_cu]] call skd_fnc_on;
+    // The climber's own machine stops the climb in the frame it is 2 m up, so a machine that answers late,
+    // as one stalled for a moment does, never lets the climb run on; each machine's drawing is read with the
+    // ceiling of 10 s of a loaded machine, while the climber climbs when every machine answers at once.
+    [_cm, {
+        params ["_u", "_bottom"];
+        bk_climbTo = [_u, _bottom + 2];
+        bk_climbToEh = addMissionEventHandler ["EachFrame", {
+            bk_climbTo params ["_u", "_z"];
+            if (((getPosASL _u) select 2) >= _z) then {
+                [_u, "none"] call agh_fnc_setClimbInput;
+                removeMissionEventHandler ["EachFrame", _thisEventHandler];
+            };
+        }];
+        [_u, "up"] call agh_fnc_setClimbInput;
+        true
+    }, [_cu, _bottom]] call skd_fnc_on;
+    [{
+        if (!isNil "bk_climbToEh") then { removeMissionEventHandler ["EachFrame", bk_climbToEh] };
+    }, [], _cm] call skd_fnc_cleanup;
     [_cm, { ((getPosASL (_this select 0)) select 2) > (_this select 1) + 1 }, "the climber is 1 m up", 10, [_cu, _bottom]] call skd_fnc_waitUntil;
-    [_a, _players, true, 2] call (bk_rope get "expectDrawn");
-    [_cm, { ((getPosASL (_this select 0)) select 2) > (_this select 1) + 2 }, "the climber is 2 m up", 10, [_cu, _bottom]] call skd_fnc_waitUntil;
-    [_a, _players, true, 2] call (bk_rope get "expectDrawn");
+    [_a, _players, true] call (bk_rope get "expectDrawn");
+    [_cm, { ((getPosASL (_this select 0)) select 2) > (_this select 1) + 1.95 }, "the climber is 2 m up", 10, [_cu, _bottom]] call skd_fnc_waitUntil;
+    [_a, _players, true] call (bk_rope get "expectDrawn");
     [_cm, { [_this select 0, "none"] call agh_fnc_setClimbInput; true }, [_cu]] call skd_fnc_on;
     [_cm, { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "HOLDING" }, "the climber holds", 5, [_cu]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;

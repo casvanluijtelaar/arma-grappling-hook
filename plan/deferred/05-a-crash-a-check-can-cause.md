@@ -34,6 +34,6 @@ Option 1, asked of Shakedown's project before M03 starts, with option 3 as the f
 
 ## Acceptance criteria
 
-- On `dedicated-cba`, a check makes the client holding a rope crash, and the rope reads free on the server and every other machine as soon as the server drops that player (US-029 criterion 1).
+- On `dedicated-two-cba`, a check makes the client holding a rope crash, and the rope reads free on the server and every other machine as soon as the server drops that player (US-029 criterion 1).
 - A check makes the client that put a rope up crash, and the rope stays and anyone can use it (US-031 criterion 1).
 - Neither check ends `invalid`, and the session is not broken by the crash.

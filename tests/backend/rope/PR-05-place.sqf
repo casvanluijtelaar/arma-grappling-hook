@@ -1,6 +1,6 @@
 // @check PR-05 A placed hook puts a rope up at an edge, read and drawn alike on every machine, and none on open ground
 // @tags backend backend-m00 backend-rope PR-05 PLC-01 ROPE-01 ROPE-05 MP-01
-// @setups sp-cba sp-cba-ace dedicated-cba dedicated-cba-ace
+// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 120
 
 // SPDX-License-Identifier: GPL-2.0-or-later

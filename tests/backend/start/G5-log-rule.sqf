@@ -1,6 +1,6 @@
 // @check G5 The log rule of G5 accepts the engine's start-up line on the server and nothing else.
 // @tags backend backend-m00 G5-log-rule
-// @setups dedicated-cba
+// @setups dedicated-hc-cba
 // @timeout 60
 
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -28,5 +28,5 @@
             diag_log text "Warning Message: You cannot play/edit this mission; it is dependent on downloadable content that has been deleted.\na3_characters_f";
             true
         }] call skd_fnc_on;
-    } forEach ["p1", "p2", "hc1"];
+    } forEach ["p1", "hc1"];
 }] call skd_fnc_step;

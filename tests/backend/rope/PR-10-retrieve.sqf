@@ -1,6 +1,6 @@
 // @check PR-10 A free rope retrieved from its bottom comes down on every machine and gives its hook back
 // @tags backend backend-m00 backend-rope PR-10 US-010 RET-01
-// @setups sp-cba sp-cba-ace dedicated-cba dedicated-cba-ace
+// @setups sp-cba sp-cba-ace dedicated-two-cba dedicated-two-cba-ace
 // @timeout 120
 
 // SPDX-License-Identifier: GPL-2.0-or-later

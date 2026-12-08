@@ -1,6 +1,6 @@
 // @check US-031 A rope stays, free, when the player who placed it leaves, and another player gets on, lets go and retrieves it
 // @tags backend backend-m00 backend-rope US-031 PLAT-09 P3
-// @setups dedicated-cba dedicated-cba-ace
+// @setups dedicated-two-cba dedicated-two-cba-ace
 // @timeout 150
 
 // SPDX-License-Identifier: GPL-2.0-or-later

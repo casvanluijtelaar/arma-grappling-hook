@@ -40,6 +40,6 @@ Try option 5 first, then option 4, each with collision against the surfaces belo
 
 ## Acceptance criteria
 
-- On a dedicated server with two clients and a late joiner, every point of the rope on every client lies within 1 m of the server's rope, it hangs the same way, over the same lips below its anchor, still and while a climber moves on it and slides down it at 3 m/s, the late joiner included, and no point is ever at the map origin (MP-01).
+- On a dedicated server, on a client that watches the climber and on a late joiner, each in the setup of its shape (`spec/07-tech-stack.md`, section 6.7, "Three games at most"), every point of the rope on every client lies within 1 m of the server's rope, it hangs the same way, over the same lips below its anchor, still and while a climber moves on it and slides down it at 3 m/s, the late joiner included, and no point is ever at the map origin (MP-01).
 - The rope visibly swings when the climber moves and settles when they stop, and lies over a lower roof, a balcony and a ledge below its anchor instead of running through them (ROPE-09, ROPE-10); the user signs the look off in G7.
 - With 20 ropes up and two players climbing, the frame rate of the server and of a client stays within 5 % of the same mission with no ropes (PERF-05); a rope nobody is on costs no per-frame script (PERF-01).

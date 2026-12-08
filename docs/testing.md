@@ -32,7 +32,11 @@ It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the
 | `mods.ace` | the Workshop folder of item 463939057, `patch = "ace_main"`, `version = "3.21.4.117"` |
 | `mods.agh` | `.hemttout\build`, `patch = "agh_main"`, `source = 'addons'`, `prefix = 'z\agh\addons'`, `rebuild` below |
 | `setups.sp-cba`, `setups.sp-cba-ace` | singleplayer on `VR`, `p1`; mods `cba`, `agh` and `cba`, `ace`, `agh` |
-| `setups.dedicated-cba`, `setups.dedicated-cba-ace` | dedicated on `VR`, `server`, `p1`, `p2`, `hc1`, and `p3`, which a check joins late; the same mods |
+| `setups.dedicated-hc-cba`, `setups.dedicated-hc-cba-ace` | dedicated on `VR`, `server`, `p1`, `hc1`; the same mods |
+| `setups.dedicated-two-cba`, `setups.dedicated-two-cba-ace` | dedicated on `VR`, `server`, `p1`, `p2`; the same mods |
+| `setups.dedicated-late-cba`, `setups.dedicated-late-cba-ace` | dedicated on `VR`, `server`, `p1`, and `p2`, which a check joins late; the same mods |
+
+No setup runs more than three games at once, the late client counted while it is in the game: the user's decision of 2026-12-08, since four games fill the machine's memory and it pages (`spec/07-tech-stack.md`, section 6.7, "Three games at most"). Each dedicated shape shows one kind of promise: `dedicated-hc-*` the server's authority and the headless client, `dedicated-two-*` two players at once, `dedicated-late-*` a player who joins in progress.
 
 The pins are the `versionStr` every machine loaded in run `r-20261208-183234-2`. A Workshop update makes every start fail before any check runs, naming the version found; the pins, `include/` and `spec/07-tech-stack.md`, section 2, then move together.
 
@@ -81,28 +85,30 @@ Every check that puts a rope up registers the cleanup first: on the server every
 
 | Check | Setups | What it holds |
 |---|---|---|
-| `backend/rope/CTL-02-actions-and-keys` | all four | The five actions on every player's unit, none offered off a rope with no hook or rope near, the three keys with let go on Ctrl+X, a key off a rope passing through; no player code on the headless client. |
-| `backend/rope/PR-05-place` | all four | Placing on open ground refused with `noEdge`; the long rope at the lip: state, one join entry on every machine with a player, the same state and the drawn rope within 1 m of the server's, every object a feature (ROPE-05); nothing on the headless client or the server. |
+| `backend/rope/CTL-02-actions-and-keys` | singleplayer, `dedicated-hc-*` | The five actions on every player's unit, none offered off a rope with no hook or rope near, the three keys with let go on Ctrl+X, a key off a rope passing through; no player code on the headless client. |
+| `backend/rope/PR-05-place` | singleplayer, `dedicated-hc-*` | Placing on open ground refused with `noEdge`; the long rope at the lip: state, one join entry on every machine with a player, the same state and the drawn rope within 1 m of the server's, every object a feature (ROPE-05); nothing on the headless client or the server. |
 | `backend/rope/ROPE-05-feature-capacity` | `sp-cba` | The 2,000 objects of 20 long ropes all taken as features. |
-| `backend/rope/PR-10-retrieve` | all four | Retrieving refused out of reach, then from the foot of the face: the hook back, the count 0, `agh_ropeDown` with `retrieved`, nothing listed or drawn. |
-| `backend/rope/AUTH-03-forged-requests` | dedicated | Forged and malformed requests from `p1` and the headless client's calls change nothing. |
-| `backend/rope/PR-12-late-joiner` | dedicated | `p3` joins with a held rope up and a retrieved one gone: it lists the one rope once, reads its state and holder as the server, and draws it through the holder's hands. |
-| `backend/rope/US-031-placer-leaves` | dedicated | The placer leaves with `skd_fnc_leave`: the rope stays, free; `p2` gets on, lets go and retrieves it. |
-| `backend/climb/PR-07-get-on-climb-let-go` | all four | Getting on refused out of reach, then from below; the holder and `agh_holderChanged` on every machine; on a dedicated server another player refused `taken`; climbing up and down at the set speeds while every machine draws the rope through the hands; let go 2 m up at once, unhurt; climbing down to the ground. |
-| `backend/climb/CTL-02-let-go-scroll-menu` | all four | The short rope hanging with no coil; from the top, "Let go of the rope" offered only on the rope and chosen with `skd_fnc_useAction` drops the player 15 m, with the engine's fall damage. |
+| `backend/rope/PR-10-retrieve` | singleplayer, `dedicated-two-*` | Retrieving refused out of reach, then from the foot of the face, on a dedicated server by `p2`, who did not place it: the hook back, the count 0, `agh_ropeDown` with `retrieved`, nothing listed or drawn. |
+| `backend/rope/AUTH-02-headless-client` | `dedicated-hc-*` | The headless client's calls of the client functions for `p1`'s unit change nothing, and it runs no player code. |
+| `backend/rope/AUTH-03-forged-requests` | `dedicated-two-*` | Forged and malformed requests from `p1` for `p2`'s unit change nothing. |
+| `backend/rope/PR-12-late-joiner` | `dedicated-late-*` | `p2` joins with a rope up that `p1` holds and a retrieved one gone: it lists the one rope once, reads its state and holder as the server, and draws it through `p1`'s hands as `p1` does. |
+| `backend/rope/US-031-placer-leaves` | `dedicated-two-*` | The placer `p1` leaves with `skd_fnc_leave`: the rope stays, free; `p2` gets on, lets go and retrieves it. |
+| `backend/climb/PR-07-get-on-climb-let-go` | singleplayer, `dedicated-two-*` | Getting on refused out of reach, then from below; the holder and `agh_holderChanged` on every machine; on a dedicated server the climber is `p2`, and `p1` is refused `taken` and draws the rope through `p2`'s hands; climbing up and down at the set speeds while every machine draws the rope through the hands; let go 2 m up at once, unhurt; climbing down to the ground. |
+| `backend/climb/CTL-02-let-go-scroll-menu` | singleplayer, `dedicated-hc-*` | The short rope hanging with no coil; from the top, "Let go of the rope" offered only on the rope and chosen with `skd_fnc_useAction` drops the player 15 m, with the engine's fall damage. |
 | `backend/climb/US-009-1-let-go-falls-h2`, `-h3`, `-h5` | singleplayer | Five let gos at the height, after holds of no time, one frame, 0.1 s, 0.5 s and 2 s: off at once, 5 cm lower within 0.3 s, at rest on the ground (finding M00-002). |
-| `backend/climb/PR-07-ground-in-a-long-frame` | singleplayer | One frame of 0.5 s or 1.5 s, 3 m above the ground at 5 m/s: the climber stands on the ground in the frame the hold ends, unhurt. |
+| `backend/climb/PR-07-ground-in-a-long-frame` | singleplayer, `dedicated-hc-*` | One frame of 0.5 s or 1.5 s, 3 m above the ground at 5 m/s: the climber stands on the ground in the frame the hold ends, unhurt; on a dedicated server the server then frees the rope. |
 | `backend/climb/CLB-02-let-go-as-the-game-fall` | singleplayer | A let go 15 m up deals the game's own fall damage from that point, within 0.1 or 10 %. |
-| `backend/start/G5-start`, `backend/start/G5-log-rule` | dedicated | G5, below. |
-| `backend/start/G3-failure-caught` | `dedicated-cba` | Fails on purpose, below. |
+| `backend/start/G5-start` | `dedicated-hc-*` | G5, below. |
+| `backend/start/G5-log-rule` | `dedicated-hc-cba` | G5's log rule, below. |
+| `backend/start/G3-failure-caught` | `dedicated-hc-cba` | Fails on purpose, below. |
 | `backend/g7/ROPE-05-rope-seen-far`, `backend/g7/CTL-02-let-go-in-the-scroll-menu` | `sp-cba` | The hand overs of M00's G7, below. |
 
 ### The check that fails on purpose
 
-`backend/start/G3-failure-caught` raises a script error on `p2` and must end `fail` / `script-error` naming `p2`: it shows that a failure on a machine other than the lead reaches the result, which G3 and G4 rely on. It carries no area tag and no gate's tag, so no gate selects it; it runs alone and the round reads its outcome:
+`backend/start/G3-failure-caught` raises a script error on `p1`, a game client, while the body runs on the server, and must end `fail` / `script-error` naming `p1`: it shows that a failure on a machine other than the lead reaches the result, which G3 and G4 rely on. It carries no area tag and no gate's tag, so no gate selects it; it runs alone and the round reads its outcome:
 
 ```
-shakedown run --setup dedicated-cba backend/start/G3-failure-caught
+shakedown run --setup dedicated-hc-cba backend/start/G3-failure-caught
 ```
 
 ### The in-game checks of G7
@@ -121,7 +127,7 @@ shakedown session stop
 |---|---|
 | G2 | `hemtt script check_names` (`docs/building.md`, "The name check") |
 | G3 and G4 | `shakedown run --each-setup --tag backend-rope --tag backend-climb`, which runs each check in every setup it names: the singleplayer setups are G3, the dedicated ones G4 |
-| G5 | `shakedown run --each-setup --tag G5`, which runs `backend/start/G5-start` in `dedicated-cba` and `dedicated-cba-ace`; then, in a session of each, the two greps of the log rule below over `server`, `p1`, `p2` and `hc1`, with no `--run`, which reads each machine's log from its game start |
+| G5 | `shakedown run --each-setup --tag G5`, which runs `backend/start/G5-start` in `dedicated-hc-cba` and `dedicated-hc-cba-ace`, the shape that starts every kind of machine; then, in a session of each, the two greps of the log rule below over `server`, `p1` and `hc1`, with no `--run`, which reads each machine's log from its game start |
 | G6 | the test developer's `shakedown run --each-setup --tag acceptance-<milestone>` |
 | G7 | `shakedown run --setup <setup> <id>` for each `G7` check, with the user at the machine |
 
@@ -142,15 +148,15 @@ shakedown logs --machine <m> --grep "(?i)warning message|(warning|error).*agh"
 shakedown logs --machine server --grep "^\s*\d{1,2}:\d{2}:\d{2} Warning Message: You cannot play/edit this mission; it is dependent on downloadable content that has been deleted\.\x5Cna3_characters_f$"
 ```
 
-- On `p1`, `p2` and `hc1` the first grep prints no line.
+- On `p1` and `hc1` the first grep prints no line.
 - On `server` the first grep prints only lines the second prints too. A line only the first prints fails G5.
 
 The backslash before `n` is `\x5C` in the second grep: Git Bash hands a `\\` to `shakedown.exe` as one backslash, and the grep then matches nothing, so the accepted line would fail G5. Shakedown's agent tool `logs` takes `\\n` as written.
 
-**The test of the rule** is `backend/start/G5-log-rule`, in `dedicated-cba`, tagged `backend`, `backend-m00` and `G5-log-rule`. It writes, with `diag_log text`, on `server` the engine's line, the same text naming `a3_modules_f`, and another warning box; and on `p1`, `p2` and `hc1` the engine's line. Since it writes warning boxes into the RPT, it carries no `G5` tag and runs alone in its own session, never in a session whose whole log G5 reads:
+**The test of the rule** is `backend/start/G5-log-rule`, in `dedicated-hc-cba`, tagged `backend`, `backend-m00` and `G5-log-rule`. It writes, with `diag_log text`, on `server` the engine's line, the same text naming `a3_modules_f`, and another warning box; and on `p1` and `hc1` the engine's line. Since it writes warning boxes into the RPT, it carries no `G5` tag and runs alone in its own session, never in a session whose whole log G5 reads:
 
 ```
-shakedown run --setup dedicated-cba backend/start/G5-log-rule
+shakedown run --setup dedicated-hc-cba backend/start/G5-log-rule
 ```
 
 The round then runs the two greps with `--run <run id> --check backend/start/G5-log-rule` and holds them to this outcome:
@@ -158,7 +164,7 @@ The round then runs the two greps with `--run <run id> --check backend/start/G5-
 | Machine | The first grep prints | The second grep prints | G5's verdict on those lines |
 |---|---|---|---|
 | `server` | the three lines | the engine's line only | the near miss and the other warning box fail; the engine's line does not |
-| `p1`, `p2`, `hc1` | the engine's line | not run | it fails |
+| `p1`, `hc1` | the engine's line | not run | it fails |
 
 Without the rule, the first grep alone, the engine's line on `server` fails G5 as it does in every dedicated start. Shakedown 0.2.1 gives a check no way to read a machine's log, so the verdict is the round's reading of the two greps, not the check's outcome; the check itself passes once it has written its lines.
 

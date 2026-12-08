@@ -1,6 +1,6 @@
 // @check CTL-02 Let go of the rope is in the scroll menu while on a rope, and choosing it drops the player from the short rope's top
 // @tags backend backend-m00 backend-climb CTL-02 PR-09 US-009 US-064 CLB-02 US-024
-// @setups sp-cba sp-cba-ace dedicated-cba dedicated-cba-ace
+// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 120
 
 // SPDX-License-Identifier: GPL-2.0-or-later

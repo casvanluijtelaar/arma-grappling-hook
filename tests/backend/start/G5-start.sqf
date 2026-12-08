@@ -1,6 +1,6 @@
 // @check G5 The mod starts on every machine of a dedicated session.
 // @tags backend backend-m00 backend-start G5
-// @setups dedicated-cba dedicated-cba-ace
+// @setups dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 60
 
 // SPDX-License-Identifier: GPL-2.0-or-later

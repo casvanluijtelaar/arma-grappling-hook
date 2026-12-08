@@ -36,18 +36,48 @@ mode = "singleplayer"
 mods = ["cba", "ace", "agh"]
 world = "VR"
 
-[setups.dedicated-cba]
+# No setup runs more than three games at once, the late client counted while it is in the game: the
+# user's decision of 2026-12-08 (spec/07-tech-stack.md, section 6.7, "Three games at most").
+
+# The server's authority and the headless client.
+[setups.dedicated-hc-cba]
+mode = "dedicated"
+clients = 1
+headless = 1
+mods = ["cba", "agh"]
+world = "VR"
+
+[setups.dedicated-hc-cba-ace]
+mode = "dedicated"
+clients = 1
+headless = 1
+mods = ["cba", "ace", "agh"]
+world = "VR"
+
+# Two players at once.
+[setups.dedicated-two-cba]
 mode = "dedicated"
 clients = 2
-headless = 1
+mods = ["cba", "agh"]
+world = "VR"
+
+[setups.dedicated-two-cba-ace]
+mode = "dedicated"
+clients = 2
+mods = ["cba", "ace", "agh"]
+world = "VR"
+
+# A player who joins in progress: p2, joined by the check.
+[setups.dedicated-late-cba]
+mode = "dedicated"
+clients = 1
 late = 1
 mods = ["cba", "agh"]
 world = "VR"
 
-[setups.dedicated-cba-ace]
+[setups.dedicated-late-cba-ace]
 mode = "dedicated"
-clients = 2
-headless = 1
+clients = 1
 late = 1
 mods = ["cba", "ace", "agh"]
 world = "VR"

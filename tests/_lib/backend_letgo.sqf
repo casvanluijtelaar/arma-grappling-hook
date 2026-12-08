@@ -12,7 +12,8 @@
 // input stops, 1 the next frame, else seconds), and lets go. Returns a HashMap: state (the climb state
 // before the let go), height, off (OFF in the frame of the let go), lower (seconds until 5 cm lower, or
 // -1), rest (height above the ground once landed, or -1), real and game (the seconds of the 5 cm wait on
-// the real and the game clock), fps (the frame rate the let go ran at), fast and last (each part of the
+// the real and the game clock), fps (the frame rate the let go ran at), longest (the longest frame, in
+// seconds, of the way down, up to the stop), fast and last (each part of the
 // way down: [state, seconds, metres, state after]), hold (the hold as it last stood before the let go or
 // its end: state, input, z, bottomZ, topZ, ground, life state, alive, frame; and the frame of the reading),
 // or error.
@@ -30,7 +31,9 @@ if !((_u getVariable ["agh_climbState", "OFF"]) isEqualTo "AT_TOP") exitWith {
 };
 // Each frame until the let go, the hold as it last stood, so a hold that ends early says how it stood.
 bk_holdSeen = [];
+bk_longest = -1;
 bk_holdEh = addMissionEventHandler ["EachFrame", {
+    if (bk_longest >= 0) then { bk_longest = bk_longest max diag_deltaTime };
     if (!isNil "agh_climb_hold") then {
         private _m = agh_climb_hold;
         bk_holdSeen = [_m get "state", _m get "input", _m get "z", _m get "bottomZ", _m get "topZ", _m get "ground",
@@ -39,6 +42,7 @@ bk_holdEh = addMissionEventHandler ["EachFrame", {
 }];
 private _speed = agh_speedDown;
 agh_speedDown = 5;
+bk_longest = 0;
 private _fast = [_u, "down", (((getPosASL _u) select 2) - _ground) - _height - 1.5, 10] call (_lib get "climb");
 agh_speedDown = _speed;
 _out set ["fast", _fast + [_u getVariable ["agh_climbState", "OFF"]]];
@@ -53,6 +57,8 @@ private _letGo = {
     bk_letGoAt set ["off", (_this getVariable ["agh_climbState", ""]) isEqualTo "OFF"];
 };
 private _last = [_u, "down", (((getPosASL _u) select 2) - _ground) - _height, 10, [{}, _letGo] select (_wait == 0)] call (_lib get "climb");
+_out set ["longest", bk_longest call _r];
+bk_longest = -1;
 _out set ["fps", diag_fps call _r];
 _out set ["last", _last + [_u getVariable ["agh_climbState", "OFF"]]];
 if (_wait != 0) then {

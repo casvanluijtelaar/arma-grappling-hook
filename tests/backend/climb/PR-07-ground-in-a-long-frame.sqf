@@ -1,7 +1,7 @@
 // @check PR-07 A climber who reaches the ground in one long frame stands on it, not in the air
 // @tags backend backend-m00 backend-climb PR-07 US-009 CLB-02
-// @setups sp-cba sp-cba-ace
-// @timeout 120
+// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
+// @timeout 240
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
@@ -9,9 +9,13 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // The hold moves the climber by the speed times the frame's time. A frame that lasts long, as when the game
 // stalls for a moment, can carry the climber past the bottom of a rope that reaches the ground, which ends
-// the hold on the ground. p1 climbs down to 3 m above the ground at 5 m/s, and one frame then lasts 0.5 s or
-// 1.5 s, which carries the climb 2.5 m or 7.5 m: in the frame the hold ends p1 stands on the ground, unhurt,
-// and never falls from where the last short frame left it (US-009, CLB-02: no fall the player did not choose).
+// the hold on the ground. p1 climbs down to 3 m above the ground at 5 m/s, and one frame then carries the
+// climb 2.5 m or 7.5 m: in the frame the hold ends p1 stands on the ground, unhurt, and never falls from
+// where the last short frame left it (US-009, CLB-02: no fall the player did not choose). In singleplayer
+// the frame lasts 0.5 s or 1.5 s at 5 m/s. On a dedicated server the hold runs on p1, the climber's own
+// machine, and the server frees the rope; there the frame lasts 0.5 s at 5 m/s or at 15 m/s, the same
+// distances, since a game client runs at about 19 frames a second while its window is not shown and a
+// frame of 1.5 s takes its rate over 5 s under the health watch's floor of 10 (run r-20261208-221759-3).
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -19,12 +23,19 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
+private _dedicated = (call skd_fnc_setup) get "mode" == "dedicated";
 {
-    private _stall = _x;
-    [format ["one frame of %1 s, 3 m above the ground, ends the hold on the ground", _stall], {
+    _x params ["_stall", "_stallSpeed"];
+    [format ["one frame of %1 s at %2 m/s, 3 m above the ground, ends the hold on the ground", _stall, _stallSpeed], {
+        // The way down to 3 m runs at 5 m/s, so a frame of the machine's own over 0.1 s carries it more
+        // than 0.5 m past 3 m before the forced frame. Such a try is made again from the top, at most three
+        // times, and the forced frame is still held to 3 m. Every try is kept as evidence.
+        private _tries = [];
+        private _r = createHashMap;
+        for "_try" from 1 to 3 do {
         ["p1", _scene get "onTopA", 180] call skd_fnc_place;
-        private _r = ["p1", {
-            params ["_u", "_a", "_ground", "_stall"];
+        _r = ["p1", {
+            params ["_u", "_a", "_ground", "_stall", "_stallSpeed"];
             private _lib = call skd_lib_backend_rope;
             private _out = createHashMap;
             [_u, _a] call agh_fnc_getOn;
@@ -36,8 +47,12 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
             };
             private _speed = agh_speedDown;
             agh_speedDown = 5;
+            bk_downLongest = 0;
+            private _downEh = addMissionEventHandler ["EachFrame", { bk_downLongest = bk_downLongest max diag_deltaTime }];
             [_u, "down", (((getPosASL _u) select 2) - _ground) - 3, 10] call (_lib get "climb");
+            removeMissionEventHandler ["EachFrame", _downEh];
             _out set ["before", (((getPosASL _u) select 2) - _ground) call (_lib get "r")];
+            _out set ["downLongest", bk_downLongest call (_lib get "r")];
             // The first frame lasts the stall; each frame after it, until the hold ends, keeps the height,
             // and the frame the climb state reads OFF keeps the height the hold left p1 at.
             bk_stall = [_u, _stall, _ground, false, -1, []];
@@ -55,6 +70,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
                     removeMissionEventHandler ["EachFrame", _thisEventHandler];
                 };
             }];
+            agh_speedDown = _stallSpeed;
             [_u, "down"] call agh_fnc_setClimbInput;
             _t = diag_tickTime;
             waitUntil { (bk_stall select 4) >= 0 || { diag_tickTime - _t > 10 } };
@@ -70,8 +86,12 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
             _out set ["damage", (damage _u) call (_lib get "r")];
             [_u] call (_lib get "heal");
             _out
-        }, [_p1, _a, _scene get "ground", _stall], 40] call skd_fnc_on;
-        ["the hold's end", _r] call skd_fnc_evidence;
+        }, [_p1, _a, _scene get "ground", _stall, _stallSpeed], 40] call skd_fnc_on;
+        _tries pushBack _r;
+        if !((_r getOrDefault ["error", ""]) isEqualTo "" && { abs ((_r get "before") - 3) > 0.5 } && { (_r get "downLongest") > 0.1 }) exitWith {};
+        ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 5, [_a]] call skd_fnc_waitUntil;
+        };
+        ["the hold's end", _tries] call skd_fnc_evidence;
         [_r getOrDefault ["error", ""], "==", "", "p1 got on the rope"] call skd_fnc_expect;
         [_r get "before", "~=", [3, 0.5], "p1 climbed down to about 3 m"] call skd_fnc_expect;
         [_r get "state", "==", "OFF", "the hold ends"] call skd_fnc_expect;
@@ -81,7 +101,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         [_r get "damage", "==", 0, "p1 is unhurt"] call skd_fnc_expect;
         ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 5, [_a]] call skd_fnc_waitUntil;
     }] call skd_fnc_step;
-} forEach [0.5, 1.5];
+} forEach ([[[0.5, 5], [1.5, 5]], [[0.5, 5], [0.5, 15]]] select _dedicated);
 
 ["p1 retrieves the rope from the top", {
     ["p1", _scene get "onTopA", 180] call skd_fnc_place;

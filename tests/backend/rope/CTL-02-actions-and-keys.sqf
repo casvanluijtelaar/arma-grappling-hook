@@ -1,6 +1,6 @@
 // @check CTL-02 Every player's unit has the rope's scroll-menu actions, the three keys and the climb state OFF
 // @tags backend backend-m00 backend-rope CTL-01 CTL-02
-// @setups sp-cba sp-cba-ace dedicated-cba dedicated-cba-ace
+// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 60
 
 // SPDX-License-Identifier: GPL-2.0-or-later

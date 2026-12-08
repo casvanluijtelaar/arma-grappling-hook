@@ -1,6 +1,6 @@
-// @check AUTH-03 Forged and malformed rope requests, and a headless client's calls, change nothing
-// @tags backend backend-m00 backend-rope AUTH-02 AUTH-03 US-034 PLAT-01
-// @setups dedicated-cba dedicated-cba-ace
+// @check AUTH-03 Forged and malformed rope requests from one player for another's unit change nothing
+// @tags backend backend-m00 backend-rope AUTH-02 AUTH-03 US-034
+// @setups dedicated-two-cba dedicated-two-cba-ace
 // @timeout 90
 
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -9,9 +9,9 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // AUTH-02 and AUTH-03 (docs/placed-rope.md, "Requests and refusals"), toward US-034 1 to 3. With the long
 // rope up, p1 sends the server functions requests naming p2's unit, with too few or too many arguments,
-// and of the wrong types; the headless client calls the client functions for p2's unit. None of them gets
-// p2 on, takes the rope down or places a hook, and the server logs each malformed one. A dropped request
-// shows nothing, so the check watches the rope for 5 s with a wait that must not succeed.
+// and of the wrong types. None of them gets p2 on, takes the rope down or places a hook, and the server
+// logs each malformed one. A dropped request shows nothing, so the check watches the rope for 5 s with a
+// wait that must not succeed. The headless client's calls are backend/rope/AUTH-02-headless-client.
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -34,16 +34,6 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         [_other, "agh_placed_long"] remoteExecCall ["agh_fnc_srvPlace", 2];
         [_other, "letGo"] remoteExecCall ["agh_fnc_srvLeave", 2];
         true
-    }, [_a, _p2]] call skd_fnc_on;
-}] call skd_fnc_step;
-
-["the headless client calls the client functions for p2's unit", {
-    ["hc1", {
-        params ["_a", "_u"];
-        [_u, _a] call agh_fnc_getOn;
-        [_u, _a] call agh_fnc_retrieve;
-        [_u, "agh_placed_long"] call agh_fnc_placeHook;
-        [hasInterface, count agh_rope_list, isNil "agh_climb_hold"]
     }, [_a, _p2]] call skd_fnc_on;
 }] call skd_fnc_step;
 
