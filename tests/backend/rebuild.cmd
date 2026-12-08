@@ -18,9 +18,13 @@ if "%GAME%"=="" (
 set "ROOT=%~dp0..\.."
 set "DEST=%GAME%\z\agh\addons"
 
+rem Windows' own tasklist and find by full path, since a PATH that holds another `find` (Git's) comes first.
+set "TASKLIST=%SystemRoot%\System32\tasklist.exe"
+set "FIND=%SystemRoot%\System32\find.exe"
 set "RUNNING=0"
-tasklist /NH /FI "IMAGENAME eq arma3_x64.exe" | find /I "arma3_x64.exe" >nul && set "RUNNING=1"
-tasklist /NH /FI "IMAGENAME eq arma3server_x64.exe" | find /I "arma3server_x64.exe" >nul && set "RUNNING=1"
+"%TASKLIST%" /NH /FI "IMAGENAME eq arma3_x64.exe" | "%FIND%" /I "arma3_x64.exe" >nul && set "RUNNING=1"
+"%TASKLIST%" /NH /FI "IMAGENAME eq arma3server_x64.exe" | "%FIND%" /I "arma3server_x64.exe" >nul && set "RUNNING=1"
+echo rebuild: a game process runs: %RUNNING%
 
 if "%RUNNING%"=="0" (
     pushd "%ROOT%"

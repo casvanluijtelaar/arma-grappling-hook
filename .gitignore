@@ -5,3 +5,4 @@
 .biprivatekey
 *.biprivatekey
 .shakedown/
+.worktrees/

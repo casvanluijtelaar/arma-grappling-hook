@@ -26,6 +26,6 @@ hemtt build --no-bin
 | `addons/climb` | `agh_climb` | Holding and moving the player on a rope, let go, the keys, and the server's height and leave handlers. |
 | `addons/throw` | `agh_throw` | Finding a thrown hook through CBA's fired handler, its throw speed, and the report of its first contact to the server. |
 
-The version is in `addons/main/script_version.hpp`; HEMTT reads it from there. Each addon has its `$PBOPREFIX$`, `z\agh\addons\<addon>`, and includes the CBA headers vendored in `include/x/cba/` at v3.19.0, with their license file. Every source file carries the GPL-2.0-or-later notice, and `LICENSE` at the root holds the GPL-2.0 text.
+The version is in `addons/main/script_version.hpp`; HEMTT reads it from there. Each addon has its `$PBOPREFIX$`, `z\agh\addons\<addon>`, and includes the CBA headers vendored in `include/x/cba/` at v3.20.0, with their license file. Every source file carries the GPL-2.0-or-later notice, and `LICENSE` at the root holds the GPL-2.0 text.
 
 A function of the contract (`spec/07-tech-stack.md`, section 6.5) is a `CfgFunctions` entry of tag `agh` with its file named out in lower case, `functions\fn_<name>.sqf`, so every file name is lower case (PLAT-02).

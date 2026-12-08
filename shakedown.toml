@@ -2,7 +2,7 @@
 # The one Shakedown project of arma-grappling-hook (spec/07-tech-stack.md, section 6.7).
 # The keys are those of Shakedown 0.2.1, docs/project-file.md.
 # The `version` pins of cba and ace are copied from the versions a first run's result file
-# records under session.machines[].mods (plan/milestones/m00.md).
+# records under session.machines[].mods (plan/milestones/m00.md): run r-20261208-183234-2.
 
 game = 'C:\SteamLibrary\steamapps\common\Arma 3'
 tests = "tests"
@@ -12,10 +12,12 @@ slow_step = 10
 [mods.cba]
 path = 'C:\SteamLibrary\steamapps\workshop\content\107410\450814997'
 patch = "cba_main"
+version = "3.20.0.261124"
 
 [mods.ace]
 path = 'C:\SteamLibrary\steamapps\workshop\content\107410\463939057'
 patch = "ace_main"
+version = "3.21.4.117"
 
 [mods.agh]
 path = '.hemttout\build'
