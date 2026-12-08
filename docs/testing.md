@@ -36,7 +36,7 @@ It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the
 
 The pins are the `versionStr` every machine loaded in run `r-20261208-183234-2`. A Workshop update makes every start fail before any check runs, naming the version found; the pins, `include/` and `spec/07-tech-stack.md`, section 2, then move together.
 
-The library folder `tests/_lib/` holds the helpers of both roles, `backend_<name>.sqf` and `acceptance_<name>.sqf`. While it holds no file it is an empty library, which Shakedown takes as it takes a folder that is not there.
+The library folder `tests/_lib/` holds the helpers of both roles, `backend_<name>.sqf` and `acceptance_<name>.sqf`.
 
 ## The rebuild and the loose copy
 
@@ -68,12 +68,58 @@ cmd /C tests\backend\rebuild.cmd "C:\SteamLibrary\steamapps\common\Arma 3"
 
 `shakedown list` shows the checks a selection takes without the game.
 
+A round that runs from its own worktree gives `--project <worktree>` to every command; the agent tools find the project from the folder Claude Code started in, the main checkout, so a worktree's round drives Shakedown through the command line.
+
+## The backend's checks
+
+The backend's checks are written from the source, one `.sqf` file per check in a folder per area, each tagged `backend`, `backend-m00` and `backend-<area>` with the IDs it holds the mod to (`spec/07-tech-stack.md`, section 6.7). The helpers they share are two library files:
+
+- `tests/_lib/backend_rope.sqf`, `call skd_lib_backend_rope`, which defines `bk_rope` on the machine that calls it and returns it, a HashMap of code. On any machine: the rope's state as the machine reads it (`snap`), how far two drawn ropes lie apart (`apart`, `distLine`, `coil`), what is wrong with the rope a machine draws against the server's (`drawnProblems`), how far it draws it (`drawnFar`), handing a unit its placed hooks (`give`), climbing a distance (`climb`), landing, healing, keeping a unit alive while the engine's damage is read (`keepAlive`, `stopKeepAlive`), and whether a scroll-menu action is offered (`offered`). In a check's body only: the scene (seven containers stacked 18.5 m high at `[1000, 1040]` on VR, simulation off), the cleanup, placing a rope through the mod's own functions, retrieving it, and the assertions that every machine reads (`expectAgree`) and draws (`expectDrawn`) the rope as the server.
+- `tests/_lib/backend_letgo.sqf`, `call skd_lib_backend_letgo`: one let go at a height after a hold, as `backend/climb/US-009-1-let-go-falls-h<height>` run it.
+
+Every check that puts a rope up registers the cleanup first: on the server every rope comes down and `agh_ropeCount` is 0, and on each machine with a player the hold ends, the climb speeds are the settings' again and the damage handler goes. A check that passes has already retrieved its ropes.
+
+| Check | Setups | What it holds |
+|---|---|---|
+| `backend/rope/CTL-02-actions-and-keys` | all four | The five actions on every player's unit, none offered off a rope with no hook or rope near, the three keys with let go on Ctrl+X, a key off a rope passing through; no player code on the headless client. |
+| `backend/rope/PR-05-place` | all four | Placing on open ground refused with `noEdge`; the long rope at the lip: state, one join entry on every machine with a player, the same state and the drawn rope within 1 m of the server's, every object a feature (ROPE-05); nothing on the headless client or the server. |
+| `backend/rope/ROPE-05-feature-capacity` | `sp-cba` | The 2,000 objects of 20 long ropes all taken as features. |
+| `backend/rope/PR-10-retrieve` | all four | Retrieving refused out of reach, then from the foot of the face: the hook back, the count 0, `agh_ropeDown` with `retrieved`, nothing listed or drawn. |
+| `backend/rope/AUTH-03-forged-requests` | dedicated | Forged and malformed requests from `p1` and the headless client's calls change nothing. |
+| `backend/rope/PR-12-late-joiner` | dedicated | `p3` joins with a held rope up and a retrieved one gone: it lists the one rope once, reads its state and holder as the server, and draws it through the holder's hands. |
+| `backend/rope/US-031-placer-leaves` | dedicated | The placer leaves with `skd_fnc_leave`: the rope stays, free; `p2` gets on, lets go and retrieves it. |
+| `backend/climb/PR-07-get-on-climb-let-go` | all four | Getting on refused out of reach, then from below; the holder and `agh_holderChanged` on every machine; on a dedicated server another player refused `taken`; climbing up and down at the set speeds while every machine draws the rope through the hands; let go 2 m up at once, unhurt; climbing down to the ground. |
+| `backend/climb/CTL-02-let-go-scroll-menu` | all four | The short rope hanging with no coil; from the top, "Let go of the rope" offered only on the rope and chosen with `skd_fnc_useAction` drops the player 15 m, with the engine's fall damage. |
+| `backend/climb/US-009-1-let-go-falls-h2`, `-h3`, `-h5` | singleplayer | Five let gos at the height, after holds of no time, one frame, 0.1 s, 0.5 s and 2 s: off at once, 5 cm lower within 0.3 s, at rest on the ground (finding M00-002). |
+| `backend/climb/CLB-02-let-go-as-the-game-fall` | singleplayer | A let go 15 m up deals the game's own fall damage from that point, within 0.1 or 10 %. |
+| `backend/start/G5-start`, `backend/start/G5-log-rule` | dedicated | G5, below. |
+| `backend/start/G3-failure-caught` | `dedicated-cba` | Fails on purpose, below. |
+| `backend/g7/ROPE-05-rope-seen-far`, `backend/g7/CTL-02-let-go-in-the-scroll-menu` | `sp-cba` | The hand overs of M00's G7, below. |
+
+### The check that fails on purpose
+
+`backend/start/G3-failure-caught` raises a script error on `p2` and must end `fail` / `script-error` naming `p2`: it shows that a failure on a machine other than the lead reaches the result, which G3 and G4 rely on. It carries no area tag and no gate's tag, so no gate selects it; it runs alone and the round reads its outcome:
+
+```
+shakedown run --setup dedicated-cba backend/start/G3-failure-caught
+```
+
+### The in-game checks of G7
+
+Each `G7` check builds its situation, waits until what the user is to judge is there, and hands `p1`'s window to the user with the list of what to look for (`spec/07-tech-stack.md`, section 6.7, "In-game checks (G7)"). They carry no area tag, so no gate but G7 selects them, and each runs alone with the user at the machine; the session then stays up until the round stops it:
+
+```
+shakedown run --setup sp-cba backend/g7/ROPE-05-rope-seen-far
+shakedown run --setup sp-cba backend/g7/CTL-02-let-go-in-the-scroll-menu
+shakedown session stop
+```
+
 ## The gates
 
 | Gate | Command |
 |---|---|
-| G3 | `shakedown run --each-setup --tag backend-<area>` over the singleplayer checks |
-| G4 | the same over the dedicated checks |
+| G2 | `hemtt script check_names` (`docs/building.md`, "The name check") |
+| G3 and G4 | `shakedown run --each-setup --tag backend-rope --tag backend-climb`, which runs each check in every setup it names: the singleplayer setups are G3, the dedicated ones G4 |
 | G5 | `shakedown run --each-setup --tag G5`, which runs `backend/start/G5-start` in `dedicated-cba` and `dedicated-cba-ace`; then, in a session of each, the two greps of the log rule below over `server`, `p1`, `p2` and `hc1`, with no `--run`, which reads each machine's log from its game start |
 | G6 | the test developer's `shakedown run --each-setup --tag acceptance-<milestone>` |
 | G7 | `shakedown run --setup <setup> <id>` for each `G7` check, with the user at the machine |

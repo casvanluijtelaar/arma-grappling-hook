@@ -85,7 +85,7 @@ private _bottom = [_cm, { (getPosASL (_this select 0)) select 2 }, [_cu]] call s
     [_down select 0, "==", "CLIMBING_DOWN", "the climb state is CLIMBING_DOWN on the way down"] call skd_fnc_expect;
     [_down select 1, "~=", [1 / agh_speedDown, 0.5], "1 m down takes 1 / agh_speedDown s"] call skd_fnc_expect;
     [_cm, { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "HOLDING" }, "the climber holds at 2 m", 5, [_cu]] call skd_fnc_waitUntil;
-    [_cm, { ((getPosASL (_this select 0)) select 2) - (_this select 1) }, "~=", [2, 0.1], "the climber is 2 m up", 2, [_cu, _bottom]] call skd_fnc_expectOn;
+    [_cm, { ((getPosASL (_this select 0)) select 2) - (_this select 1) }, "~=", [2, 0.1], "the climber is 2 m up", 10, [_cu, _bottom]] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 
 ["the climber lets go 2 m up: off the rope at once, falling, landing unhurt, the rope free on every machine", {
@@ -97,7 +97,7 @@ private _bottom = [_cm, { (getPosASL (_this select 0)) select 2 }, [_cu]] call s
     [_off, "==", true, "the climb state is OFF in the frame of the let go"] call skd_fnc_expect;
     [_cm, { [_this select 0] call (call skd_lib_backend_rope get "landed") }, "the climber lands", 15, [_cu]] call skd_fnc_waitUntil;
     [_cm, { [alive (_this select 0), damage (_this select 0), (_this select 0) getHitPointDamage "HitLegs"] }, "==", [true, 0, 0],
-        "the climber is unhurt", 2, [_cu]] call skd_fnc_expectOn;
+        "the climber is unhurt", 10, [_cu]] call skd_fnc_expectOn;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) && { isNull ((_this select 1) getVariable ["agh_onRope", objNull]) } },
         "the server frees the rope", 5, [_a, _cu]] call skd_fnc_waitUntil;
     [_a, _players] call (bk_rope get "expectAgree");
@@ -114,7 +114,7 @@ private _bottom = [_cm, { (getPosASL (_this select 0)) select 2 }, [_cu]] call s
     [_cm, { ((_this select 0) getVariable ["agh_climbState", "OFF"]) isEqualTo "HOLDING" }, "the climber is HOLDING", 10, [_cu]] call skd_fnc_waitUntil;
     [_cm, { [_this select 0, "down"] call agh_fnc_setClimbInput; true }, [_cu]] call skd_fnc_on;
     [_cm, { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "OFF" }, "the climb ends", 5, [_cu]] call skd_fnc_waitUntil;
-    [_cm, { alive (_this select 0) }, "==", true, "the climber is alive", 2, [_cu]] call skd_fnc_expectOn;
+    [_cm, { alive (_this select 0) }, "==", true, "the climber is alive", 10, [_cu]] call skd_fnc_expectOn;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 5, [_a]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 

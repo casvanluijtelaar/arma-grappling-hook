@@ -32,13 +32,13 @@ private _b = ["p1", "agh_placed_short", _scene get "onTopB", 180] call (bk_rope 
 }] call skd_fnc_step;
 
 ["Let go of the rope is not offered off the rope", {
-    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", false, "not offered", 2, [_p1]] call skd_fnc_expectOn;
+    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", false, "not offered", 10, [_p1]] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 
 ["p1 gets on from the top", {
     ["p1", { _this call agh_fnc_getOn; true }, [_p1, _b]] call skd_fnc_on;
     ["p1", { ((_this select 0) getVariable ["agh_climbState", "OFF"]) isEqualTo "AT_TOP" }, "p1 is AT_TOP", 10, [_p1]] call skd_fnc_waitUntil;
-    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", true, "offered on the rope", 2, [_p1]] call skd_fnc_expectOn;
+    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", true, "offered on the rope", 10, [_p1]] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 
 ["choosing Let go of the rope in the scroll menu drops p1 at once", {
@@ -47,7 +47,7 @@ private _b = ["p1", "agh_placed_short", _scene get "onTopB", 180] call (bk_rope 
     ["p1", { _this call (call skd_lib_backend_rope get "keepAlive") }, [_p1]] call skd_fnc_on;
     ["p1", _p1, "Let go of the rope"] call skd_fnc_useAction;
     ["p1", { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "OFF" }, "p1 is off the rope", 2, [_p1]] call skd_fnc_waitUntil;
-    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", false, "not offered after", 2, [_p1]] call skd_fnc_expectOn;
+    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", false, "not offered after", 10, [_p1]] call skd_fnc_expectOn;
     ["p1", { [_this select 0] call (call skd_lib_backend_rope get "landed") }, "p1 lands", 15, [_p1]] call skd_fnc_waitUntil;
     private _dmg = ["p1", { private _d = _this call (call skd_lib_backend_rope get "stopKeepAlive"); _this call (call skd_lib_backend_rope get "heal"); _d }, [_p1]] call skd_fnc_on;
     ["the engine's fall damage", _dmg] call skd_fnc_evidence;

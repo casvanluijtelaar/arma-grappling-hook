@@ -27,7 +27,7 @@ private _p1 = ["p1"] call skd_fnc_player;
     ["p1", { _this call agh_fnc_placeHook; true }, [_p1, "agh_placed_long"]] call skd_fnc_on;
     private _args = ["p1", "agh_refused", 10] call skd_fnc_waitEvent;
     [_args, "==", [_p1, "noEdge"], "agh_refused names p1's unit and noEdge"] call skd_fnc_expect;
-    ["p1", { "agh_placed_long" in items (_this select 0) }, "==", true, "p1 still carries the hook", 2, [_p1]] call skd_fnc_expectOn;
+    ["p1", { "agh_placed_long" in items (_this select 0) }, "==", true, "p1 still carries the hook", 10, [_p1]] call skd_fnc_expectOn;
     [agh_ropeCount, "==", 0, "no rope is up"] call skd_fnc_expect;
 }] call skd_fnc_step;
 

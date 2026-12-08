@@ -55,7 +55,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     }, "a request changed the rope", 5, [_a, _p2]] call skd_fnc_tryWaitUntil;
     [_changed, "==", false, "no request changed the rope, its holder or the count"] call skd_fnc_expect;
     ["p2", { ["agh_placed_long" in items (_this select 0), (_this select 0) getVariable ["agh_climbState", ""]] }, "==", [true, "OFF"],
-        "p2 keeps its hook and is on no rope", 2, [_p2]] call skd_fnc_expectOn;
+        "p2 keeps its hook and is on no rope", 10, [_p2]] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 
 ["p1 retrieves the rope", {

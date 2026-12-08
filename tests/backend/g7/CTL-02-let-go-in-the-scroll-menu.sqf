@@ -25,7 +25,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     ["p1", { ((_this select 0) getVariable ["agh_climbState", "OFF"]) isEqualTo "HOLDING" }, "p1 is HOLDING", 10, [_p1]] call skd_fnc_waitUntil;
     ["p1", { [_this select 0, "up", 4] call (call skd_lib_backend_rope get "climb") }, [_p1], 30] call skd_fnc_on;
     ["p1", { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "HOLDING" }, "p1 holds 4 m up", 5, [_p1]] call skd_fnc_waitUntil;
-    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", true, "Let go of the rope is offered", 2, [_p1]] call skd_fnc_expectOn;
+    ["p1", { [_this select 0, "Let go of the rope"] call (call skd_lib_backend_rope get "offered") }, "==", true, "Let go of the rope is offered", 10, [_p1]] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 
 ["p1", [

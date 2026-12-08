@@ -31,24 +31,43 @@ agh_speedDown = 5;
 private _fast = [_u, "down", (((getPosASL _u) select 2) - _ground) - _height - 1.5, 10] call (_lib get "climb");
 agh_speedDown = _speed;
 _out set ["fast", _fast + [_u getVariable ["agh_climbState", "OFF"]]];
-private _last = [_u, "down", (((getPosASL _u) select 2) - _ground) - _height, 10] call (_lib get "climb");
+// The let go, in the frame it is called in: the state and height before it, the clocks, and OFF after it.
+bk_letGoAt = createHashMap;
+private _letGo = {
+    bk_letGoAt set ["state", _this getVariable ["agh_climbState", "OFF"]];
+    bk_letGoAt set ["z", (getPosASL _this) select 2];
+    bk_letGoAt set ["t", diag_tickTime];
+    bk_letGoAt set ["g", time];
+    if ((bk_letGoAt get "state") isNotEqualTo "OFF") then { [_this] call agh_fnc_letGo };
+    bk_letGoAt set ["off", (_this getVariable ["agh_climbState", ""]) isEqualTo "OFF"];
+};
+private _last = [_u, "down", (((getPosASL _u) select 2) - _ground) - _height, 10, [{}, _letGo] select (_wait == 0)] call (_lib get "climb");
 _out set ["fps", diag_fps call _r];
 _out set ["last", _last + [_u getVariable ["agh_climbState", "OFF"]]];
-if ((_u getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF") exitWith {
-    _out set ["error", format ["off the rope before the let go, %1 m up", (((getPosASL _u) select 2) - _ground) call _r]];
+if (_wait != 0) then {
+    if (_wait == 1) then {
+        private _f = diag_frameNo;
+        waitUntil { diag_frameNo > _f };
+    } else {
+        private _s = diag_tickTime;
+        waitUntil { diag_tickTime - _s >= _wait };
+    };
+    _u call _letGo;
+};
+if !("z" in bk_letGoAt) exitWith {
+    _out set ["error", "the let go did not run"];
     _out
 };
-switch (true) do {
-    case (_wait == 1): { private _f = diag_frameNo; waitUntil { diag_frameNo > _f } };
-    case (_wait > 0 && { _wait != 1 }): { private _s = diag_tickTime; waitUntil { diag_tickTime - _s >= _wait } };
+if ((bk_letGoAt get "state") isEqualTo "OFF") exitWith {
+    _out set ["error", format ["off the rope before the let go, %1 m up", ((bk_letGoAt get "z") - _ground) call _r]];
+    _out
 };
-_out set ["state", _u getVariable ["agh_climbState", ""]];
-private _z0 = (getPosASL _u) select 2;
+_out set ["state", bk_letGoAt get "state"];
+private _z0 = bk_letGoAt get "z";
 _out set ["height", (_z0 - _ground) call _r];
-private _t0 = diag_tickTime;
-private _g0 = time;
-[_u] call agh_fnc_letGo;
-_out set ["off", (_u getVariable ["agh_climbState", ""]) isEqualTo "OFF"];
+private _t0 = bk_letGoAt get "t";
+private _g0 = bk_letGoAt get "g";
+_out set ["off", bk_letGoAt get "off"];
 waitUntil { (_z0 - ((getPosASL _u) select 2)) >= 0.05 || { diag_tickTime - _t0 > 2 } };
 _out set ["lower", [(diag_tickTime - _t0) call _r, -1] select ((_z0 - ((getPosASL _u) select 2)) < 0.05)];
 _out set ["real", (diag_tickTime - _t0) call _r];

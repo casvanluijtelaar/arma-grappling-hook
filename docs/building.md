@@ -43,3 +43,15 @@ The winget package `BrettMayson.HEMTT` installs HEMTT's launcher (`hemtt/launche
 The version is in `addons/main/script_version.hpp`; HEMTT reads it from there. Each addon has its `$PBOPREFIX$`, `z\agh\addons\<addon>`, and includes the CBA headers vendored in `include/x/cba/` at v3.20.0, with their license file. Every source file carries the GPL-2.0-or-later notice, and `LICENSE` at the root holds the GPL-2.0 text.
 
 A function of the contract (`spec/07-tech-stack.md`, section 6.5) is a `CfgFunctions` entry of tag `agh` with its file named out in lower case, `functions\fn_<name>.sqf`, so every file name is lower case (PLAT-02).
+
+## The name check
+
+Gate G2 is HEMTT's script `.hemtt/scripts/check_names.rhai`, run from the repository root:
+
+```
+hemtt script check_names
+```
+
+It walks `addons/` on the real file system and holds PLAT-02: every file and folder name there is lower case, and every path the files name matches a file in case. The paths are each `#include`, each `\z\agh\addons\...` path written in a `.sqf`, `.cpp`, `.hpp`, `.inc` or `.ext` file, and each `AGH_CFGFUNC(name,file)` entry, whose file is `functions\fn_<file>.sqf` of its addon. A path into `\x\cba\` is looked up in `include/x/cba`; a path into the game's own files (`\A3\...`) is not, since they are not in the repository. `$PBOPREFIX$` is HEMTT's prefix file. It compares names as text, from each folder's listing, so the result is the same on a file system that ignores case as on one that does not. It ends with HEMTT's `fatal` on the first name that fails, naming the file and the path, and exits 1; when every name holds it prints how many paths it checked and exits 0.
+
+On 2026-12-08 it passed on the tree with 147 paths, and failed as it should on three names planted for the test and then removed: a file `addons\main\Planted.txt`, an `#include "\z\agh\addons\main\Script_Mod.hpp"`, and an `AGH_CFGFUNC(letGo,LetGo)`.

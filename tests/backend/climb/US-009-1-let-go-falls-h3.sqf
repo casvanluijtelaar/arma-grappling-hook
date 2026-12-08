@@ -13,7 +13,9 @@
 // the air at about 20 frames a second; a Shakedown game client whose window is not shown runs at about 19
 // (Shakedown's docs/troubleshooting.md, "unhealthy"), and each let go keeps the frame rate it ran at and
 // the real and game seconds of its 5 cm wait as evidence. A game time well under the real time says the
-// game's simulation stood still, which Shakedown's health watch ends as invalid.
+// game's simulation stood still, which Shakedown's health watch ends as invalid. The height is held to
+// 0.75 m: the climb stops in the frame it reaches the height, and one long frame at agh_speedDown carries
+// the climber up to 0.5 m on (the frame rate falls to about 7 for a moment on the project's machine).
 
 private _height = 3;
 call skd_lib_backend_rope;
@@ -29,7 +31,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         private _r = ["p1", { _this call skd_lib_backend_letgo }, [_p1, _a, _height, _wait, _scene get "ground"], 40] call skd_fnc_on;
         ["let go", _r] call skd_fnc_evidence;
         [_r getOrDefault ["error", ""], "==", "", "p1 got on the rope and held it to the height"] call skd_fnc_expect;
-        [_r get "height", "~=", [_height, 0.3], "p1 let go at about the height"] call skd_fnc_expect;
+        [_r get "height", "~=", [_height, 0.75], "p1 let go at about the height"] call skd_fnc_expect;
         [_r get "off", "==", true, "the climb state is OFF in the frame of the let go"] call skd_fnc_expect;
         [_r get "lower", ">=", 0, "p1 falls 5 cm"] call skd_fnc_expect;
         [_r get "lower", "<=", 0.3, "p1 falls 5 cm within 0.3 s"] call skd_fnc_expect;

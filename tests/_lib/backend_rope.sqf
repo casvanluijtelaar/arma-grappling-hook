@@ -123,24 +123,46 @@ bk_rope = createHashMapFromArray [
         items _u
     }],
 
-    // [unit, input, metres, ceiling] call climb, where the unit is local: climbs until the height has
-    // changed by the metres, or for the ceiling's seconds (default 20), then holds still. Returns [the state
-    // seen while moving, seconds, metres moved].
+    // [unit, input, metres, ceiling, then] call climb, where the unit is local: climbs until the height has
+    // changed by the metres, or for the ceiling's seconds of game time (default 20), then holds still. The
+    // stop is made each frame, unscheduled, so a scheduled script's late turn does not carry the unit past
+    // it, and the ceiling counts game time, so a frozen game does not end the climb early. The code then,
+    // if given, runs with the unit in the frame of the stop. Returns [the state seen while moving, seconds,
+    // metres moved].
     ["climb", {
-        params ["_u", "_input", "_metres", ["_ceiling", 20]];
+        params ["_u", "_input", "_metres", ["_ceiling", 20], ["_then", {}]];
         private _z0 = (getPosASL _u) select 2;
         private _t = diag_tickTime;
+        private _g = time;
+        bk_climbDone = false;
+        if (_metres <= 0) exitWith {
+            _u call _then;
+            ["", 0, 0]
+        };
+        bk_climbStop = [_u, _z0, _metres, _then];
         [_u, _input] call agh_fnc_setClimbInput;
+        bk_climbEh = addMissionEventHandler ["EachFrame", {
+            bk_climbStop params ["_u", "_z0", "_metres", "_then"];
+            if (abs (((getPosASL _u) select 2) - _z0) >= _metres) then {
+                [_u, "none"] call agh_fnc_setClimbInput;
+                removeMissionEventHandler ["EachFrame", _thisEventHandler];
+                bk_climbDone = true;
+                _u call _then;
+            };
+        }];
         private _seen = "";
         waitUntil {
             if (_seen isEqualTo "") then {
                 private _s = _u getVariable ["agh_climbState", "OFF"];
                 if (_s in ["CLIMBING_UP", "CLIMBING_DOWN"]) then { _seen = _s };
             };
-            abs (((getPosASL _u) select 2) - _z0) >= _metres || { diag_tickTime - _t > _ceiling }
+            bk_climbDone || { time - _g > _ceiling } || { diag_tickTime - _t > 3 * _ceiling }
+        };
+        if (!bk_climbDone) then {
+            removeMissionEventHandler ["EachFrame", bk_climbEh];
+            [_u, "none"] call agh_fnc_setClimbInput;
         };
         private _secs = diag_tickTime - _t;
-        [_u, "none"] call agh_fnc_setClimbInput;
         [_seen, _secs call (bk_rope get "r"), (abs (((getPosASL _u) select 2) - _z0)) call (bk_rope get "r")]
     }],
 
@@ -300,12 +322,15 @@ bk_rope = createHashMapFromArray [
             _ceiling, [_a]] call skd_fnc_expectEach;
     }],
 
-    // [machine, anchor] call retrieve (body): the machine's player retrieves the rope, which comes down on
+    // [machine, anchor] call retrieve (body): once the server has the machine's player where the player
+    // stands, as the server judges the reach (AUTH-02), the player retrieves the rope, which comes down on
     // every machine and gives the item back.
     ["retrieve", {
         params ["_m", "_a"];
         private _u = [_m] call skd_fnc_player;
         private _item = _a getVariable ["agh_item", ""];
+        private _pos = [_m, { getPosASL (_this select 0) }, [_u]] call skd_fnc_on;
+        ["server", { ((getPosASL (_this select 0)) distance (_this select 1)) < 1 }, format ["the server has %1 where %1 stands", _m], 10, [_u, _pos]] call skd_fnc_waitUntil;
         [_m, { _this call agh_fnc_retrieve; true }, [_u, _a]] call skd_fnc_on;
         [_m, { (_this select 0) in items (_this select 1) }, format ["%1 has %2 back", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
         ["server", { isNull (_this select 0) && { agh_ropeCount == 0 } }, "the rope is gone on the server and the count is 0", 10, [_a]] call skd_fnc_waitUntil;
