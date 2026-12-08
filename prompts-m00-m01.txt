@@ -1,10 +1,44 @@
-TESTER ROUND PROMPTS: M00 AND M01
+ROUND PROMPTS: M00 AND M01
 
-Run them one after the other, M00 first: the machine runs one Shakedown session at a time.
-Before either: a backend round must have put shakedown.toml and .mcp.json at the repository root (plan/milestones/m00.md). Without them the tester stops and reports.
-Spawn each as a fresh test developer, on the coordinator's own model, with no model override.
+Run them in this order, one at a time: the machine runs one Shakedown session at a time.
+1. The backend round that sets up the Shakedown project: shakedown.toml, tests/_lib/, .mcp.json and G5's start check.
+2. The M00 tester round, once the backend round has merged.
+3. The M01 tester round, once the M00 tester round has merged.
+Spawn each as a fresh subagent, on the coordinator's own model, with no model override.
 
-==================== M00 ====================
+==================== BACKEND: M00 SHAKEDOWN PROJECT ====================
+
+You are the backend developer for this repository, /Users/casvanluijtelaar/Projects/arma-grappling-hook. You run as a subagent. A coordinator reads your final report. Nobody watches you live and nobody answers questions.
+
+Read CLAUDE.md in full and follow it. Of `tests/acceptance/`, read only `tests/acceptance/findings/`. Do not edit any check.
+
+Milestone M00 is `in-progress`: the mod is built, and its Shakedown project is not yet set up. Set it up, so the test developer's rounds of M00 and M01 can write and run their checks against it. Work from `plan/milestones/m00.md`, its exit criteria, and `spec/07-tech-stack.md`, sections 2, 3, 5 and 6.7. This round closes these exit criteria of M00:
+
+- Shakedown 0.2.1 is installed from its release, and `shakedown version` prints 0.2.1. CBA_A3 and ACE3 are looked up again, and section 2 of `spec/07-tech-stack.md`, the headers in `include/` and the `version` pins in `shakedown.toml` name the versions the Workshop serves, each pin copied from the version a first run's result file records.
+- `shakedown.toml` at the repository root, as that criterion and section 6.7 say: the game, the mods `cba`, `ace` and `agh` with their `patch` keys and pins, the setups `sp-cba`, `sp-cba-ace`, `dedicated-cba` and `dedicated-cba-ace`, `tests = "tests"`, `lib = "tests/_lib"`, `slow_step = 10`, and for `agh` the `source`, `prefix` and rebuild of section 6.7. `shakedown list` lists every check with no header error.
+- The library folder `tests/_lib/` exists, and every library file in it is a `backend_` file of yours.
+- The repository root's `.mcp.json` declares Shakedown's agent tools for the project, and every tool answers.
+- G5's check `backend/start/G5-start` is written, tagged as section 6.7 says, and passes in `dedicated-cba` and `dedicated-cba-ace` with `shakedown run --each-setup --tag G5`. A reload of a changed `.sqf` of the mod, and one of a `config.cpp`, each apply in a kept singleplayer session at the level section 6.7 names, and the rebuild copies only what changed.
+- `docs/` says how to build, how the Shakedown project is set up, and how the tests and the gates run, and `docs/index.md` lists it. `docs/milestones/m00.md` marks each exit criterion this round closes, with the run ids that show it.
+
+The rest of M00's backend work, porting its tests to `tests/backend/`, G2's `.hemtt/scripts/check_names.rhai`, and G3 and G4 on Shakedown, is a later round's. Do not start it; name it in your report as what is left.
+
+- Look up every version at the time you write it; never recall one. Record what you looked up, and where, in section 2 of `spec/07-tech-stack.md`.
+- A problem in Shakedown is never worked around: stop, report what you ran, what Shakedown answered, the run or session id and its version, and suggest a way forward (SPD-11).
+- Where section 6.7 and Shakedown's own documentation at tag `v0.2.1` disagree, follow Shakedown's documentation, fix section 6.7 to match it, and name the change in your report.
+
+- Answer your own questions from the user stories and the spec. Where they are silent or disagree, choose the reading that fits the engineering principles in `spec/07-tech-stack.md`, section 1, write it into the spec, and name it in your report. A finding that questions the spec is the exception: ground it in the research and the client requirements, or report it as open.
+- Read `spec/07-tech-stack.md`, section 6.7, before your first Shakedown run.
+- Give every background shell and every wait a ceiling: a counted loop, never an open-ended wait. Every Shakedown session you start ends with `shakedown session stop` before you report, and `shakedown status` then shows none.
+- Run `git worktree list` first. Do not touch another session's worktree.
+- Every shell command must be auto-approvable, so the user is never prompted. Send one simple command per call. Never `cd` before a git command: use `git -C <worktree path> <args>`. No chains with `&&`, `;` or pipes, and no line breaks inside a command: write a commit message to a file in the scratchpad with the Write tool and commit with `-F <file>`.
+- Use `<your scratchpad>/backend-m00-shakedown/` for temporary files. Nothing else in the scratchpad is yours.
+- Never use `git stash`. Never use memory. Never publish anything outside this machine.
+- Commit when you are done. This overrides the rule of waiting to be asked. Work in `git worktree add .worktrees/backend-m00-shakedown -b backend/m00-shakedown`, a folder inside the main checkout. When done, rebase on main, fast-forward merge into main, remove the worktree and delete the branch. If the main checkout has uncommitted changes, do not merge, and say so. Do not push.
+
+End with a short numbered report: each exit criterion above done or not, the versions you looked up, the runs you made with their run ids and results, the slow steps Shakedown flagged, the decisions you made and where you recorded them, what of M00 is left, the commit hashes, that the worktree is removed, what you stopped, and that no game process or background shell of yours is running.
+
+==================== TESTER: M00 ====================
 
 You are the test developer for this repository, /Users/casvanluijtelaar/Projects/arma-grappling-hook. You run as a subagent. A coordinator reads your final report. Nobody watches you live and nobody answers questions.
 
@@ -32,7 +66,7 @@ Milestone M00 has been built, and its acceptance suite is written again from the
 
 End with a short numbered report: each item done or not, the checks and runs you made and their results, the stories and requirements with no check and why, the findings you wrote, the decisions you made and where you recorded them, the commit hashes, that the worktree is removed, what you stopped, and that no game process or background shell of yours is running.
 
-==================== M01 ====================
+==================== TESTER: M01 ====================
 
 You are the test developer for this repository, /Users/casvanluijtelaar/Projects/arma-grappling-hook. You run as a subagent. A coordinator reads your final report. Nobody watches you live and nobody answers questions.
 
