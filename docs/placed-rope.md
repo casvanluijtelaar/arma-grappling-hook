@@ -60,7 +60,7 @@ Only on the answer does the unit's machine move the unit (AUTH-06). One `EachFra
 The hold ends:
 
 - **Let go**, `agh_fnc_letGo [unit]`, by the key or the scroll menu: at once, with the velocity the unit had; the engine's fall and fall damage act. The machine sends `agh_fnc_srvLeave [unit, "letGo"]` and the server frees the rope.
-- **On the ground**: climbing down a rope that reaches the ground ends the climb there, standing; `srvLeave` with `ground`.
+- **On the ground**: climbing down a rope that reaches the ground ends the climb there, standing; `srvLeave` with `ground`. The frame that reaches the bottom puts the climber on it before the hold ends, so a long frame, which carries the step past where the last frame left them, never ends the hold with the climber in the air (`backend/climb/PR-07-ground-in-a-long-frame`).
 - **Down**: the first frame the unit is dead or not awake, it is let go of so the engine takes the body; `srvLeave` with `down`.
 - **The rope comes down** while held: the server sends `agh_fnc_clRelease [unit]` and the unit falls as if it let go.
 

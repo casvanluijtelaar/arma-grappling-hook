@@ -21,8 +21,14 @@ private _vz = [0, agh_speedUp, -agh_speedDown] select ((["up", "down"] find _inp
 private _z = (((_m get "z") + _vz * diag_deltaTime) max _bottom) min _top;
 if (_z >= _top || {_z <= _bottom}) then { _vz = 0 };
 
+// The climber is put on the ground before the hold ends: a long frame carries the step far past where the
+// last frame left them, and the hold's end leaves the unit where it stands.
 if (_input isEqualTo "down" && {_z <= _bottom} && {_m get "ground"}) exitWith {
     _m set ["z", _z];
+    private _pos = (_m get "line") vectorAdd [0, 0, _z];
+    private _dir = vectorDir _unit;
+    _dir = vectorNormalized [_dir select 0, _dir select 1, 0];
+    _unit setVelocityTransformation [_pos, _pos, [0, 0, 0], [0, 0, 0], _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
     [_unit, "ground"] call agh_fnc_holdEnd;
 };
 

@@ -91,6 +91,7 @@ Every check that puts a rope up registers the cleanup first: on the server every
 | `backend/climb/PR-07-get-on-climb-let-go` | all four | Getting on refused out of reach, then from below; the holder and `agh_holderChanged` on every machine; on a dedicated server another player refused `taken`; climbing up and down at the set speeds while every machine draws the rope through the hands; let go 2 m up at once, unhurt; climbing down to the ground. |
 | `backend/climb/CTL-02-let-go-scroll-menu` | all four | The short rope hanging with no coil; from the top, "Let go of the rope" offered only on the rope and chosen with `skd_fnc_useAction` drops the player 15 m, with the engine's fall damage. |
 | `backend/climb/US-009-1-let-go-falls-h2`, `-h3`, `-h5` | singleplayer | Five let gos at the height, after holds of no time, one frame, 0.1 s, 0.5 s and 2 s: off at once, 5 cm lower within 0.3 s, at rest on the ground (finding M00-002). |
+| `backend/climb/PR-07-ground-in-a-long-frame` | singleplayer | One frame of 0.5 s or 1.5 s, 3 m above the ground at 5 m/s: the climber stands on the ground in the frame the hold ends, unhurt. |
 | `backend/climb/CLB-02-let-go-as-the-game-fall` | singleplayer | A let go 15 m up deals the game's own fall damage from that point, within 0.1 or 10 %. |
 | `backend/start/G5-start`, `backend/start/G5-log-rule` | dedicated | G5, below. |
 | `backend/start/G3-failure-caught` | `dedicated-cba` | Fails on purpose, below. |
