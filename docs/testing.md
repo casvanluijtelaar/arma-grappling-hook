@@ -83,6 +83,8 @@ The backend's checks are written from the source, one `.sqf` file per check in a
 
 Every check that puts a rope up registers the cleanup first: on the server every rope comes down and `agh_ropeCount` is 0, and on each machine with a player the hold ends, the climb speeds are the settings' again and the damage handler goes. A check that passes has already retrieved its ropes.
 
+A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `PR-07-ground-in-a-long-frame` are made again, up to three tries, only when the climber's longest frame on the way, which the check measures, shows a stall of the machine carried the climber off the height the check needs; the evidence holds every try.
+
 | Check | Setups | What it holds |
 |---|---|---|
 | `backend/rope/CTL-02-actions-and-keys` | singleplayer, `dedicated-hc-*` | The five actions on every player's unit, none offered off a rope with no hook or rope near, the three keys with let go on Ctrl+X, a key off a rope passing through; no player code on the headless client. |
