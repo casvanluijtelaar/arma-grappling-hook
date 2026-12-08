@@ -74,11 +74,46 @@ cmd /C tests\backend\rebuild.cmd "C:\SteamLibrary\steamapps\common\Arma 3"
 |---|---|
 | G3 | `shakedown run --each-setup --tag backend-<area>` over the singleplayer checks |
 | G4 | the same over the dedicated checks |
-| G5 | `shakedown run --each-setup --tag G5`, which runs `backend/start/G5-start` in `dedicated-cba` and `dedicated-cba-ace`; then, in a session of each, `shakedown logs --machine <m> --grep "(?i)warning message\|(warning\|error).*agh"` for `server`, `p1`, `p2` and `hc1`, with no `--run`, which reads each machine's log from its game start |
+| G5 | `shakedown run --each-setup --tag G5`, which runs `backend/start/G5-start` in `dedicated-cba` and `dedicated-cba-ace`; then, in a session of each, the two greps of the log rule below over `server`, `p1`, `p2` and `hc1`, with no `--run`, which reads each machine's log from its game start |
 | G6 | the test developer's `shakedown run --each-setup --tag acceptance-<milestone>` |
 | G7 | `shakedown run --setup <setup> <id>` for each `G7` check, with the user at the machine |
 
 `backend/start/G5-start` holds that every machine loads `agh_main`, that every machine reads one `versionStr` of it, and that the mod's functions are compiled on every machine. A run's logs hold only the lines from its start marker on, after the game started, so the start line and a warning box are read from the session's whole log, while the session runs.
+
+### The log rule of G5
+
+Every dedicated server of game 2.22 writes one warning box during engine start-up, with no mod and no mission, and G5 accepts that one line on `server` alone (`spec/07-tech-stack.md`, section 5, "The engine's start-up line"; https://github.com/casvanluijtelaar/shakedown/issues/1):
+
+```
+Warning Message: You cannot play/edit this mission; it is dependent on downloadable content that has been deleted.\na3_characters_f
+```
+
+`shakedown logs --grep` takes Rust's regular expressions, which have no look-around, so the rule is two greps. In a running session of the setup, with no `--run`:
+
+```
+shakedown logs --machine <m> --grep "(?i)warning message|(warning|error).*agh"
+shakedown logs --machine server --grep "^\s*\d{1,2}:\d{2}:\d{2} Warning Message: You cannot play/edit this mission; it is dependent on downloadable content that has been deleted\.\x5Cna3_characters_f$"
+```
+
+- On `p1`, `p2` and `hc1` the first grep prints no line.
+- On `server` the first grep prints only lines the second prints too. A line only the first prints fails G5.
+
+The backslash before `n` is `\x5C` in the second grep: Git Bash hands a `\\` to `shakedown.exe` as one backslash, and the grep then matches nothing, so the accepted line would fail G5. Shakedown's agent tool `logs` takes `\\n` as written.
+
+**The test of the rule** is `backend/start/G5-log-rule`, in `dedicated-cba`, tagged `backend`, `backend-m00` and `G5-log-rule`. It writes, with `diag_log text`, on `server` the engine's line, the same text naming `a3_modules_f`, and another warning box; and on `p1`, `p2` and `hc1` the engine's line. Since it writes warning boxes into the RPT, it carries no `G5` tag and runs alone in its own session, never in a session whose whole log G5 reads:
+
+```
+shakedown run --setup dedicated-cba backend/start/G5-log-rule
+```
+
+The round then runs the two greps with `--run <run id> --check backend/start/G5-log-rule` and holds them to this outcome:
+
+| Machine | The first grep prints | The second grep prints | G5's verdict on those lines |
+|---|---|---|---|
+| `server` | the three lines | the engine's line only | the near miss and the other warning box fail; the engine's line does not |
+| `p1`, `p2`, `hc1` | the engine's line | not run | it fails |
+
+Without the rule, the first grep alone, the engine's line on `server` fails G5 as it does in every dedicated start. Shakedown 0.2.1 gives a check no way to read a machine's log, so the verdict is the round's reading of the two greps, not the check's outcome; the check itself passes once it has written its lines.
 
 ## Agent tools
 

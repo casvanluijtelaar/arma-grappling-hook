@@ -6,8 +6,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // G5 (spec/07-tech-stack.md, section 5). The session having started means the server loaded its mission
 // and every client joined it. This check holds that every machine loaded the mod and ran its start; the
-// gate then reads every machine's log of the run with `shakedown logs` for a warning box or a warning
-// or error that names the mod.
+// gate then reads every machine's whole log with `shakedown logs` for a warning box or a warning or
+// error that names the mod, with the two greps of G5's log rule, which accept the engine's start-up line
+// on `server` alone (spec/07-tech-stack.md, section 5, "The engine's start-up line").
 
 ["every machine loaded agh_main", {
     ["all", { isClass (configFile >> "CfgPatches" >> "agh_main") }, "==", true,
