@@ -256,18 +256,39 @@ _m set ["takeDown", {
 // p1 lands. "At once" is read in tests/acceptance/docs/m00-suite.md.
 _m set ["letGoAtOnce", {
     params ["_how", "_anchor", "_players"];
-    private _z0 = ["p1", { (getPosASL player) select 2 }] call skd_fnc_on;
+    // p1 times the let go on its own clock: from just before the press is sent to the first frame
+    // it is off the rope and 0.1 m below where it held. Timed on the server, a round trip to p1
+    // in a busy frame would count against the mod.
+    private _z0 = ["p1", {
+        private _z0 = (getPosASL player) select 2;
+        acc_m00_offAt = -1;
+        acc_m00_pressAt = diag_tickTime;
+        acc_m00_offEh = addMissionEventHandler ["EachFrame", {
+            if (acc_m00_offAt < 0
+                && { (player getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF" }
+                && { isNull (player getVariable ["agh_onRope", objNull]) }
+                && { ((getPosASL player) select 2) < (_thisArgs select 0) - 0.1 }) then {
+                acc_m00_offAt = diag_tickTime;
+                removeMissionEventHandler ["EachFrame", _thisEventHandler];
+                acc_m00_offEh = -1;
+            };
+        }, [_z0]];
+        _z0
+    }] call skd_fnc_on;
     if (_how isEqualTo "menu") then {
+        // skd_fnc_useAction first looks for the action, so the clock starts when it has used it.
         ["p1", ["p1"] call skd_fnc_player, "Let go of the rope", 5] call skd_fnc_useAction;
+        ["p1", { acc_m00_pressAt = diag_tickTime; true }] call skd_fnc_on;
     } else {
         ["p1", "Grappling hooks", "agh_letGo"] call skd_fnc_pressKey;
     };
-    ["p1", {
-        params ["_z0"];
-        (player getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF"
-            && { isNull (player getVariable ["agh_onRope", objNull]) }
-            && { ((getPosASL player) select 2) < _z0 - 0.1 }
-    }, "==", true, format ["p1 is off the rope and falling within 0.5 s of the let go (%1)", _how], 0.5, [_z0]] call skd_fnc_expectOn;
+    private _off = ["p1", { acc_m00_offAt >= 0 }, format ["p1 is off the rope and falling after the let go (%1)", _how], 3] call skd_fnc_tryWaitUntil;
+    private _took = ["p1", {
+        if (acc_m00_offEh >= 0) then { removeMissionEventHandler ["EachFrame", acc_m00_offEh]; acc_m00_offEh = -1 };
+        acc_m00_offAt - acc_m00_pressAt
+    }] call skd_fnc_on;
+    [format ["let go (%1): s from the press to off the rope and falling, on p1's clock", _how], [_off, _took]] call skd_fnc_evidence;
+    [_off && { _took < 0.5 }, "==", true, format ["p1 is off the rope and falling within 0.5 s of the let go (%1), %2 s", _how, _took]] call skd_fnc_expect;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "==", true, "the server has the rope free", 2, [_anchor]] call skd_fnc_expectOn;
     [_players, { [isNull ((_this select 0) getVariable ["agh_holder", objNull]), isNull ((_this select 1) getVariable ["agh_onRope", objNull])] }, "==", [true, true], "every player reads the rope free and p1 on no rope", 3, [_anchor, ["p1"] call skd_fnc_player]] call skd_fnc_expectEach;
     ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 15] call skd_fnc_waitUntil;
