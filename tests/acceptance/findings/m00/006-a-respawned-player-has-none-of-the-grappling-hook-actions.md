@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m00/CTL-02-2-actions-after-respawn]
 stories: [US-009]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-09T04:09:00+01:00
+    note: "Fixed in 25ce4d2: a respawned unit gets the five actions, a climb state OFF and agh_onRope null (C6, docs/placed-rope.md). acceptance/m00/CTL-02-2-actions-after-respawn passed in dedicated-hc-cba (r-20261209-022508-7, kept session; r-20261209-023513-11), dedicated-hc-cba-ace (r-20261209-023749-12), dedicated-two-cba (r-20261209-024102-13) and dedicated-two-cba-ace (r-20261209-024351-14). Backend test backend/rope/CTL-02-actions-after-respawn failed before the fix (r-20261209-022025-1) and passes in dedicated-hc-cba and dedicated-hc-cba-ace."
 verified: []
 ---
 
