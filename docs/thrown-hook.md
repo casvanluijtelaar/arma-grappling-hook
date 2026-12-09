@@ -61,6 +61,6 @@ The anchor's public state is the placed rope's, with `agh_source` `thrown` and `
 
 ## Not built yet
 
-- The flat roof `Land_Cargo_HQ_V1_F`, the tower platforms and the rock cliff still miss some landings after the user's answer to SPK-03: rounded rock lips, long shoulders and railed platforms a hook walks without meeting a lip within the catch depth, and a few lips under leaning plates or above ledges. They wait for a choice the user has not made (`docs/milestones/m01.md`, "The user's answer to SPK-03").
+- A few landings on the flat roof `Land_Cargo_HQ_V1_F`, the tower platforms and the rock cliff miss: rounded rock lips, long shoulders and railed platforms a hook walks without meeting a lip within the catch depth, and a few lips under leaning plates or above ledges. On the backend test's landings each kind still decides at least 95% right, the bar of ROPE-03 by the user's choice of 2026-12-09, who chose no further change of the finder; on the acceptance checks' throws the tower platform and the rock cliff fall short of it (`docs/milestones/m01.md`, "The user's answer to SPK-03").
 - ACE's advanced throw and "Pick up hook" are M10; Animated Grenade Throwing's throw is M11, and its throw without the admin's entry raises nothing the server sees, so its report has no throw to answer (`plan/deferred/04-a-throw-the-server-does-not-see.md`); the item switches and the rope limit are M08; the 40mm grapple round is M07.
 - The hook's own model and picture are M05.

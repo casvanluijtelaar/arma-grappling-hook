@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m01/US-025-4-flat-roof-and-tower-platform, acceptance/m01/US-025-5-rock-cliff]
 stories: [US-025]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-09T19:20:00+01:00
+    note: "The spec is changed by the user's choice of 2026-12-09 (human:casvanluijtelaar), on the coordinator's instruction for this finding: ROPE-03 holds the edge check to a rate per kind of target, at least 95% of landings and 85% of placements decided right, and a miss target never catches, with no further change of the edge finder; US-025 criterion 3 reads 'at least 95 times in 100 for each kind of target'. The finder carries the user's earlier answer to SPK-03 (reach, drop down the face, face to 30 degrees below level, PERF-06 to the mean). Readings per kind, backend test backend/throw/ROPE-03-edge-finder-targets, sp-cba, run r-20261209-184741-1: flat roof 775 of 797 landings, 97.2%, and 40 of 45 placements, 88.9%; tower platform 727 of 761, 95.5%, and 54 of 60, 90.0%; rock cliff 1,483 of 1,521, 97.5%, and 27 of 27; every other kind every one; no false catch. This finding's checks, sp-cba, run r-20261209-185152-1, at lips they find with their own reading: flat roof 9 of 9 judged throws caught; tower platform 14 of 16, 87.5%; rock cliff 25 of 50, 50%. On those throws the tower platform and the rock cliff fall short of 95%; the backend test counts only lips with a level top 0.08 m and 0.2 m behind, which leaves out the rounded rock lips. The checks assert every throw, the bar before the user's choice; they are for the tester to bring to the new bar in the verify round. docs/milestones/m01.md, 'The user's answer to SPK-03'."
 verified: []
 ---
 

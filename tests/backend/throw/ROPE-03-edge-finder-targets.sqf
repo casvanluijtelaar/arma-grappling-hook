@@ -1,4 +1,4 @@
-// @check ROPE-03 The edge finder decides every landing and placement on the ROPE-03 targets right, within the time of PERF-06
+// @check ROPE-03 The edge finder meets the bar of ROPE-03 on each kind of target, within the time of PERF-06
 // @tags backend backend-m01 backend-throw ROPE-03 PLC-01 PERF-06 US-025 US-027 M01-004
 // @setups sp-cba dedicated-hc-cba
 // @timeout 900
@@ -18,8 +18,10 @@
 // catch height plus 0.5 m above the touched point, the ground at their foot, the hosts that are no edge from
 // eight sides at three heights and from above, and open ground must miss. Placements 0.6 m in from each lip,
 // facing out and 40 degrees either way, must find a lip within 1.6 m of it, and on the vehicles, the slope's
-// grid and open ground none. The mean cost of a landing decision must be under 1 ms, of a placement under
-// 5 ms (PERF-06). The evidence holds each target's count and its wrong decisions.
+// grid and open ground none. The bar is ROPE-03's, per kind of target: at least 95% of its landings and 85%
+// of its placements decided right, no landing that must miss caught, and no placement where none must be
+// found. The mean cost of a landing decision must be under 1 ms, of a placement under 5 ms (PERF-06). The
+// evidence holds each kind's rates, and each object's counts and wrong decisions.
 
 private _hit = {
     params ["_a", "_b"];
@@ -261,13 +263,25 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
     [count _place, ">", 300, "the oracle makes more than 300 placements"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["every landing and placement is decided right, the landings within a mean of 1 ms and the placements of 5 ms", {
+["each kind of target meets the bar of ROPE-03, the landings within a mean of 1 ms and the placements of 5 ms", {
     // A unit with its simulation off stands where each placement is made; agh_fnc_findEdgeTop reads its feet
     // and facing.
     private _pu = ["B_Soldier_F", [3000, 3000, getTerrainHeightASL [3000, 3000]], 0] call skd_fnc_create;
     _pu enableSimulationGlobal false;
     private _res = createHashMap;   // object -> [landings right, landings, placements right, placements, wrong]
+    private _kinds = createHashMap; // kind of target -> [landings right, landings, placements right, placements]
+    private _false = [];            // [object, what, the decision] for each that must miss and caught
     private _key = { params ["_oi"]; if (_oi < 0) then { "open ground" } else { (_objs select _oi) select 1 } };
+    private _kindOf = { params ["_oi"]; if (_oi < 0) then { "open ground" } else { (_objs select _oi) select 2 } };
+    private _tally = {
+        params ["_oi", "_place", "_good", "_exp"];
+        private _k = _kinds getOrDefault [[_oi] call _kindOf, [0, 0, 0, 0], true];
+        private _at = [0, 2] select _place;
+        _k set [_at + 1, (_k select (_at + 1)) + 1];
+        if (_good) then { _k set [_at, (_k select _at) + 1] } else {
+            if (!_exp) then { _false pushBack [[_oi] call _key, ["landing", "placement"] select _place] };
+        };
+    };
     private _msL = 0;
     private _msP = 0;
     for "_i" from 0 to (count _all - 1) step 10 do {
@@ -280,6 +294,7 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
                 _msL = _msL + (diag_tickTime - _t) * 1000;
                 private _e = _res getOrDefault [[_oi] call _key, [0, 0, 0, 0, []], true];
                 _e set [1, (_e select 1) + 1];
+                [_oi, false, (_r select 0) isEqualTo _exp, _exp] call _tally;
                 if ((_r select 0) isEqualTo _exp) then { _e set [0, (_e select 0) + 1] } else {
                     (_e select 4) pushBack [_ak, ["miss", "catch"] select (_r select 0), _r select 1, _p call _rv, _d call _rv];
                 };
@@ -298,24 +313,35 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
         };
         private _good = (_r select 0) isEqualTo _exp && { !_exp || { ((_r select 1) distance2D _l) < 1.6 } };
         private _e = _res getOrDefault [[_oi] call _key, [0, 0, 0, 0, []], true];
+        [_oi, true, _good, _exp] call _tally;
         _e set [3, (_e select 3) + 1];
         if (_good) then { _e set [2, (_e select 2) + 1] } else {
             (_e select 4) pushBack ["placement", ["none", "found"] select (_r select 0), _r select 1, _f call _rv, round _facing];
         };
     } forEach _place;
-    private _wrong = [];
     {
         _y params ["_okL", "_nL", "_okP", "_nP", "_bad"];
         [_x, [_okL, _nL, _okP, _nP]] call skd_fnc_evidence;
-        if (_bad isNotEqualTo []) then {
-            [_x + " wrong", _bad select [0, 40]] call skd_fnc_evidence;
-            _wrong pushBack [_x, _okL, _nL, _okP, _nP];
-        };
+        if (_bad isNotEqualTo []) then { [_x + " wrong", _bad select [0, 40]] call skd_fnc_evidence };
     } forEach _res;
+    // The bar of ROPE-03, per kind of target: at least 95% of its landings and 85% of its placements decided
+    // right, and nothing that must miss caught or found.
+    private _short = [];
+    private _rates = [];
+    {
+        _y params ["_okL", "_nL", "_okP", "_nP"];
+        private _rL = if (_nL > 0) then { _okL / _nL } else { 1 };
+        private _rP = if (_nP > 0) then { _okP / _nP } else { 1 };
+        _rates pushBack [_x, _okL, _nL, round (_rL * 1000) / 10, _okP, _nP, round (_rP * 1000) / 10];
+        if (_rL < 0.95 || { _rP < 0.85 }) then { _short pushBack (_rates select -1) };
+    } forEach _kinds;
+    ["per kind: landings right, landings, %, placements right, placements, %", _rates] call skd_fnc_evidence;
+    ["false catches", _false select [0, 40]] call skd_fnc_evidence;
     private _meanL = _msL / (1 max count _all);
     private _meanP = _msP / (1 max count _place);
     ["mean ms, landing and placement", [_meanL, _meanP]] call skd_fnc_evidence;
-    [_wrong, "==", [], "every target decided right, [target, landings right, landings, placements right, placements]"] call skd_fnc_expect;
+    [_short, "==", [], "every kind of target decides at least 95% of landings and 85% of placements right (ROPE-03), [kind, landings right, landings, %, placements right, placements, %]"] call skd_fnc_expect;
+    [count _false, "==", 0, "nothing that must miss catches, and no placement where none must be finds a lip (ROPE-03)"] call skd_fnc_expect;
     [_meanL, "<", 1, "a landing decision costs a mean under 1 ms (PERF-06)"] call skd_fnc_expect;
     [_meanP, "<", 5, "a placement costs a mean under 5 ms (PERF-06)"] call skd_fnc_expect;
 }] call skd_fnc_step;

@@ -17,4 +17,4 @@ As a player, I want a hook that lands on something it cannot hold to fall as a m
 
 1. Given I throw a hook at a flat wall face, open ground, a slope, a vehicle, a person, a tree, a bush or a wire fence, then it misses.
 2. It falls as a missed hook and I can pick it up.
-3. Thrown at a flat roof, a balcony, a window sill, a wall top, a container, a tower platform or a cliff edge within reach, it catches, from every side a hook can arrive, in singleplayer and on a dedicated server, every time.
+3. Thrown at a flat roof, a balcony, a window sill, a wall top, a container, a tower platform or a cliff edge within reach, it catches, from every side a hook can arrive, in singleplayer and on a dedicated server, at least 95 times in 100 for each kind of target (ROPE-03).
