@@ -1,5 +1,5 @@
 // @check US-025-5 A hook thrown at a rock cliff's edge within reach catches, from every side it can arrive
-// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02 M01-004
+// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02 M01-004 M01-006
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 900
 //

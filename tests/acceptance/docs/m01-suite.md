@@ -33,7 +33,9 @@ THR-01's speed above 45 degrees, and the look of a throw, need the player to aim
 
 The checks never call the mod's edge finder. "lips" is the check's own reading of ROPE-03, a column of level rays every 0.05 m up an object's side. A lip is where a face that faces the thrower ends, with a level top 0.08 to 0.6 m behind it, or a floor less than the catch height minus 0.05 m below (a railing, parapet or sill), nothing within 1.5 m below the point 1 m out, and open space 0.12 m above out to 1 m. Each lip gives a top aim point 0.3, 0.2 or 0.1 m behind it and a face point 0.3 m below it. "catchRound" throws at the first lip on each side, onto the top and onto the face, straight on and 45 degrees either way, and every throw is made before the check judges, so a failure lists every throw that went wrong.
 
-A throw that touches some other object than its target is the check's aim, not the mod's: the step "every throw touches the object it is aimed at" fails then.
+Only a throw that touches within 0.6 m of where it was aimed is judged. One that goes through a railing's gap or a window and touches further on is the check's aim, not the mod's: it is listed in the evidence and not judged, as is a side where the check finds no lip. Every target must have throws that were judged, or the check fails on its own aim. The game names no object for a hook that hits some buildings (`HitPart` gives a null object on the houses, the shop and the cargo buildings), so a touch is judged by where it is, never by the object alone.
+
+The window sill has no throw of its own. On `Land_i_House_Big_01_V1_F` and `Land_i_House_Big_02_V1_F` the check's rays find the balcony parapets and the eaves, and no sill; on `Land_i_Stone_HouseBig_V1_F` they find lips whose every throw goes past into the house (run r-20261209-060924-34), so US-025-6 does not throw at it. The sill waits for an aim the check can make, and is in M01's G7 for the user.
 
 ## Trees, bushes and wire fences
 
@@ -47,9 +49,18 @@ US-061 and AUTH-03 assume a debug console on a client. "forge" sends `agh_fnc_sr
 
 That each dropped request is logged once, `AGH|refused|agh_fnc_srvLanding|<sender>`, is read after the run, as a check cannot read the server's log: `shakedown logs --machine server --run <run> --check acceptance/m01/AUTH-03-a-malformed-landing-report-is-dropped --grep "AGH|refused"`. The coverage of M01 records the count.
 
+## What goes to G7
+
+- THR-01 above 45 degrees: a throw at 45 degrees lands the horizontal reach away, one straight up rises the vertical reach. A check cannot aim the player up.
+- THR-01 with ACE's advanced throw and Animated Grenade Throwing's throw: the check drives the game's throw only.
+- FB-01 and FB-02 as seen and heard: how the hook flies, how the missed hook falls and lies, and that the two sounds sound different and carry. The checks hold the classes, the files, the counts and the places.
+- US-025 criterion 3 for the window sill, which the check cannot aim at (above).
+
 ## What building the suite learned
 
 - A vehicle made where an object was deleted in the same second is thrown by the engine's physics and wrecked, killing a unit beside it. US-025-1 builds the vehicle 25 m from the other targets.
 - `call` without arguments passes the caller's `_this`; a helper with `params` called from code sent to a machine gets that machine's arguments. Pass the helper its own arguments.
 - The projectile's track ends with frames after the contact, at rest. THR-01 measures the flight before the contact only.
 - A forge passed to a machine as code arrives as a map; it goes as a string and is compiled there.
+- A unit placed into a rope's bottom by a face is pushed out by the engine and `skd_fnc_place` times out; "takeDown" stands 1 m out from the bottom, falls back to the top behind the lip for a rope whose bottom is out of reach, and then moves p1 40 m off, where its body does not block the next target's rays.
+- The oracle's railing allowance is the catch height less 0.15 m, three ray steps, so a railing within a step of the catch height does not make a target whose decision turns on centimetres.

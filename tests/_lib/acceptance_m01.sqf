@@ -121,11 +121,11 @@ _m set ["throw", {
     }, [_target, _forge]] call skd_fnc_on;
     // The game throws only once the hook is the throwable it holds and the unit is ready to
     // throw, a few frames after the hook was added or the unit was put in place: the throw is
-    // pressed again, as a player would, until the hook leaves the hand, at most five times.
+    // pressed again, as a player would, until the hook leaves the hand, at most ten times.
     private _f = [_who, { diag_frameNo }] call skd_fnc_on;
     [_who, { diag_frameNo > (_this select 0) + 2 }, "two frames pass", 5, [_f]] call skd_fnc_waitUntil;
     private _thrown = false;
-    for "_n" from 1 to 5 do {
+    for "_n" from 1 to 10 do {
         if (!_thrown) then {
             [_who, {
                 params ["_item"];
@@ -224,7 +224,7 @@ _m set ["apart", {
 // and with _highest, at the highest lip, as a roof's, rather than the lowest. agh_decided must
 // be recorded on the server. Returns [anchor, shot, lip ASL, object, decision]; the anchor is objNull on a miss.
 _m set ["catchAt", {
-    params ["_item", ["_class", "Land_Cargo20_military_green_F"], ["_bearing", 180], ["_highest", false]];
+    params ["_item", ["_class", "Land_Cargo20_military_green_F"], ["_bearing", 180], ["_highest", false], ["_below", 1.5]];
     private _acc = call skd_lib_acceptance_m01;
     private _x0 = _acc get "X";
     private _y0 = _acc get "Y";
@@ -236,7 +236,7 @@ _m set ["catchAt", {
     [count _lips, ">", 0, format ["the check finds a lip of %1 with a top a hook can land on", _class]] call skd_fnc_expect;
     (_lips select ([0, count _lips - 1] select _highest)) params ["_lip", "_top"];
     private _target = _top vectorAdd [0, 0, -0.1];
-    (["p1", _target, _bearing, 6, 1.5] call (_acc get "stand")) params ["", "_block"];
+    (["p1", _target, _bearing, 6, _below] call (_acc get "stand")) params ["", "_block"];
     private _seen = count (["server", "agh_decided"] call skd_fnc_events);
     private _shot = ["p1", _item, _target] call (_acc get "throw");
     private _dec = [_seen] call (_acc get "decided");
@@ -454,11 +454,24 @@ _m set ["stand", {
     private _feet = _g max ((_target select 2) - _below);
     private _block = objNull;
     if (_feet > _g + 0.3) then {
-        private _c = _at vectorAdd (_b vectorMultiply 5);
+        // The block is 10.5 m across: its centre 4 m behind the unit leaves 1.25 m of top in front.
+        private _c = _at vectorAdd (_b vectorMultiply 4);
         _block = ["Land_VR_Block_04_F", [_c select 0, _c select 1, _feet - 9], _bearing] call skd_fnc_create;
     } else { _feet = _g };
     private _pos = [_at select 0, _at select 1, _feet];
-    [_who, _pos, (_bearing + 180) mod 360] call skd_fnc_place;
+    if (!isNull _block) then {
+        // On a dedicated server the block reaches the player's machine a moment after it is made;
+        // a unit put there before it has arrived falls to the ground.
+        [_who, { !isNull (_this select 0) }, format ["%1 has the block to stand on", _who], 10, [_block]] call skd_fnc_waitUntil;
+    };
+    // Put there by the unit's own machine, as skd_fnc_place does, but held to within 2.5 m: by a
+    // rock the engine pushes a unit along the block out of the rock, and the aim is taken from
+    // where the hook leaves the hand.
+    [_who, { player setDir (_this select 1); player setPosASL (_this select 0); player setVelocity [0, 0, 0]; true }, [_pos, (_bearing + 180) mod 360]] call skd_fnc_on;
+    ["server", { ((getPosASL (_this select 1)) distance (_this select 0)) < 2.5 }, format ["the server has %1 where it was put", _who], 10, [_pos, [_who] call skd_fnc_player]] call skd_fnc_waitUntil;
+    private _f = [_who, { diag_frameNo }] call skd_fnc_on;
+    [_who, { diag_frameNo > (_this select 0) + 10 }, "ten frames pass", 5, [_f]] call skd_fnc_waitUntil;
+    [_who, { abs (((getPosASL player) select 2) - ((_this select 0) select 2)) }, "<", 0.3, format ["%1 stands where it was put", _who], 3, [_pos]] call skd_fnc_expectOn;
     [_pos, _block]
 }];
 
@@ -498,8 +511,12 @@ _m set ["catchRound", {
                         if (_kind isEqualTo "top") then { _target = _target vectorAdd [0, 0, -0.1]; _below = 1.5 };
                         (["p1", _target, _dir + 180 + _a, 6, _below] call (_acc get "stand")) params ["", "_block"];
                         private _seen = count (["server", "agh_decided"] call skd_fnc_events);
+                        private _heard = ["server", { count (["agh_decided"] call ((call skd_lib_acceptance_m01) get "heard")) }] call skd_fnc_on;
                         private _shot = ["p1", "agh_hook_short", _target] call (_acc get "throw");
-                        private _dec = [_seen] call (_acc get "decided");
+                        // A throw the server never decides is listed as one the mod got wrong: the
+                        // hook neither catches nor falls (THR-02, THR-03).
+                        private _got = ["server", { params ["_n"]; count (["agh_decided"] call ((call skd_lib_acceptance_m01) get "heard")) > _n }, "the server decides the throw", 8, [_heard]] call skd_fnc_tryWaitUntil;
+                        private _dec = if (_got) then { [_seen] call (_acc get "decided") } else { [objNull, "agh_hook_short", "no decision", ""] };
                         if (!isNull _block) then { deleteVehicle _block };
                         _made = _made + 1;
                         private _contact = _shot select 1;
@@ -592,6 +609,7 @@ _m set ["aimPoint", {
 _m set ["catchTargets", {
     params ["_targets", ["_dirOf", 0]];
     private _acc = call skd_lib_acceptance_m01;
+    ["server", { ["agh_decided"] call ((call skd_lib_acceptance_m01) get "listen") }] call skd_fnc_on;
     private _x0 = _acc get "X";
     private _y0 = _acc get "Y";
     private _g = getTerrainHeightASL [_x0, _y0];
@@ -638,30 +656,31 @@ _m set ["decided", {
 // rope's bottom, in reach of its line, and retrieves it; the server has it down.
 _m set ["takeDown", {
     private _anchors = ["server", { allMissionObjects "agh_anchor" }] call skd_fnc_on;
+    // p1 is put at _pos and tries to retrieve once the server has it within 1.5 m of there; the
+    // engine may push a unit out of a rock or a wall, so the place is not held to the centimetre.
+    private _try = {
+        params ["_a", "_pos", "_label"];
+        ["p1", { player setPosASL (_this select 0); player setVelocity [0, 0, 0]; true }, [_pos]] call skd_fnc_on;
+        private _there = ["server", { ((getPosASL (_this select 1)) distance (_this select 0)) < 1.5 }, format ["the server has p1 %1", _label], 5, [_pos, ["p1"] call skd_fnc_player]] call skd_fnc_tryWaitUntil;
+        if (_there) then { ["p1", { [player, _this select 0] call agh_fnc_retrieve; true }, [_a]] call skd_fnc_on };
+        _there && { ["server", { isNull (_this select 0) }, format ["the rope is taken down %1", _label], 5, [_a]] call skd_fnc_tryWaitUntil }
+    };
     {
         private _a = _x;
-        // 1 m out from the rope's bottom, away from the face, where the unit stands clear of it
-        // and within the retrieve reach of the rope.
-        private _bottom = ["server", {
+        // 1 m out from the rope's bottom, away from the face, within the retrieve reach.
+        private _ends = ["server", {
             private _b = (_this select 0) getVariable ["agh_bottomASL", getPosASL (_this select 0)];
             private _f = (_this select 0) getVariable ["agh_facing", getDir (_this select 0)];
-            _b vectorAdd [sin _f, cos _f, 0]
+            private _o = _b vectorAdd [sin _f, cos _f, 0];
+            private _p = getPosASL (_this select 0);
+            [[_o select 0, _o select 1, getTerrainHeightASL _o], _p vectorAdd [-0.8 * sin _f, -0.8 * cos _f, 0.05]]
         }, [_a]] call skd_fnc_on;
-        ["p1", [_bottom select 0, _bottom select 1, getTerrainHeightASL _bottom], 0] call skd_fnc_place;
-        ["p1", { [player, _this select 0] call agh_fnc_retrieve; true }, [_a]] call skd_fnc_on;
-        private _gone = ["server", { isNull (_this select 0) }, "the rope is taken down from below", 5, [_a]] call skd_fnc_tryWaitUntil;
-        if (!_gone) then {
-            // A rope whose bottom p1 cannot stand by, in the air or inside the object, is taken
-            // down from the top behind its lip, within the retrieve reach of its anchor.
-            private _at = ["server", {
-                private _p = getPosASL (_this select 0);
-                private _f = (_this select 0) getVariable ["agh_facing", getDir (_this select 0)];
-                _p vectorAdd [-0.8 * sin _f, -0.8 * cos _f, 0.05]
-            }, [_a]] call skd_fnc_on;
-            ["p1", _at, 0] call skd_fnc_place;
-            ["p1", { [player, _this select 0] call agh_fnc_retrieve; true }, [_a]] call skd_fnc_on;
-            ["server", { isNull (_this select 0) }, "the rope is taken down", 10, [_a]] call skd_fnc_waitUntil;
+        // A rope whose bottom p1 cannot stand by, in the air or inside the object, is taken down
+        // from the top behind its lip, within the retrieve reach of its anchor.
+        if !([_a, _ends select 0, "by the rope's bottom"] call _try) then {
+            [_a, _ends select 1, "on the top behind the lip"] call _try;
         };
+        ["server", { isNull (_this select 0) }, "the rope is taken down", 5, [_a]] call skd_fnc_waitUntil;
     } forEach _anchors;
     ["server", { allMissionObjects "agh_anchor" }, "==", [], "no rope is up", 5] call skd_fnc_expectOn;
     // Out of the way of the next target and of the check's rays.

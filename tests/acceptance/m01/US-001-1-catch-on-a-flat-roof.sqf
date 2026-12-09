@@ -19,7 +19,8 @@ call (_acc get "cleanup");
 ["server", "agh_decided"] call skd_fnc_record;
 ["p1", { call ((call skd_lib_acceptance_m01) get "kit"); call ((call skd_lib_acceptance_m01) get "watchDrawn") }] call skd_fnc_on;
 
-private _r = ["agh_hook_short", "Land_i_Shop_01_V1_F", 270, true] call (_acc get "catchAt");
+// From a hand above the roof, so the hook comes down onto it and does not skim over its parapet.
+private _r = ["agh_hook_short", "Land_i_Shop_01_V1_F", 270, true, 0.5] call (_acc get "catchAt");
 _r params ["_anchor", "_shot", "_lip", "_obj", "_dec"];
 ["the throw", [_shot, _lip, _dec]] call skd_fnc_evidence;
 
