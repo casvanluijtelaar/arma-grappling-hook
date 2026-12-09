@@ -6,13 +6,17 @@ id: M00-006
 milestone: M00
 raised_by: tester
 for: backend
-checks: [acceptance/m00/CTL-02-2-actions-after-respawn]
+checks: [acceptance/m00/CTL-02-2-actions-after-respawn, acceptance/m00/CTL-02-3-respawn-on-the-rope]
 stories: [US-009]
 addressed:
   - by: claude-code/backend
     at: 2026-12-09T04:09:00+01:00
     note: "Fixed in 25ce4d2: a respawned unit gets the five actions, a climb state OFF and agh_onRope null (C6, docs/placed-rope.md). acceptance/m00/CTL-02-2-actions-after-respawn passed in dedicated-hc-cba (r-20261209-022508-7, kept session; r-20261209-023513-11), dedicated-hc-cba-ace (r-20261209-023749-12), dedicated-two-cba (r-20261209-024102-13) and dedicated-two-cba-ace (r-20261209-024351-14). Backend test backend/rope/CTL-02-actions-after-respawn failed before the fix (r-20261209-022025-1) and passes in dedicated-hc-cba and dedicated-hc-cba-ace."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-09T05:26:00+01:00
+    runs: [r-20261209-042113-3, r-20261209-042338-4, r-20261209-041602-1, r-20261209-041828-2]
+    note: "shakedown run --tag M00-006 --repeat 3 in each dedicated setup, the finding's four: dedicated-hc-cba (r-20261209-042113-3), dedicated-hc-cba-ace (r-20261209-042338-4), dedicated-two-cba (r-20261209-041602-1) and dedicated-two-cba-ace (r-20261209-041828-2), 3 of 3 pass for each check in each. The check added, acceptance/m00/CTL-02-3-respawn-on-the-rope, holds a death on the rope 3 m up: the rope freed on the server and every machine with a player, the new unit at climb state OFF and agh_onRope null on p1 and the server, the five actions carried, let go not offered, and get on, let go and retrieve offered and working at the rope's foot. Matches docs/placed-rope.md and PR-14."
 ---
 
 # M00-006 A respawned player has none of the grappling hook actions
