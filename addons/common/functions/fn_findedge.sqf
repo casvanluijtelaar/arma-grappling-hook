@@ -9,7 +9,8 @@
 //
 // The touched surface is found again with a ray along arrival, 0.25 m either side of the touched point: of the
 // surfaces on it that face the arrival, the one nearest the touched point. On a top, the hook is dragged back
-// across it toward the origin, up to the catch depth. On a face, which may face up to 30 degrees below level, the
+// across it toward the origin, up to the catch depth, and on to twice it for the top of a railing, parapet or
+// sill. On a face, which may face up to 30 degrees below level, the
 // finder looks up the face, out along it where it leans out, to where it ends, up to the catch height; the hook
 // goes over it onto the first surface 0.05 m, 0.4 m or 1 m behind where it ended, and is dragged back
 // out from there. agh_fnc_edgeWalk and agh_fnc_edgeJudge decide the lip (docs/thrown-hook.md).
@@ -52,7 +53,8 @@ private _res = call {
     if (_nz < -0.5) exitWith { [false, "underside", [], 0, objNull] };
     private _r = [];
     if (_nz >= agh_edgeTopNormal) then {
-        _r = [_hp, _u, agh_edgeCatchDepth, true] call agh_fnc_edgeWalk;
+        // Behind a railing, parapet or sill the walk looks on to twice the catch depth.
+        _r = [_hp, _u, agh_edgeCatchDepth, true, agh_edgeCatchDepth] call agh_fnc_edgeWalk;
     } else {
         // A face or a slope: the rope's side is out from it.
         private _f = [_n select 0, _n select 1, 0];
@@ -76,7 +78,9 @@ private _res = call {
                 private _q = _hp vectorAdd (_u vectorMultiply (_out - _x));
                 private _t = [[_q select 0, _q select 1, _end + 0.05], [_q select 0, _q select 1, _end - agh_edgeCatchHeight]] call agh_fnc_edgeRay;
                 if (_t isNotEqualTo [] && { ((_t select 1) select 2) > 0 }) then {
-                    private _w = [_t select 0, _u, _x + 0.5, ((_t select 1) select 2) >= agh_edgeTopNormal] call agh_fnc_edgeWalk;
+                    // Back out past the face, and on down a top that rounds over to its lip, 0.6 m more
+                    // (ROPE-03 part 1).
+                    private _w = [_t select 0, _u, _x + 1.1, ((_t select 1) select 2) >= agh_edgeTopNormal] call agh_fnc_edgeWalk;
                     if ((_w select 0) || { !(_r select 0) && { (_r select 1) == "no top within reach" } }) then { _r = _w };
                 };
                 if (_r select 0) exitWith {};

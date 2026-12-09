@@ -13,6 +13,24 @@ params ["_l", "_u", "_floorOk"];
 private _b = _l vectorAdd (_u vectorMultiply -agh_edgeTopDepth);
 private _top = [_b vectorAdd [0, 0, 0.15], _b vectorAdd [0, 0, -0.15]] call agh_fnc_edgeRay;
 private _own = _top isNotEqualTo [] && { ((_top select 1) select 2) >= agh_edgeTopNormal };
+// Or a top that rounds over to the lip: within 0.6 m behind it, a level top the top-depth setting deep, the
+// surface rising to it from the lip with no gap and nowhere more than 0.3 m in a 0.1 m step (the walk's fall,
+// about 70 degrees), no higher than the catch height above the lip.
+if (!_own && !_floorOk) then {
+    private _zr = _l select 2;
+    for "_k" from 0.1 to 0.601 step 0.1 do {
+        private _q = _l vectorAdd (_u vectorMultiply -_k);
+        private _t = [[_q select 0, _q select 1, (_l select 2) + agh_edgeCatchHeight], [_q select 0, _q select 1, _zr - 0.05]] call agh_fnc_edgeRay;
+        if (_t isEqualTo [] || { ((_t select 1) select 2) <= 0 } || { ((_t select 0) select 2) - _zr > 0.3 }) exitWith {};
+        _zr = (_t select 0) select 2;
+        if (((_t select 1) select 2) >= agh_edgeTopNormal) then {
+            private _q2 = _l vectorAdd (_u vectorMultiply -(_k + agh_edgeTopDepth));
+            private _t2 = [[_q2 select 0, _q2 select 1, _zr + 0.1], [_q2 select 0, _q2 select 1, _zr - 0.1]] call agh_fnc_edgeRay;
+            if (_t2 isNotEqualTo [] && { ((_t2 select 1) select 2) >= agh_edgeTopNormal }) then { _own = true; _top = _t };
+        };
+        if (_own) exitWith {};
+    };
+};
 if (!_own && !_floorOk) exitWith { [false, "no top of the depth", objNull] };
 // Host: the object just behind the lip, else the one under the top.
 private _c = _l vectorAdd (_u vectorMultiply -0.03);

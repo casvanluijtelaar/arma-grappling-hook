@@ -2,10 +2,11 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [startASL, toward, maxWalk, floorLevel] call agh_fnc_edgeWalk: from a point on a surface, walks toward the
-// rope's side (horizontal) the way a hook is dragged when the rope is pulled, and judges each place the
-// surface falls away (agh_fnc_edgeJudge), until one is an edge or the walk has gone maxWalk. floorLevel is
-// whether the start lies on a top as level as the top-normal setting. Returns [found, reason, lipASL, host].
+// [startASL, toward, maxWalk, floorLevel, further] call agh_fnc_edgeWalk: from a point on a surface, walks
+// toward the rope's side (horizontal) the way a hook is dragged when the rope is pulled, and judges each place
+// the surface falls away (agh_fnc_edgeJudge), until one is an edge or the walk has gone maxWalk, or maxWalk
+// plus further for the top of a railing, parapet or sill (ROPE-03). floorLevel is whether the start lies on a
+// top as level as the top-normal setting. Returns [found, reason, lipASL, host].
 //
 // Steps of 0.1 m. Each probe starts the catch height above the surface, so the hook is dragged up and over what
 // rises in its way (a railing, a parapet, a sill), and reaches the drop setting below it. The surface falls
@@ -16,7 +17,10 @@
 // is there.
 #include "..\script_component.hpp"
 
-params ["_t", "_u", "_max", "_floorLevel"];
+params ["_t", "_u", "_max", "_floorLevel", ["_further", 0]];
+// Beyond maxWalk, up to maxWalk plus further, the walk goes on across the floor and takes only a lip that is the
+// top of a railing, parapet or sill: more than 0.3 m and no more than the catch height above where it started.
+private _z0 = _t select 2;
 private _faceH = agh_edgeCatchHeight;
 private _drop = agh_edgeDrop;
 private _depth = agh_edgeTopDepth;
@@ -44,8 +48,9 @@ private _obst = [];
 private _obstS = -1;
 private _done = false;
 private _judged = 0;
-for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
+for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
     if (_done) exitWith {};
+    private _beyond = _s > _max + 0.05;
     private _p = _t vectorAdd (_u vectorMultiply _s);
     private _h = [[_p select 0, _p select 1, _z + _faceH], [_p select 0, _p select 1, _z - _drop]] call agh_fnc_edgeRay;
     // A probe whose first surface faces down started inside something solid: the hook cannot be dragged there.
@@ -71,6 +76,9 @@ for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
             };
         };
     };
+    // Beyond maxWalk only a railing, parapet or sill rising from the floor counts: a floor that falls away there,
+    // with nothing climbed, ends the walk.
+    if (_beyond && { !_climbed } && { _z - _z0 <= 0.3 } && { _hz < _z0 - 0.15 }) exitWith {};
     if (!_climbed && { _hz < _z - 0.3 } && { _judged < 3 }) then {
         private _l = [];
         if (_obstS >= 0 && { _s - _obstS < 0.15 }) then { _l = +_obst } else {
@@ -86,9 +94,11 @@ for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
             _l = _t vectorAdd (_u vectorMultiply _lo);
             _l set [2, _z];
         };
+        if (_beyond && { (_l select 2) - _z0 <= 0.3 || { (_l select 2) - _z0 > _faceH } }) exitWith { _done = true };
         _judged = _judged + 1;
         private _j = [_l, _u, _bestRun >= _depth && { _lastLevel >= 0 } && { _s - _lastLevel <= 0.6 }] call agh_fnc_edgeJudge;
         _res = [_j select 0, _j select 1, [[], _l] select (_j select 0), _j select 2];
+        if (_beyond && { !(_j select 0) }) then { _done = true; _res = [false, "no lip within reach", [], objNull] };
     };
     if (!_climbed) then {
         if ((_res select 0) || { _h isEqualTo [] } || { (_res select 1) in ["host", "lip closed"] }) then { _done = true } else {

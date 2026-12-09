@@ -11,8 +11,10 @@
 // (docs/milestones/m01.md, "SPK-03"). Every ROPE-03 target stands in a row on VR, set straight with its
 // simulation off; trees and bushes are their models as simple objects. An oracle finds each object's lips
 // by brute force, independently of the finder: level rays every 0.05 m up three columns of each of its four
-// sides; a lip is where a face that faces out ends upward, with a level top 0.08 m and 0.2 m behind it and
-// nothing within 1.5 m below it 0.3 m out. At each lip, landings come from the rope's side, straight on and
+// sides; a lip is where a face that faces out ends upward, with a level top 0.08 m and 0.2 m behind it, or a
+// level top within 0.6 m behind it that the surface rounds over from (ROPE-03 part 1), and no top within 1.5 m
+// below it down the face, the ground or a surface the column meets coming out flatter than the top normal
+// over the top depth, or a level surface a ray down 0.3 m out meets (part 2). At each lip, landings come from the rope's side, straight on and
 // 45 degrees either way, descending at 15, 45 and 80 degrees onto the top 0.3 m and 1.5 m in, and rising at
 // 15 degrees or level onto the face 0.3 m below the lip: each must catch. Faces that run on higher than the
 // catch height plus 0.5 m above the touched point, the ground at their foot, the hosts that are no edge from
@@ -120,21 +122,61 @@ private _oracle = {
             private _col = [_u, _prof, []];
             for "_i" from 0 to ((count _prof) - 2) do {
                 (_prof select _i) params ["_z", "_d", "_h"];
-                private _dn = (_prof select (_i + 1)) select 1;
-                if (_d >= 0 && { ((_h select 1) vectorDotProduct _u) > 0.5 } && { _dn < 0 || { _dn - _d >= 0.15 } }) then {
+                (_prof select (_i + 1)) params ["", "_dn", "_hn"];
+                // A face that faces out ends upward where the ray above goes over it, meets the surface 0.15 m or
+                // more further back, or meets a surface that faces up and is no face: the top rounds over there.
+                if (_d >= 0 && { ((_h select 1) vectorDotProduct _u) > 0.5 } && { _dn < 0 || { _dn - _d >= 0.15 } || { ((_hn select 1) vectorDotProduct _u) <= 0.5 && { ((_hn select 1) select 2) > 0.5 } } }) then {
                     private _fp = _h select 0;
+                    // Part 1: a level top the top depth deep at the face's end, or within 0.6 m behind it where the top
+                    // rounds over: going back from the face's end the surface rises to it with no gap and no step
+                    // steeper than a face, no higher than the catch height above it.
+                    private _l = [];
                     private _q = _fp vectorAdd (_u vectorMultiply -0.08);
                     private _t = [_q vectorAdd [0, 0, 0.3], _q vectorAdd [0, 0, -0.3]] call _hit;
                     private _q2 = _fp vectorAdd (_u vectorMultiply -0.2);
                     private _t2 = [_q2 vectorAdd [0, 0, 0.3], _q2 vectorAdd [0, 0, -0.3]] call _hit;
                     if (_t isNotEqualTo [] && { ((_t select 1) select 2) >= 0.8 } && { _t2 isNotEqualTo [] } && { ((_t2 select 1) select 2) >= 0.8 } && { abs (((_t2 select 0) select 2) - ((_t select 0) select 2)) <= 0.15 }) then {
-                        private _l = [_fp select 0, _fp select 1, (_t select 0) select 2];
-                        private _od = _l vectorAdd (_u vectorMultiply 0.3);
-                        if (([_od vectorAdd [0, 0, -0.05], _od vectorAdd [0, 0, -1.5]] call _hit) isEqualTo []
-                            && { (_lips findIf { ((_x select 0) distance _l) < 0.3 }) == -1 }) then {
-                            _lips pushBack [_l, _u];
-                            (_col select 2) pushBack (_l select 2);
+                        _l = [_fp select 0, _fp select 1, (_t select 0) select 2];
+                    } else {
+                        private _zr = _fp select 2;
+                        for "_b" from 0.04 to 0.605 step 0.04 do {
+                            if (_l isNotEqualTo []) exitWith {};
+                            private _qb = _fp vectorAdd (_u vectorMultiply -_b);
+                            private _tb = [[_qb select 0, _qb select 1, (_fp select 2) + agh_edgeCatchHeight], [_qb select 0, _qb select 1, _zr - 0.05]] call _hit;
+                            if (_tb isEqualTo [] || { ((_tb select 1) select 2) <= 0 } || { (((_tb select 0) select 2) - _zr) > 0.15 }) exitWith {};
+                            if (((_tb select 1) select 2) >= 0.8) then {
+                                private _qc = _fp vectorAdd (_u vectorMultiply -(_b + 0.12));
+                                private _tc = [_qc vectorAdd [0, 0, ((_tb select 0) select 2) - (_qc select 2) + 0.15], _qc vectorAdd [0, 0, ((_tb select 0) select 2) - (_qc select 2) - 0.15]] call _hit;
+                                if (_tc isNotEqualTo [] && { ((_tc select 1) select 2) >= 0.8 }) then { _l = +_fp };
+                            };
+                            _zr = (_tb select 0) select 2;
                         };
+                    };
+                    // Part 2: no top within the drop below the lip, down the face: the ground, or, going down the
+                    // column, the surface coming out flatter than the top normal over the top depth.
+                    // A level ray misses a thin floor between two rays, so a ray down from 0.3 m out must meet
+                    // nothing level within 1.5 m below the lip either: a face it meets is the face leaning out.
+                    private _dropOk = _l isNotEqualTo [] && { (_l select 2) - 1.5 > _zb } && {
+                        private _od = _l vectorAdd (_u vectorMultiply 0.3);
+                        private _dh = [_od vectorAdd [0, 0, -0.05], _od vectorAdd [0, 0, -1.5]] call _hit;
+                        _dh isEqualTo [] || { ((_dh select 1) select 2) < 0.8 }
+                    };
+                    if (_dropOk) then {
+                        private _dl = _d;
+                        private _run = 0;
+                        for "_k" from (_i - 1) to 0 step -1 do {
+                            (_prof select _k) params ["_zk", "_dk"];
+                            if (!_dropOk || { _zk < (_l select 2) - 1.5 }) exitWith {};
+                            if (_dk >= 0) then {
+                                if (_dl - _dk >= 0.066) then { _run = _run + (_dl - _dk) } else { _run = 0 };
+                                if (_run >= agh_edgeTopDepth) then { _dropOk = false };
+                                _dl = _dk;
+                            };
+                        };
+                    };
+                    if (_dropOk && { (_lips findIf { ((_x select 0) distance _l) < 0.3 }) == -1 }) then {
+                        _lips pushBack [_l, _u];
+                        (_col select 2) pushBack (_l select 2);
                     };
                 };
             };
@@ -175,7 +217,17 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
                         _x params ["_back", "_kindA", "_pitches"];
                         private _p = _l vectorAdd (_u vectorMultiply -_back);
                         private _t = [_p vectorAdd [0, 0, 0.3], _p vectorAdd [0, 0, -0.3]] call _hit;
-                        if (_t isNotEqualTo [] && { abs (((_t select 0) select 2) - (_l select 2)) < 0.2 }) then {
+                        // The aim lies on the lip's own top: no pit between them that a hook falls into.
+                        private _pit = false;
+                        if (_t isNotEqualTo []) then {
+                            private _zlo = (((_t select 0) select 2) min (_l select 2)) - 0.3;
+                            for "_k" from 0.1 to (_back - 0.05) step 0.1 do {
+                                private _qk = _l vectorAdd (_u vectorMultiply -_k);
+                                private _hk = [[_qk select 0, _qk select 1, (_l select 2) + 1.0], [_qk select 0, _qk select 1, _zlo]] call _hit;
+                                if (_hk isEqualTo []) exitWith { _pit = true };
+                            };
+                        };
+                        if (_t isNotEqualTo [] && { !_pit } && { abs (((_t select 0) select 2) - (_l select 2)) < 0.2 }) then {
                             private _aim = _t select 0;
                             {
                                 private _pi = _x;
