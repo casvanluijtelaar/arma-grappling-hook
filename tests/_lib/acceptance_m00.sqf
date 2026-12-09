@@ -65,6 +65,9 @@ _m set ["offered", {
 _m set ["getOnTop", {
     params ["_top"];
     private _unit = ["p1"] call skd_fnc_player;
+    // A fall just before can leave p1 down or, with ACE, unconscious, and a unit put at the
+    // rope while it gets up moves off the point: p1 is healed and stands still first.
+    ["p1", { call ((call skd_lib_acceptance_m00) get "heal") }] call skd_fnc_on;
     ["p1", { call ((call skd_lib_acceptance_m00) get "standing") && { vectorMagnitude velocity player < 0.05 } }, "p1 stands still before it is put at the rope", 15] call skd_fnc_waitUntil;
     ["p1", [100, 125.6, _top], 180] call skd_fnc_place;
     ["p1", _unit, "Get on rope", 10] call skd_fnc_useAction;
@@ -74,6 +77,9 @@ _m set ["getOnTop", {
 // (body) p1 gets on from the foot of the face with the scroll menu, and holds the rope.
 _m set ["getOnBelow", {
     private _unit = ["p1"] call skd_fnc_player;
+    // A fall just before can leave p1 down or, with ACE, unconscious, and a unit put at the
+    // rope while it gets up moves off the point: p1 is healed and stands still first.
+    ["p1", { call ((call skd_lib_acceptance_m00) get "heal") }] call skd_fnc_on;
     ["p1", { call ((call skd_lib_acceptance_m00) get "standing") && { vectorMagnitude velocity player < 0.05 } }, "p1 stands still before it is put at the rope", 15] call skd_fnc_waitUntil;
     ["p1", [100, 123.5, getTerrainHeightASL [100, 123.5]], 0] call skd_fnc_place;
     ["p1", _unit, "Get on rope", 10] call skd_fnc_useAction;
