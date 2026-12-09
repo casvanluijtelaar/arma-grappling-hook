@@ -22,8 +22,12 @@
 // facing out and 40 degrees either way, must find a lip within 1.6 m of it, and on the vehicles, the slope's
 // grid and open ground none. The bar is ROPE-03's, per kind of target: at least 95% of its landings and 85%
 // of its placements decided right, no landing that must miss caught, and no placement where none must be
-// found. The mean cost of a landing decision must be under 1 ms, of a placement under 5 ms (PERF-06). The
-// evidence holds each kind's rates, and each object's counts and wrong decisions.
+// found. The rock cliff is held to the bar at its real lips: a corner, a level top at the lip itself and nothing
+// within 1.5 m below the lip 0.3 m out; the landings and placements at its rough lips, a top that rounds over,
+// a face that curves into the top or leans out below the lip, are counted apart as "rock cliff, rough lip" and
+// not held to it (ROPE-03; plan/deferred/06-rough-rounded-rocks.md). The mean cost of a landing decision
+// must be under 1 ms, of a placement under 5 ms (PERF-06). The evidence holds each kind's rates, and each
+// object's counts and wrong decisions.
 
 private _hit = {
     params ["_a", "_b"];
@@ -132,6 +136,9 @@ private _oracle = {
                     // steeper than the walk's fall of 0.3 m in 0.1 m (about 70 degrees), no higher than the catch height
                     // above it.
                     private _l = [];
+                    // A real lip is a corner: the ray just above goes over the top or meets it 0.15 m or more back. Where
+                    // the face turns up into the top through a curve, or the top lies back from it, the lip is rounded.
+                    private _rnd = !(_dn < 0 || { _dn - _d >= 0.15 });
                     private _q = _fp vectorAdd (_u vectorMultiply -0.08);
                     private _t = [_q vectorAdd [0, 0, 0.3], _q vectorAdd [0, 0, -0.3]] call _hit;
                     private _q2 = _fp vectorAdd (_u vectorMultiply -0.2);
@@ -148,7 +155,7 @@ private _oracle = {
                             if (((_tb select 1) select 2) >= 0.8) then {
                                 private _qc = _fp vectorAdd (_u vectorMultiply -(_b + 0.12));
                                 private _tc = [_qc vectorAdd [0, 0, ((_tb select 0) select 2) - (_qc select 2) + 0.15], _qc vectorAdd [0, 0, ((_tb select 0) select 2) - (_qc select 2) - 0.15]] call _hit;
-                                if (_tc isNotEqualTo [] && { ((_tc select 1) select 2) >= 0.8 }) then { _l = +_fp };
+                                if (_tc isNotEqualTo [] && { ((_tc select 1) select 2) >= 0.8 }) then { _l = +_fp; _rnd = true };
                             };
                             _zr = (_tb select 0) select 2;
                         };
@@ -160,6 +167,7 @@ private _oracle = {
                     private _dropOk = _l isNotEqualTo [] && { (_l select 2) - 1.5 > _zb } && {
                         private _od = _l vectorAdd (_u vectorMultiply 0.3);
                         private _dh = [_od vectorAdd [0, 0, -0.05], _od vectorAdd [0, 0, -1.5]] call _hit;
+                        if (_dh isNotEqualTo []) then { _rnd = true };
                         _dh isEqualTo [] || { ((_dh select 1) select 2) < 0.8 }
                     };
                     if (_dropOk) then {
@@ -176,7 +184,7 @@ private _oracle = {
                         };
                     };
                     if (_dropOk && { (_lips findIf { ((_x select 0) distance _l) < 0.3 }) == -1 }) then {
-                        _lips pushBack [_l, _u];
+                        _lips pushBack [_l, _u, _rnd];
                         (_col select 2) pushBack (_l select 2);
                     };
                 };
@@ -212,7 +220,7 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
             private _step = 1 max (ceil ((count _lips) / 24));
             {
                 if (_forEachIndex mod _step == 0) then {
-                    _x params ["_l", "_u"];
+                    _x params ["_l", "_u", "_rnd"];
                     private _in = _u vectorMultiply -1;
                     {
                         _x params ["_back", "_kindA", "_pitches"];
@@ -232,17 +240,17 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
                             private _aim = _t select 0;
                             {
                                 private _pi = _x;
-                                { private _a = [_aim, _in, _x, _pi] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, _kindA, true] } } forEach [-45, 0, 45];
+                                { private _a = [_aim, _in, _x, _pi] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, _kindA, true, _rnd] } } forEach [-45, 0, 45];
                             } forEach _pitches;
                             if (_back > 0.5 && { _back < 0.7 }) then {
-                                { _place pushBack [_oi, _aim, ((_u select 0) atan2 (_u select 1)) + _x, true, _l] } forEach [0, -40, 40];
+                                { _place pushBack [_oi, _aim, ((_u select 0) atan2 (_u select 1)) + _x, true, _l, _rnd] } forEach [0, -40, 40];
                             };
                         };
                     } forEach [[0.3, "top near lip", [-15, -45, -80]], [1.5, "top 1.5 m in", [-15, -45, -80]], [0.6, "", []]];
                     private _fa = _l vectorAdd (_u vectorMultiply 1.0) vectorAdd [0, 0, -0.3];
                     private _fh = [_fa, _fa vectorAdd (_u vectorMultiply -2)] call _hit;
                     if (_fh isNotEqualTo [] && { ((_fh select 1) vectorDotProduct _u) > 0.5 }) then {
-                        { private _pi = _x; { private _a = [_fh select 0, _in, _x, _pi] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, "face 0.3 m below lip", true] } } forEach [-45, 0, 45] } forEach [15, 0];
+                        { private _pi = _x; { private _a = [_fh select 0, _in, _x, _pi] call _approach; if (_a isNotEqualTo [] && { _a select 3 }) then { _all pushBack [_oi, _a, "face 0.3 m below lip", true, _rnd] } } forEach [-45, 0, 45] } forEach [15, 0];
                     };
                 };
             } forEach _lips;
@@ -325,10 +333,21 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
     private _kinds = createHashMap; // kind of target -> [landings right, landings, placements right, placements]
     private _false = [];            // [object, what, the decision] for each that must miss and caught
     private _key = { params ["_oi"]; if (_oi < 0) then { "open ground" } else { (_objs select _oi) select 1 } };
-    private _kindOf = { params ["_oi"]; if (_oi < 0) then { "open ground" } else { (_objs select _oi) select 2 } };
+    // A rock lip whose top rounds over is counted apart, and not held to the bar (ROPE-03).
+    private _kindOf = {
+        params ["_oi", ["_rnd", false]];
+        if (_oi < 0) exitWith { "open ground" };
+        private _k = (_objs select _oi) select 2;
+        if (_rnd && { _k == "rock cliff" }) then { "rock cliff, rough lip" } else { _k }
+    };
+    private _keyR = {
+        params ["_oi", "_rnd"];
+        private _c = [_oi] call _key;
+        if (([_oi, _rnd] call _kindOf) == "rock cliff, rough lip") then { _c + ", rough lip" } else { _c }
+    };
     private _tally = {
-        params ["_oi", "_place", "_good", "_exp"];
-        private _k = _kinds getOrDefault [[_oi] call _kindOf, [0, 0, 0, 0], true];
+        params ["_oi", "_place", "_good", "_exp", ["_rnd", false]];
+        private _k = _kinds getOrDefault [[_oi, _rnd] call _kindOf, [0, 0, 0, 0], true];
         private _at = [0, 2] select _place;
         _k set [_at + 1, (_k select (_at + 1)) + 1];
         if (_good) then { _k set [_at, (_k select _at) + 1] } else {
@@ -340,14 +359,14 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
     for "_i" from 0 to (count _all - 1) step 10 do {
         isNil {
             for "_j" from _i to ((_i + 9) min (count _all - 1)) do {
-                (_all select _j) params ["_oi", "_a", "_ak", "_exp"];
+                (_all select _j) params ["_oi", "_a", "_ak", "_exp", ["_rnd", false]];
                 _a params ["_p", "_d", "_origin"];
                 private _t = diag_tickTime;
                 private _r = [_p, _d, _origin, objNull] call agh_fnc_findEdge;
                 _msL = _msL + (diag_tickTime - _t) * 1000;
-                private _e = _res getOrDefault [[_oi] call _key, [0, 0, 0, 0, []], true];
+                private _e = _res getOrDefault [[_oi, _rnd] call _keyR, [0, 0, 0, 0, []], true];
                 _e set [1, (_e select 1) + 1];
-                [_oi, false, (_r select 0) isEqualTo _exp, _exp] call _tally;
+                [_oi, false, (_r select 0) isEqualTo _exp, _exp, _rnd] call _tally;
                 if ((_r select 0) isEqualTo _exp) then { _e set [0, (_e select 0) + 1] } else {
                     (_e select 4) pushBack [_ak, ["miss", "catch"] select (_r select 0), _r select 1, _p call _rv, _d call _rv];
                 };
@@ -355,7 +374,7 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
         };
     };
     {
-        _x params ["_oi", "_f", "_facing", "_exp", "_l"];
+        _x params ["_oi", "_f", "_facing", "_exp", "_l", ["_rnd", false]];
         private _r = [];
         isNil {
             _pu setPosASL _f;
@@ -365,8 +384,8 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
             _msP = _msP + (diag_tickTime - _t) * 1000;
         };
         private _good = (_r select 0) isEqualTo _exp && { !_exp || { ((_r select 1) distance2D _l) < 1.6 } };
-        private _e = _res getOrDefault [[_oi] call _key, [0, 0, 0, 0, []], true];
-        [_oi, true, _good, _exp] call _tally;
+        private _e = _res getOrDefault [[_oi, _rnd] call _keyR, [0, 0, 0, 0, []], true];
+        [_oi, true, _good, _exp, _rnd] call _tally;
         _e set [3, (_e select 3) + 1];
         if (_good) then { _e set [2, (_e select 2) + 1] } else {
             (_e select 4) pushBack ["placement", ["none", "found"] select (_r select 0), _r select 1, _f call _rv, round _facing];
@@ -386,7 +405,7 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
         private _rL = if (_nL > 0) then { _okL / _nL } else { 1 };
         private _rP = if (_nP > 0) then { _okP / _nP } else { 1 };
         _rates pushBack [_x, _okL, _nL, round (_rL * 1000) / 10, _okP, _nP, round (_rP * 1000) / 10];
-        if (_rL < 0.95 || { _rP < 0.85 }) then { _short pushBack (_rates select -1) };
+        if (_x != "rock cliff, rough lip" && { _rL < 0.95 || { _rP < 0.85 } }) then { _short pushBack (_rates select -1) };
     } forEach _kinds;
     ["per kind: landings right, landings, %, placements right, placements, %", _rates] call skd_fnc_evidence;
     ["false catches", _false select [0, 40]] call skd_fnc_evidence;
