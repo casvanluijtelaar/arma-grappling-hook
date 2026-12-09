@@ -7,8 +7,9 @@
 // runs back toward originASL; ignore is the thrower, whom no ray hits. Returns [found, reason, lipASL,
 // facing, host], facing being the direction out over the drop in degrees.
 //
-// The touched surface is found again with a ray along arrival. On a top, the hook is dragged back across it
-// toward the origin, up to the catch depth. On a face, the finder looks up the face to where it ends, up to the
+// The touched surface is found again with a ray along arrival, 0.25 m either side of the touched point: of the
+// surfaces on it that face the arrival, the one nearest the touched point. On a top, the hook is dragged back
+// across it toward the origin, up to the catch depth. On a face, the finder looks up the face to where it ends, up to the
 // catch height; the hook goes over it onto the first surface 0.05 m, 0.4 m or 1 m behind, and is dragged back
 // out from there. agh_fnc_edgeWalk and agh_fnc_edgeJudge decide the lip (docs/thrown-hook.md).
 #include "..\script_component.hpp"
@@ -17,7 +18,27 @@ params ["_p", "_a", "_origin", ["_ignore", objNull]];
 agh_edge_ignore = _ignore;
 private _res = call {
     _a = vectorNormalized _a;
-    private _h = [_p vectorAdd (_a vectorMultiply -0.25), _p vectorAdd (_a vectorMultiply 0.25)] call agh_fnc_edgeRay;
+    // The surface nearest the touched point on the ray, of those facing the arrival: a shallow arrival's ray can
+    // begin beyond, or inside, a parapet or railing the hook came over, whose face is the ray's first surface.
+    // A ray gives one surface of each object, and one that begins inside a solid meets it where it begins, so it
+    // is cast again from 0.05 m past each surface it meets.
+    private _hits = [];
+    private _from = _p vectorAdd (_a vectorMultiply -0.25);
+    private _to = _p vectorAdd (_a vectorMultiply 0.25);
+    for "_i" from 1 to 10 do {
+        private _hi = [_from, _to] call agh_fnc_edgeRay;
+        if (_hi isEqualTo []) exitWith {};
+        _hits pushBack _hi;
+        // A surface facing the arrival at or past the touched point is nearer than any beyond it.
+        if (((_hi select 1) vectorDotProduct _a) < 0 && { ((_hi select 0) vectorDiff _p) vectorDotProduct _a >= -0.01 }) exitWith {};
+        _from = (_hi select 0) vectorAdd (_a vectorMultiply 0.05);
+        if ((_from vectorDiff _p) vectorDotProduct _a >= 0.25) exitWith {};
+    };
+    private _front = _hits select { ((_x select 1) vectorDotProduct _a) < 0 };
+    if (_front isNotEqualTo []) then { _hits = _front };
+    private _h = [];
+    private _best = 1e6;
+    { if (((_x select 0) distance _p) < _best) then { _best = (_x select 0) distance _p; _h = _x } } forEach _hits;
     if (_h isEqualTo []) exitWith { [false, "no surface", [], 0, objNull] };
     private _host = [_h select 3, _h select 2] select (isNull (_h select 3));
     if !([_host] call agh_fnc_isEdgeHost) exitWith { [false, "host", [], 0, _host] };

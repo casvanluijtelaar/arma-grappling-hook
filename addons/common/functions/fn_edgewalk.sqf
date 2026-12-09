@@ -12,7 +12,8 @@
 // away where nothing lies within the drop setting below, or where it falls more than 0.3 m in a step (a face
 // steeper than about 70 degrees); a fall that is not an edge is a step the hook is dragged down, and at most
 // three are judged. A railing or a sheet thinner than a step is found by a ray along the walk at the hook's
-// height where the surface seems to fall away; the hook is dragged up onto its top, and the lip is there.
+// height where the surface seems to fall away or goes on level; the hook is dragged up onto its top, and the lip
+// is there.
 #include "..\script_component.hpp"
 
 params ["_t", "_u", "_max", "_floorLevel"];
@@ -25,7 +26,17 @@ private _last = 0;
 // The level surface the hook has crossed: the longest run of level steps, and where the last one was. A lip up
 // to 0.6 m beyond a level run the top-depth setting long holds the hook: a rounded shoulder, or a railing,
 // parapet or sill the hook is dragged up onto.
+// A hook on a level top lies on all of it, so the run counts the level top behind it too, up to the top-depth
+// setting: a hook that lands just behind a parapet lies on the floor behind it.
 private _run = [0, 0.1] select _floorLevel;
+if (_floorLevel) then {
+    for "_b" from 0.05 to (_depth + 0.01) step 0.05 do {
+        private _pb = _t vectorAdd (_u vectorMultiply -_b);
+        private _hb = [[_pb select 0, _pb select 1, _z + 0.15], [_pb select 0, _pb select 1, _z - 0.15]] call agh_fnc_edgeRay;
+        if (_hb isEqualTo [] || { ((_hb select 1) select 2) < _topN }) exitWith {};
+        _run = 0.1 + _b;
+    };
+};
 private _bestRun = _run;
 private _lastLevel = [-1, 0] select _floorLevel;
 private _res = [false, "no lip within reach", [], objNull];
@@ -41,7 +52,10 @@ for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
     if (_h isNotEqualTo [] && { ((_h select 1) select 2) < 0 }) exitWith {};
     private _hz = if (_h isEqualTo []) then { -1e6 } else { (_h select 0) select 2 };
     private _climbed = false;
-    if (_hz < _z - 0.3) then {
+    // Where the surface falls away, and where it goes on level: a parapet or railing thinner than a step can
+    // stand between two probes that both find the floor, the one behind it and a ledge in front. On a level
+    // surface only a level top more than 0.3 m up counts, so the rise of a rough top is walked as before.
+    if (_hz < _z - 0.3 || { _hz <= _z + 0.15 }) then {
         private _pl = _t vectorAdd (_u vectorMultiply _last);
         private _hb = [[_pl select 0, _pl select 1, _z + 0.1], [_p select 0, _p select 1, _z + 0.1] vectorAdd (_u vectorMultiply 0.05)] call agh_fnc_edgeRay;
         if (_hb isNotEqualTo [] && { abs (((_hb select 1) select 2)) < 0.5 }) then {
@@ -49,7 +63,7 @@ for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
             private _ht = [[_c select 0, _c select 1, _z + _faceH], [_c select 0, _c select 1, _z + 0.05]] call agh_fnc_edgeRay;
             private _top = if (_ht isEqualTo []) then { [] } else { _ht select 0 };
             private _pa = _pl vectorAdd [0, 0, (_top param [2, 0]) - (_pl select 2) + 0.1];
-            if (_ht isNotEqualTo [] && { ([[_pa select 0, _pa select 1, (_top select 2) + 0.1], [_top select 0, _top select 1, (_top select 2) + 0.1] vectorAdd (_u vectorMultiply 0.1)] call agh_fnc_edgeRay) isEqualTo [] }) then {
+            if (_ht isNotEqualTo [] && { _hz < _z - 0.3 || { (((_ht select 1) select 2)) >= _topN && { (_top select 2) - _z > 0.3 } } } && { ([[_pa select 0, _pa select 1, (_top select 2) + 0.1], [_top select 0, _top select 1, (_top select 2) + 0.1] vectorAdd (_u vectorMultiply 0.1)] call agh_fnc_edgeRay) isEqualTo [] }) then {
                 _climbed = true;
                 _obst = _ht select 0;
                 _obstS = _s;

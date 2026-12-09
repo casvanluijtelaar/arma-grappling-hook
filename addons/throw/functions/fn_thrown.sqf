@@ -10,14 +10,16 @@
 #include "..\script_component.hpp"
 
 params ["_unit", "", "", "", "_ammo", "_magazine", "_projectile"];
-if (_ammo != "agh_ammo_hook" || { isNull _projectile }) exitWith {};
+if (_ammo != "agh_ammo_hook") exitWith {};
 
+// The server notes the throw whether or not it has the hook: for a remote thrower whose hook touches within a
+// frame or two of leaving the hand, the server's fired event comes with no projectile (finding M01-006).
 if (isServer) then {
     private _seen = (_unit getVariable ["agh_throw_seen", []]) select { time - (_x select 0) < 60 };
     _seen pushBack [time, getPosASL _unit, _magazine];
     _unit setVariable ["agh_throw_seen", _seen];
 };
-if (!local _unit) exitWith {};
+if (!local _unit || { isNull _projectile }) exitWith {};
 
 private _dir = vectorNormalized (velocity _projectile);
 _projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
