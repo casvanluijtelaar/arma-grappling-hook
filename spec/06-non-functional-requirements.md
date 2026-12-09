@@ -34,7 +34,7 @@ Frame rates and costs are measured on the machine the checks run on and compared
 - **PERF-03** Rope state is sent only when it changes: a rope going up, coming down, or its holder changing. The climber's movement reaches others through the engine's own sync of the unit, not through the mod's broadcasts. The server sends a climber's height to other machines no more than 10 times a second.
 - **PERF-04** A player who joins in progress receives each rope as one entry, with its state; there is no broadcast of all ropes at once, and a removed rope leaves nothing in the join queue.
 - **PERF-05** With the rope limit's 20 ropes up and two players climbing, the server's and a client's average frame rate stay within 5% of the same mission with no ropes.
-- **PERF-06** Deciding one catch or miss costs the server under 1 ms on the machine the checks run on, and a placement under 5 ms. The edge finder measured in research cost under 0.62 ms per call.
+- **PERF-06** Deciding one catch or miss costs the server under 1 ms on average over the decisions of a run, on the machine the checks run on, and a placement under 5 ms on average. The mean is the target, by the user's choice of 2026-12-09 (`human:casvanluijtelaar`) on SPK-03: on a dedicated server the slowest landing cost 1.15 ms and the mean 0.20 ms, and the game's clock resolves a single decision only to about 1 ms (`docs/milestones/m01.md`). The edge finder measured in research cost under 0.62 ms per call.
 - **PERF-07** The rope limit (CFG-03) bounds the total cost; its default is 20 and an admin can lower or raise it.
 
 ## 3. Platforms

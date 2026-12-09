@@ -20,11 +20,29 @@ private _hl = [_c vectorAdd [0, 0, 0.1], _c vectorAdd [0, 0, -0.3]] call agh_fnc
 private _hit = [_top, _hl] select (_hl isNotEqualTo []);
 private _host = if (_hit isEqualTo []) then { objNull } else { [_hit select 3, _hit select 2] select (isNull (_hit select 3)) };
 if !([_host] call agh_fnc_isEdgeHost) exitWith { [false, "host", _host] };
-// Drop: 1 m out from the lip, nothing within the drop setting below it.
-private _o = _l vectorAdd (_u vectorMultiply 1.0);
-if (([_o vectorAdd [0, 0, -0.05], _o vectorAdd [0, 0, -agh_edgeDrop]] call agh_fnc_edgeRay) isNotEqualTo []) exitWith {
-    [false, "drop too short", _host]
+// Drop: down the face below the lip, no top within the drop setting below it. A ray goes down from just out
+// from the lip; a surface it meets that is steeper than the top-normal setting is the face leaning out, and a
+// level ledge narrower than the top-depth setting is part of the face, so the ray goes on down from just out
+// from either. A level surface the top-depth setting deep out from the face is a top: the lip is a step.
+private _bottom = (_l select 2) - agh_edgeDrop;
+private _p = _l vectorAdd (_u vectorMultiply 0.05);
+private _drop = false;
+private _step = false;
+for "_i" from 1 to 40 do {
+    private _d = [_p, [_p select 0, _p select 1, _bottom]] call agh_fnc_edgeRay;
+    if (_d isEqualTo []) exitWith { _drop = true };
+    private _dp = _d select 0;
+    private _next = _dp vectorAdd (_u vectorMultiply 0.1);
+    if (((_d select 1) select 2) >= agh_edgeTopNormal) then {
+        private _q = _dp vectorAdd (_u vectorMultiply agh_edgeTopDepth);
+        private _t = [_q vectorAdd [0, 0, 0.1], _q vectorAdd [0, 0, -0.1]] call agh_fnc_edgeRay;
+        _step = _t isNotEqualTo [] && { ((_t select 1) select 2) >= agh_edgeTopNormal };
+        _next = _q vectorAdd (_u vectorMultiply 0.05);
+    };
+    if (_step) exitWith {};
+    _p = [_next select 0, _next select 1, (_dp select 2) + 0.01];
 };
+if (!_drop) exitWith { [false, "drop too short", _host] };
 // Open: the rope comes over the lip from its side, so nothing stands in front of it at the hook's height.
 private _q = _l vectorAdd [0, 0, 0.12];
 if (([_q vectorAdd (_u vectorMultiply 1.0), _q vectorAdd (_u vectorMultiply -0.05)] call agh_fnc_edgeRay) isNotEqualTo []) exitWith {

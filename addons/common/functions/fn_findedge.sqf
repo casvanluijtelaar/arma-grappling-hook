@@ -9,8 +9,9 @@
 //
 // The touched surface is found again with a ray along arrival, 0.25 m either side of the touched point: of the
 // surfaces on it that face the arrival, the one nearest the touched point. On a top, the hook is dragged back
-// across it toward the origin, up to the catch depth. On a face, the finder looks up the face to where it ends, up to the
-// catch height; the hook goes over it onto the first surface 0.05 m, 0.4 m or 1 m behind, and is dragged back
+// across it toward the origin, up to the catch depth. On a face, which may face up to 30 degrees below level, the
+// finder looks up the face, out along it where it leans out, to where it ends, up to the catch height; the hook
+// goes over it onto the first surface 0.05 m, 0.4 m or 1 m behind where it ended, and is dragged back
 // out from there. agh_fnc_edgeWalk and agh_fnc_edgeJudge decide the lip (docs/thrown-hook.md).
 #include "..\script_component.hpp"
 
@@ -56,19 +57,23 @@ private _res = call {
         // A face or a slope: the rope's side is out from it.
         private _f = [_n select 0, _n select 1, 0];
         if (vectorMagnitude _f > 0.2) then { _u = vectorNormalized _f };
+        // A face that faces down, up to 30 degrees below level, leans out as it rises: the scan follows it out,
+        // by this much per metre up.
+        private _lean = if (_nz < 0) then { -_nz / (sqrt (1 - _nz * _nz)) } else { 0 };
         // Up the face in steps of 0.1 m, rays from 0.5 m out to the top-depth setting behind it, until one goes
         // through: there the face has ended.
         private _end = -1;
         for "_k" from 1 to (round (agh_edgeCatchHeight / 0.1)) do {
-            private _o = _hp vectorAdd (_u vectorMultiply 0.5) vectorAdd [0, 0, _k * 0.1];
-            if (([_o, _o vectorAdd (_u vectorMultiply -(0.6 + agh_edgeTopDepth))] call agh_fnc_edgeRay) isEqualTo []) exitWith { _end = (_hp select 2) + _k * 0.1 };
+            private _o = _hp vectorAdd (_u vectorMultiply (0.5 + _lean * _k * 0.1)) vectorAdd [0, 0, _k * 0.1];
+            if (([_o, _o vectorAdd (_u vectorMultiply -(0.5 + agh_edgeTopDepth))] call agh_fnc_edgeRay) isEqualTo []) exitWith { _end = (_hp select 2) + _k * 0.1 };
         };
         // Behind where the face ended, each surface up to the catch height below is a place the hook may lie,
         // and it is dragged back out from the first one that holds.
         _r = [false, "no top within reach", [], objNull];
         if (_end >= 0) then {
+            private _out = _lean * (_end - (_hp select 2));
             {
-                private _q = _hp vectorAdd (_u vectorMultiply -_x);
+                private _q = _hp vectorAdd (_u vectorMultiply (_out - _x));
                 private _t = [[_q select 0, _q select 1, _end + 0.05], [_q select 0, _q select 1, _end - agh_edgeCatchHeight]] call agh_fnc_edgeRay;
                 if (_t isNotEqualTo [] && { ((_t select 1) select 2) > 0 }) then {
                     private _w = [_t select 0, _u, _x + 0.5, ((_t select 1) select 2) >= agh_edgeTopNormal] call agh_fnc_edgeWalk;
