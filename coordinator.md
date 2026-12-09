@@ -27,8 +27,12 @@ The coordinator runs on the machine that holds the checkout, where every gate ru
 - Every finding names the checks that prove it in its `checks` key, and each of those checks carries the finding's ID as a tag, so `shakedown run --tag <finding ID>` runs only them (`spec/07-tech-stack.md`, section 6.7).
 - A backend fix round runs the checks its findings name, through the filter, before it hands back. It never reads their source. A finding whose checks stay red is not addressed.
 - A backend round runs only the checks of the area it touched, and the gates that area needs. Never the whole of G3 and G4 while the milestone is being built.
-- A verify round runs only the checks behind the new `addressed` entries, through the filter. It runs them three times on each setup where the finding showed (the flake check), and once on every other setup the checks run on.
-- The whole acceptance suite runs twice per milestone: once when the tester's first round is done, and once at the last verify before the milestone closes.
+- **One fix round and one verify round per batch.** A fix round takes every open finding of the milestone at once, and a verify round verifies every new `addressed` entry at once. No round is spawned for a single finding while others are open or on their way.
+- **A verify sized to the fix.** A verify round runs only the checks behind the new `addressed` entries, through the filter: three times (`--repeat 3`) in one setup where the finding showed, the smallest that shows it (`sp-cba` before a dedicated setup, `dedicated-hc-*` before `dedicated-two-*` and `dedicated-late-*`), and once in one other setup the checks run on, of the other ACE state. It does not run the flake check in every setup the finding showed in.
+- **Dedicated setups only where the promise needs them.** While writing and fixing, a round works in `sp-cba` and takes a dedicated setup only for a check whose promise is about more than one machine (SPD-02). The dedicated setups run in full only in the milestone's whole-suite run.
+- **The whole acceptance suite runs once per milestone (G6)**, at the last verify before the milestone closes. The tester's first round runs each check it writes in the setups it names, and writes `tests/acceptance/coverage/mNN.md` from those runs, with no `--each-setup` pass of its own.
+- **A flaky test is not a round of its own.** A flaky backend test the coordinator sees goes into the next backend round's prompt, unless it blocks a gate now.
+- **Continue an agent instead of starting one** for the same role and milestone, by message, so it does not read the repository and build the mod again. Only the verify round is always a fresh tester, for an independent reading.
 
 ## When to stop and ask the user
 
@@ -86,6 +90,7 @@ Every prompt uses the frame below. Fill in the parts in brackets.
 - **No documentation checks.** The suite drives the mod as the documentation says. A gap in a document is a finding with no check, closed on the document change.
 - A failure caused only by another session's work in progress is not a finding.
 - Continue the same tester by message for follow-up rounds on the same milestone. Start a fresh tester for each verify round, for an independent reading.
+- A verify round's prompt names the setups of "A verify sized to the fix" for each finding, and asks for G6 only when it is the milestone's last verify.
 
 ## Rules for backend prompts
 
@@ -128,6 +133,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
 - 2026-11-02: A coordinator drives the backend and tester loop, from M00 on.
 - 2026-11-02: This playbook lives in the repository, so every coordinator session finds it in its checkout.
 - 2026-12-02: Every check, gate and in-game check runs on Shakedown and on nothing else. The acceptance suite was cleared, and the M00 and M01 tester rounds are written again from the start in `tests/acceptance/m00/` and `tests/acceptance/m01/`; the earlier suite, its findings and its coverage are in git at `0709033`. M15 is deleted: M00 and M01 move the backend's tests and the gates to Shakedown. Singleplayer and the Windows dedicated server are the core; the player-hosted and Linux dedicated servers are M16, at the end of phase 3.
+- 2026-12-09: The user judged the fix loop too slow: M00-006 took 2 h 40 min from finding to verified, for a small change (fix round about 55 min, an extra round for a flaky test 27 min, a verify round of 12 dedicated sessions 50 min, a second whole-suite run 30 min). The user agreed to "Keep the fix loop narrow" as it reads now: one fix and one verify round per batch, a verify sized to the fix, dedicated setups only where the promise needs them, the whole suite once per milestone, no round for a flaky test, and continuing an agent instead of starting one.
 - 2026-12-09: The user, going to bed, asked the coordinator to finish the rounds of `prompts-m00-m01.txt` and the work after them on its own: the M00 tester round, the fix and verify loop, the M01 tester round and its loop. The stops of "When to stop and ask the user" still hold; what waits for the user is written up for the morning.
 
 ## Knowledge about the tooling
