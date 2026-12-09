@@ -181,11 +181,37 @@ bk_rope = createHashMapFromArray [
         true
     }],
 
+    // [unit] call medState, where the unit is local: what keeps it down, for a check's evidence: alive,
+    // lifeState, damage, the engine's unconscious flag and incapacitated state, the animation, and with
+    // ACE the medical state machine's state and every ace_medical variable on the unit, by name.
+    ["medState", {
+        params ["_u"];
+        private _out = [
+            ["alive", alive _u], ["lifeState", lifeState _u], ["damage", damage _u],
+            ["incapacitatedState", incapacitatedState _u], ["animationState", animationState _u],
+            ["time", time]
+        ];
+        if (!isNil "ace_medical_STATE_MACHINE") then {
+            _out pushBack ["aceState", [_u, ace_medical_STATE_MACHINE] call CBA_statemachine_fnc_getCurrentState];
+        };
+        {
+            if ((_x find "ace_medical") == 0 || { _x isEqualTo "ace_isunconscious" }) then {
+                private _v = _u getVariable [_x, "<nil>"];
+                if !(_v isEqualTypeAny [0, true, "", []]) then { _v = str _v };
+                _out pushBack [_x, _v];
+            };
+        } forEach (allVariables _u);
+        _out
+    }],
+
     // [unit] call keepAlive, where the unit is local: the unit takes no damage, and the most damage the
     // engine would have dealt is kept in its variable bk_dmg. [unit] call stopKeepAlive ends it and returns
-    // that damage.
+    // that damage. With ACE the unit's ace_medical_allowDamage is false meanwhile: ACE's own HandleDamage
+    // handler wounds the unit whatever a later handler returns, and a 15 m fall then and again gives a
+    // fatal injury that kills it (ace_medical_causeOfDeath "FatalInjury:Death"), which no heal undoes.
     ["keepAlive", {
         params ["_u"];
+        _u setVariable ["ace_medical_allowDamage", false];
         _u setVariable ["bk_dmg", 0];
         _u setVariable ["bk_dmgEh", _u addEventHandler ["HandleDamage", {
             params ["_u", "", "_d"];
@@ -199,6 +225,7 @@ bk_rope = createHashMapFromArray [
         private _eh = _u getVariable ["bk_dmgEh", -1];
         if (_eh >= 0) then { _u removeEventHandler ["HandleDamage", _eh] };
         _u setVariable ["bk_dmgEh", nil];
+        _u setVariable ["ace_medical_allowDamage", nil];
         _u getVariable ["bk_dmg", 0]
     }],
 
@@ -273,7 +300,7 @@ bk_rope = createHashMapFromArray [
                 agh_speedDown = _down;
                 {
                     private _eh = _x getVariable ["bk_dmgEh", -1];
-                    if (_eh >= 0) then { _x removeEventHandler ["HandleDamage", _eh]; _x setVariable ["bk_dmgEh", nil] };
+                    if (_eh >= 0) then { _x removeEventHandler ["HandleDamage", _eh]; _x setVariable ["bk_dmgEh", nil]; _x setVariable ["ace_medical_allowDamage", nil] };
                 } forEach allUnits;
             }, [agh_speedUp, agh_speedDown], _x] call skd_fnc_cleanup;
         } forEach _machines;
