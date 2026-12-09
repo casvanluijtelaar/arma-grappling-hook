@@ -2,23 +2,25 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [lipASL, outward, floorOk] call agh_fnc_edgeJudge: whether a lip, where the edge finder's walk came off a
-// surface, is an edge (ROPE-03, parts 1 to 3). outward is horizontal, out over the drop. floorOk is whether
-// the hook came there across a level floor the top-depth setting deep before it rose onto a railing, parapet
-// or sill. Returns [found, reason, host].
+// [lipASL, outward, floorOk, roundOk, scan] call agh_fnc_edgeJudge: whether a lip, where the edge finder's walk
+// came off a surface, is an edge (ROPE-03, parts 1 to 3). outward is horizontal, out over the drop. floorOk is
+// whether the hook came there across a level floor the top-depth setting deep before it rose onto a railing,
+// parapet or sill. roundOk is whether the walk came down to the lip from a level top that rounds over to it
+// (part 1); scan is whether to look back from the lip for such a top, when the walk crossed none. Returns
+// [found, reason, host].
 #include "..\script_component.hpp"
 
-params ["_l", "_u", "_floorOk"];
+params ["_l", "_u", "_floorOk", ["_roundOk", false], ["_scan", true]];
 // Top: the lip's own top, level and the top-depth setting deep, or the floor the hook came from.
 private _b = _l vectorAdd (_u vectorMultiply -agh_edgeTopDepth);
 private _top = [_b vectorAdd [0, 0, 0.15], _b vectorAdd [0, 0, -0.15]] call agh_fnc_edgeRay;
-private _own = _top isNotEqualTo [] && { ((_top select 1) select 2) >= agh_edgeTopNormal };
-// Or a top that rounds over to the lip: within 0.6 m behind it, a level top the top-depth setting deep, the
+private _own = _roundOk || { _top isNotEqualTo [] && { ((_top select 1) select 2) >= agh_edgeTopNormal } };
+// Or a top that rounds over to the lip: within 1.2 m behind it, a level top the top-depth setting deep, the
 // surface rising to it from the lip with no gap and nowhere more than 0.3 m in a 0.1 m step (the walk's fall,
 // about 70 degrees), no higher than the catch height above the lip.
-if (!_own && !_floorOk) then {
+if (!_own && !_floorOk && _scan) then {
     private _zr = _l select 2;
-    for "_k" from 0.1 to 0.601 step 0.1 do {
+    for "_k" from 0.1 to 1.201 step 0.1 do {
         private _q = _l vectorAdd (_u vectorMultiply -_k);
         private _t = [[_q select 0, _q select 1, (_l select 2) + agh_edgeCatchHeight], [_q select 0, _q select 1, _zr - 0.05]] call agh_fnc_edgeRay;
         if (_t isEqualTo [] || { ((_t select 1) select 2) <= 0 } || { ((_t select 0) select 2) - _zr > 0.3 }) exitWith {};

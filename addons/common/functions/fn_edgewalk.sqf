@@ -43,6 +43,12 @@ if (_floorLevel) then {
 };
 private _bestRun = _run;
 private _lastLevel = [-1, 0] select _floorLevel;
+// The level run the last level step ended, its height, and where the walk last judged a fall: a top that rounds
+// over to a lip (ROPE-03 part 1) is that run, the top-depth setting long, within 1.2 m before the lip with no fall
+// judged between, which the walk has already crossed, so the judge need not look for it again.
+private _levelRun = _run;
+private _levelZ = _z;
+private _judgedAt = -1;
 private _res = [false, "no lip within reach", [], objNull];
 private _obst = [];
 private _obstS = -1;
@@ -96,7 +102,10 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
         };
         if (_beyond && { (_l select 2) - _z0 <= 0.3 || { (_l select 2) - _z0 > _faceH } }) exitWith { _done = true };
         _judged = _judged + 1;
-        private _j = [_l, _u, _bestRun >= _depth && { _lastLevel >= 0 } && { _s - _lastLevel <= 0.6 }] call agh_fnc_edgeJudge;
+        private _ls = (_l vectorDiff _t) vectorDotProduct _u;
+        private _round = _lastLevel >= 0 && { _judgedAt < _lastLevel } && { _levelRun >= _depth } && { _ls - _lastLevel <= 1.25 } && { _levelZ - (_l select 2) <= _faceH } && { _levelZ - (_l select 2) >= -0.15 };
+        private _j = [_l, _u, _bestRun >= _depth && { _lastLevel >= 0 } && { _s - _lastLevel <= 0.6 }, _round, _lastLevel < 0] call agh_fnc_edgeJudge;
+        _judgedAt = _s;
         _res = [_j select 0, _j select 1, [[], _l] select (_j select 0), _j select 2];
         if (_beyond && { !(_j select 0) }) then { _done = true; _res = [false, "no lip within reach", [], objNull] };
     };
@@ -106,6 +115,8 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
                 _run = _run + 0.1;
                 _bestRun = _bestRun max _run;
                 _lastLevel = _s;
+                _levelRun = _run;
+                _levelZ = _hz;
             } else { _run = 0 };
             _z = _hz;
         };

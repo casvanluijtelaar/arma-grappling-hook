@@ -12,7 +12,7 @@
 // simulation off; trees and bushes are their models as simple objects. An oracle finds each object's lips
 // by brute force, independently of the finder: level rays every 0.05 m up three columns of each of its four
 // sides; a lip is where a face that faces out ends upward, with a level top 0.08 m and 0.2 m behind it, or a
-// level top within 0.6 m behind it that the surface rounds over from (ROPE-03 part 1), and no top within 1.5 m
+// level top within 1.2 m behind it that the surface rounds over from (ROPE-03 part 1), and no top within 1.5 m
 // below it down the face, the ground or a surface the column meets coming out flatter than the top normal
 // over the top depth, or a level surface a ray down 0.3 m out meets (part 2). At each lip, landings come from the rope's side, straight on and
 // 45 degrees either way, descending at 15, 45 and 80 degrees onto the top 0.3 m and 1.5 m in, and rising at
@@ -127,9 +127,10 @@ private _oracle = {
                 // more further back, or meets a surface that faces up and is no face: the top rounds over there.
                 if (_d >= 0 && { ((_h select 1) vectorDotProduct _u) > 0.5 } && { _dn < 0 || { _dn - _d >= 0.15 } || { ((_hn select 1) vectorDotProduct _u) <= 0.5 && { ((_hn select 1) select 2) > 0.5 } } }) then {
                     private _fp = _h select 0;
-                    // Part 1: a level top the top depth deep at the face's end, or within 0.6 m behind it where the top
+                    // Part 1: a level top the top depth deep at the face's end, or within 1.2 m behind it where the top
                     // rounds over: going back from the face's end the surface rises to it with no gap and no step
-                    // steeper than a face, no higher than the catch height above it.
+                    // steeper than the walk's fall of 0.3 m in 0.1 m (about 70 degrees), no higher than the catch height
+                    // above it.
                     private _l = [];
                     private _q = _fp vectorAdd (_u vectorMultiply -0.08);
                     private _t = [_q vectorAdd [0, 0, 0.3], _q vectorAdd [0, 0, -0.3]] call _hit;
@@ -139,11 +140,11 @@ private _oracle = {
                         _l = [_fp select 0, _fp select 1, (_t select 0) select 2];
                     } else {
                         private _zr = _fp select 2;
-                        for "_b" from 0.04 to 0.605 step 0.04 do {
+                        for "_b" from 0.04 to 1.205 step 0.04 do {
                             if (_l isNotEqualTo []) exitWith {};
                             private _qb = _fp vectorAdd (_u vectorMultiply -_b);
                             private _tb = [[_qb select 0, _qb select 1, (_fp select 2) + agh_edgeCatchHeight], [_qb select 0, _qb select 1, _zr - 0.05]] call _hit;
-                            if (_tb isEqualTo [] || { ((_tb select 1) select 2) <= 0 } || { (((_tb select 0) select 2) - _zr) > 0.15 }) exitWith {};
+                            if (_tb isEqualTo [] || { ((_tb select 1) select 2) <= 0 } || { (((_tb select 0) select 2) - _zr) > 0.12 }) exitWith {};
                             if (((_tb select 1) select 2) >= 0.8) then {
                                 private _qc = _fp vectorAdd (_u vectorMultiply -(_b + 0.12));
                                 private _tc = [_qc vectorAdd [0, 0, ((_tb select 0) select 2) - (_qc select 2) + 0.15], _qc vectorAdd [0, 0, ((_tb select 0) select 2) - (_qc select 2) - 0.15]] call _hit;

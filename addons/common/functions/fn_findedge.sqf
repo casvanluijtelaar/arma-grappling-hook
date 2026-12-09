@@ -53,8 +53,33 @@ private _res = call {
     if (_nz < -0.5) exitWith { [false, "underside", [], 0, objNull] };
     private _r = [];
     if (_nz >= agh_edgeTopNormal) then {
-        // Behind a railing, parapet or sill the walk looks on to twice the catch depth.
-        _r = [_hp, _u, agh_edgeCatchDepth, true, agh_edgeCatchDepth] call agh_fnc_edgeWalk;
+        _r = [_hp, _u, agh_edgeCatchDepth, true] call agh_fnc_edgeWalk;
+        // Behind a railing, parapet or sill the hook is dragged on to twice the catch depth: level rays along the
+        // walk, 0.35 m and 0.9 m above the floor, find what rises from it there; the floor up to it is followed
+        // every 0.3 m, and the walk goes on from 0.25 m before it, taking only a lip that is its top.
+        if (!(_r select 0) && { (_r select 1) isEqualTo "no lip within reach" }) then {
+            private _z0 = _hp select 2;
+            private _d = 1e6;
+            {
+                private _a0 = _hp vectorAdd (_u vectorMultiply (agh_edgeCatchDepth - 0.2)) vectorAdd [0, 0, _x];
+                private _hr = [_a0, _a0 vectorAdd (_u vectorMultiply (agh_edgeCatchDepth + 0.25))] call agh_fnc_edgeRay;
+                if (_hr isNotEqualTo [] && { abs (((_hr select 1) select 2)) < 0.5 }) then {
+                    _d = _d min (((_hr select 0) vectorDiff _hp) vectorDotProduct _u);
+                };
+            } forEach [0.35, 0.9];
+            if (_d > 2 * agh_edgeCatchDepth) exitWith {};
+            private _floor = true;
+            for "_s" from (agh_edgeCatchDepth - 0.2) to (_d - 0.25) step 0.3 do {
+                private _q = _hp vectorAdd (_u vectorMultiply _s);
+                private _hf = [[_q select 0, _q select 1, _z0 + 0.3], [_q select 0, _q select 1, _z0 - 0.15]] call agh_fnc_edgeRay;
+                if (_hf isEqualTo [] || { ((_hf select 1) select 2) < agh_edgeTopNormal }) exitWith { _floor = false };
+            };
+            private _q2 = _hp vectorAdd (_u vectorMultiply (_d - 0.25));
+            private _hf = [[_q2 select 0, _q2 select 1, _z0 + 0.3], [_q2 select 0, _q2 select 1, _z0 - 0.15]] call agh_fnc_edgeRay;
+            if (!_floor || { _hf isEqualTo [] } || { ((_hf select 1) select 2) < agh_edgeTopNormal }) exitWith {};
+            private _w = [_hf select 0, _u, 0, true, 0.6] call agh_fnc_edgeWalk;
+            if (_w select 0) then { _r = _w };
+        };
     } else {
         // A face or a slope: the rope's side is out from it.
         private _f = [_n select 0, _n select 1, 0];
@@ -78,9 +103,9 @@ private _res = call {
                 private _q = _hp vectorAdd (_u vectorMultiply (_out - _x));
                 private _t = [[_q select 0, _q select 1, _end + 0.05], [_q select 0, _q select 1, _end - agh_edgeCatchHeight]] call agh_fnc_edgeRay;
                 if (_t isNotEqualTo [] && { ((_t select 1) select 2) > 0 }) then {
-                    // Back out past the face, and on down a top that rounds over to its lip, 0.6 m more
+                    // Back out past the face, and on down a top that rounds over to its lip, 1.2 m more
                     // (ROPE-03 part 1).
-                    private _w = [_t select 0, _u, _x + 1.1, ((_t select 1) select 2) >= agh_edgeTopNormal] call agh_fnc_edgeWalk;
+                    private _w = [_t select 0, _u, _x + 1.7, ((_t select 1) select 2) >= agh_edgeTopNormal] call agh_fnc_edgeWalk;
                     if ((_w select 0) || { !(_r select 0) && { (_r select 1) == "no top within reach" } }) then { _r = _w };
                 };
                 if (_r select 0) exitWith {};
