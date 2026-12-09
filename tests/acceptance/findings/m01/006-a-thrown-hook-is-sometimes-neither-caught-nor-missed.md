@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m01/THR-03-a-thrown-hook-never-disappears]
 stories: [US-001, US-025]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-09T14:30:00+01:00
+    note: "In dedicated-hc-cba (r-20261209-100430-13) the server got p1's throw with a null projectile, for a hook that touched within a frame of leaving the hand, and noted no throw, so the landing report a frame later had none to answer and was refused. The server now notes a throw whether or not its fired event carries the projectile (c20bd67; docs/thrown-hook.md, 'Finding the throw'). Test backend/throw/AUTH-03-throw-the-server-sees-without-its-hook fails before the fix and passes after. acceptance/m01/THR-03-a-thrown-hook-never-disappears passes 3 of 3 in dedicated-hc-cba, with the test 3 of 3 (r-20261209-140845-12)."
 verified: []
 ---
 
