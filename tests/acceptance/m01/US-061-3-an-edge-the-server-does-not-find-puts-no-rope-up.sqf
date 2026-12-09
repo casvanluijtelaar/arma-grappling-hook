@@ -36,6 +36,9 @@ call (_acc get "cleanup");
     private _acc = call skd_lib_acceptance_m01;
     ["server", { ["agh_decided"] call ((call skd_lib_acceptance_m01) get "listen") }] call skd_fnc_on;
     private _seen0 = count (["server", "agh_decided"] call skd_fnc_events);
+    // Out on open ground, facing away from the container, so the hook flies free to its apex.
+    private _at = [(_acc get "X"), (_acc get "Y") - 25];
+    ["p1", _at + [getTerrainHeightASL _at], 180] call skd_fnc_place;
     private _p = ["p1", { getPosASL player }] call skd_fnc_on;
     private _ground = [_p select 0, (_p select 1) - 4];
     _ground pushBack (getTerrainHeightASL _ground);

@@ -640,7 +640,13 @@ _m set ["takeDown", {
     private _anchors = ["server", { allMissionObjects "agh_anchor" }] call skd_fnc_on;
     {
         private _a = _x;
-        private _bottom = ["server", { (_this select 0) getVariable ["agh_bottomASL", getPosASL (_this select 0)] }, [_a]] call skd_fnc_on;
+        // 1 m out from the rope's bottom, away from the face, where the unit stands clear of it
+        // and within the retrieve reach of the rope.
+        private _bottom = ["server", {
+            private _b = (_this select 0) getVariable ["agh_bottomASL", getPosASL (_this select 0)];
+            private _f = (_this select 0) getVariable ["agh_facing", getDir (_this select 0)];
+            _b vectorAdd [sin _f, cos _f, 0]
+        }, [_a]] call skd_fnc_on;
         ["p1", [_bottom select 0, _bottom select 1, getTerrainHeightASL _bottom], 0] call skd_fnc_place;
         ["p1", { [player, _this select 0] call agh_fnc_retrieve; true }, [_a]] call skd_fnc_on;
         private _gone = ["server", { isNull (_this select 0) }, "the rope is taken down from below", 5, [_a]] call skd_fnc_tryWaitUntil;
@@ -658,6 +664,10 @@ _m set ["takeDown", {
         };
     } forEach _anchors;
     ["server", { allMissionObjects "agh_anchor" }, "==", [], "no rope is up", 5] call skd_fnc_expectOn;
+    // Out of the way of the next target and of the check's rays.
+    private _acc = call skd_lib_acceptance_m01;
+    private _away = [_acc get "X", (_acc get "Y") - 40];
+    ["p1", _away + [getTerrainHeightASL _away], 0] call skd_fnc_place;
 }];
 
 // (body) Registers the cleanup on a watching player _who that ends what "watchDrawn",

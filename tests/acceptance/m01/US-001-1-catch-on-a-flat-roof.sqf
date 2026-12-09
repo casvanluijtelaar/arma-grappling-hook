@@ -24,11 +24,12 @@ _r params ["_anchor", "_shot", "_lip", "_obj", "_dec"];
 ["the throw", [_shot, _lip, _dec]] call skd_fnc_evidence;
 
 ["the hook catches on the roof's lip", {
-    params ["_dec", "_anchor", "_shot", "_obj"];
-    [(_shot select 1) select 4, "==", _obj, "the hook touches the roof"] call skd_fnc_expect;
+    params ["_dec", "_anchor", "_shot", "_obj", "_lip"];
+    // The game names no object a hook hits on some buildings, so the touch is judged by where it is.
+    [((_shot select 1) select 2) distance _lip, "<", 1, "the hook touches the roof by its lip, where it was aimed"] call skd_fnc_expect;
     [_dec select [1, 3], "==", ["agh_hook_short", "catch", ""], "the server decides a catch"] call skd_fnc_expect;
     [isNull _anchor, "==", false, "a rope is up"] call skd_fnc_expect;
-}, [_dec, _anchor, _shot, _obj]] call skd_fnc_step;
+}, [_dec, _anchor, _shot, _obj, _lip]] call skd_fnc_step;
 
 ["within one second of the touch p1 has the rope drawn", {
     params ["_anchor", "_shot"];
