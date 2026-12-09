@@ -466,12 +466,20 @@ _m set ["stand", {
     };
     // Put there by the unit's own machine, as skd_fnc_place does, but held to within 2.5 m: by a
     // rock the engine pushes a unit along the block out of the rock, and the aim is taken from
-    // where the hook leaves the hand.
-    [_who, { player setDir (_this select 1); player setPosASL (_this select 0); player setVelocity [0, 0, 0]; true }, [_pos, (_bearing + 180) mod 360]] call skd_fnc_on;
-    ["server", { ((getPosASL (_this select 1)) distance (_this select 0)) < 2.5 }, format ["the server has %1 where it was put", _who], 10, [_pos, [_who] call skd_fnc_player]] call skd_fnc_waitUntil;
-    private _f = [_who, { diag_frameNo }] call skd_fnc_on;
-    [_who, { diag_frameNo > (_this select 0) + 10 }, "ten frames pass", 5, [_f]] call skd_fnc_waitUntil;
-    [_who, { abs (((getPosASL player) select 2) - ((_this select 0) select 2)) }, "<", 0.3, format ["%1 stands where it was put", _who], 3, [_pos]] call skd_fnc_expectOn;
+    // where the hook leaves the hand. On a dedicated server a unit put on a block that has only
+    // just arrived may still drop through it: it is put there again, at most three times, until
+    // it stands there over 20 frames.
+    private _stood = false;
+    for "_i" from 1 to 3 do {
+        if (!_stood) then {
+            [_who, { player setDir (_this select 1); player setPosASL (_this select 0); player setVelocity [0, 0, 0]; true }, [_pos, (_bearing + 180) mod 360]] call skd_fnc_on;
+            ["server", { ((getPosASL (_this select 1)) distance (_this select 0)) < 2.5 }, format ["the server has %1 where it was put", _who], 10, [_pos, [_who] call skd_fnc_player]] call skd_fnc_waitUntil;
+            private _f = [_who, { diag_frameNo }] call skd_fnc_on;
+            [_who, { diag_frameNo > (_this select 0) + 20 }, "twenty frames pass", 5, [_f]] call skd_fnc_waitUntil;
+            _stood = [_who, { abs (((getPosASL player) select 2) - ((_this select 0) select 2)) < 0.3 }, [_pos]] call skd_fnc_on;
+        };
+    };
+    [_stood, "==", true, format ["%1 stands where it was put", _who]] call skd_fnc_expect;
     [_pos, _block]
 }];
 
