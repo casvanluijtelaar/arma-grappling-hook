@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-09T12:35:00+01:00
     note: "The server's edge check took the parapet for the touched surface: a hook that comes in low over the parapet and lands 0.1 m behind it has the parapet on the ray along its arrival, which began beyond it or inside it; the walk counted only the floor in front of the hook toward the parapet, less than the top depth; and on some landings the walk's 0.1 m steps found the floor behind the 0.08 m parapet and the ledge in front of it and never the parapet. It now takes, of the surfaces on that ray that face the arrival, the one nearest the touched point, counts the level floor behind the hook too, and looks for a parapet between two probes where the surface goes on level (docs/thrown-hook.md, 'The edge finder'). Test backend/throw/ROPE-03-balcony-floor-behind-parapet, which fails without each part of the fix and passes with it. acceptance/m01/US-025-6-balcony-and-window-sill passes 3 of 3 in dedicated-hc-cba (r-20261209-112946-20) and in sp-cba (r-20261209-120309-26); in that sp-cba run US-025-1, ROPE-03-the-four-parts-of-an-edge and US-025-3 pass, US-025-4 misses 4 throws, all at Land_Cargo_Patrol_V1_F, and US-025-5 misses 26, as many per rock as M01-004 lists."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-09T15:05:00+01:00
 ---
 
 # M01-005 A hook on a balcony floor behind its parapet misses

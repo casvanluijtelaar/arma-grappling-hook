@@ -6,7 +6,7 @@ description: "How the test developer's checks of M01 throw the hook as the playe
 
 # The acceptance suite of M01
 
-The checks in `tests/acceptance/m01/` hold M01's stories US-001, US-025 and US-061 and its requirements AUTH-03, FB-01, FB-02, ROPE-01, ROPE-02, ROPE-03, THR-01 and THR-02 (`plan/milestones/m01.md`). They are written from the contract alone: `spec/07-tech-stack.md`, section 6, `docs/thrown-hook.md`, `docs/placed-rope.md`, the stories and `spec/04-functional-requirements.md`. The helpers are the test developer's own library file, `tests/_lib/acceptance_m01.sqf`, called as `call skd_lib_acceptance_m01`, a map of helpers by name. The M00 suite is unchanged.
+The checks in `tests/acceptance/m01/` hold M01's stories US-001, US-025 and US-061 and its requirements AUTH-03, FB-01, FB-02, ROPE-01, ROPE-02, ROPE-03, THR-01 and THR-02 (`plan/milestones/m01.md`), and THR-03 as far as US-025 criterion 2 brings it in: a hook that misses falls as a missed hook, and no thrown hook disappears. They are written from the contract alone: `spec/07-tech-stack.md`, section 6, `docs/thrown-hook.md`, `docs/placed-rope.md`, the stories and `spec/04-functional-requirements.md`. The helpers are the test developer's own library file, `tests/_lib/acceptance_m01.sqf`, called as `call skd_lib_acceptance_m01`, a map of helpers by name. The M00 suite is unchanged.
 
 Every check is tagged `acceptance`, `acceptance-m01` and the IDs it holds the mod to, so `shakedown run --tag acceptance-m01` runs the milestone and `--tag US-025` a story.
 
@@ -37,6 +37,10 @@ Only a throw that touches within 0.6 m of where it was aimed is judged. One that
 
 The window sill has no throw of its own. On `Land_i_House_Big_01_V1_F` and `Land_i_House_Big_02_V1_F` the check's rays find the balcony parapets and the eaves, and no sill; on `Land_i_Stone_HouseBig_V1_F` they find lips whose every throw goes past into the house (run r-20261209-060924-34), so US-025-6 does not throw at it. The sill waits for an aim the check can make, and is in M01's G7 for the user.
 
+## A throw always ends
+
+That a thrown hook is decided and then is a rope or a missed hook (THR-02, THR-03, `docs/thrown-hook.md`, "The server's decision") is held apart from whether it catches. `THR-03-a-thrown-hook-never-disappears` throws 30 times, at a wall face and onto a container top, and judges each throw only by its decision within 8 s and what the decision leaves, never by which way it went. A check that judges catches would keep a finding about a lost hook open on a finding about missed catches, so the catch targets' checks of US-025 carry no finding about lost hooks, though they still list a throw left undecided.
+
 ## Trees, bushes and wire fences
 
 The hook passes through the tree, bush and wire fence models on its way, as the game's projectiles do through thin plants and mesh. US-025-1 aims at them on the `FIRE` geometry and asserts the miss and the missed hook; it does not ask the hook to touch them.
@@ -63,4 +67,6 @@ That each dropped request is logged once, `AGH|refused|agh_fnc_srvLanding|<sende
 - The projectile's track ends with frames after the contact, at rest. THR-01 measures the flight before the contact only.
 - A forge passed to a machine as code arrives as a map; it goes as a string and is compiled there.
 - A unit placed into a rope's bottom by a face is pushed out by the engine and `skd_fnc_place` times out; "takeDown" stands 1 m out from the bottom, falls back to the top behind the lip for a rope whose bottom is out of reach, and then moves p1 40 m off, where its body does not block the next target's rays.
+- A wait's arguments go to its machine once. An object that has not reached that machine yet arrives as `objNull` and stays so for the whole wait, so "stand" sends the block by its net id and looks it up there at each try.
+- A VR block made with `skd_fnc_create` on a dedicated server is made at [0, 0] and then moved into place. Now and then the player's machine keeps it at [0, 0] for over 10 s while the server has it in place (r-20261209-130812-7). "stand" waits 5 s for a ray down through the feet to meet the block's top on the player's machine, and else has the server put the block in place again, at most three times.
 - The oracle's railing allowance is the catch height less 0.15 m, three ray steps, so a railing within a step of the catch height does not make a target whose decision turns on centimetres.

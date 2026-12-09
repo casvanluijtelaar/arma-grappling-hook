@@ -462,8 +462,43 @@ _m set ["stand", {
     if (!isNull _block) then {
         // On a dedicated server the block reaches the player's machine a moment after it is made;
         // a unit put there before it has arrived falls to the ground.
-        // The block arrives first where it was made and is moved into place a moment later.
-        [_who, { !isNull (_this select 0) && { ((getPosASL (_this select 0)) distance (_this select 1)) < 0.05 } }, format ["%1 has the block to stand on, in place", _who], 10, [_block, getPosASL _block]] call skd_fnc_waitUntil;
+        // The wait's arguments go to that machine once: an object that has not reached it yet
+        // arrives there as objNull and stays so. The block goes by its netId, looked up there at
+        // each try. The wait asks the player's machine for what it stands on: a ray down through
+        // the feet meets the block's top within 0.3 m of where the feet go, the tolerance the
+        // unit is held to once it stands.
+        private _blockWait = {
+            params ["_id", "_pos"];
+            private _bl = _id call BIS_fnc_objectFromNetId;
+            !isNull _bl && {
+                private _hits = (lineIntersectsSurfaces [_pos vectorAdd [0, 0, 1], _pos vectorAdd [0, 0, -0.5], player, objNull, true, -1, "GEOM", "VIEW"]) select { ((_x select 2) isEqualTo _bl) || { (_x select 3) isEqualTo _bl } };
+                _hits isNotEqualTo [] && { abs ((((_hits select 0) select 0) select 2) - (_pos select 2)) < 0.3 }
+            }
+        };
+        // skd_fnc_create makes the block on the server and then moves it into place; now and then
+        // the player's machine keeps the block where it was made, at [0, 0], for over 10 s
+        // (r-20261209-130812-7). The server, where the block is local, then puts it in place again,
+        // which goes to every machine anew, at most three times.
+        private _feetAt = [_at select 0, _at select 1, _feet];
+        private _inPlace = false;
+        for "_try" from 1 to 3 do {
+            if (!_inPlace) then {
+                if (_try > 1) then {
+                    private _w = getPosWorld _block;
+                    _block setPosWorld (_w vectorAdd [0, 0, 0.01]);
+                    _block setDir _bearing;
+                    _block setPosWorld _w;
+                };
+                _inPlace = [_who, _blockWait, format ["%1 has the block to stand on, in place", _who], 5, [_block call BIS_fnc_netId, _feetAt]] call skd_fnc_tryWaitUntil;
+            };
+        };
+        if (!_inPlace) then {
+            [format ["the block where %1 is to stand: on the server, and on %1", _who], [_block call BIS_fnc_netId, getPosASL _block, [_who, {
+                private _bl = (_this select 0) call BIS_fnc_objectFromNetId;
+                if (isNull _bl) then { "not there" } else { getPosASL _bl }
+            }, [_block call BIS_fnc_netId]] call skd_fnc_on, _feetAt]] call skd_fnc_evidence;
+            [false, "==", true, format ["%1 has the block to stand on, in place", _who]] call skd_fnc_expect;
+        };
     };
     // Put there by the unit's own machine, as skd_fnc_place does, but held to within 2.5 m: by a
     // rock the engine pushes a unit along the block out of the rock, and the aim is taken from

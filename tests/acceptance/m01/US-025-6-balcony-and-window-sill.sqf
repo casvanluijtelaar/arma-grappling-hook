@@ -1,5 +1,5 @@
 // @check US-025-6 A hook thrown at a balcony or a window sill within reach catches, from every side it can arrive
-// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02 M01-005 M01-006
+// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02 M01-005
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 600
 //

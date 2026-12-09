@@ -6,7 +6,7 @@ id: M01-006
 milestone: M01
 raised_by: tester
 for: backend
-checks: [acceptance/m01/US-025-3-container-and-wall-top, acceptance/m01/US-025-4-flat-roof-and-tower-platform, acceptance/m01/US-025-5-rock-cliff, acceptance/m01/US-025-6-balcony-and-window-sill]
+checks: [acceptance/m01/THR-03-a-thrown-hook-never-disappears]
 stories: [US-001, US-025]
 addressed: []
 verified: []
@@ -32,4 +32,4 @@ Now and then a hook the player throws is simply gone: it neither catches nor fal
 
 ## The checks
 
-The checks that throw at the catch targets, `acceptance/m01/US-025-3-container-and-wall-top` to `US-025-6-balcony-and-window-sill`, tagged `M01-006`, list a throw the server does not decide within 8 s as `"no decision"` among the throws the mod got wrong.
+`acceptance/m01/THR-03-a-thrown-hook-never-disappears`, tagged `M01-006`, in `sp-*` and `dedicated-hc-*`, holds this promise alone: p1 throws the short hook 30 times, at a wall face that misses and onto a container top, and the check fails with "the server decides every throw within 8 s" or "every thrown hook is a rope or a missed hook after its decision" when one is not, whichever way each throw is decided. Whether a throw at a lip catches is US-025 criterion 3, held by M01-004 and M01-005, so the catch targets' checks `US-025-3` to `US-025-6` carry no `M01-006` tag; they still list a throw the server does not decide within 8 s as `"no decision"`.

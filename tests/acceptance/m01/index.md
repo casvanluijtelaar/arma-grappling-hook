@@ -16,6 +16,7 @@
 * [US-061-3 An edge the server does not find puts no rope up](US-061-3-an-edge-the-server-does-not-find-puts-no-rope-up.sqf) - A forged landing on open ground reported as an edge puts no rope up, against a true report that does.
 * [US-061-4 A report without a throw, or repeated, makes nothing](US-061-4-a-report-without-a-throw-or-repeated-makes-nothing.sqf) - A report for a hook never thrown, or sent again, makes no rope, no missed hook and no decision.
 * [AUTH-03 A malformed landing report is dropped](AUTH-03-a-malformed-landing-report-is-dropped.sqf) - Malformed reports make nothing and raise no script error, while the throw they raced is still decided once.
+* [THR-03 A thrown hook never disappears](THR-03-a-thrown-hook-never-disappears.sqf) - Every thrown hook is decided and is then a rope or a missed hook, whichever way it is decided.
 * [THR-01 A throwable with the reach speed](THR-01-a-throwable-with-the-reach-speed.sqf) - The hooks are throwables of the game's Throw, picked by its selection, and leave at sqrt (g x reach) with no air friction.
 * [ROPE-01 Shorter than the drop hangs its length](ROPE-01-shorter-than-the-drop-hangs-its-length.sqf) - A 15 m rope from an 18 m lip hangs its whole length straight down, alike for every player.
 * [ROPE-02 Rope length and reach of the version](ROPE-02-rope-length-and-reach-of-the-version.sqf) - Each hook leaves a rope of its version's length, and a touch beyond that length is out of reach.

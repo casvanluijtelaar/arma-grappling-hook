@@ -1,5 +1,5 @@
 // @check US-025-3 A hook thrown at a container or a wall top within reach catches, from every side it can arrive
-// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02 M01-006
+// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 600
 //
