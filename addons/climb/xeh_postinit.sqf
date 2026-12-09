@@ -2,16 +2,20 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// Post-init on a machine with a player: the climb state of each unit it controls starts OFF, the unit gets
-// the scroll-menu action "Let go of the rope" (CTL-02), and the keys climb up, climb down and let go are
-// registered (CTL-01). A key acts only while the player is on a rope; otherwise it passes through to the game.
+// Post-init on a machine with a player: the climb state of each unit it controls starts OFF unless this
+// machine holds it on a rope, the unit gets the scroll-menu action "Let go of the rope" (CTL-02), and the
+// keys climb up, climb down and let go are registered (CTL-01). A key acts only while the player is on a
+// rope; otherwise it passes through to the game. A respawned unit comes with the variables of the unit that
+// died, its climb state among them, so the state is set and not only defaulted.
 #include "script_component.hpp"
 
 if (!hasInterface) exitWith {};
 
 ["unit", {
     params ["_unit"];
-    if (isNil { _unit getVariable "agh_climbState" }) then { _unit setVariable ["agh_climbState", "OFF"] };
+    if (isNil "agh_climb_hold" || {(agh_climb_hold get "unit") isNotEqualTo _unit}) then {
+        _unit setVariable ["agh_climbState", "OFF"];
+    };
     [_unit] call agh_fnc_addClimbActions;
 }, true] call CBA_fnc_addPlayerEventHandler;
 

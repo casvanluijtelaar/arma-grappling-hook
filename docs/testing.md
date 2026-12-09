@@ -88,6 +88,7 @@ A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `P
 | Check | Setups | What it holds |
 |---|---|---|
 | `backend/rope/CTL-02-actions-and-keys` | singleplayer, `dedicated-hc-*` | The five actions on every player's unit, none offered off a rope with no hook or rope near, the three keys with let go on Ctrl+X, a key off a rope passing through; no player code on the headless client. |
+| `backend/rope/CTL-02-actions-after-respawn` | `dedicated-hc-*` | `p1` dies off a rope and respawns, then dies on a rope and respawns: each new unit carries the five actions, a climb state `OFF` and `agh_onRope` null on the server and `p1`, and is offered place hook; the rope it died on is freed, get on is offered there, and the new unit places and retrieves a rope (finding M00-006). |
 | `backend/rope/PR-05-place` | singleplayer, `dedicated-hc-*` | Placing on open ground refused with `noEdge`; the long rope at the lip: state, one join entry on every machine with a player, the same state and the drawn rope within 1 m of the server's, every object a feature (ROPE-05); nothing on the headless client or the server. |
 | `backend/rope/ROPE-05-feature-capacity` | `sp-cba` | The 2,000 objects of 20 long ropes all taken as features. |
 | `backend/rope/PR-10-retrieve` | singleplayer, `dedicated-two-*` | Retrieving refused out of reach, then from the foot of the face, on a dedicated server by `p2`, who did not place it: the hook back, the count 0, `agh_ropeDown` with `retrieved`, nothing listed or drawn. |

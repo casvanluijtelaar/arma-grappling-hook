@@ -12,7 +12,7 @@ M00 builds the placed hook and the rope it leaves, through PR-05, PR-06, PR-07, 
 
 `agh_placed_short` and `agh_placed_long` are CBA miscellaneous items (`CBA_MiscItem`) with masses 35 and 66, a vanilla stand-in model and picture, and the version of the rope they leave in their config entry `agh_version` (`short`, `long`). The rope's length is the setting `agh_ropeLengthShort` (15 m) or `agh_ropeLengthLong` (30 m).
 
-Each machine with a player adds the interaction-menu actions to its player's unit, and again to each new unit it controls (C6):
+Each machine with a player adds the interaction-menu actions to its player's unit, and again to each new unit it controls, a respawned unit included (C6). The engine hands a respawned unit the variables of the unit that died, so the machine marks a unit that has the actions with the unit itself, sets a new unit's climb state to `OFF` unless it holds that unit on a rope, and the server clears the `agh_onRope` a respawned unit comes with (`EntityRespawned`):
 
 | Action | Offered while | Calls |
 |---|---|---|

@@ -4,12 +4,14 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit] call agh_fnc_addActions, on a machine with a player: adds the interaction-menu actions to the
 // player's unit (CTL-02): "Place hook" while the unit carries a placed hook, and "Get on rope" and
-// "Retrieve rope" while a free rope is in reach. Run for each new player unit (C6).
+// "Retrieve rope" while a free rope is in reach. Run for each new player unit (C6). The mark of a unit
+// that has them names the unit itself, because the engine hands a respawned unit the variables of the unit
+// that died, and the new unit has none of its actions.
 #include "..\script_component.hpp"
 
 params ["_unit"];
-if (_unit getVariable ["agh_rope_actions", false]) exitWith {};
-_unit setVariable ["agh_rope_actions", true];
+if ((_unit getVariable ["agh_rope_actions", objNull]) isEqualTo _unit) exitWith {};
+_unit setVariable ["agh_rope_actions", _unit];
 
 private _off = "_this isEqualTo _target && {(_target getVariable ['agh_climbState', 'OFF']) isEqualTo 'OFF'}";
 {
