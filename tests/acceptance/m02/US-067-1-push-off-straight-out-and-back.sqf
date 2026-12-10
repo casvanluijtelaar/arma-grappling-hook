@@ -11,8 +11,8 @@
 // "About" is read as the bar SPK-08 holds the 10 m push to: within 15 % of the distance and 0.5 s
 // of the time (spec/04-functional-requirements.md, section 1, "Push off"). Back on the wall it
 // stops: over the 3 s after it is back it moves away from the wall at no more than 0.1 m/s (no
-// bounce), and its feet never come nearer the wall than where they rested less 0.05 m (it does not
-// pass into it). It stays on the rope throughout, the rope never longer than the length above the
+// bounce), and its feet never come nearer the wall than the keep-out, 0.3 m, less 0.05 m for a
+// frame's step (it does not pass into it). It stays on the rope throughout, the rope never longer than the length above the
 // hands. On a dedicated server, the server and hc1 each draw p1 with no change of a frame's step
 // over 0.1 m while it moves (SPK-08's reading of "without jumps"), and p1 draws the rope within
 // 1 m of the server's rope (MP-01) at each of ten readings during the push.
@@ -60,7 +60,7 @@ private _unit = ["p1"] call skd_fnc_player;
         [abs (_peak - _out), "<=", 0.15 * _out, format ["with %1 m above the hands p1 goes about %2 m out", _above, _out]] call skd_fnc_expect;
         [_tBack >= 0 && { abs (_tBack - _back) <= 0.5 }, "==", true, format ["with %1 m above the hands p1 is back on the wall in about %2 s (%3 s)", _above, _back, _tBack]] call skd_fnc_expect;
         [_away, "<=", 0.1, "back on the wall p1 stops against it, with no bounce"] call skd_fnc_expect;
-        [_min, ">=", _d0 - 0.05, "p1 never comes nearer the wall than where it rested"] call skd_fnc_expect;
+        [_min, ">=", 0.25, "p1 never comes nearer the wall than the keep-out, 0.3 m with 0.05 m for a frame step"] call skd_fnc_expect;
         [_offRope, "==", 0, "p1 stays on the rope"] call skd_fnc_expect;
         [_far, "<=", _above + 0.25 + 0.1, "the rope never stretches: the hands no further from the rope's top than the length above them"] call skd_fnc_expect;
         if (_dedicated) then {
