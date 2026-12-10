@@ -32,7 +32,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
 
 ["p1 climbs 2 m up and holds; the server and the headless client see it smoothly and stop where p1 stops", {
     { [_x, { _this call (call skd_lib_backend_rope get "watchStart") }, [_p1]] call skd_fnc_on } forEach ["server", "hc1"];
-    private _climb = ["p1", { [player, "up", 2] call (call skd_lib_backend_rope get "climb") }] call skd_fnc_on;
+    private _climb = ["p1", { [player, "up", 2, 25] call (call skd_lib_backend_rope get "climb") }, [], 30] call skd_fnc_on;
     ["climb", _climb] call skd_fnc_evidence;
     ["p1", { agh_climb_hold get "atRest" }, "p1 is at rest after the climb", 15] call skd_fnc_waitUntil;
     private _own = ["p1", { getPosASL player }] call skd_fnc_on;

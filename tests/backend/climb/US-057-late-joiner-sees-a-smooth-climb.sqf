@@ -35,7 +35,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
 
 ["p1 climbs 2 m up and holds; p2 sees it smoothly and stop where p1 stops", {
     ["p2", { _this call (call skd_lib_backend_rope get "watchStart") }, [_p1]] call skd_fnc_on;
-    ["p1", { [player, "up", 2] call (call skd_lib_backend_rope get "climb"); true }] call skd_fnc_on;
+    ["p1", { [player, "up", 2, 25] call (call skd_lib_backend_rope get "climb"); true }, [], 30] call skd_fnc_on;
     ["p1", { agh_climb_hold get "atRest" }, "p1 is at rest after the climb", 15] call skd_fnc_waitUntil;
     private _own = ["p1", { getPosASL player }] call skd_fnc_on;
     ["p2", { ((getPosASLVisual (_this select 0)) distance (_this select 1)) < 0.1 }, "p2 draws p1 where p1 stops", 5, [_p1, _own]] call skd_fnc_waitUntil;

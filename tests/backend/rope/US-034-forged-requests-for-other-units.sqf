@@ -25,12 +25,16 @@ private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 private _srvU = (createGroup west) createUnit ["B_Soldier_F", ASLToAGL ((_scene get "belowA") vectorAdd [2, -2, 0]), [], 0, "CAN_COLLIDE"];
 [{ deleteVehicle (_this select 0) }, [_srvU], "server"] call skd_fnc_cleanup;
-private _hcU = ["hc1", {
+// The headless client hands back the soldier's net id: the soldier reaches the server a moment after
+// it is made, so the server looks it up until it has it.
+private _hcId = ["hc1", {
     private _u = (createGroup west) createUnit ["B_Soldier_F", ASLToAGL ((_this select 0) vectorAdd [-2, -2, 0]), [], 0, "CAN_COLLIDE"];
     bk_hcU = _u;
-    _u
+    netId _u
 }, [_scene get "belowA"]] call skd_fnc_on;
 [{ if (!isNil "bk_hcU") then { deleteVehicle bk_hcU } }, [], "hc1"] call skd_fnc_cleanup;
+["server", { !isNull objectFromNetId (_this select 0) }, "the server has the headless client's soldier", 10, [_hcId]] call skd_fnc_waitUntil;
+private _hcU = objectFromNetId _hcId;
 ["server", { local (_this select 0) && { !local (_this select 1) } && { owner (_this select 1) > 2 } }, "one soldier is the server's, the other the headless client's", 10, [_srvU, _hcU]] call skd_fnc_waitUntil;
 
 ["p1 gets on from the top", {

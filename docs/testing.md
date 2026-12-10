@@ -134,7 +134,7 @@ A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `P
 | `backend/g7/ROPE-05-rope-seen-far`, `backend/g7/CTL-02-let-go-in-the-scroll-menu` | `sp-cba` | The hand overs of M00's G7, below. |
 | `backend/g7/US-001-throw-at-edges-and-misses` | `sp-cba` | The hand over of M01's G7 (`docs/milestones/m01.md`). |
 | `backend/g7/CLB-14-climb-and-swing`, `backend/g7/US-005-descend-short-rope-and-shot` | `sp-cba` | The hand overs of M02's G7 (`docs/milestones/m02.md`). |
-| `backend/g7/US-019-refusal-hints`; `backend/g7/US-053-actions-after-respawn`, `backend/g7/US-029-crash-while-holding`; `backend/g7/US-057-watch-a-climber`; `backend/g7/US-057-watch-a-climber-after-joining-late` | `sp-cba`; `dedicated-hc-cba`; `dedicated-two-cba`; `dedicated-late-cba` | The hand overs of M03's G7 (`docs/milestones/m03.md`); the last two wait on another machine (DEF-07). |
+| `backend/g7/US-019-refusal-hints`, `backend/g7/US-050-a-broken-ropes-hook`; `backend/g7/US-053-actions-after-respawn`, `backend/g7/US-029-crash-while-holding`; `backend/g7/US-057-watch-a-climber`; `backend/g7/US-057-watch-a-climber-after-joining-late` | `sp-cba`; `dedicated-hc-cba`; `dedicated-two-cba`; `dedicated-late-cba` | The hand overs of M03's G7 (`docs/milestones/m03.md`); the last two wait on another machine (DEF-07). |
 
 ### The check that fails on purpose
 
@@ -154,6 +154,8 @@ shakedown run --setup sp-cba backend/g7/CTL-02-let-go-in-the-scroll-menu
 shakedown run --setup sp-cba backend/g7/US-001-throw-at-edges-and-misses
 shakedown run --setup sp-cba backend/g7/CLB-14-climb-and-swing
 shakedown run --setup sp-cba backend/g7/US-005-descend-short-rope-and-shot
+shakedown run --setup sp-cba backend/g7/US-019-refusal-hints
+shakedown run --setup sp-cba backend/g7/US-050-a-broken-ropes-hook
 shakedown session stop
 ```
 
