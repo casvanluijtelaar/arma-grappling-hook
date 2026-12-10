@@ -23,6 +23,12 @@ private _unit = ["p1"] call skd_fnc_player;
     params ["_anchor", "_ace", "_dedicated", "_unit"];
     private _g = getTerrainHeightASL [100, 122];
     [_g + 3, "slide"] call ((call skd_lib_acceptance_m02) get "holdAt");
+    // The reset between checks restores the player but does not wake it, so a check that ends
+    // before the wake below (invalid, a failed wait) must not hand the next check an unconscious p1.
+    [{
+        params ["_ace"];
+        if (_ace) then { [player, false] call ace_medical_fnc_setUnconscious } else { player setUnconscious false };
+    }, [_ace], "p1"] call skd_fnc_cleanup;
     private _p0 = ["p1", { call ((call skd_lib_acceptance_m00) get "recStart"); call ((call skd_lib_acceptance_m02) get "log"); getPosASL player }] call skd_fnc_on;
     private _t0 = ["p1", {
         params ["_ace"];

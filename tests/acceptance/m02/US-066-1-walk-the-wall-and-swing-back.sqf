@@ -1,5 +1,5 @@
 // @check US-066-1 Holding move right or move left walks p1 along the wall that way at up to the sideways speed, until gravity holds it about 30 degrees off below the rope's top; released, it swings back and comes to rest below the top within 15 s; a watcher sees it smoothly
-// @tags acceptance acceptance-m02 US-066 CLB-11 CLB-14 CLB-04 MP-06 MP-01
+// @tags acceptance acceptance-m02 US-066 CLB-11 CLB-14 CLB-04 MP-06 MP-01 M02-005
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //

@@ -377,6 +377,11 @@ _m set ["fallPair", {
         [_k, (_falls apply { (createHashMapFromArray _x) getOrDefault [_k, 0] }) call _mid]
     };
     _b sort true;
+    // The game's own falls from one point can differ by a third (0.059 against 0.092 on the legs
+    // from 3 m), so a let go that matches one of the three deals what the game's fall deals there;
+    // the middle stays the reference when it matches none, and is what a failure is reported against.
+    private _one = _falls findIf { ([_a, _x] call ((call skd_lib_acceptance_m00) get "compareHits")) isEqualTo [] };
+    if (_one >= 0) then { _b = +(_falls select _one); _b sort true };
     private _speed = _speeds call _mid;
     [abs ((_release select 2) - _speed), "<", 0.4, format ["the let go lands as fast as the game's own fall from there, %1 m/s, within 0.4 m/s", _speed]] call skd_fnc_expect;
     [_h, _a, _b]

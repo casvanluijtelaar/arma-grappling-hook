@@ -20,10 +20,11 @@
 //    agh_fnc_srvClimbOver from p1's machine: nothing happens, the soldier is not moved and the
 //    rope's state does not change.
 // 4. agh_fnc_srvHeight [p1, h] for h past the rope's length, below its bottom, and malformed
-//    (a string height, a null unit, a short array) from p1's machine: the server's
-//    agh_rope_above stays within 0 and the rope's length, and p1 stays on the rope. A script error
-//    on any machine fails the run; that each dropped request is logged once is read from the
-//    server's log in the coverage (AUTH-03).
+//    (a string height, a null unit, a short array) from p1's machine: each is dropped (AUTH-03), so
+//    the server's agh_rope_above stays within its 0.25 m share step of where p1 hangs at rest, not
+//    clamped to the rope's top or bottom, and p1 stays on the rope. A script error on any machine
+//    fails the run; that each dropped request is logged once, AGH|refused|agh_fnc_srvHeight|<sender>,
+//    is read from the server's log of the check with shakedown logs in the coverage.
 
 private _acc = call skd_lib_acceptance_m02;
 (call (_acc get "onRope")) params ["_top", "_anchor"];
@@ -116,14 +117,16 @@ private _beyond = {
 ["forged and malformed height reports", {
     params ["_anchor", "_state", "_unit"];
     private _before = _anchor call _state;
-    private _len = _before select 1;
+    private _above0 = ["server", { (_this select 0) getVariable ["agh_rope_above", -1] }, [_anchor]] call skd_fnc_on;
+    ["agh_rope_above before the forged reports, p1 at rest", _above0] call skd_fnc_evidence;
     {
         ["p1", { (_this select 0) remoteExecCall ["agh_fnc_srvHeight", 2]; true }, [_x]] call skd_fnc_on;
         private _t = ["p1", { diag_tickTime }] call skd_fnc_on;
         ["p1", { diag_tickTime > (_this select 0) + 1 }, "1 s passes", 4, [_t]] call skd_fnc_waitUntil;
         private _above = ["server", { (_this select 0) getVariable ["agh_rope_above", -1] }, [_anchor]] call skd_fnc_on;
         [format ["agh_rope_above after srvHeight %1", _x], _above] call skd_fnc_evidence;
-        [(_above >= 0) && { _above <= _len }, "==", true, format ["after srvHeight %1 the server's length above the hands stays on the rope", _x]] call skd_fnc_expect;
+        // AUTH-03: a height outside the rope is dropped, not clamped, so the share stays where p1 hangs.
+        [abs (_above - _above0), "<", 0.25, format ["srvHeight %1 is dropped: the server's length above the hands stays where p1 hangs", _x]] call skd_fnc_expect;
     } forEach [[_unit, 1000], [_unit, -50], [_unit, "high"], [objNull, 5], [_unit]];
     ["p1", { [player getVariable ["agh_climbState", "OFF"], !isNull (player getVariable ["agh_onRope", objNull])] }, "==", ["HOLDING", true], "p1 stays on the rope", 2] call skd_fnc_expectOn;
     [_anchor call _state, "==", _before, "the rope's state does not change"] call skd_fnc_expect;

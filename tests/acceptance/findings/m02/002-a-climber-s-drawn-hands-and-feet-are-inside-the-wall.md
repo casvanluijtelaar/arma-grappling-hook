@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-10T20:10:00+01:00
     note: "The keep-out takes the front of the body at the hands' line, 0.55 m in front of the unit (AGH_ROPE_HANDS_OUT), where the pose draws the hands and feet, and the swing point sits 1 cm beyond the keep-out, so every drawn part rests about 0.3 m off the face, at rest, through a push off and through a walk (docs/climbing.md, \"The swing\"). Test backend/climb/US-072-drawn-body-off-the-face; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-10T22:33:00+01:00
 ---
 
 # M02-002 A climber's drawn hands and feet are inside the wall
@@ -40,3 +42,7 @@ Every player looking at a climber sees their arms and legs sunk into the wall, a
 ## The checks
 
 `acceptance/m02/US-072-1-swing-back-into-the-wall`, tagged `M02-002`, in `sp-*` and `dedicated-hc-*`, reads the drawn parts at rest, through a push off and through a walk and its swing back, and fails with "no drawn part of p1 from its feet to its hands is through the face" while any part lies inside the face. Its other assertions, the unit's feet 0.3 m off, no bounce and staying on the rope, pass. How the climber looks on the wall is also the user's in M02's G7.
+
+## The verify, 2026-12-10
+
+At `858415c`. `sp-cba`, run `r-20261210-202815-2`, `--repeat 3`: 3 passed. The drawn part nearest the face is `righthand` each time: 0.352 m off it at rest, 0.342 m through a push off and its swing back, 0.350 m through a walk and its swing back; the unit's feet rest 0.86 m out. `sp-cba-ace`, G6 run `r-20261210-211716-11`: passed. Closed.

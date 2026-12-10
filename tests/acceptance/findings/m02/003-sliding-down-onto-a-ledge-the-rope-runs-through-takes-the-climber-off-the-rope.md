@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-10T20:10:00+01:00
     note: "A rope's bottom is the lowest surface below its line within its length, so the climber slides and climbs through a ledge the posed rope runs through, as ROPE-01 has it (docs/placed-rope.md). Test backend/climb/US-072-slide-through-a-ledge; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-10T22:33:00+01:00
 ---
 
 # M02-003 Sliding down onto a ledge the rope runs through takes the climber off the rope
@@ -41,3 +43,7 @@ A player sliding down a rope past a balcony, a ledge or a lower roof it hangs th
 ## The checks
 
 `acceptance/m02/US-072-5-climb-through-a-ledge-the-rope-runs-through`, tagged `M02-003`, in `sp-*` and `dedicated-hc-*`: p1 slides from the top through the ledge to 3 m above the ground, then climbs back up through it, and the check fails with "p1 slides through the ledge to where it was going" when it stops on the ledge.
+
+## The verify, 2026-12-10
+
+At `858415c`. `sp-cba`, run `r-20261210-202815-2`, `--repeat 3`: 3 passed. p1 slides from 21.2 m through the ledge to 7.79 to 7.87 m and climbs back up through it to 18.01 m, on the rope in every frame and never more than 0 m across the ground from its line. `sp-cba-ace`, G6 run `r-20261210-211716-11`: passed. Closed.

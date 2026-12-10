@@ -50,8 +50,10 @@ private _unit = ["p1"] call skd_fnc_player;
             private _acc = call skd_lib_acceptance_m02;
             private _s = [_t0] call (_acc get "swing");
             private _rows = [_t0] call (_acc get "since");
-            private _top = (getPosASL _a) vectorAdd [0, -0.2, 0];
-            [_s, count (_rows select { !(_x select 5) }), selectMax (_rows apply { (((_x select 2) vectorAdd [0, 0.15, 1.6]) distance _top) })]
+            // docs/climbing.md, "The swing": the rope's top is 0.31 m out over the drop from the
+            // anchor, and the hands are 1.6 m above the unit's feet and 0.55 m nearer the face.
+            private _top = (getPosASL _a) vectorAdd [0, -0.31, 0];
+            [_s, count (_rows select { !(_x select 5) }), selectMax (_rows apply { (((_x select 2) vectorAdd [0, 0.55, 1.6]) distance _top) })]
         }, [_t0, _anchor]] call skd_fnc_on;
         _r params ["_s", "_offRope", "_far"];
         _s params ["_d0", "_peak", "_tPeak", "_tBack", "_min", "", "", "", "_away"];

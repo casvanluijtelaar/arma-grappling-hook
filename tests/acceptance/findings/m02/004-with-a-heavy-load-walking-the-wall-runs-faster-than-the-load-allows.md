@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-10T20:10:00+01:00
     note: "The wall-walk push adds no more in a step than brings the speed along the face up to the sideways speed slowed by load, whatever the frame's length (docs/climbing.md, \"The swing\", step 2). Test backend/climb/CLB-11-walk-the-wall-at-the-load-floor; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-10T22:33:00+01:00
 ---
 
 # M02-004 With a heavy load, walking the wall runs faster than the load allows
@@ -40,3 +42,7 @@ A heavily loaded climber crosses a wall half again as fast as the load lets them
 ## The checks
 
 `acceptance/m02/CLB-04-a-heavy-load-climbs-at-the-floor`, tagged `M02-004`, in `sp-*`: with a load past the floor, climb down and climb up within 10 % of their speed times the floor, slide within 10 % of the slide speed, and walking the wall no faster than the sideways speed times the floor and 10 %. It fails with "walking the wall runs no faster than the floor's speed".
+
+## The verify, 2026-12-10
+
+At `858415c`. `sp-cba`, run `r-20261210-202815-2`, `--repeat 3`: 3 passed. With a load of 0.834 the walk runs 0.139 to 0.141 m/s against the floor's 0.150 m/s; climbing down 0.150, up 0.090, sliding 3.23 to 3.27 m/s. `sp-cba-ace`, G6 run `r-20261210-211716-11`: passed. Closed. The walk with the default load now runs under its speed, which is M02-005.

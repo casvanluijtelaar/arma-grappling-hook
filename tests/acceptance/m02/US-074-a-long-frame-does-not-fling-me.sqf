@@ -1,5 +1,5 @@
 // @check US-074 A half-second frame mid-swing moves p1 no further than 0.05 s of its swing and it swings on; at 20 frames a second the same push off goes as far and comes back as soon as at the machine's own rate; it stays on the rope and a watcher sees no jump
-// @tags acceptance acceptance-m02 US-074 CLB-14 MP-06 PERF-03
+// @tags acceptance acceptance-m02 US-074 CLB-14 MP-06 PERF-03 M02-007
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //

@@ -23,7 +23,16 @@ private _walkInto = {
     params ["_what", "_xStop"];
     private _t0 = ["p1", { call ((call skd_lib_acceptance_m02) get "log"); diag_tickTime }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_moveRight", "down"] call skd_fnc_pressKey;
-    ["p1", { diag_tickTime > (_this select 0) + 3 && { call ((call skd_lib_acceptance_m02) get "still") } }, format ["p1 walks into the %1 and stops", _what], 40, [_t0]] call skd_fnc_waitUntil;
+    // Stopped: with the key held the feet stay within 0.02 m of where they are over the last 1 s.
+    // Held against a surface by the push, a climber may shift a few millimetres a frame without
+    // going anywhere, which "still" (0.05 m/s in any frame) does not take as rest.
+    ["p1", {
+        diag_tickTime > (_this select 0) + 3 && {
+            private _rows = [diag_tickTime - 1] call ((call skd_lib_acceptance_m02) get "since");
+            private _p = getPosASL player;
+            count _rows > 5 && { selectMax (_rows apply { (_x select 2) distance _p }) < 0.02 }
+        }
+    }, format ["p1 walks into the %1 and stops", _what], 40, [_t0]] call skd_fnc_waitUntil;
     private _r = ["p1", {
         params ["_t0"];
         private _rows = [_t0] call ((call skd_lib_acceptance_m02) get "since");

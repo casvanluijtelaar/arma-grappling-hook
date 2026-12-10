@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-10T20:10:00+01:00
     note: "The climbing pose draws the hands and feet about 0.5 m in front of the unit, and that body lay in the face, which the game then threw the unconscious body out of. The keep-out now holds the drawn body 0.3 m off the face (M02-002), and a climber knocked out drops at its foot. Test backend/climb/CLB-05-unconscious-drops-at-the-foot; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-10T22:33:00+01:00
 ---
 
 # M02-001 Knocked unconscious on a rope, a player is flung off the wall
@@ -42,3 +44,7 @@ A climber shot unconscious is thrown several metres clear of the wall instead of
 ## The checks
 
 `acceptance/m02/CLB-05-knocked-unconscious-falls-off`, tagged `M02-001`, in `sp-*` and `dedicated-hc-*`: p1 hangs 3 m above the ground, is knocked unconscious (ACE's own state where ACE is loaded), and must leave the rope within 0.5 s, be freed by the server within 2 s and, woken, stand within 1 m across the ground of below where it hung. It fails with "p1 is where it fell".
+
+## The verify, 2026-12-10
+
+At `858415c`. `sp-cba`, run `r-20261210-202815-2`, `--repeat 3`: 3 passed. Knocked out 3 m above the ground, p1 leaves the rope 0.18 s later and, woken, stands 0.55 to 0.62 m across the ground from below where it hung, 1.41 to 1.48 m out from the face, within the check's 1 m. `sp-cba-ace`, G6 run `r-20261210-211716-11`: passed. The first try, `r-20261210-202420-1`, ended two repeats `invalid` on the health watch and one `fail` because the check did not wake p1 when it ended early, which left it unconscious for the checks after it; the check now registers a cleanup that wakes p1. Closed.

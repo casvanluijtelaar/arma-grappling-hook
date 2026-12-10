@@ -1,0 +1,38 @@
+---
+type: Finding
+title: "M02-007 When a climber's game stutters mid-swing, other machines see them jump"
+description: "On a dedicated server, one half-second frame on a swinging climber's machine makes the server and the headless client draw the climber with a change of a frame's step of 0.12 to 0.14 m, over the 0.1 m that reads as no jump."
+id: M02-007
+milestone: M02
+raised_by: tester
+for: backend
+checks: [acceptance/m02/US-074-a-long-frame-does-not-fling-me]
+stories: [US-074]
+addressed: []
+verified: []
+---
+
+# M02-007 When a climber's game stutters mid-swing, other machines see them jump
+
+## The promise
+
+US-074 criterion 3: "I stay on the rope through it, and another player sees no jump." MP-06 and `docs/climbing.md`, "The swing": "Every other machine draws the helper, a physics object, smoothly from its velocity, and the unit with it". "No jump" is read as SPK-08 reads "without jumps": no change of a frame's step over 0.1 m while the climber moves (`tests/acceptance/docs/m02-suite.md`, "Climbing and reading a swing").
+
+## What the mod does
+
+In `dedicated-hc-cba` and `dedicated-hc-cba-ace`, p1 hangs on M00's face with 6 m of rope above its hands, pushes off, and 0.4 s later, swinging out at 2.2 to 2.4 m/s, one frame on p1's machine is held 0.54 s. On p1's own machine the swing holds the promise: in that frame p1 moves 0.07 to 0.08 m, within 0.05 s of its swing, and swings on, on the rope. The server and hc1 log `getPosASLVisual` of p1's unit each frame, at about 46 frames a second:
+
+| Run | Setup | server: largest change of a frame's step, largest step | hc1: the same |
+|---|---|---|---|
+| `r-20261210-213402-12` | `dedicated-hc-cba` | 0.069 m, 0.092 m | 0.116 m, 0.092 m |
+| `r-20261210-214935-13` | `dedicated-hc-cba-ace` | 0.125 m, 0.112 m | 0.140 m, 0.227 m |
+
+Without the long frame, the same push off and its swing back are drawn on both machines within the bar in both setups (`acceptance/m02/US-067-1-push-off-straight-out-and-back`, G6 runs above), so the jump comes with the climber's stutter.
+
+## What it costs the player
+
+Every other player sees a climber whose game hitches snap a hand's width or more mid-swing, which reads as a glitch and makes a climber under fire harder to track for friend and foe. Stutters are common on busy servers and slow machines, the case US-074 exists for.
+
+## The checks
+
+`acceptance/m02/US-074-a-long-frame-does-not-fling-me`, tagged `M02-007`, in `sp-*` and `dedicated-hc-*`: on a dedicated server the server and hc1 draw the hitched swing with no change of a frame's step over 0.1 m. It fails with "server draws the hitched swing without a jump" or "hc1 draws the hitched swing without a jump".

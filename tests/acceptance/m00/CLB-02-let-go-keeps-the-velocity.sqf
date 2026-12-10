@@ -7,7 +7,8 @@
 // with the key while climbing down and while climbing up. In the first frame off the rope, the
 // engine moves p1 with the velocity it had on the rope, less what gravity took since: not
 // stopped, not flung (CLB-02). The let go 2 m/s down and 2 m/s up tells those apart by 2 m/s
-// and more. Mid-swing comes with the swing of M02 (CLB-14). The velocity on the rope is read
+// and more, slowed by p1's load as hand climbing is (CLB-04): with the default soldier's load,
+// 0.354, about 1.3 m/s. Mid-swing comes with the swing of M02 (CLB-14). The velocity on the rope is read
 // from p1's position over its last ten frames on it (tests/acceptance/docs/m00-suite.md).
 
 private _acc = call skd_lib_acceptance_m00;
@@ -42,6 +43,10 @@ private _judge = {
     private _r = ["p1", { call ((call skd_lib_acceptance_m00) get "logStop"); call ((call skd_lib_acceptance_m00) get "release") }] call skd_fnc_on;
     [format ["%1: [velocity on the rope, velocity off it over five frames, their dt, the engine's velocity in the first frame off, the frame gap]", _key], _r] call skd_fnc_evidence;
     [count _r, "==", 5, "the frame log holds the let go"] call skd_fnc_expect;
+    // Hand climbing runs at its speed times (1 - load), never below agh_loadFloor (CLB-04).
+    private _f = ["p1", { (1 - load player) max (missionNamespace getVariable ["agh_loadFloor", 0.3]) }] call skd_fnc_on;
+    _vz = _vz * _f;
+    [format ["%1: the climb speed slowed by load, m/s", _key], _vz] call skd_fnc_evidence;
     if (count _r == 5) then {
         _r params ["_on", "_off", "_dt", "_eng", "_gap"];
         [abs ((_on select 2) - _vz), "<", 0.3, format ["p1 climbed at %1 m/s on the rope", _vz]] call skd_fnc_expect;

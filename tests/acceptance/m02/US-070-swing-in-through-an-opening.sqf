@@ -1,5 +1,5 @@
 // @check US-070 A push off and a slide swing p1 into an opening in the wall below it; let go swinging in, it lands inside, let go swinging out, it falls outside; at a window too low to stand in, climb over steps it in crouched on the sill
-// @tags acceptance acceptance-m02 US-070 US-071 CLB-12 CLB-14 CLB-15 CLB-02 MP-06
+// @tags acceptance acceptance-m02 US-070 US-071 CLB-12 CLB-14 CLB-15 CLB-02 MP-06 M02-006
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 300
 //
