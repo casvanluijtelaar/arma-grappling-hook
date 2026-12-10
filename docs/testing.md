@@ -38,6 +38,8 @@ It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the
 
 No setup runs more than three games at once, the late client counted while it is in the game: the user's decision of 2026-12-08, since four games fill the machine's memory and it pages (`spec/07-tech-stack.md`, section 6.7, "Three games at most"). Each dedicated shape shows one kind of promise: `dedicated-hc-*` the server's authority and the headless client, `dedicated-two-*` two players at once, `dedicated-late-*` a player who joins in progress.
 
+This machine runs `sp-*` and `dedicated-hc-*`. The setups with two players, `dedicated-two-*` and `dedicated-late-*`, stay in `shakedown.toml` and their checks keep naming them, but no gate runs them here: they wait on another machine, the user's decision of 2026-12-10 (`spec/07-tech-stack.md`, section 6.7, "Two players wait on another machine"; `plan/deferred/07-multi-player-setups-on-another-machine.md`).
+
 The pins are the `versionStr` every machine loaded in run `r-20261208-183234-2`. A Workshop update makes every start fail before any check runs, naming the version found; the pins, `include/` and `spec/07-tech-stack.md`, section 2, then move together.
 
 The library folder `tests/_lib/` holds the helpers of both roles, `backend_<name>.sqf` and `acceptance_<name>.sqf`.
@@ -137,9 +139,9 @@ shakedown session stop
 | Gate | Command |
 |---|---|
 | G2 | `hemtt script check_names` (`docs/building.md`, "The name check") |
-| G3 and G4 | `shakedown run --each-setup --tag backend-rope --tag backend-climb --tag backend-throw`, which runs each check in every setup it names: the singleplayer setups are G3, the dedicated ones G4 |
+| G3 and G4 | `shakedown run --setup <setup> --tag backend-rope --tag backend-climb --tag backend-throw`, once for each of `sp-cba` and `sp-cba-ace`, which are G3, and `dedicated-hc-cba` and `dedicated-hc-cba-ace`, which are G4; a check that does not name the run's setup ends `not run`. `--each-setup` would also start `dedicated-two-*` and `dedicated-late-*`, which this machine does not run |
 | G5 | `shakedown run --each-setup --tag G5`, which runs `backend/start/G5-start` in `dedicated-hc-cba` and `dedicated-hc-cba-ace`, the shape that starts every kind of machine; then, in a session of each, the two greps of the log rule below over `server`, `p1` and `hc1`, with no `--run`, which reads each machine's log from its game start |
-| G6 | the test developer's `shakedown run --each-setup --tag acceptance-<milestone>` |
+| G6 | the test developer's `shakedown run --setup <setup> --tag acceptance-<milestone>`, once for each of `sp-cba`, `sp-cba-ace`, `dedicated-hc-cba` and `dedicated-hc-cba-ace` |
 | G7 | `shakedown run --setup <setup> <id>` for each `G7` check, with the user at the machine |
 
 `backend/start/G5-start` holds that every machine loads `agh_main`, that every machine reads one `versionStr` of it, and that the mod's functions are compiled on every machine. A run's logs hold only the lines from its start marker on, after the game started, so the start line and a warning box are read from the session's whole log, while the session runs.
