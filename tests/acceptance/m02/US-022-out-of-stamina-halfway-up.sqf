@@ -1,11 +1,14 @@
 // @check US-022 Out of stamina on a rope, climbing up, walking the wall and push off stop with the "out of stamina" refusal, while holding, climbing down, sliding and letting go still work; held still, stamina recovers and climbing up works again once p1 could sprint again
 // @tags acceptance acceptance-m02 US-022 US-066 US-067 CLB-04 CLB-11 CLB-12 FB-03
-// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
+// @setups sp-cba dedicated-hc-cba
 // @timeout 330
 //
 // US-022 criteria 1 to 3, US-066 criterion 5, US-067 criterion 6, CLB-04, without ACE advanced
-// fatigue: where ACE is loaded the check switches it off on the server for the check (ACE's
-// setting ace_advanced_fatigue_enabled), as CLB-04 holds only without it (DEF-02).
+// fatigue. The ACE setups run with ACE's advanced fatigue on, where ACE keeps the player's
+// stamina and the mod leaves it alone (docs/climbing.md, "Stamina and load"); stamina on a rope
+// under ACE is DEF-02's (plan/deferred/02-ace-fatigue-on-the-rope.md), so this check names the
+// setups without ACE. Switching ACE's setting off for a check does not stop ACE's own fatigue
+// loop, which went on setting p1's stamina (run r-20261210-163022-46).
 // Rested, p1 climbs up 4 s and walks the wall 4 s: each drains about a second of stamina a second
 // (getStamina, within 25 %); a push off drains about one second (0.6 to 1.5 s of stamina).
 // On a rope the climber's machine keeps the stamina itself, so the check runs p1 out of breath
@@ -20,8 +23,6 @@
 // p1 lets go: it still works.
 
 private _acc = call skd_lib_acceptance_m02;
-private _ace = ["server", { !isNil "ace_advanced_fatigue_enabled" }] call skd_fnc_on;
-if (_ace) then { ["ace_advanced_fatigue_enabled", false] call (_acc get "setting") };
 (call (_acc get "onRope")) params ["_top", "_anchor"];
 ["p1", { call ((call skd_lib_acceptance_m02) get "listen") }] call skd_fnc_on;
 [{ call ((call skd_lib_acceptance_m02) get "unlisten") }, [], "p1"] call skd_fnc_cleanup;

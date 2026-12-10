@@ -6,8 +6,8 @@
 // US-032 criteria 1 to 3, ROPE-06. p1 hangs low on the long rope on M00's face, its hands 9 m
 // below the anchor. Ten 5.56 mm bullets (B_556x45_Ball, 900 m/s), made on the server 5 m out
 // from the face, fly into the rope's middle, 6 m below the anchor; then a small explosion
-// (HelicopterExploSmall) goes off on the rope 1 m below the anchor, out of reach of p1 (its
-// damage to p1 read and not dealt). After each: the anchor stands, the server still has p1 as
+// (HelicopterExploSmall) goes off on the rope 1 m below the anchor, with p1 1 m above the ground, 17 m
+// from it (its damage to p1 read and not dealt). After each: the anchor stands, the server still has p1 as
 // the holder and the rope's length as before, p1 is on the rope as it was, and p1's machine still
 // draws the rope from the lip. Criterion 2's other side, falling unconscious or dying, is CLB-05's
 // check and M00's CTL-02-3. Criterion 3: no scroll-menu action offered to p1, at the foot of the
@@ -45,6 +45,9 @@ private _held = {
 
 ["an explosion on the rope", {
     params ["_top", "_anchor", "_unit", "_held"];
+    // p1 goes down to 1 m above the ground, 17 m from the blast: ACE's medical, which the
+    // recording of damage does not hold back, knocks out a climber 8 m from it.
+    [getTerrainHeightASL [100, 122] + 1, "slide"] call ((call skd_lib_acceptance_m02) get "holdAt");
     private _before = [["p1", { call ((call skd_lib_acceptance_m00) get "recStart"); getPosASL player }] call skd_fnc_on, ["server", { (_this select 0) getVariable ["agh_length", -1] }, [_anchor]] call skd_fnc_on];
     ["server", {
         params ["_top"];
