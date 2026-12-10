@@ -5,7 +5,9 @@
 // [lipASL, facing, length, itemClass, source] call agh_fnc_ropeCreate, on the server: puts a rope up. Creates
 // the anchor on the lip, writes the rope's state on it as public variables (07-tech-stack.md, section 6.4),
 // counts the rope, and queues the rope's one join-in-progress entry, tied to its anchor (C5). The bottom is
-// the first surface below the rope's line within its length, else the line's top less the length.
+// the ground below the rope's line, the lowest surface the line meets within its length, else the line's top
+// less the length: the posed rope runs straight down through a ledge, a balcony or a lower roof that sticks
+// out below the lip, and a climber slides and climbs through it as the rope does (ROPE-01, CLB-14, US-072).
 // Returns the anchor.
 #include "..\script_component.hpp"
 
@@ -17,8 +19,8 @@ _anchor setPosASL _lip;
 
 private _top = _lip vectorAdd [AGH_LINE_OUT * sin _facing, AGH_LINE_OUT * cos _facing, 0];
 private _end = _top vectorAdd [0, 0, -_length];
-private _hit = lineIntersectsSurfaces [_top vectorAdd [0, 0, -0.05], _end, _anchor, objNull, true, 1, "GEOM", "VIEW"];
-private _bottom = [(_hit select 0) select 0, _end] select (_hit isEqualTo []);
+private _hit = lineIntersectsSurfaces [_top vectorAdd [0, 0, -0.05], _end, _anchor, objNull, true, 64, "GEOM", "VIEW"];
+private _bottom = if (_hit isEqualTo []) then { _end } else { (_hit select -1) select 0 };
 
 _anchor setVariable ["agh_holder", objNull, true];
 _anchor setVariable ["agh_length", _length, true];

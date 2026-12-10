@@ -22,33 +22,44 @@ if (_len < 0.0001) exitWith { [_step, _v] };
 
 private _unit = _m get "unit";
 private _dir = _sh vectorMultiply (1 / _len);
-private _feet = (_hands vectorAdd ((_m get "out") vectorMultiply AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
+// The body runs across the ground from its back, the unit's origin, to its front, the hands' line, where the
+// climbing pose draws the hands and the feet (AGH_ROPE_HANDS_OUT); each ray starts from the end of it the
+// ray points away from, so the drawn body, not only the unit's origin, keeps the keep-out (M02-002).
+private _out = _m get "out";
+private _front = _hands vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
+private _back = _front vectorAdd (_out vectorMultiply AGH_ROPE_HANDS_OUT);
 private _reach = _len + AGH_KEEP_OUT;
-private _rays = [0, 45, -45, 90, -90] apply {
-    [((_dir select 0) * cos _x) - ((_dir select 1) * sin _x), ((_dir select 0) * sin _x) + ((_dir select 1) * cos _x), 0]
-};
+private _ignore = attachedTo _unit;
+// The rays beside the step, at 45 and 90 degrees to each side of it.
+private _dx = _dir select 0;
+private _dy = _dir select 1;
+private _rays = [_dir, [(_dx - _dy) * 0.70711, (_dx + _dy) * 0.70711, 0], [(_dx + _dy) * 0.70711, (_dy - _dx) * 0.70711, 0], [-_dy, _dx, 0], [_dy, -_dx, 0]];
 {
-    private _p = _feet vectorAdd [0, 0, _x];
+    private _h = _x;
     {
         private _ray = _x;
+        private _fromFront = (_ray vectorDotProduct _out) < 0;
+        private _p = ([_back, _front] select _fromFront) vectorAdd [0, 0, _h];
+        // The held rope hangs through the hands' line; a ray from the front starts AGH_ROPE_CLEAR along itself,
+        // clear of it, and the gap is still measured from the front.
+        private _from = [_p, _p vectorAdd (_ray vectorMultiply AGH_ROPE_CLEAR)] select _fromFront;
         {
             _x params ["_pos", "_n", "_obj"];
             if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith {
                 // The surface's normal across the ground; one that faces straight up or down stops along the ray.
                 private _nh = [_n select 0, _n select 1, 0];
                 _nh = if (vectorMagnitude _nh < 0.01) then { _ray vectorMultiply -1 } else { vectorNormalized _nh };
-                private _gap = (_p vectorDiff _pos) vectorDotProduct _nh;
-                private _allowed = (_gap - AGH_KEEP_OUT) max 0;
-                private _into = _sh vectorDotProduct (_nh vectorMultiply -1);
+                private _allowed = (((_p vectorDiff _pos) vectorDotProduct _nh) - AGH_KEEP_OUT) max 0;
+                private _into = -(_sh vectorDotProduct _nh);
                 if (_into > _allowed) then {
-                    private _back = _nh vectorMultiply (_into - _allowed);
-                    _sh = _sh vectorAdd _back;
-                    _step = _step vectorAdd _back;
-                    private _vInto = _v vectorDotProduct (_nh vectorMultiply -1);
+                    private _undo = _nh vectorMultiply (_into - _allowed);
+                    _sh = _sh vectorAdd _undo;
+                    _step = _step vectorAdd _undo;
+                    private _vInto = -(_v vectorDotProduct _nh);
                     if (_vInto > 0) then { _v = _v vectorAdd (_nh vectorMultiply _vInto) };
                 };
             };
-        } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_ray vectorMultiply _reach), _unit, attachedTo _unit, true, 3, "GEOM", "VIEW"]);
-    } forEach ([[_dir], _rays] select (_x == AGH_SIDE_RAYS_AT));
+        } forEach (lineIntersectsSurfaces [_from, _p vectorAdd (_ray vectorMultiply _reach), _unit, _ignore, true, 3, "GEOM", "VIEW"]);
+    } forEach ([[_dir], _rays] select (_h == AGH_SIDE_RAYS_AT));
 } forEach AGH_BODY_HEIGHTS;
 [_step, _v]

@@ -9,13 +9,15 @@
 // The climber's swing (CLB-14) and the values of spec/04-functional-requirements.md, section 1.
 #define AGH_GRAVITY 9.81
 #define AGH_DAMPING 0.6
-// The climber swings about this point, this far out over the drop from the anchor on the lip (CLB-14). It is
-// a little nearer the face than AGH_KEEP_OUT, so that hanging below a straight face the climber leans toward
-// it and the keep-out holds their hands its distance off it: a push off comes back to rest where the
-// keep-out stops it, with no swing back out, wherever on the lip the anchor lies to a few centimetres, and
-// the feet, which hang AGH_ROPE_HANDS_OUT further out, are clear of the rims and sills of the face when the
-// climber lets go.
-#define AGH_SWING_OUT 0.2
+// The climber swings about this point, this far out over the drop from the anchor on the lip (CLB-14): 1 cm
+// beyond AGH_KEEP_OUT, so that hanging below a face flush with the lip the front of the climber's body, the
+// hands' line, rests 0.3 m off it as US-072 promises, at the top, on getting on and after a push off alike,
+// and a push off comes back to rest against the keep-out with no swing back out. The keep-out does not push
+// a body out of the distance it is already in, so a rest point nearer the face would leave the body there.
+#define AGH_SWING_OUT 0.31
+// A keep-out ray from the front of the body starts this far along itself, clear of the held rope that
+// hangs through the hands' line (agh_fnc_keepOut).
+#define AGH_ROPE_CLEAR 0.05
 // A frame longer than this counts as this long (US-074).
 #define AGH_MAX_STEP 0.05
 #define AGH_KEEP_OUT 0.3

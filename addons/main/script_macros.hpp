@@ -30,7 +30,9 @@
 // origin, one from each point of the rope to the next.
 #define AGH_ROPE_MODEL "\A3\Data_F\proxies\Rope\rope.p3d"
 #define AGH_ROPE_SEG 0.3
-// A held rope is drawn through the holder's hands: this far out from the rope's line toward the holder,
-// and this far above the holder's feet.
-#define AGH_ROPE_HANDS_OUT 0.15
+// A held rope is drawn through the holder's hands: this far in front of the holder's feet, the unit's
+// origin, and this far above them. The climbing pose (laddercivilstatic) draws the hands, and the feet,
+// 0.48 m to 0.51 m in front of the origin; the front of the climber's body is taken this far in front of
+// it, with a margin for the pose's sway (CLB-14, US-072).
+#define AGH_ROPE_HANDS_OUT 0.55
 #define AGH_ROPE_HANDS_UP 1.6

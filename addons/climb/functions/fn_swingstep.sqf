@@ -25,19 +25,29 @@ private _lenRate = (_lenNew - _len) / _dt;
 // Gravity and the damping, in proportion to the speed.
 private _acc = [0, 0, -AGH_GRAVITY] vectorAdd (_v vectorMultiply -AGH_DAMPING);
 
-// The wall-walk push, along the swing's path that way, while slower than the sideways speed that way.
+_v = _v vectorAdd (_acc vectorMultiply _dt);
+
+// The wall-walk push, along the swing's path that way, while slower than the sideways speed that way. It
+// adds at most what brings the speed that way up to the sideways speed in this step, so a step never
+// carries the climber past it, whatever the frame's length (CLB-11, CLB-04).
 private _side = _m get "sideDir";
-if (_side isNotEqualTo [0, 0, 0] && { (_v vectorDotProduct _side) < (_m get "sideMax") }) then {
+private _sideMax = _m get "sideMax";
+if (_side isNotEqualTo [0, 0, 0] && { (_v vectorDotProduct _side) < _sideMax }) then {
     private _r = _hands vectorDiff _top;
     private _tan = _side;
     if (vectorMagnitude _r > 0.01) then {
         private _rn = vectorNormalized _r;
         _tan = _side vectorDiff (_rn vectorMultiply (_side vectorDotProduct _rn));
     };
-    if (vectorMagnitude _tan > 0.01) then { _acc = _acc vectorAdd ((vectorNormalized _tan) vectorMultiply AGH_WALL_PUSH) };
+    if (vectorMagnitude _tan > 0.01) then {
+        _tan = vectorNormalized _tan;
+        private _along = _tan vectorDotProduct _side;
+        if (_along > 0.01) then {
+            private _dv = (AGH_WALL_PUSH * _dt) min ((_sideMax - (_v vectorDotProduct _side)) / _along);
+            _v = _v vectorAdd (_tan vectorMultiply _dv);
+        };
+    };
 };
-
-_v = _v vectorAdd (_acc vectorMultiply _dt);
 private _step = _v vectorMultiply _dt;
 ([_m, _hands, _step, _v] call agh_fnc_keepOut) params ["_stepK", "_vK"];
 _step = _stepK;

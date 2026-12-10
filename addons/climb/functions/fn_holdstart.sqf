@@ -3,9 +3,9 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, anchor, fromTop] call agh_fnc_holdStart, where the unit is local, once the server has granted the
-// rope (AUTH-06): hangs the unit on the rope as a weight (CLB-14), at rest straight below the rope's top,
-// at the point of the rope nearest its hands (HOLDING) or at the top (AT_TOP). The climber swings about the
-// rope's top, AGH_SWING_OUT out over the drop from the anchor on the lip. The hands hang from AGH_TOP_DROP
+// rope (AUTH-06): hangs the unit on the rope as a weight (CLB-14), at the point of the rope nearest its
+// hands (HOLDING) or at the top (AT_TOP), at rest straight below the rope's top. The climber swings about
+// the rope's top, AGH_SWING_OUT out over the drop from the anchor on the lip. The hands hang from AGH_TOP_DROP
 // minus AGH_ROPE_HANDS_UP below the top down to where the feet reach the rope's bottom. One EachFrame
 // handler on this machine runs the swing and moves the unit (C3, PERF-02). Shows the key hint (FB-04).
 #include "..\script_component.hpp"
