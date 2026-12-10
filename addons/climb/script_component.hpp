@@ -36,3 +36,6 @@
 #define AGH_BODY_HEIGHTS [0.15, 0.9, 1.6]
 // The one body height whose keep-out also casts the rays beside the step (agh_fnc_keepOut).
 #define AGH_SIDE_RAYS_AT 0.9
+// How far a unit that leaves the rope stands its origin off anything toward the face (agh_fnc_holdEnd): the
+// 0.45 m the feet hung off a face in M02's in-game check, clear of its rims and sills (CLB-02).
+#define AGH_LEAVE_ROOM 0.45

@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-070-swing-in-through-an-opening]
 stories: [US-070]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-11T00:30:00+01:00
+    note: "A climber who lets go is put where the climbing pose drew their body, 0.55 m toward the face from the unit's origin, as far as leaves 0.45 m of room, so a let go with the drawn body in the gap lands inside (docs/climbing.md, \"The swing\"). While on the rope the unit's origin stays 0.55 m behind the drawn body, as docs/climbing.md says, so a reading of the origin before the let go still shows it outside the plane. Test backend/climb/US-070-let-go-where-the-body-is-drawn. Pending its runs: neither the test nor the finding's check has run on this code yet."
 verified: []
 ---
 

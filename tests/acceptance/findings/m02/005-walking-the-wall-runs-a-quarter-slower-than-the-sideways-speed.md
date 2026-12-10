@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-066-1-walk-the-wall-and-swing-back]
 stories: [US-066]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-11T00:30:00+01:00
+    note: "On a taut rope only the part of gravity along the swing's path acts, so the wall-walk push sees what gravity takes from the speed along the face each frame and the walk keeps to the sideways speed slowed by load (docs/climbing.md, \"The swing\", step 2). Test backend/climb/CLB-11-walk-the-wall-at-the-sideways-speed. Pending its runs: neither the test nor the finding's check has run on this code yet."
 verified: []
 ---
 

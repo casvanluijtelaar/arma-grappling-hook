@@ -4,7 +4,8 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [hold, frameTime] call agh_fnc_swingStep, on the climber's machine: one step of the climber's swing
 // (CLB-14). The climber is one point at their hands, with a velocity. The length of rope above the hands
-// changes by the hold's lenRate; gravity, the damping and the wall-walk push (CLB-11) change the velocity;
+// changes by the hold's lenRate; gravity, along the swing's path on a taut rope, the damping and the
+// wall-walk push (CLB-11) change the velocity;
 // the keep-out stops the body at surfaces it moves toward across the ground (agh_fnc_keepOut); the rope
 // holds the hands no further from its top than the length above them, and takes away the part of the
 // velocity that would take them further, so it neither stretches nor bounces. A frame longer than
@@ -22,8 +23,19 @@ private _len = _m get "len";
 private _lenNew = ((_len + (_m get "lenRate") * _dt) max (_m get "lenTop")) min (_m get "lenMax");
 private _lenRate = (_lenNew - _len) / _dt;
 
-// Gravity and the damping, in proportion to the speed.
-private _acc = [0, 0, -AGH_GRAVITY] vectorAdd (_v vectorMultiply -AGH_DAMPING);
+// Gravity and the damping, in proportion to the speed. On a taut rope the rope takes the part of gravity
+// that pulls the hands away from the top, so only the part along the swing's path acts; the wall-walk push
+// below then sees all of what gravity takes from the speed along the face, and keeps the walk at the sideways
+// speed (CLB-11, M02-005). A rope that is slack, or paying out, leaves gravity whole.
+private _g = [0, 0, -AGH_GRAVITY];
+private _rh = _hands vectorDiff _top;
+private _dh = vectorMagnitude _rh;
+if (_dh > 0.001 && { _dh >= _lenNew - 0.001 }) then {
+    private _rn = _rh vectorMultiply (1 / _dh);
+    private _gr = _g vectorDotProduct _rn;
+    if (_gr > 0) then { _g = _g vectorDiff (_rn vectorMultiply _gr) };
+};
+private _acc = _g vectorAdd (_v vectorMultiply -AGH_DAMPING);
 
 _v = _v vectorAdd (_acc vectorMultiply _dt);
 

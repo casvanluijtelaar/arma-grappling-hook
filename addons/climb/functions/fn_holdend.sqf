@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, reason] call agh_fnc_holdEnd, on the climber's machine: ends the hold. "letGo" and "removed" (the
-// rope came down) release the unit with the swing's velocity, mid-swing included, and the engine's fall takes
+// rope came down) release the unit where its body was drawn with the swing's velocity, mid-swing included, and the engine's fall takes
 // it from there (CLB-02); "ground" leaves it standing; "down" only lets go, so the engine takes the body
 // (CLB-05); "over" leaves the unit to the climb over (agh_fnc_climbOverMove). The server is told, except
 // when it removed the rope itself or granted the climb over, which freed the rope.
@@ -19,6 +19,21 @@ _unit setVariable ["agh_climbState", ["OFF", "CLIMBING_OVER"] select (_reason is
 // The unit leaves the helper where it hangs, its feet on the helper's origin, and the helper goes (C3).
 private _helper = _m getOrDefault ["helper", objNull];
 private _at = [getPosASL _unit, getPosASL _helper] select (!isNull _helper);
+// The climbing pose draws the body AGH_ROPE_HANDS_OUT in front of the unit's origin, at the hands' line. A
+// unit that leaves the rope by letting go, by the rope coming down or by going down is put where its body was
+// drawn, as far toward the face as leaves its origin AGH_LEAVE_ROOM off anything in the way: one who lets go
+// with their body in an opening lands in it, and the body does not jump back off the face as the hold ends
+// (CLB-02, US-070, M02-006).
+if (_reason in ["letGo", "removed", "down"]) then {
+    private _in = (_m get "out") vectorMultiply -1;
+    private _shift = AGH_ROPE_HANDS_OUT;
+    {
+        private _p = _at vectorAdd [0, 0, _x];
+        private _hit = lineIntersectsSurfaces [_p, _p vectorAdd (_in vectorMultiply (AGH_ROPE_HANDS_OUT + AGH_LEAVE_ROOM)), _unit, _helper, true, 1, "GEOM", "VIEW"];
+        if (_hit isNotEqualTo []) then { _shift = _shift min ((((_hit select 0) select 0) distance _p) - AGH_LEAVE_ROOM) };
+    } forEach AGH_BODY_HEIGHTS;
+    if (_shift > 0) then { _at = _at vectorAdd (_in vectorMultiply _shift) };
+};
 detach _unit;
 deleteVehicle _helper;
 _unit setPosASL _at;

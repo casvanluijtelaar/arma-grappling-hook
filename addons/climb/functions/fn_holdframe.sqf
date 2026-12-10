@@ -147,7 +147,12 @@ if (_fatigue) then {
     _m set ["stamina", getStamina _unit];
 };
 
-(_m get "helper") setVelocityTransformation [_feet, _feet, _vel, _vel, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+// The helper carries the swing's velocity, which the game moves it by over the frame and every other machine
+// draws it with (MP-06). A frame longer than AGH_MAX_STEP moves the swing only AGH_MAX_STEP's worth (US-074), so
+// in it the helper carries the velocity scaled to that: the game then moves it no further than the swing goes,
+// and the climber is not drawn ahead and pulled back on other machines (M02-007).
+private _vHelper = _vel vectorMultiply ((AGH_MAX_STEP / (_frame max 0.0001)) min 1);
+(_m get "helper") setVelocityTransformation [_feet, _feet, _vHelper, _vHelper, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
 
 // At rest once slower than AGH_REST_SPEED for AGH_REST_TIME (CLB-14).
 if (vectorMagnitude _vel < AGH_REST_SPEED) then {

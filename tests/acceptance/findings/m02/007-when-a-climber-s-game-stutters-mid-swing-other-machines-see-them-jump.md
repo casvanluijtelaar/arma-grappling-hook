@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-074-a-long-frame-does-not-fling-me]
 stories: [US-074]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-11T00:30:00+01:00
+    note: "In a frame longer than 0.05 s the helper carries the swing's velocity scaled to 0.05 s over the frame, so the game moves it no further than the swing goes and other machines do not draw the climber ahead and pull them back (docs/climbing.md, \"The swing\"). Test backend/climb/US-074-watchers-see-no-jump-in-a-long-frame. Pending its runs: neither the test nor the finding's check has run on this code yet."
 verified: []
 ---
 
