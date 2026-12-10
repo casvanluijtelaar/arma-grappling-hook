@@ -18,7 +18,6 @@ private _acc = call skd_lib_acceptance_m02;
         params ["_key", "_sign", "_top"];
         private _acc = call skd_lib_acceptance_m02;
         [_top - 6 - 1.6] call (_acc get "holdAt");
-        ["p1", { call ((call skd_lib_acceptance_m02) get "rested") }] call skd_fnc_on;
         ([[_key], 6] call (_acc get "push")) params ["_t0", "_s"];
         private _r = ["p1", {
             params ["_t0"];

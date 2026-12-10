@@ -17,7 +17,6 @@ private _acc = call skd_lib_acceptance_m02;
         params ["_key", "_for", "_lower", "_top"];
         private _acc = call skd_lib_acceptance_m02;
         [_top - 6 - 1.6] call (_acc get "holdAt");
-        ["p1", { call ((call skd_lib_acceptance_m02) get "rested") }] call skd_fnc_on;
         ["p1", { call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
         private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
         ["p1", "Grappling hooks", "agh_pushOff"] call skd_fnc_pressKey;

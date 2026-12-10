@@ -44,8 +44,10 @@ _m set ["logStop", {
     true
 }];
 
-// (p1) Gives p1 back the stamina of a rested soldier: a session's reset does not, and a check
-// before may have climbed it out of breath. Returns the stamina.
+// (p1) Gives p1, off the rope, back the stamina of a rested soldier: a session's reset does not,
+// and a check before may have climbed it out of breath. On a rope the climber's machine keeps the
+// stamina itself (docs/climbing.md, "Stamina and load"), so it is called before getting on.
+// Returns the stamina.
 _m set ["rested", {
     player setFatigue 0;
     player setStamina 60;

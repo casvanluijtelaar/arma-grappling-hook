@@ -32,7 +32,7 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
         params ["_key", "_sign", "_top", "_anchor", "_dedicated", "_unit", "_ax"];
         private _watchers = if (_dedicated) then { ["server", "hc1"] } else { [] };
         { [_x, { [_this select 0] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
-        ["p1", { call ((call skd_lib_acceptance_m02) get "rested"); call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
+        ["p1", { call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
         private _set =["p1", { [agh_speedSide, agh_loadFloor, load player] }] call skd_fnc_on;
         private _v = (_set select 0) * ((1 - (_set select 2)) max (_set select 1));
         private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
