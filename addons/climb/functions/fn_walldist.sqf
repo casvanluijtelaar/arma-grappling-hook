@@ -22,6 +22,6 @@ private _best = -1;
             private _d = _p distance _pos;
             if (_best < 0 || { _d < _best }) then { _best = _d };
         };
-    } forEach (lineIntersectsSurfaces [_p, _p vectorAdd _to, _unit, objNull, true, 3, "GEOM", "VIEW"]);
+    } forEach (lineIntersectsSurfaces [_p, _p vectorAdd _to, _unit, attachedTo _unit, true, 3, "GEOM", "VIEW"]);
 } forEach [0.2, 0.6];
 _best

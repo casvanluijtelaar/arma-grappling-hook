@@ -8,10 +8,29 @@
 class CfgPatches {
     class ADDON {
         name = "Grappling hooks: climb";
-        units[] = {};
+        units[] = {"agh_climbHelper"};
         weapons[] = {};
         requiredAddons[] = {"agh_common", "agh_rope"};
         AGH_PATCH_COMMON;
+    };
+};
+
+class CfgVehicles {
+    class ThingX;
+    // What a climber hangs from (C3's hold, SPK-08): the climber's machine makes it, attaches the climber to it
+    // and moves it with the swing; every other machine draws it, and the climber with it, smoothly, as it
+    // does a physics object. Hidden by the server, no inventory, not a vehicle, unit or static weapon, and
+    // nothing ACE carries, drags or loads.
+    class agh_climbHelper: ThingX {
+        author = "arma-grappling-hook authors";
+        scope = 1;
+        scopeCurator = 0;
+        displayName = CSTRING(climbHelper);
+        model = "\A3\Structures_F\Items\Vessels\CanisterFuel_F.p3d";
+        ace_dragging_canDrag = 0;
+        ace_dragging_canCarry = 0;
+        ace_cargo_canLoad = 0;
+        ace_cargo_noRename = 1;
     };
 };
 
@@ -22,6 +41,7 @@ class CfgFunctions {
             AGH_CFGFUNC(letGo,letgo);
             AGH_CFGFUNC(srvHeight,srvheight);
             AGH_CFGFUNC(srvLeave,srvleave);
+            AGH_CFGFUNC(srvHideHelper,srvhidehelper);
             AGH_CFGFUNC(clRelease,clrelease);
             AGH_CFGFUNC(holdStart,holdstart);
             AGH_CFGFUNC(holdFrame,holdframe);

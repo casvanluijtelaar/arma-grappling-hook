@@ -9,10 +9,13 @@
 // The climber's swing (CLB-14) and the values of spec/04-functional-requirements.md, section 1.
 #define AGH_GRAVITY 9.81
 #define AGH_DAMPING 0.6
-// The climber swings about this point, this far out over the drop from the anchor on the lip, so that hanging
-// at rest their body lies against a face below the lip, held off it by the keep-out (CLB-14): the hands
-// hang AGH_ROPE_HANDS_OUT nearer the face than the body, and 0.1 m + 0.15 m is within AGH_KEEP_OUT.
-#define AGH_SWING_OUT 0.1
+// The climber swings about this point, this far out over the drop from the anchor on the lip (CLB-14). It is
+// a little nearer the face than AGH_KEEP_OUT, so that hanging below a straight face the climber leans toward
+// it and the keep-out holds their hands its distance off it: a push off comes back to rest where the
+// keep-out stops it, with no swing back out, wherever on the lip the anchor lies to a few centimetres, and
+// the feet, which hang AGH_ROPE_HANDS_OUT further out, are clear of the rims and sills of the face when the
+// climber lets go.
+#define AGH_SWING_OUT 0.2
 // A frame longer than this counts as this long (US-074).
 #define AGH_MAX_STEP 0.05
 #define AGH_KEEP_OUT 0.3
@@ -29,3 +32,5 @@
 #define AGH_STAMINA_RESUME 10
 // The heights above the feet at which the keep-out looks for surfaces: the feet, the hips and the hands.
 #define AGH_BODY_HEIGHTS [0.15, 0.9, 1.6]
+// The one body height whose keep-out also casts the rays beside the step (agh_fnc_keepOut).
+#define AGH_SIDE_RAYS_AT 0.9

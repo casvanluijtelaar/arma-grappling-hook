@@ -15,7 +15,9 @@ if (isNull _anchor || {!local _unit} || {!isNil "agh_climb_hold"}) exitWith {};
 
 ([_anchor] call agh_fnc_ropeLine) params ["_top", "_bottom", "_facing"];
 private _length = _anchor getVariable ["agh_length", 0];
-private _ground = ((_top select 2) - _length) < (_bottom select 2) + 0.01;
+// The rope reaches the ground when it is longer than the drop to its bottom, the spare length coiled there;
+// a rope that ends in the air has its bottom at its end, the top less its length.
+private _ground = ((_top select 2) - _length) < (_bottom select 2) - 0.01;
 ([_anchor] call agh_fnc_ropeLenRange) params ["_lenTop", "_lenMax"];
 private _len = [((((_top select 2) - (((getPosASL _unit) select 2) + AGH_ROPE_HANDS_UP)) max _lenTop) min _lenMax), _lenTop] select _fromTop;
 private _out = [sin _facing, cos _facing, 0];
@@ -32,6 +34,17 @@ agh_climb_hold = createHashMapFromArray [
     ["over", false]
 ];
 _unit setDir (_facing + 180);
+// The unit hangs from a helper this machine makes and the swing moves (C3): every other machine draws a
+// physics object it gets with its velocity smoothly, and the unit attached to it with it (MP-06, SPK-08).
+// The unit's feet sit on the helper's origin; the server hides the helper.
+private _helper = createVehicle ["agh_climbHelper", ASLToAGL (getPosASL _unit), [], 0, "CAN_COLLIDE"];
+_helper allowDamage false;
+_helper setDir (_facing + 180);
+_helper setPosASL (getPosASL _unit);
+_unit attachTo [_helper, [0, 0, 0]];
+_unit attachTo [_helper, (_helper vectorWorldToModel ((getPosASL _unit) vectorDiff (getPosASL _helper))) vectorMultiply -1];
+agh_climb_hold set ["helper", _helper];
+[_unit, _helper] remoteExecCall ["agh_fnc_srvHideHelper", 2];
 agh_climb_eh = addMissionEventHandler ["EachFrame", { call agh_fnc_holdFrame }];
 call agh_fnc_holdFrame;
 [_unit] call agh_fnc_keyHint;

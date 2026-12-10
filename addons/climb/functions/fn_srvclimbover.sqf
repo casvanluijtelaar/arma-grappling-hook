@@ -27,7 +27,18 @@ if (_len <= _lenTop + 0.15) then {
     _inward = ((_anchor getVariable ["agh_facing", 0]) + 180) mod 360;
 } else {
     ([_unit] call agh_fnc_findStepTop) params ["_found", "_l", "_in"];
-    if (_found) then { _lip = _l; _inward = _in };
+    if (_found) then {
+        // The climber hangs against the face the rope runs down, so the lip beside them lies closer to that
+        // face than half the room width. The room is checked, and the climber ends, half the room width
+        // and 0.02 m out from the face along the lip: the face is not in the way of a step off beside it.
+        private _facing = _anchor getVariable ["agh_facing", 0];
+        private _out = [sin _facing, cos _facing, 0];
+        private _off = (_l vectorDiff (getPosASL _anchor)) vectorDotProduct _out;
+        private _need = (agh_roomWidth / 2) + 0.02 - _off;
+        if (_need > 0) then { _l = _l vectorAdd (_out vectorMultiply _need) };
+        _lip = _l;
+        _inward = _in;
+    };
 };
 if (_lip isEqualTo []) exitWith {};
 

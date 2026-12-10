@@ -9,7 +9,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // AUTH-06 and US-073 on a dedicated server. p1 hangs 5 m below the top of the long rope down the stack of
 // seven containers (docs/testing.md); the server shares that length as agh_rope_above. As a modified client
-// would, p1's machine stops its hold and puts p1 6 m further from the rope's top than that. The server and p1
+// would, p1's machine stops its hold and puts p1, by the helper it hangs from (C3), 6 m further from the rope's top than that. The server and p1
 // then draw the rope through hands no further from the top than agh_rope_above plus the range tolerance of
 // 1.5 m and never above the top; the server's own rope does too; and p1's hold back on, it swings home.
 
@@ -38,8 +38,9 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         removeMissionEventHandler ["EachFrame", agh_climb_eh];
         private _top = agh_climb_hold get "top";
         private _out = agh_climb_hold get "out";
-        _u setPosASL ((_top vectorAdd (_out vectorMultiply 6)) vectorAdd [0, 0, -9]);
-        _u enableSimulation false;
+        private _h = agh_climb_hold get "helper";
+        _h setPosASL ((_top vectorAdd (_out vectorMultiply 6)) vectorAdd [0, 0, -9]);
+        _h enableSimulation false;
         true
     }, [_p1]] call skd_fnc_on;
     ["server", { ((getPosASL (_this select 0)) distance2D (getPosASL (_this select 1))) > 5 }, "the server sees p1 moved", 10, [_p1, _a]] call skd_fnc_waitUntil;
@@ -66,7 +67,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
 
 ["the hold back on, p1 swings home and slides to the ground", {
     ["p1", {
-        (_this select 0) enableSimulation true;
+        (agh_climb_hold get "helper") enableSimulation true;
         agh_climb_eh = addMissionEventHandler ["EachFrame", { call agh_fnc_holdFrame }];
         true
     }, [_p1]] call skd_fnc_on;

@@ -49,7 +49,8 @@ private _a = ["p1", "agh_placed_short", _scene get "onTopA", 180] call (bk_rope 
         private _seen = "";
         private _t = diag_tickTime;
         waitUntil {
-            if (_seen isEqualTo "") then { _seen = _u getVariable ["agh_climbState", ""] };
+            // The state the slide moves on to from AT_TOP, in the frames after the input.
+            if (_seen isEqualTo "" && { (_u getVariable ["agh_climbState", ""]) isNotEqualTo "AT_TOP" }) then { _seen = _u getVariable ["agh_climbState", ""] };
             (_u getVariable ["agh_climbState", ""]) isEqualTo "AT_END" || { diag_tickTime - _t > 20 }
         };
         private _secs = time - _g;

@@ -16,6 +16,12 @@ agh_climb_hold = nil;
 removeMissionEventHandler ["EachFrame", agh_climb_eh];
 agh_climb_eh = nil;
 _unit setVariable ["agh_climbState", ["OFF", "CLIMBING_OVER"] select (_reason isEqualTo "over")];
+// The unit leaves the helper where it hangs, its feet on the helper's origin, and the helper goes (C3).
+private _helper = _m getOrDefault ["helper", objNull];
+private _at = [getPosASL _unit, getPosASL _helper] select (!isNull _helper);
+detach _unit;
+deleteVehicle _helper;
+_unit setPosASL _at;
 
 switch (_reason) do {
     case "letGo";

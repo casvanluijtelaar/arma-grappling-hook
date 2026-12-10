@@ -23,17 +23,54 @@ private _best = [false, [], 0];
     private _found = false;
     for "_r" from 0.15 to 1.35 step 0.15 do {
         private _p = _f vectorAdd (_u vectorMultiply _r);
-        private _h = [_p vectorAdd [0, 0, 1.05], _p vectorAdd [0, 0, -0.55]] call agh_fnc_edgeRay;
+        // A surface that faces down, the underside of an overhang the ray starts in, is passed by: the top
+        // under a low overhang is found, and the room check, not the look, refuses it (CLB-08).
+        private _h = ((lineIntersectsSurfaces [_p vectorAdd [0, 0, 1.05], _p vectorAdd [0, 0, -0.55], agh_edge_ignore, attachedTo agh_edge_ignore, true, 4, "GEOM", "VIEW"])
+            select { ((_x select 1) select 2) >= 0 }) param [0, []];
         if (_h isNotEqualTo [] && { ((_h select 1) select 2) >= agh_edgeTopNormal }) exitWith {
             private _in = (_h select 0) vectorAdd (_u vectorMultiply 0.15);
             private _h2 = [_in vectorAdd [0, 0, 0.3], _in vectorAdd [0, 0, -0.3]] call agh_fnc_edgeRay;
             private _start = [_h select 0, _h2 select 0] select (_h2 isNotEqualTo []);
             private _w = [_start, _u vectorMultiply -1, _r + 0.3, true] call agh_fnc_edgeWalk;
+            // The walk's probes start the catch height above the top; under an overhang lower than that they
+            // start in it and the walk finds no lip. Then a walk close over the top, its probes 0.25 m above
+            // it, takes the lip where the top ends in a drop of more than 0.3 m, so that the room check
+            // decides the overhang (CLB-08).
+            if !(_w select 0) then {
+                private _back = _u vectorMultiply -1;
+                private _z = _start select 2;
+                for "_s" from 0.05 to (_r + 0.3) step 0.05 do {
+                    private _q = _start vectorAdd (_back vectorMultiply _s);
+                    private _hq = [[_q select 0, _q select 1, _z + 0.25], [_q select 0, _q select 1, _z - 0.3]] call agh_fnc_edgeRay;
+                    if (_hq isEqualTo []) exitWith {
+                        private _l = _start vectorAdd (_back vectorMultiply (_s - 0.05));
+                        _w = [true, "", [_l select 0, _l select 1, _z], objNull];
+                    };
+                    if (((_hq select 1) select 2) < agh_edgeTopNormal || { abs (((_hq select 0) select 2) - _z) > 0.1 }) exitWith {};
+                    _z = (_hq select 0) select 2;
+                };
+            };
             if (_w select 0) then {
                 private _lip = _w select 2;
                 private _dz = (_lip select 2) - (_f select 2);
-                if (([_lip select 0, _lip select 1] distance2D _f) <= 1.0 && { _dz >= -0.5 } && { _dz <= 1.0 }) then {
-                    _best = [true, _lip, (_d + 360) mod 360];
+                // The climber reaches the lip only if nothing lies between their chest and the air above it: a
+                // down ray that starts inside a hollow object, a container beside the rope, finds its floor
+                // through its wall, and the wall is in the way.
+                private _seen = ((lineIntersectsSurfaces [_f vectorAdd [0, 0, 1.05], _lip vectorAdd [0, 0, 0.25], _unit, attachedTo _unit, true, 2, "GEOM", "VIEW"])
+                    select { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) isEqualTo [];
+                if (_seen && { ([_lip select 0, _lip select 1] distance2D _f) <= 1.0 } && { _dz >= -0.5 } && { _dz <= 1.0 }) then {
+                    // Inward is the way onto the top square to its edge: against the face below the lip where a
+                    // ray just under it meets one, so that a lip found looking askew, beside a corner, gets
+                    // its room checked across the top and not into the corner's other wall; else the look's way.
+                    private _fo = _lip vectorAdd [0, 0, -0.1];
+                    private _hf = ((lineIntersectsSurfaces [_fo vectorAdd (_u vectorMultiply -0.4), _fo vectorAdd (_u vectorMultiply 0.3), _unit, attachedTo _unit, true, 2, "GEOM", "VIEW"])
+                        select { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) param [0, []];
+                    private _inward = _d;
+                    if (_hf isNotEqualTo [] && { abs (((_hf select 1) select 2)) < 0.5 }) then {
+                        private _n = _hf select 1;
+                        _inward = (-(_n select 0)) atan2 (-(_n select 1));
+                    };
+                    _best = [true, _lip, (_inward + 360) mod 360];
                     _found = true;
                 };
             };

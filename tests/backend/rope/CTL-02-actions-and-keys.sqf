@@ -48,7 +48,7 @@ private _players = call (bk_rope get "players");
         private _names = ["agh_climbUp", "agh_climbDown", "agh_slide", "agh_letGo", "agh_climbOver", "agh_moveLeft", "agh_moveRight", "agh_pushOff"];
         private _want = [
             [["MoveForward", 17] call _key, _none], [["MoveBack", 31] call _key, _none], [["MoveBack", 31] call _key, [true, false, false]],
-            [45, [false, true, false]], [46, [false, true, false]], [["MoveLeft", 30] call _key, _none], [["MoveRight", 32] call _key, _none],
+            [45, [false, true, false]], [46, [false, true, false]], [["TurnLeft", 30] call _key, _none], [["TurnRight", 32] call _key, _none],
             [-1, _none]
         ];
         private _wrong = [];

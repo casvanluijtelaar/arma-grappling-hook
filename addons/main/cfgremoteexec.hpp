@@ -13,6 +13,7 @@ class CfgRemoteExec {
         AGH_SERVER_FNC(srvGetOn);
         AGH_SERVER_FNC(srvHeight);
         AGH_SERVER_FNC(srvLeave);
+        AGH_SERVER_FNC(srvHideHelper);
         AGH_SERVER_FNC(srvClimbOver);
         AGH_SERVER_FNC(srvRetrieve);
         AGH_SERVER_FNC(srvPlace);

@@ -5,7 +5,7 @@
 // One frame of the hold (PR-07), on the climber's machine: releases a unit that is down (CLB-05) or whose
 // rope is gone; turns the keys into the rate the rope above the hands changes at and the wall-walk push,
 // with stamina and load (CLB-01, CLB-04, CLB-11); runs one step of the swing (agh_fnc_swingStep, CLB-14);
-// sets the climb state; puts the unit below its hands with setVelocityTransformation and the swing's
+// sets the climb state; puts the unit below its hands, moving the helper it hangs from with setVelocityTransformation and the swing's
 // velocity (C3); keeps the server told of the length of rope above the hands; and, while a face is within
 // the wall reach, looks for a top to step off onto at most twice a second (CLB-15).
 #include "..\script_component.hpp"
@@ -103,9 +103,9 @@ private _dir = [-(_out select 0), -(_out select 1), 0];
 // Reaching the ground ends the climb standing: the climber is put on the surface below their feet first,
 // in the same frame (US-009, CLB-07).
 if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slide"] }) exitWith {
-    private _hit = lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, objNull, true, 1, "GEOM", "VIEW"];
+    private _hit = lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, attachedTo _unit, true, 1, "GEOM", "VIEW"];
     if (_hit isNotEqualTo []) then { _feet = (_hit select 0) select 0 };
-    _unit setVelocityTransformation [_feet, _feet, [0, 0, 0], [0, 0, 0], _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+    (_m get "helper") setVelocityTransformation [_feet, _feet, [0, 0, 0], [0, 0, 0], _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
     [_unit, "ground"] call agh_fnc_holdEnd;
 };
 
@@ -147,7 +147,7 @@ if (_fatigue) then {
     _m set ["stamina", getStamina _unit];
 };
 
-_unit setVelocityTransformation [_feet, _feet, _vel, _vel, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+(_m get "helper") setVelocityTransformation [_feet, _feet, _vel, _vel, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
 
 // At rest once slower than AGH_REST_SPEED for AGH_REST_TIME (CLB-14).
 if (vectorMagnitude _vel < AGH_REST_SPEED) then {

@@ -287,6 +287,7 @@ bk_rope = createHashMapFromArray [
     // and the damage handler of keepAlive goes.
     ["cleanup", {
         params [["_machines", call (bk_rope get "players")]];
+        { [_x, { if (!isNull player) then { player setStamina 60 }; true }] call skd_fnc_on } forEach _machines;
         [{
             { [_x, "retrieved"] call agh_fnc_ropeRemove } forEach (allMissionObjects "agh_anchor");
             agh_ropeCount = 0;
@@ -298,6 +299,8 @@ bk_rope = createHashMapFromArray [
                 if (!isNil "agh_climb_hold") then { [agh_climb_hold get "unit", "removed"] call agh_fnc_holdEnd };
                 agh_speedUp = _up;
                 agh_speedDown = _down;
+                // Climbing drains stamina (CLB-04); the next check starts rested.
+                if (!isNull player) then { player setStamina 60 };
                 {
                     private _eh = _x getVariable ["bk_dmgEh", -1];
                     if (_eh >= 0) then { _x removeEventHandler ["HandleDamage", _eh]; _x setVariable ["bk_dmgEh", nil]; _x setVariable ["ace_medical_allowDamage", nil] };

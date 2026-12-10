@@ -8,7 +8,8 @@
 // the top in degrees. Rays across the box at three heights and three places across it, and up through it at
 // its front and back, on the geometry LOD with the view geometry where a model has none (ROPE-03); they skip
 // ignore, the climber. Returns [clear, endASL], endASL being where a climber over the lip ends: half the room
-// depth back from the lip, on the surface there.
+// depth back from the lip, on the surface there, down to the catch height and 0.2 m below the lip, so that a
+// floor behind a parapet is found.
 #include "..\script_component.hpp"
 
 params ["_lip", "_inward", ["_ignore", objNull]];
@@ -32,7 +33,7 @@ private _clear = true;
 } forEach [-_w, 0, _w];
 
 private _end = _lip vectorAdd (_u vectorMultiply (_d / 2));
-private _hit = [_end vectorAdd [0, 0, _h], _end vectorAdd [0, 0, -0.5]] call agh_fnc_edgeRay;
+private _hit = [_end vectorAdd [0, 0, _h], _end vectorAdd [0, 0, -(agh_edgeCatchHeight + 0.2)]] call agh_fnc_edgeRay;
 if (_hit isNotEqualTo []) then { _end = _hit select 0 };
 agh_edge_ignore = objNull;
 [_clear, _end]

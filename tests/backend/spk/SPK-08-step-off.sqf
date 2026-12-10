@@ -11,7 +11,7 @@
 // stand three more, turned to run out from the stack's face 1 m to the west of the rope, so their top, 7.8 m
 // up, is a ledge to the climber's left. p1 hangs with their feet 0.3 m above the ledge, walks the wall left
 // until the ledge's side stops them, and climb over is offered in the scroll menu while the look finds the
-// ledge. Under a container hung 0.8 m above the ledge, lower than the room height, the climb over is refused
+// ledge. Under a HESCO barrier hung 0.8 m above the ledge, lower than the room height, the climb over is refused
 // with noRoom and p1 stays on the rope. Without it, climb over steps p1 off onto the ledge, crouched, holding
 // the rifle, and the rope is free.
 
@@ -64,26 +64,67 @@ private _ledgeZ = ((_hit select 0) select 0) select 2;
     [_r select 1, "==", true, "climb over is offered in the scroll menu"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["under a container 0.8 m above the ledge, climb over is refused with noRoom and p1 stays on the rope", {
-    // A container's position is its bottom's height above the ground below it, as the stack's are.
-    private _roofPos = _base vectorAdd [0, 0, 3 * _h + 0.8];
-    private _roof = ["Land_Cargo20_military_green_F", _roofPos, 90] call skd_fnc_create;
+["under a HESCO barrier 0.8 m above the ledge, climb over is refused with noRoom and p1 stays on the rope", {
+    // The overhang is a HESCO barrier, solid and 1.4 m thick, so that its top is out of the reach to step
+    // off and only its underside, 0.8 m above the ledge, lies over the ledge's lip beside the climber; a
+    // container is hollow, and its floor would be a top of its own within the reach. Its underside is set
+    // by a ray, as a model's position is not its bottom.
+    private _ox = (_x0 - 4.3) + 1.24 - 0.77;
+    private _oy = (["p1", { (getPosASL (_this select 0)) select 1 }, [_p1]] call skd_fnc_on);
+    private _roof = ["Land_HBarrier_5_F", [_ox, _oy, _ledgeZ + 1.5], 90] call skd_fnc_create;
     _roof enableSimulationGlobal false;
-    _roof setPosASL _roofPos;
-    ["p1", { params ["_z"]; private _hit = lineIntersectsSurfaces [[995.7, 1035.7, _z + 0.2], [995.7, 1035.7, _z + 3], objNull, objNull, true, 1, "GEOM", "VIEW"]; _hit isNotEqualTo [] }, "p1 has the overhang", 20, [_ledgeZ]] call skd_fnc_waitUntil;
+    _roof setPosASL [_ox, _oy, _ledgeZ + 1.5];
+    private _under = lineIntersectsSurfaces [[_ox, _oy, _ledgeZ + 0.1], [_ox, _oy, _ledgeZ + 4], objNull, objNull, true, 1, "GEOM", "VIEW"];
+    _roof setPosASL ((getPosASL _roof) vectorAdd [0, 0, (_ledgeZ + 0.8) - ((((_under select 0) select 0)) select 2)]);
+    ["p1", {
+        params ["_px", "_py", "_z"];
+        private _hit = lineIntersectsSurfaces [[_px, _py, _z + 0.2], [_px, _py, _z + 3], objNull, objNull, true, 1, "GEOM", "VIEW"];
+        _hit isNotEqualTo [] && { abs ((((_hit select 0) select 0) select 2) - (_z + 0.8)) < 0.05 }
+    }, "p1 has the overhang 0.8 m above the ledge", 20, [_ox, _oy, _ledgeZ]] call skd_fnc_waitUntil;
     ["p1", "agh_refused"] call skd_fnc_record;
+    private _look = ["server", {
+        params ["_u"];
+        private _f = [_u] call agh_fnc_findStepTop;
+        [_f, getPosASL _u, if (_f select 0) then { [_f select 1, _f select 2, _u] call agh_fnc_roomCheck } else { [] }]
+    }, [_p1]] call skd_fnc_on;
+    ["the server's look and room check under the overhang", _look] call skd_fnc_evidence;
     ["p1", { [_this select 0] call agh_fnc_climbOver; true }, [_p1]] call skd_fnc_on;
     private _args = ["p1", "agh_refused", 10] call skd_fnc_waitEvent;
     [_args, "==", [_p1, "noRoom"], "the climb over is refused with noRoom"] call skd_fnc_expect;
     [_a getVariable ["agh_holder", objNull], "==", _p1, "p1 still holds the rope"] call skd_fnc_expect;
     ["p1", { ((_this select 0) getVariable ["agh_climbState", ""]) in ["HOLDING", "MOVING_SIDEWAYS"] }, "p1 stays on the rope", 5, [_p1]] call skd_fnc_waitUntil;
     deleteVehicle _roof;
-    ["p1", { params ["_z"]; private _hit = lineIntersectsSurfaces [[995.7, 1035.7, _z + 0.2], [995.7, 1035.7, _z + 3], objNull, objNull, true, 1, "GEOM", "VIEW"]; _hit isEqualTo [] }, "the overhang is gone on p1", 20, [_ledgeZ]] call skd_fnc_waitUntil;
+    ["p1", { params ["_px", "_py", "_z"]; private _hit = lineIntersectsSurfaces [[_px, _py, _z + 0.2], [_px, _py, _z + 3], objNull, objNull, true, 1, "GEOM", "VIEW"]; _hit isEqualTo [] }, "the overhang is gone on p1", 20, [_ox, _oy, _ledgeZ]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["climb over steps p1 off onto the ledge, crouched, holding its weapon; the rope is free", {
     private _weapon = ["p1", { currentWeapon (_this select 0) }, [_p1]] call skd_fnc_on;
     ["p1", { [_this select 0, "Climb over"] call (call skd_lib_backend_rope get "offered") }, "climb over is offered", 10, [_p1]] call skd_fnc_waitUntil;
+    // What the room check's rays meet above the lip the server finds, as evidence of a refusal.
+    private _room = ["server", {
+        params ["_u"];
+        private _f = [_u] call agh_fnc_findStepTop;
+        if !(_f select 0) exitWith { [_f, []] };
+        _f params ["", "_lip", "_in"];
+        private _d = [sin _in, cos _in, 0];
+        private _s = [cos _in, -(sin _in), 0];
+        private _hits = [];
+        {
+            private _off = _s vectorMultiply _x;
+            {
+                private _p = (_lip vectorAdd _off) vectorAdd [0, 0, _x];
+                private _h = lineIntersectsSurfaces [_p vectorAdd (_d vectorMultiply -0.1), _p vectorAdd (_d vectorMultiply agh_roomDepth), _u, objNull, true, 1, "GEOM", "VIEW"];
+                if (_h isNotEqualTo []) then { _hits pushBack ["across", _x, (_h select 0) select 0, typeOf ((_h select 0) select 2), (getModelInfo ((_h select 0) select 2)) select 0] };
+            } forEach [0.15, agh_roomHeight / 2, agh_roomHeight];
+            {
+                private _p = (_lip vectorAdd _off) vectorAdd (_d vectorMultiply _x);
+                private _h = lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.15], _p vectorAdd [0, 0, agh_roomHeight], _u, objNull, true, 1, "GEOM", "VIEW"];
+                if (_h isNotEqualTo []) then { _hits pushBack ["up", _x, (_h select 0) select 0, typeOf ((_h select 0) select 2), (getModelInfo ((_h select 0) select 2)) select 0] };
+            } forEach [0.1, agh_roomDepth];
+        } forEach [-agh_roomWidth / 2, 0, agh_roomWidth / 2];
+        [_f, _hits]
+    }, [_p1]] call skd_fnc_on;
+    ["the server's look and what the room check's rays meet", _room] call skd_fnc_evidence;
     ["p1", { [_this select 0] call agh_fnc_climbOver; true }, [_p1]] call skd_fnc_on;
     ["p1", { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "CLIMBING_OVER" }, "p1 is CLIMBING_OVER", 5, [_p1]] call skd_fnc_waitUntil;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 5, [_a]] call skd_fnc_waitUntil;

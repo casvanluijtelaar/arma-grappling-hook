@@ -116,11 +116,12 @@ A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `P
 | `backend/climb/CLB-04-stamina-load-and-hits` | `sp-cba` | Climbing up drains a second of stamina a second; at zero it stops with `noStamina`, a new climb up, a walk and a push off are refused, climbing down works; holding recovers it; load slows the climb up to the floor; a hit leaves the climber on; bullets and a grenade leave the rope up; unconscious, the climber is released and the rope freed. |
 | `backend/climb/CTL-02-climb-scroll-menu` | singleplayer | The climb actions offered only on the rope and while they apply; climb down and climb up 1 m; move right walks the wall and lets the climber swing back to rest; push off; slide to the ground. |
 | `backend/climb/AUTH-06-swing-beyond-the-range` | `dedicated-hc-*` | The server shares the length above the hands; a client that puts its climber 6 m beyond it is drawn through hands within the range on the server and on its own machine. |
-| `backend/spk/SPK-08-swing`, `-step-off`, `-watcher` | `sp-cba`; `dedicated-hc-cba` for the watcher | SPK-08 (`docs/milestones/m02.md`). |
+| `backend/spk/SPK-08-swing`, `-step-off`, `-house`, `-watcher` | `sp-cba`; `dedicated-hc-cba` for the watcher | SPK-08 (`docs/milestones/m02.md`). |
 | `backend/start/G5-start` | `dedicated-hc-*` | G5, below. |
 | `backend/start/G5-log-rule` | `dedicated-hc-cba` | G5's log rule, below. |
 | `backend/start/G3-failure-caught` | `dedicated-hc-cba` | Fails on purpose, below. |
 | `backend/g7/ROPE-05-rope-seen-far`, `backend/g7/CTL-02-let-go-in-the-scroll-menu` | `sp-cba` | The hand overs of M00's G7, below. |
+| `backend/g7/US-001-throw-at-edges-and-misses` | `sp-cba` | The hand over of M01's G7 (`docs/milestones/m01.md`). |
 | `backend/g7/CLB-14-climb-and-swing`, `backend/g7/US-005-descend-short-rope-and-shot` | `sp-cba` | The hand overs of M02's G7 (`docs/milestones/m02.md`). |
 
 ### The check that fails on purpose
@@ -138,6 +139,9 @@ Each `G7` check builds its situation, waits until what the user is to judge is t
 ```
 shakedown run --setup sp-cba backend/g7/ROPE-05-rope-seen-far
 shakedown run --setup sp-cba backend/g7/CTL-02-let-go-in-the-scroll-menu
+shakedown run --setup sp-cba backend/g7/US-001-throw-at-edges-and-misses
+shakedown run --setup sp-cba backend/g7/CLB-14-climb-and-swing
+shakedown run --setup sp-cba backend/g7/US-005-descend-short-rope-and-shot
 shakedown session stop
 ```
 

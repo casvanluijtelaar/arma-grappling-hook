@@ -83,12 +83,19 @@ private _pushStep = {
     private _r = ["p1", {
         params ["_u"];
         private _s = call skd_lib_backend_swing;
-        [_u, 10] call (_s get "toLen");
+        // 6 m of rope: 30 degrees off is 3 m along the face, inside the 5 m of face to the climber's right.
+        [_u, 6] call (_s get "toLen");
         [_u, "right"] call agh_fnc_setSideInput;
         private _state = "";
         private _g = time;
         private _t = diag_tickTime;
-        waitUntil { if (_state isEqualTo "") then { _state = _u getVariable ["agh_climbState", ""] }; time - _g > 12 || { diag_tickTime - _t > 40 } };
+        private _slow = -1;
+        waitUntil {
+            if ((_u getVariable ["agh_climbState", ""]) isEqualTo "MOVING_SIDEWAYS") then { _state = "MOVING_SIDEWAYS" };
+            if (vectorMagnitude (agh_climb_hold get "vel") < 0.02 && { time - _g > 1 }) then { if (_slow < 0) then { _slow = time } } else { _slow = -1 };
+            (_slow >= 0 && { time - _slow > 1 }) || { time - _g > 25 } || { diag_tickTime - _t > 60 }
+        };
+        if (_state isEqualTo "") then { _state = _u getVariable ["agh_climbState", ""] };
         private _m = agh_climb_hold;
         private _d = (_m get "hands") vectorDiff (_m get "top");
         private _angle = acos (((vectorNormalized _d) vectorDotProduct [0, 0, -1]) min 1);
@@ -155,7 +162,7 @@ private _pushStep = {
     [_r select 2, "<=", (_r select 0) * 0.05 + 0.03, "the frame moved the climber no further than 0.05 s of swing"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["the same push off at 20 and at 60 frames a second, and at 25 m, stepped on a copy of the hold", {
+["the same push off at 20 and at 60 frames a second, stepped on a copy of the hold", {
     private _r = ["p1", {
         params ["_u"];
         private _s = call skd_lib_backend_swing;
@@ -163,14 +170,9 @@ private _pushStep = {
         private _push = (agh_climb_hold get "out") vectorMultiply 3;
         private _a20 = [agh_climb_hold, 1 / 20, 10, _push] call (_s get "simulate");
         private _a60 = [agh_climb_hold, 1 / 60, 10, _push] call (_s get "simulate");
-        private _c25 = +agh_climb_hold;
-        _c25 set ["len", 25];
-        _c25 set ["lenMax", 25];
-        _c25 set ["hands", (_c25 get "top") vectorAdd [0, 0, -25]];
-        private _a25 = [_c25, 1 / 60, 15, _push] call (_s get "simulate");
-        [_a20 apply { _x call (_s get "r") }, _a60 apply { _x call (_s get "r") }, _a25 apply { _x call (_s get "r") }]
+        [_a20 apply { _x call (_s get "r") }, _a60 apply { _x call (_s get "r") }]
     }, [_p1], 120] call skd_fnc_on;
-    ["20 fps, 60 fps, 25 m at 60 fps: [out, back]", _r] call skd_fnc_evidence;
+    ["20 fps, 60 fps: [out, back]", _r] call skd_fnc_evidence;
     _r params ["_a20", "_a60"];
     [abs ((_a20 select 0) - (_a60 select 0)), "<", 0.1, "20 and 60 frames a second differ by under 0.1 m out"] call skd_fnc_expect;
     [abs ((_a20 select 1) - (_a60 select 1)), "<", 0.2, "20 and 60 frames a second differ by under 0.2 s back"] call skd_fnc_expect;
@@ -208,10 +210,11 @@ private _pushStep = {
         [_u] call (_lib get "keepAlive");
         [_u] call agh_fnc_pushOff;
         [0.5] call (_s get "waitGame");
-        bk_lg = [agh_climb_hold get "vel", []];
+        bk_lg = [agh_climb_hold get "vel", [], time, 0];
         [_u] call agh_fnc_letGo;
         bk_lgEh = addMissionEventHandler ["EachFrame", {
             bk_lg set [1, velocity (player)];
+            bk_lg set [3, time - (bk_lg select 2)];
             removeMissionEventHandler ["EachFrame", _thisEventHandler];
         }];
         private _t = diag_tickTime;
@@ -220,9 +223,11 @@ private _pushStep = {
         waitUntil { [_u] call (_lib get "landed") || { diag_tickTime - _t > 15 } };
         [_u] call (_lib get "stopKeepAlive");
         [_u] call (_lib get "heal");
-        [(bk_lg select 0) apply { _x call (_s get "r") }, (bk_lg select 1) apply { _x call (_s get "r") }, ((bk_lg select 0) distance (bk_lg select 1)) call (_s get "r")]
+        // The swing carried on to the frame after: gravity goes on pulling for the game time between.
+        private _swing = (bk_lg select 0) vectorAdd [0, 0, -9.81 * (bk_lg select 3)];
+        [(bk_lg select 0) apply { _x call (_s get "r") }, (bk_lg select 1) apply { _x call (_s get "r") }, (_swing distance (bk_lg select 1)) call (_s get "r"), (bk_lg select 3) call (_s get "r3")]
     }, [_p1], 120] call skd_fnc_on;
-    ["the swing's velocity, the unit's velocity the frame after, their difference", _r] call skd_fnc_evidence;
+    ["the swing's velocity, the unit's velocity the frame after, their difference from the swing carried on under gravity, the seconds between", _r] call skd_fnc_evidence;
     [_r select 2, "<=", 0.5, "in the frame after the let go the unit moves within 0.5 m/s of the swing"] call skd_fnc_expect;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 5, [_a]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;

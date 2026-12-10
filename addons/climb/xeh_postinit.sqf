@@ -7,8 +7,17 @@
 // keys climb up, climb down, slide, let go and climb over (CTL-01), move left and move right (CLB-11) and
 // push off (CLB-12) are registered. A key acts only while the player is on a rope; otherwise it passes
 // through to the game. A respawned unit comes with the variables of the unit that
-// died, its climb state among them, so the state is set and not only defaulted.
+// died, its climb state among them, so the state is set and not only defaulted. On the server: a climber's
+// helper (C3) goes when the climber's player leaves the game mid-climb.
 #include "script_component.hpp"
+
+if (isServer) then {
+    addMissionEventHandler ["HandleDisconnect", {
+        params ["_unit"];
+        { if ((_x getVariable ["agh_climber", objNull]) isEqualTo _unit) then { deleteVehicle _x } } forEach (allMissionObjects "agh_climbHelper");
+        false
+    }];
+};
 
 if (!hasInterface) exitWith {};
 
@@ -21,7 +30,8 @@ if (!hasInterface) exitWith {};
 }, true] call CBA_fnc_addPlayerEventHandler;
 
 // Climb up and climb down default to the player's own move-forward and move-back keys, slide to move-back
-// with the sprint modifier, move left and move right to the player's own strafe keys.
+// with the sprint modifier, move left and move right to the player's own strafe keys, the game's actions
+// TurnLeft and TurnRight, which an infantryman strafes with (A and D by default).
 private _key = {
     params ["_action", "_fallback"];
     private _keys = (actionKeys _action) select { _x < 256 };
@@ -76,7 +86,7 @@ private _onRope = { !isNil "agh_climb_hold" && { (agh_climb_hold get "unit") isE
     [localize "STR_agh_climb_keyMoveLeft", localize "STR_agh_climb_keyMoveLeftTip"],
     compile format ["if !(call %1) exitWith { false }; [player, 'left'] call agh_fnc_setSideInput; true", _onRope],
     compile format ["if !(call %1) exitWith { false }; if ((agh_climb_hold get 'side') isEqualTo 'left') then { [player, 'none'] call agh_fnc_setSideInput }; true", _onRope],
-    [["MoveLeft", 30] call _key, [false, false, false]], false
+    [["TurnLeft", 30] call _key, [false, false, false]], false
 ] call CBA_fnc_addKeybind;
 
 [
@@ -84,7 +94,7 @@ private _onRope = { !isNil "agh_climb_hold" && { (agh_climb_hold get "unit") isE
     [localize "STR_agh_climb_keyMoveRight", localize "STR_agh_climb_keyMoveRightTip"],
     compile format ["if !(call %1) exitWith { false }; [player, 'right'] call agh_fnc_setSideInput; true", _onRope],
     compile format ["if !(call %1) exitWith { false }; if ((agh_climb_hold get 'side') isEqualTo 'right') then { [player, 'none'] call agh_fnc_setSideInput }; true", _onRope],
-    [["MoveRight", 32] call _key, [false, false, false]], false
+    [["TurnRight", 32] call _key, [false, false, false]], false
 ] call CBA_fnc_addKeybind;
 
 // Push off has no default until the user picks one in M02's in-game check (plan/implementation-plan.md,

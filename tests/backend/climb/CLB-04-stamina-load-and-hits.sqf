@@ -71,16 +71,16 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         [_u, "down"] call agh_fnc_setClimbInput;
         [1] call (_s get "waitGame");
         [_u, "none"] call agh_fnc_setClimbInput;
-        [agh_climb_hold get "tired", (_len0 - _lenA) call (_s get "r"), _stopped, _upAgain, _walkState, _pushed, ((agh_climb_hold get "len") - _lenB) call (_s get "r")]
+        [agh_climb_hold get "tired", (_len0 - _lenA) call (_s get "r"), _stopped, _upAgain, _walkState, _pushed, ((agh_climb_hold get "len") - _lenB) call (_s get "r"), ((1 - load _u) max agh_loadFloor) min 1]
     }, [_p1], 60] call skd_fnc_on;
-    ["tired, climbed, stopped, input after a new climb up, state walking, pushed, metres down", _r] call skd_fnc_evidence;
+    ["tired, climbed, stopped, input after a new climb up, state walking, pushed, metres down, load factor", _r] call skd_fnc_evidence;
     [_r select 0, "==", true, "p1 is out of stamina"] call skd_fnc_expect;
-    [_r select 1, "~=", [3 * agh_speedUp, 0.3], "p1 climbed 3 s at agh_speedUp"] call skd_fnc_expect;
+    [_r select 1, "~=", [3 * agh_speedUp * (_r select 7), 0.3], "p1 climbed 3 s at agh_speedUp slowed by the load p1 carries"] call skd_fnc_expect;
     [_r select 2, "==", true, "climbing up stopped"] call skd_fnc_expect;
     [_r select 3, "==", "none", "a new climb up is refused"] call skd_fnc_expect;
     [_r select 4, "==", "HOLDING", "walking the wall does nothing"] call skd_fnc_expect;
     [_r select 5, "==", false, "push off is refused"] call skd_fnc_expect;
-    [_r select 6, "~=", [agh_speedDown, 0.2], "climbing down still works"] call skd_fnc_expect;
+    [_r select 6, "~=", [agh_speedDown * (_r select 7), 0.2], "climbing down still works, at agh_speedDown slowed by the load"] call skd_fnc_expect;
     private _reasons = (["p1", "agh_refused"] call skd_fnc_events) apply { (_x get "args") select 1 };
     [{ _x isEqualTo "noStamina" } count _reasons, ">=", 4, "each refusal is noStamina, the hint of FB-03"] call skd_fnc_expect;
 }] call skd_fnc_step;
@@ -149,12 +149,22 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
             _b setPosASL _from;
             _b setVelocity ((vectorNormalized ((_p vectorAdd [0, 0, _x]) vectorDiff _from)) vectorMultiply 800);
         } forEach [0, 0.1, -0.1, 0.2, -0.2];
+        // The grenade goes off on its fuse at the anchor, within its reach of the climber: the climber is kept
+        // alive through it, as the rope, not the climber, is what US-032 holds. The rope and the climber are
+        // read a second after it has gone off.
+        private _lib = call skd_lib_backend_rope;
+        [_u] call (_lib get "keepAlive");
         private _g = createVehicle ["GrenadeHand", ASLToAGL ((getPosASL _a) vectorAdd [0, -1, 0.3]), [], 0, "CAN_COLLIDE"];
-        [4] call (_s get "waitGame");
+        private _t = diag_tickTime;
+        waitUntil { isNull _g || { diag_tickTime - _t > 15 } };
+        [1] call (_s get "waitGame");
+        private _after = [_u getVariable ["agh_climbState", ""], alive _u, lifeState _u, isNull _g];
+        [_u] call (_lib get "stopKeepAlive");
         _u setDamage 0;
-        _on + [!isNull _a, _a getVariable ["agh_rope_removed", false]]
+        _on + [!isNull _a, _a getVariable ["agh_rope_removed", false], _after]
     }, [_p1, _a], 60] call skd_fnc_on;
-    ["state and alive after the hit, anchor there, removed", _r] call skd_fnc_evidence;
+    ["state and alive after the hit, anchor there, removed, [state, alive, life state, grenade gone] after the grenade", _r] call skd_fnc_evidence;
+    [((_r select 4) select 0) in ["HOLDING", "MOVING_SIDEWAYS"], "==", true, "p1 stays on the rope after the grenade"] call skd_fnc_expect;
     [(_r select 0) in ["HOLDING", "MOVING_SIDEWAYS"], "==", true, "p1 stays on the rope"] call skd_fnc_expect;
     [_r select 1, "==", true, "p1 is alive"] call skd_fnc_expect;
     [[_r select 2, _r select 3], "==", [true, false], "the rope is up"] call skd_fnc_expect;
