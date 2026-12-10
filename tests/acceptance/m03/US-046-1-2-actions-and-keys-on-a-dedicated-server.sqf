@@ -5,8 +5,8 @@
 //
 // US-046 criteria 1 and 2, CTL-03 "from the start", GEN-01 and PLAT-01 in singleplayer and on the
 // Windows dedicated server: the same check, the same bars, in both. At the rope's foot "Get on
-// rope" and "Retrieve rope" are offered; p1 gets on from the menu; climb up held 8 s rises over
-// 0.8 m with CLIMBING_UP; climb down held 1.5 s and slide held 0.3 s each lower p1 by over 0.3 m,
+// rope" and "Retrieve rope" are offered; p1 gets on from the menu; climb up held 16 s rises over
+// 2 m with CLIMBING_UP; climb down held 1.5 s and slide held 0.3 s each lower p1 by over 0.3 m,
 // CLIMBING_DOWN and SLIDING; move right and move left held 2 s each walk p1 over 0.2 m that way,
 // MOVING_SIDEWAYS; push off takes p1 over 0.5 m out; let go drops p1 (docs/climbing.md). Then p1
 // gets on from the top (PLC-02) and climb over's key brings it standing onto the top. On a

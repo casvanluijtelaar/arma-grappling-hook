@@ -1,0 +1,38 @@
+---
+type: Finding
+title: "M03-001 The hook of a destroyed anchor lies inside the face"
+description: "In singleplayer, when a rope's anchor is destroyed, the missed hook it leaves comes to rest 0.34 m behind the face it hung down, inside the wall, instead of at the foot of the face where a player can take it up."
+id: M03-001
+milestone: M03
+raised_by: tester
+for: backend
+checks: [acceptance/m03/ROPE-07-deleted-from-a-client-or-destroyed]
+stories: [US-050]
+addressed: []
+verified: []
+---
+
+# M03-001 The hook of a destroyed anchor lies inside the face
+
+## The promise
+
+ROPE-07 (`spec/04-functional-requirements.md`): "When the engine breaks or deletes a rope or its anchor, [...] The rope stays down, and its hook lies at the anchor's foot as a missed hook of the item it came from." US-050 criterion 3: "The rope stays down, and its hook lies at the anchor's foot as a missed hook anyone can pick up." `docs/multiplayer.md`, "A broken rope": "a missed hook of the rope's item falls from 0.55 m out over the drop from the lip and lies at the foot of the face, where anyone takes it with the game's \"Take\"", deleted "or destroyed".
+
+## What the mod does
+
+In `sp-cba`, the long hook is placed on the lip of the M00 face, two stacked VR blocks (`Land_VR_Block_04_F`) whose south face is the plane y = 124.75; the anchor is at [100, 124.75, 23], facing 180, out over the drop. p1 hangs on the rope 3 m up. The rope is then broken three ways, and the missed hook it leaves is read on the server once it is at rest: its distance out from the face along the anchor's facing, positive over the drop, negative behind the face.
+
+    the anchor                       the missed hook at rest      out from the face
+    deleted on the server (US-050)   [100, 124.2, 5.00]           +0.55 m
+    deleted on p1's machine          [100, 124.2, 5.00]           +0.55 m
+    destroyed (setDamage 1)          [100.005, 125.091, 5.28]     -0.34 m
+
+The destroyed anchor's hook lies 0.34 m inside the lower block, 0.28 m above the ground, in each of three rounds to the millimetre (`r-20261210-232307-9` and both rounds of `r-20261210-232810-11`). On the dedicated server with a headless client, `dedicated-hc-cba`, the same three breaks leave the hook at +0.55 m each time, the destroyed one at [100.001, 124.198, 5.00] (`r-20261210-233228-12`): the hook goes into the face in singleplayer only. Everything else about the break holds in all three ways in both: p1 falls as on a let go, the count drops, `agh_ropeDown` with `broken` reaches p1 once, the rope and its actions are gone, and the hook holds the long placed hook.
+
+## What it costs the player
+
+A rope whose anchor is shot or blown up leaves its hook inside the wall it hung down. The player who wants the hook back walks to the foot of the face and finds nothing on the ground there; the hook is inside the wall. The hook, which the player paid for in the loadout, is lost.
+
+## The checks
+
+`acceptance/m03/ROPE-07-deleted-from-a-client-or-destroyed`, tagged `M03-001`, in `sp-*` and `dedicated-hc-*`; in `sp-cba` its round "the anchor is broken: destroyed" fails with "the missed hook lies out from the lip over the drop, at the foot of the face, not in the wall". Whether the game offers the hook in the inventory to a player at the foot is the user's in G7.

@@ -22,9 +22,9 @@ private _unit = [_who] call skd_fnc_player;
 
 ["the player of the east draws the rope", {
     params ["_who", "_anchor", "_m3"];
-    private _side = [_who, { [player] joinSilent (createGroup [east, true]); side group player }] call skd_fnc_on;
+    private _side = [_who, { [player] joinSilent (createGroup [east, true]); str side group player }] call skd_fnc_on;
     [{ [player] joinSilent (createGroup [west, true]) }, [], _who] call skd_fnc_cleanup;
-    [_side, "==", east, format ["%1 plays for the east", _who]] call skd_fnc_expect;
+    [_side, "==", "EAST", format ["%1 plays for the east", _who]] call skd_fnc_expect;
     [_who, { !((_this select 0) getVariable ["agh_ropeDrawn", []] isEqualTo []) }, format ["%1 draws the rope", _who], 15, [_anchor]] call skd_fnc_waitUntil;
     private _seen = [_anchor, [_who]] call (_m3 get "seenAlike");
     ["[machine, drawn apart from the server's rope m, holder]", _seen] call skd_fnc_evidence;
@@ -65,7 +65,7 @@ private _unit = [_who] call skd_fnc_player;
     private _b = _m3 get "BESIDE";
     [_who, [_b select 0, _b select 1, getTerrainHeightASL _b], 0] call skd_fnc_place;
     [_who, _s, _anchor, [100, 123.0]] call (_m3 get "otherOn");
-    [_who, { side group (_this select 0) }, "==", independent, "the soldier on the rope is of the independent side", 2, [_s]] call skd_fnc_expectOn;
+    [_who, { str side group (_this select 0) }, "==", "GUER", "the soldier on the rope is of the independent side", 2, [_s]] call skd_fnc_expectOn;
     [_who, _s, _anchor] call (_m3 get "otherOff");
 }, [_who, _anchor, _m3]] call skd_fnc_step;
 

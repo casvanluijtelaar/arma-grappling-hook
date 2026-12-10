@@ -5,7 +5,8 @@
 //
 // US-036 criteria 1 and 2 where one machine sends both requests in one frame, so they reach the
 // server together: p1 and a soldier local to p1's machine stand at the free rope's foot, both in
-// reach, and p1's machine calls agh_fnc_getOn for each in the same frame, as two players' choices
+// reach, 1.4 m either side of the rope's line so the one who hangs on it does not shove the
+// other, and p1's machine calls agh_fnc_getOn for each in the same frame, as two players' choices
 // would. Twice, p1's request first and then the soldier's first. Each time: the server has
 // exactly one of them as the holder and raises agh_holderChanged once; the other gets
 // agh_refused [unit, "taken"] on p1's machine, the hint "Someone is on this rope."; and every
@@ -15,7 +16,7 @@
 
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
-(call (_m3 get "other")) params ["_who", "_ai"];
+([] call (_m3 get "other")) params ["_who", "_ai"];
 private _p1 = ["p1"] call skd_fnc_player;
 ["p1", { call ((call skd_lib_acceptance_m02) get "listen") }] call skd_fnc_on;
 [{ call ((call skd_lib_acceptance_m02) get "unlisten") }, [], "p1"] call skd_fnc_cleanup;
@@ -27,8 +28,8 @@ private _p1 = ["p1"] call skd_fnc_player;
         params ["_first", "_anchor", "_ai", "_p1", "_m3"];
         ["p1", { call ((call skd_lib_acceptance_m00) get "heal") }] call skd_fnc_on;
         ["p1", { call ((call skd_lib_acceptance_m00) get "standing") && { vectorMagnitude velocity player < 0.05 } }, "p1 stands still", 15] call skd_fnc_waitUntil;
-        private _b = _m3 get "BESIDE";
-        private _f = _m3 get "FOOT";
+        private _b = [101.4, 123.6];
+        private _f = [98.6, 123.6];
         ["p1", [_b select 0, _b select 1, getTerrainHeightASL _b], 0] call skd_fnc_place;
         ["p1", { params ["_u", "_f"]; _u setVelocity [0, 0, 0]; _u setPosASL [_f select 0, _f select 1, getTerrainHeightASL _f]; true }, [_ai, _f]] call skd_fnc_on;
         ["p1", { ["Get on rope"] call ((call skd_lib_acceptance_m00) get "offered") }, "p1 is in reach of the rope", 10] call skd_fnc_waitUntil;

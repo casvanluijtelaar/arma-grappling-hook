@@ -1,7 +1,7 @@
 ---
 type: Documentation
 title: The acceptance suite of M03
-description: "How the test developer's checks of M03 share one rope between players on this machine's one client, forge requests as a modified client, read a watcher's view, a share rate and a broken rope, which setups they run in, what goes to G7 and to DEF-07, and what is still to settle in the first runs."
+description: "How the test developer's checks of M03 share one rope between players on this machine's one client, forge requests as a modified client, read a watcher's view, a share rate and a broken rope, which setups they run in, what goes to G7 and to DEF-07, and what the first runs settled."
 ---
 
 # The acceptance suite of M03
@@ -31,7 +31,7 @@ US-036-1 sends two get-on requests from `p1`'s machine in one frame, one for `p1
 - **Every player sees what the server holds.** `seenAlike` reads each player's holder against the server's and its `agh_ropeDrawn` against the server's rope, within 1 m (MP-01, M02's `apart`).
 - **A watcher's view.** `watch` logs where a machine draws `p1` (`getPosASLVisual`) each frame; `watchStop` reads, for a climb one way, the largest change of a frame's step while `p1` moved faster than 0.3 m/s, and the farthest `p1` was drawn back against the climb from the farthest it had come. The bars are those of `spec/04-functional-requirements.md`, section 1, "A smooth climb as another machine draws it".
 - **The share.** `shares` notes each frame's change of `agh_rope_above` on the anchor on the server and `hc1`; `sharesStop` gives the count, the least time between two changes and the most in any second from a change on.
-- **A broken rope.** `broken` breaks the rope three ways and holds US-050 and ROPE-07 the same way each time: the fall timed on `p1`'s clock from the frame its machine loses the rope (the anchor null or dead, or `agh_ropeDown` heard) to the frame it is `OFF` and 0.1 m lower, the let go's 0.5 s; the count, the event, the segments drawn near the face (`allSimpleObjects` with a rope model) and the actions gone; and the missed hook's place and item, taken with the game's Take.
+- **A broken rope.** `broken` breaks the rope three ways and holds US-050 and ROPE-07 the same way each time: the fall timed on `p1`'s clock from the frame its machine loses the rope (the anchor null or dead, or `agh_ropeDown` heard) to the frame it is `OFF` and 0.1 m lower, the let go's 0.5 s; the count, the event, the segments drawn near the face (`allSimpleObjects` with a rope model) and the actions gone; and the missed hook's place, at rest on the ground within 2 m across of the anchor and out from the lip over the drop, and the rope's item in its inventory cargo. The engine's `TakeItem` action leaves a placed hook in the holder and `TakeWeapon` puts it among the unit's weapons, so neither is the hand pickup a player makes in the inventory; taking it up is the user's in G7. `setDamage 1` on the server destroys an anchor, so the destroyed round breaks the rope as a delete does.
 
 ## Forging requests
 
@@ -43,13 +43,16 @@ That each dropped request is logged once on the server, `AGH|refused|<function>|
 
 ## What goes to G7
 
-The hints' text, "Someone is on this rope." and "Too far from the rope." (FB-03); how a climber looks to another player, from a second client and a late joiner (G7 of `plan/milestones/m03.md`, on DEF-07's machine); a crash while holding and a crash of a placer (US-029, US-031 criterion 1, PLAT-09), DEF-05's fallback; and every action in the menu after a respawn as the user sees it.
+The hints' text, "Someone is on this rope." and "Too far from the rope." (FB-03); how a climber looks to another player, from a second client and a late joiner (G7 of `plan/milestones/m03.md`, on DEF-07's machine); a crash while holding and a crash of a placer (US-029, US-031 criterion 1, PLAT-09), DEF-05's fallback; every action in the menu after a respawn as the user sees it; and taking up the missed hook of a broken rope in the inventory (US-050 criterion 3).
 
-## Not yet run
+## What the first runs settled
 
-The checks and `tests/_lib/acceptance_m03.sqf` were written while another round held the machine, and none has run yet: the library has not compiled in the game, so the branch that holds them is not merged into `main` until a run has compiled it (SPD-10). What the first runs must settle:
+- **Sides do not travel.** A side passed to or returned from `skd_fnc_on` arrives as a hash map, so `other` takes the side as an index into `[west, east, independent, civilian]` and checks compare sides as their `str`.
+- **A helper is called with its own arguments.** `call` hands the caller's `_this` on, so a helper that takes none is called as `[] call`.
+- **The stand-in holds.** A soldier made on `p1`'s machine hangs on the rope as its holder when that machine calls `agh_fnc_getOn` for it: US-019, US-026, US-034-1-2 and US-036-1 run with it.
+- **Spacing.** A unit standing within about 1 m of `p1` while `p1` gets on is shoved by `p1`'s unit, not by the mod: US-036-1 stands the two 1.4 m either side of the rope's foot, so "never moved" holds the mod and not the push.
+- **A climb long enough to slide.** `everyKey` climbs 16 s before it slides, so the slide's 0.3 s leaves the climber on the rope for move left, move right and push off.
 
-- whether a soldier made on `p1`'s machine hangs on the rope as a holder when its machine calls `agh_fnc_getOn` for it (`other`); where it does not, US-019, US-026, US-034-1-2 and US-036-1 need another stand-in or wait on DEF-07;
-- the unit of `agh_fnc_srvHeight`'s `heightOnRope`, which section 6.5 does not name, read in a kept session; PERF-03 then gains its step in which a modified client reports 50 times a second and the share stays at 10 a second or fewer;
-- the action that takes a placed hook out of a missed hook (`broken` picks `TakeItem`, `TakeWeapon` or `TakeMagazine` by the cargo it is found in);
-- whether the engine destroys an anchor at `setDamage 1` (ROPE-07's second round holds either outcome).
+## Still open
+
+- The unit of `agh_fnc_srvHeight`'s `heightOnRope`, which section 6.5 does not name. PERF-03's modified client reports heights inside the rope whichever end it counts from, so the cap is held without it.

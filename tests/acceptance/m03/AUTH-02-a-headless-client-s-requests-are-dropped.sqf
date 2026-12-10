@@ -27,10 +27,12 @@ private _p1 = ["p1"] call skd_fnc_player;
         _s disableAI "MOVE";
         _s disableAI "PATH";
         _s setPosASL [100.6, 123.6, getTerrainHeightASL [100.6, 123.6]];
+        { _s removeMagazines _x } forEach ["30Rnd_65x39_caseless_mag", "HandGrenade", "SmokeShell", "SmokeShellGreen"];
         _s addItem "agh_placed_short";
         acc_m03_hcUnit = _s;
         _s
     }, [_top]] call skd_fnc_on;
+    ["hc1", { "agh_placed_short" in items acc_m03_hcUnit }, "==", true, "hc1's soldier carries the short placed hook", 5] call skd_fnc_expectOn;
     [{ if (!isNil "acc_m03_hcUnit") then { deleteVehicle acc_m03_hcUnit } }, [], "hc1"] call skd_fnc_cleanup;
     ["server", { !isNull (_this select 0) }, "the server has hc1's soldier", 10, [_s]] call skd_fnc_waitUntil;
     private _n = ["server", { count (allMissionObjects "agh_anchor") }] call skd_fnc_on;

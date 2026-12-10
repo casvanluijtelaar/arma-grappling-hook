@@ -15,11 +15,12 @@
 //    more than 10 in any such second either. Once p1 rests, the server's last value is within
 //    0.3 m of the length of rope it then has above the hands (0.25 m, the share's step, and the
 //    hands' 5 cm).
-// The mod's own client reports at most four times a second, so the cap of 10 is pressed only by a
-// modified client reporting faster; that step waits until the unit of agh_fnc_srvHeight's
-// heightOnRope, which section 6.5 does not name, is read in a kept session
-// (tests/acceptance/docs/m03-suite.md, "Not yet run").
-
+// 3. The mod's own client reports at most four times a second, so the cap is pressed by a modified
+//    client: p1's machine sends agh_fnc_srvHeight itself every frame for 3 s, the height jumping
+//    between 4 m and 8 m, both inside the rope whichever end section 6.5's heightOnRope counts
+//    from, so each report is 0.25 m or more from the last. However the server answers them, it
+//    shares no more than 10 times in any second and never twice within 0.1 s, and hc1 receives
+//    no more than 10 in any second.
 private _m0 = call skd_lib_acceptance_m00;
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
@@ -56,7 +57,31 @@ private _w = ["server", "hc1"];
     [_most, "<=", 10, "the server shares no more than 10 times in any second"] call skd_fnc_expect;
     [((_r select 1) select 2), "<=", 10, "hc1 receives no more than 10 shares in any second"] call skd_fnc_expect;
     [abs (_last - _above), "<=", 0.3, "the last share is where p1 stopped"] call skd_fnc_expect;
-    ["p1", { [player] call agh_fnc_letGo; true }] call skd_fnc_on;
-    ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 15] call skd_fnc_waitUntil;
 }, [_anchor, _w, _m3]] call skd_fnc_step;
+
+["a modified client reporting every frame is shared at most 10 times a second", {
+    params ["_anchor", "_w", "_m3"];
+    { [_x, { _this call ((call skd_lib_acceptance_m03) get "shares") }, [_anchor]] call skd_fnc_on } forEach _w;
+    ["p1", {
+        acc_m03_forged = 0;
+        acc_m03_forgeEh = addMissionEventHandler ["EachFrame", {
+            acc_m03_forged = acc_m03_forged + 1;
+            [player, [4, 8] select (acc_m03_forged % 2)] remoteExecCall ["agh_fnc_srvHeight", 2];
+        }];
+        true
+    }] call skd_fnc_on;
+    [3] call (_m3 get "pass");
+    private _sent = ["p1", { removeMissionEventHandler ["EachFrame", acc_m03_forgeEh]; acc_m03_forged }] call skd_fnc_on;
+    [1] call (_m3 get "pass");
+    private _r = _w apply { [_x, { call ((call skd_lib_acceptance_m03) get "sharesStop") }] call skd_fnc_on };
+    ["reports sent in 3 s; per machine [changes, least apart s, most in 1 s, last value, fps]", [_sent, _r]] call skd_fnc_evidence;
+    [_sent, ">", 30, "p1's machine reports more than 10 times a second"] call skd_fnc_expect;
+    (_r select 0) params ["_n", "_least", "_most"];
+    [_least, ">=", 0.095, "the server never shares twice within 0.1 s"] call skd_fnc_expect;
+    [_most, "<=", 10, "the server shares no more than 10 times in any second"] call skd_fnc_expect;
+    [((_r select 1) select 2), "<=", 10, "hc1 receives no more than 10 shares in any second"] call skd_fnc_expect;
+}, [_anchor, _w, _m3]] call skd_fnc_step;
+
+["p1", { [player] call agh_fnc_letGo; true }] call skd_fnc_on;
+["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 15] call skd_fnc_waitUntil;
 

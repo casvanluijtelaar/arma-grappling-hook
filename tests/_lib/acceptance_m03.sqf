@@ -33,14 +33,17 @@ _m set ["other", {
     params [["_side", west]];
     if ("p2" in (call skd_fnc_machines)) exitWith {
         if (_side isNotEqualTo west) then {
-            ["p2", { [player] joinSilent (createGroup [_this select 0, true]); side group player }, [_side]] call skd_fnc_on;
+            ["p2", { [player] joinSilent (createGroup [[west, east, independent] select (_this select 0), true]); str side group player }, [[west, east, independent] find _side]] call skd_fnc_on;
             [{ [player] joinSilent (createGroup [west, true]) }, [], "p2"] call skd_fnc_cleanup;
         };
         ["p2", ["p2"] call skd_fnc_player]
     };
     private _u = ["p1", {
-        params ["_side", "_at"];
-        private _class = ["B_Soldier_F", "O_Soldier_F", "I_soldier_F"] select ([west, east, independent] find _side);
+        params ["_i", "_at"];
+        // A side does not travel between machines as itself, so its index in [west, east,
+        // independent] does.
+        private _side = [west, east, independent] select _i;
+        private _class = ["B_Soldier_F", "O_Soldier_F", "I_soldier_F"] select _i;
         private _g = createGroup [_side, true];
         private _u = _g createUnit [_class, [_at select 0, _at select 1, 0], [], 0, "CAN_COLLIDE"];
         _u disableAI "MOVE";
@@ -50,7 +53,7 @@ _m set ["other", {
         _u setPosASL [_at select 0, _at select 1, getTerrainHeightASL _at];
         acc_m03_others = (missionNamespace getVariable ["acc_m03_others", []]) + [_u];
         _u
-    }, [_side, (call skd_lib_acceptance_m03) get "FOOT"]] call skd_fnc_on;
+    }, [[west, east, independent] find _side, (call skd_lib_acceptance_m03) get "FOOT"]] call skd_fnc_on;
     [{
         {
             if !((_x getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF") then { [_x] call agh_fnc_letGo };
@@ -143,18 +146,19 @@ _m set ["track", {
 _m set ["trackStop", {
     if (!isNil "acc_m03_trackEh") then { removeMissionEventHandler ["EachFrame", acc_m03_trackEh] };
     acc_m03_trackEh = nil;
-    acc_m03_trackUnits apply {
-        private _i = _forEachIndex;
+    private _out = [];
+    for "_i" from 0 to (count acc_m03_trackUnits - 1) do {
         private _rows = acc_m03_track select { (_x select 1) == _i };
-        if (_rows isEqualTo []) then { [0, false, false, [], 0] } else {
+        _out pushBack (if (_rows isEqualTo []) then { [0, false, false, [], 0] } else {
             private _p0 = (_rows select 0) select 2;
             private _states = [];
             { _states pushBackUnique (_x select 5) } forEach _rows;
             private _far = 0;
             { _far = _far max ((_x select 2) distance _p0) } forEach _rows;
             [count _rows, (_rows findIf { _x select 3 }) >= 0, (_rows findIf { _x select 4 }) >= 0, _states, _far]
-        }
-    }
+        });
+    };
+    _out
 }];
 
 // (any) Starts logging, each frame on this machine, where it draws _unit: in acc_m03_seen,
@@ -283,8 +287,8 @@ _m set ["everyKey", {
     { _out pushBack [format ["%1 is offered at the foot", _x], ["p1", { [_this select 0] call ((call skd_lib_acceptance_m00) get "offered") }, format ["%1 is offered", _x], 10, [_x]] call skd_fnc_tryWaitUntil, ""] } forEach ["Get on rope", "Retrieve rope"];
     [] call (_m3 get "getOnFoot");
     _out pushBack ["Get on rope from the menu", true, ""];
-    private _r = ["agh_climbUp", 8] call (_m3 get "hold");
-    _out pushBack ["climb up key", ("CLIMBING_UP" in (_r select 0)) && { (((_r select 2) select 2) - ((_r select 1) select 2)) > 0.8 }, _r];
+    private _r = ["agh_climbUp", 16] call (_m3 get "hold");
+    _out pushBack ["climb up key", ("CLIMBING_UP" in (_r select 0)) && { (((_r select 2) select 2) - ((_r select 1) select 2)) > 2 }, _r];
     _r = ["agh_climbDown", 1.5] call (_m3 get "hold");
     _out pushBack ["climb down key", ("CLIMBING_DOWN" in (_r select 0)) && { (((_r select 2) select 2) - ((_r select 1) select 2)) < -0.3 }, _r];
     _r = ["agh_slide", 0.3] call (_m3 get "hold");
@@ -332,8 +336,8 @@ _m set ["seenAlike", {
 // server and every player have the count one lower and p1 on no rope within 3 s; agh_ropeDown
 // with "broken" reaches every player once; the rope's drawn segments and its actions are gone on
 // every player; 5 s later it is still down; and one missed hook holding the rope's item lies
-// still on the ground within 2 m across of where the anchor was, and p1 takes it with the game's
-// Take. Returns whether the rope broke ("destroyed" leaves an anchor the engine cannot destroy
+// still on the ground within 2 m across of where the anchor was, out from the lip over the drop,
+// with the item in its inventory cargo (taking it up by hand is G7). Returns whether the rope broke ("destroyed" leaves an anchor the engine cannot destroy
 // standing: then nothing may change, and it holds that instead).
 _m set ["broken", {
     params ["_anchor", "_how"];
@@ -421,23 +425,18 @@ _m set ["broken", {
     private _lies = ["server", {
         params ["_h", "_at"];
         private _p = getPosASL _h;
-        [_p, _p distance2D _at, (_p select 2) - getTerrainHeightASL _p, itemCargo _h, weaponCargo _h, magazineCargo _h]
-    }, [_h, _at]] call skd_fnc_on;
+        [_p, _p distance2D _at, (_p select 2) - getTerrainHeightASL _p, itemCargo _h, weaponCargo _h, magazineCargo _h, ((_p vectorDiff _at) select [0, 2]) vectorDotProduct [sin (_this select 2), cos (_this select 2)]]
+    }, [_h, _at, _before select 6]] call skd_fnc_on;
     private _item = _before select 4;
     ["the missed hook: [position, m across from the anchor, m above the ground, items, weapons, magazines]; the rope's item; the anchor was at", [_lies, _item, _at]] call skd_fnc_evidence;
     [_item in ((_lies select 3) + (_lies select 4) + (_lies select 5)), "==", true, "the missed hook holds the rope's item"] call skd_fnc_expect;
     [_lies select 1, "<", 2, "the missed hook lies at the anchor's foot, within 2 m across"] call skd_fnc_expect;
     [_lies select 2, "<", 0.3, "the missed hook lies on the ground"] call skd_fnc_expect;
-    private _p = _lies select 0;
-    ["p1", [(_p select 0) + 0.8, (_p select 1) - 0.8, getTerrainHeightASL _p], 315] call skd_fnc_place;
-    ["p1", {
-        params ["_h", "_item"];
-        player removeItems _item;
-        private _kind = ["TakeItem", "TakeWeapon", "TakeMagazine"] select ([_item in itemCargo _h, _item in weaponCargo _h, _item in magazineCargo _h] find true);
-        player action [_kind, _h, _item];
-        true
-    }, [_h, _item]] call skd_fnc_on;
-    ["p1", { (_this select 0) in (items player + magazines player + weapons player) }, "==", true, "p1 takes the hook up from the ground", 5, [_item]] call skd_fnc_expectOn;
+    [_lies select 6, ">", 0, "the missed hook lies out from the lip over the drop, at the foot of the face, not in the wall"] call skd_fnc_expect;
+    // The placed hook lies as an item in the holder's cargo, which the game's inventory lists to
+    // anyone at it. The engine's TakeItem action does not move a placed hook out of a holder, so
+    // taking it up by hand in the inventory is the user's in G7 (tests/acceptance/docs/m03-suite.md).
+    [_lies select 3, "==", [_item], "the missed hook holds the rope's item as inventory cargo anyone at it is offered"] call skd_fnc_expect;
     true
 }];
 

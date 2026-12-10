@@ -10,7 +10,8 @@
 // lands; the count is one lower and p1 on no rope everywhere within 3 s; agh_ropeDown with
 // "broken" reaches every player once; the rope's drawn segments and its actions are gone; 5 s
 // later it is still down; one missed hook holding the long placed hook lies on the ground within
-// 2 m across of the anchor, and p1 takes it with the game's Take. Deleted from a client and
+// 2 m across of the anchor, out from the lip over the drop, with the hook in its inventory cargo;
+// taking it up by hand is the user's in G7 (tests/acceptance/docs/m03-suite.md). Deleted from a client and
 // destroyed are ROPE-07-deleted-from-a-client-or-destroyed.
 
 private _m3 = call skd_lib_acceptance_m03;

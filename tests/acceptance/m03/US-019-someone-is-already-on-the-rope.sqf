@@ -14,7 +14,7 @@
 
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
-(call (_m3 get "other")) params ["_who", "_other"];
+([] call (_m3 get "other")) params ["_who", "_other"];
 private _p1 = ["p1"] call skd_fnc_player;
 ["p1", { call ((call skd_lib_acceptance_m02) get "listen") }] call skd_fnc_on;
 [{ call ((call skd_lib_acceptance_m02) get "unlisten") }, [], "p1"] call skd_fnc_cleanup;

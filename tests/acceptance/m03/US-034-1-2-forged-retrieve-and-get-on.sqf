@@ -22,7 +22,7 @@
 
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
-(call (_m3 get "other")) params ["_who", "_other"];
+([] call (_m3 get "other")) params ["_who", "_other"];
 private _p1 = ["p1"] call skd_fnc_player;
 private _players = call (_m3 get "players");
 private _dedicated = ["server", { isDedicated }] call skd_fnc_on;

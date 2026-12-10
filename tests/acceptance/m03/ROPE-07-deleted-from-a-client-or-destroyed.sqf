@@ -1,5 +1,5 @@
 // @check ROPE-07 A rope whose anchor is deleted from a player's machine, or destroyed, is taken down as broken just as one deleted on the server
-// @tags acceptance acceptance-m03 ROPE-07 US-050
+// @tags acceptance acceptance-m03 ROPE-07 US-050 M03-001
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 300
 //

@@ -35,7 +35,7 @@ private _before = [_anchor] call (_m3 get "srvState");
     ["the server's rope before p1 got on and 5 s after the climb over; points p1 draws", [_before, _after, _drawn]] call skd_fnc_evidence;
     [_after, "==", _before, "the rope stays up, free and unchanged after p1 climbs over"] call skd_fnc_expect;
     [_drawn, ">", 0, "p1 still draws the rope"] call skd_fnc_expect;
-    (call (_m3 get "other")) params ["_who", "_other"];
+    ([] call (_m3 get "other")) params ["_who", "_other"];
     [_who, _other, _anchor] call (_m3 get "otherOn");
     [_who, _other, _anchor] call (_m3 get "otherOff");
 }, [_anchor, _before, _m3]] call skd_fnc_step;
