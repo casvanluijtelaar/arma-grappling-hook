@@ -12,6 +12,9 @@ if (!isServer) exitWith {};
 if !(["agh_fnc_srvGetOn", _this, [objNull, objNull]] call agh_fnc_requestOk) exitWith {};
 params ["_unit", "_anchor"];
 
+// Only its shooter is ever on a grapple gun's line: every request to get on one is refused, taken (GUN-05).
+if (!isNull _anchor && {_anchor isKindOf "agh_line_anchor"}) exitWith { [_unit, "refused", "taken"] call agh_fnc_answer };
+
 if (isNull _anchor || {!(_anchor isKindOf "agh_anchor")} || {_anchor getVariable ["agh_rope_removed", false]}) exitWith {
     diag_log text format ["AGH|refused|agh_fnc_srvGetOn|%1", remoteExecutedOwner];
 };

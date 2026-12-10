@@ -12,7 +12,8 @@
 params [["_unit", objNull, [objNull]]];
 if (isNil "agh_climb_hold" || {(agh_climb_hold get "unit") isNotEqualTo _unit}) exitWith {};
 private _m = agh_climb_hold;
-if ((_m get "state") isEqualTo "AT_TOP") exitWith {};
+// On the grapple gun's line push off does nothing (CLB-12).
+if ((_m get "state") isEqualTo "AT_TOP" || { _m getOrDefault ["line", false] }) exitWith {};
 private _out = _m get "out";
 if (((_m get "vel") vectorDotProduct _out) > 0.1) exitWith {};
 private _wall = [_m] call agh_fnc_wallDist;

@@ -36,3 +36,10 @@
 // it, with a margin for the pose's sway (CLB-14, US-072).
 #define AGH_ROPE_HANDS_OUT 0.55
 #define AGH_ROPE_HANDS_UP 1.6
+// The climber swings about this point, this far out over the drop from the anchor on the lip (CLB-14): 1 cm
+// beyond the keep-out of 0.3 m, so that hanging below a face flush with the lip the front of the climber's
+// body, the hands' line, rests 0.3 m off it as US-072 promises, at the top, on getting on and after a push off
+// alike, and a push off comes back to rest against the keep-out with no swing back out. The keep-out does not
+// push a body out of the distance it is already in, so a rest point nearer the face would leave the body
+// there. A rider of the grapple gun's line hangs at the anchor below the same point (GUN-02).
+#define AGH_SWING_OUT 0.31

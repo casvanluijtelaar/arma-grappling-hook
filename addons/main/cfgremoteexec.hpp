@@ -18,8 +18,10 @@ class CfgRemoteExec {
         AGH_SERVER_FNC(srvRetrieve);
         AGH_SERVER_FNC(srvPlace);
         AGH_SERVER_FNC(srvLanding);
+        AGH_SERVER_FNC(srvGunMiss);
         AGH_CLIENT_FNC(clAnswer,0);
         AGH_CLIENT_FNC(clRelease,0);
+        AGH_CLIENT_FNC(clGunLoad,0);
         AGH_CLIENT_FNC(clRopeAppeared,1);
     };
 };

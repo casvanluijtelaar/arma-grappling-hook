@@ -9,6 +9,8 @@
 #include "..\script_component.hpp"
 
 params ["_anchor", ["_hands", []]];
+// A grapple gun's line: its own pose (agh_fnc_linePose).
+if (_anchor isKindOf "agh_line_anchor") exitWith { [_anchor, _hands] call agh_fnc_linePose };
 ([_anchor, _hands] call agh_fnc_ropeParts) params ["_hang", "_coil"];
 if (_coil == 0) exitWith { _hang };
 _hang + (([_anchor] call agh_fnc_ropeCoil) select [1, _coil])

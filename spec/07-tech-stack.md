@@ -142,12 +142,13 @@ The scroll-menu actions of CTL-02 are `addAction` actions on the player's own un
 | Anchor, public | `agh_length` | number | Rope length in metres. |
 | Anchor, public | `agh_bottomASL` | position | The rope's bottom end. |
 | Anchor, public | `agh_item` | string | The item class a retrieval gives. |
-| Anchor, public | `agh_source` | string | `thrown`, `40mm`, `placed`, `editor`, `zeus`. |
+| Anchor, public | `agh_source` | string | `thrown`, `40mm`, `placed`, `editor`, `zeus`; `gun` on a line anchor. |
+| Line anchor, public | `agh_shooter` | object | The unit that fired the line, who alone is ever its holder (GUN-05). A line anchor also carries `agh_holder`, `agh_length`, `agh_bottomASL`, the point the shooter's hands were at when they fired, `agh_item` `agh_gun_hook`, `agh_source` and `agh_facing`. |
 | Anchor, public | `agh_facing` | number | Direction out over the drop, in degrees. |
-| Anchor, local to each machine with a player | `agh_ropeDrawn` | array of positions | The points, ASL, this machine draws the rope through, from the top along the rope to its free end. |
+| Anchor, local to each machine with a player | `agh_ropeDrawn` | array of positions | The points, ASL, this machine draws the rope through, from the top along the rope to its free end; on a line anchor, from the hook to the gun in the hands. |
 | Mission, public | `agh_ropeCount` | number | Ropes up, as the server counts them. |
 | Unit, public | `agh_onRope` | object | The anchor or line anchor the unit holds, or `objNull`. |
-| Unit, local to its machine | `agh_climbState` | string | `OFF`, `HOLDING`, `CLIMBING_UP`, `CLIMBING_DOWN`, `SLIDING`, `MOVING_SIDEWAYS`, `PUSHING_OFF`, `AT_TOP`, `AT_END`, `CLIMBING_OVER` (`02-domain-model.md`, section 4). |
+| Unit, local to its machine | `agh_climbState` | string | `OFF`, `HOLDING`, `CLIMBING_UP`, `CLIMBING_DOWN`, `SLIDING`, `MOVING_SIDEWAYS`, `PUSHING_OFF`, `AT_TOP`, `AT_END`, `CLIMBING_OVER` (`02-domain-model.md`, section 4); on the grapple gun's line `HOLDING`, `MOTOR_UP`, `MOTOR_DOWN`, `AT_TOP` (section 5 of the same file). |
 | Unit, public | `agh_gunState` | string | `LOADED`, `HOOK_OUT`, `ON_LINE`, `REELING`, `DISABLED` (section 5 of the same file). |
 
 These are written only by the mod; a check never writes them.
@@ -171,7 +172,7 @@ Client functions, which the actions and keys call and a check may call on the ma
 
 Throwing and firing are done with the engine's own commands (`forceWeaponFire`, `fire`), as a player's input would.
 
-One query a check may call on any machine, the server included: `[anchor, hands] call agh_fnc_ropePose` returns the points, ASL, that the rope's state poses, through `hands` (an ASL point, or `[]` for none). With `[anchor] call agh_fnc_ropeHands` on the server as `hands`, it is the server's rope, against which MP-01 measures every machine's `agh_ropeDrawn`.
+One query a check may call on any machine, the server included: `[anchor, hands] call agh_fnc_ropePose` returns the points, ASL, that the rope's state poses, through `hands` (an ASL point, or `[]` for none), and for a line anchor the line from its hook to `hands`. With `[anchor] call agh_fnc_ropeHands` on the server as `hands`, it is the server's rope, against which MP-01 measures every machine's `agh_ropeDrawn`.
 
 Server functions, the only ones a client may remote-execute, each whitelisted for the server alone (AUTH-07). A malicious-intent check calls them directly with forged arguments:
 

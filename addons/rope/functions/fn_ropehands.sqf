@@ -12,6 +12,8 @@
 #include "..\script_component.hpp"
 
 params ["_anchor"];
+// A grapple gun's line: its rider's hands (agh_fnc_lineHands).
+if (_anchor isKindOf "agh_line_anchor") exitWith { [_anchor] call agh_fnc_lineHands };
 
 private _holder = _anchor getVariable ["agh_holder", objNull];
 if (isNull _holder || {!alive _holder} || {(_holder getVariable ["agh_onRope", objNull]) isNotEqualTo _anchor}) exitWith { [] };

@@ -12,6 +12,8 @@
 
 params ["_unit", "_anchor", "_fromTop"];
 if (isNull _anchor || {!local _unit} || {!isNil "agh_climb_hold"}) exitWith {};
+// The grapple gun's line has a ride of its own (GUN-02).
+if (_anchor isKindOf "agh_line_anchor") exitWith { [_unit, _anchor] call agh_fnc_lineHold };
 
 ([_anchor] call agh_fnc_ropeLine) params ["_top", "_bottom", "_facing"];
 private _length = _anchor getVariable ["agh_length", 0];

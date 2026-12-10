@@ -87,6 +87,27 @@ private _throw =[localize "STR_agh_main_category", localize "STR_agh_main_catego
     _throw, [2, 20, 8, 1], 1
 ] call CBA_fnc_addSetting;
 
+// The grapple gun (GUN-02, GUN-03, GUN-06).
+private _gun = [localize "STR_agh_main_category", localize "STR_agh_main_categoryGun"];
+
+[
+    "agh_gunRange", "SLIDER",
+    [localize "STR_agh_main_gunRange", localize "STR_agh_main_gunRangeTip"],
+    _gun, [5, 100, 40, 1], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_speedMotor", "SLIDER",
+    [localize "STR_agh_main_speedMotor", localize "STR_agh_main_speedMotorTip"],
+    _gun, [0.2, 5, 1.0, 2], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_reelSpeed", "SLIDER",
+    [localize "STR_agh_main_reelSpeed", localize "STR_agh_main_reelSpeedTip"],
+    _gun, [1, 20, 5, 1], 1
+] call CBA_fnc_addSetting;
+
 // The edge values of ROPE-03, which the server's edge finder reads (spec/04-functional-requirements.md, section 1).
 private _edge = [localize "STR_agh_main_category", localize "STR_agh_main_categoryEdge"];
 
