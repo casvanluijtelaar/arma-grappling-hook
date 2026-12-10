@@ -136,6 +136,11 @@ _m set ["throw", {
             _thrown = [_who, { !isNil { acc_m01_shot get "fire" } }, format ["%1 throws %2", _who, _item], 1] call skd_fnc_tryWaitUntil;
         };
     };
+    if (!_thrown) then {
+        [format ["%1, which did not throw: position ASL, life state, damage, animation, throwable held, magazines, ACE unconscious, in a vehicle", _who], [_who, {
+            [getPosASL player, lifeState player, damage player, animationState player, currentThrowable player, magazines player, player getVariable ["ACE_isUnconscious", false], vehicle player isNotEqualTo player]
+        }] call skd_fnc_on] call skd_fnc_evidence;
+    };
     [_thrown, "==", true, format ["%1 throws %2 with the game's throw", _who, _item]] call skd_fnc_expect;
     [_who, { !isNil { acc_m01_shot get "contact" } }, format ["the hook %1 threw touches something", _who], 10] call skd_fnc_waitUntil;
     [_who, { [acc_m01_shot get "fire", acc_m01_shot get "contact", acc_m01_shot getOrDefault ["aim", []]] }] call skd_fnc_on
@@ -237,6 +242,7 @@ _m set ["catchAt", {
     (_lips select ([0, count _lips - 1] select _highest)) params ["_lip", "_top"];
     private _target = _top vectorAdd [0, 0, -0.1];
     (["p1", _target, _bearing, 6, _below] call (_acc get "stand")) params ["", "_block"];
+    ["p1", _obj, _target vectorAdd [0, 0, 1], _target vectorAdd [0, 0, -0.5]] call (_acc get "seen");
     private _seen = count (["server", "agh_decided"] call skd_fnc_events);
     private _shot = ["p1", _item, _target] call (_acc get "throw");
     private _dec = [_seen] call (_acc get "decided");
@@ -369,10 +375,12 @@ _m set ["rayAny", {
 // (any) The lips of _obj a hook travelling the way _dir (degrees) meets, found apart from the
 // mod, as ROPE-03 defines an edge: horizontal rays every 0.05 m up a column, _side metres to the
 // right of the object's position, from _z0 to _z1 ASL. A lip is where a face that faces the hook
-// ends upward, with a level top (normal z at least 0.8) behind it, 0.08 m and 0.2 m in, within
-// 0.1 m of the face's end, or a level floor within 0.6 m behind it, below the face's end by
-// less than the catch height (agh_edgeCatchHeight) less 0.15 m, clear of the rays' 0.05 m steps (a railing, parapet or sill,
-// ROPE-03 part 1); nothing within 1.5 m below it 1 m out (part 2);
+// ends upward, with a level top (normal z at least 0.8) the top depth deep behind it, met by a
+// ray down the top depth and 0.05 m in, within 0.1 m of the face's end (ROPE-03 part 1); or a
+// level floor within 0.6 m behind it (a railing, parapet or sill), below the face's end by less
+// than the catch height (agh_edgeCatchHeight) less 0.15 m, clear of the rays' 0.05 m steps, or,
+// behind a top too shallow to be one, by no more than the catch height and its 0.05 m; a top
+// shallower than the top depth with no such floor behind it is no lip; nothing within 1.5 m below it 1 m out (part 2);
 // and nothing in front of it 0.12 m above, out to 1 m. Returns [[lip ASL, top ASL, face ASL],
 // ...], the lip on the face's end, the top 0.3 m behind the lip on the surface a hook lies on
 // there, and the face 0.3 m below the lip, lowest first.
@@ -401,14 +409,33 @@ _m set ["lips", {
             if (_facing && _ends) then {
                 private _lip = [_p select 0, _p select 1, _z];
                 private _top = [];
-                private _catchH = (missionNamespace getVariable ["agh_edgeCatchHeight", 1]) - 0.15;
-                {
-                    private _at = _lip vectorAdd (_d vectorMultiply _x);
-                    private _down = [[_at select 0, _at select 1, _z + 1], [_at select 0, _at select 1, _z - 1.1], _obj] call (_acc get "rayOn");
-                    if (_down isNotEqualTo [] && { ((_down select 1) select 2) >= 0.8 } && { ((_down select 0) select 2) > _z - _catchH } && { ((_down select 0) select 2) < _z + 0.1 }) then {
-                        if (_top isEqualTo [] || { ((_down select 0) select 2) > _z - 0.1 }) then { _top = _down select 0 };
-                    };
-                } forEach [0.08, 0.2, 0.3, 0.45, 0.6];
+                private _ch = missionNamespace getVariable ["agh_edgeCatchHeight", 1];
+                private _catchH = _ch - 0.15;
+                // The level surface _x m behind the lip, from 0.1 m above it down to the catch
+                // height and its 0.05 m below it: [position ASL] or []. The ray starts just above
+                // that band, so a plate leaning over the top, as over Land_Cargo_Tower_V1_F's
+                // gratings, does not hide it.
+                private _level = {
+                    private _at = _lip vectorAdd (_d vectorMultiply _this);
+                    private _down = [[_at select 0, _at select 1, _z + 0.15], [_at select 0, _at select 1, _z - 1.1], _obj] call (_acc get "rayOn");
+                    if (_down isNotEqualTo [] && { ((_down select 1) select 2) >= 0.8 } && { ((_down select 0) select 2) > _z - _ch - 0.05 } && { ((_down select 0) select 2) < _z + 0.1 }) then { _down select 0 } else { [] }
+                };
+                private _atLip = { _this isNotEqualTo [] && { (_this select 2) > _z - 0.1 } };
+                private _near = 0.08 call _level;
+                private _deep = ((missionNamespace getVariable ["agh_edgeTopDepth", 0.15]) + 0.05) call _level;
+                private _floors = ([0.2, 0.3, 0.45, 0.6] apply { _x call _level }) select { _x isNotEqualTo [] && { (_x select 2) <= _z - 0.1 } };
+                // A top the top depth deep at the lip (ROPE-03 part 1).
+                if (_deep call _atLip) then { _top = _deep };
+                // Else the top of a railing, parapet or sill, the floor behind it no more than the
+                // catch height less 0.15 m below; or, below a top too shallow to be one, no more
+                // than the catch height, judged to 0.05 m. A shallow top with no such floor behind
+                // it, as a 0.1 m sill 1.13 m above the floor behind (Land_Cargo_Patrol_V1_F's
+                // west window, r-20261210-*), is no top by part 1 and no lip.
+                if (_top isEqualTo []) then {
+                    private _f = _floors select { (_x select 2) > _z - _catchH };
+                    if (_f isEqualTo [] && { _near call _atLip }) then { _f = _floors };
+                    if (_f isNotEqualTo []) then { _top = [_f select 0, _near] select (_near call _atLip) };
+                };
                 if (_top isNotEqualTo []) then {
                     private _zt = (_z max (_top select 2)) min (_z + 0.05);
                     _lip set [2, _zt];
@@ -520,6 +547,21 @@ _m set ["stand", {
     [_pos, _block]
 }];
 
+// (body) Waits up to 10 s until the machine of player _who has _obj where the check aims: a ray
+// there from _from to _to meets it. On a dedicated server an object the check made reaches the
+// player's machine a moment later, and a hook thrown before it is there flies on through where it
+// stands (US-001-1, r-20261210-073655-11: the first throw of a fresh session touched the ground
+// 14 m beyond the shop's roof). Fails the check, as its staging, if it never arrives.
+_m set ["seen", {
+    params ["_who", "_obj", "_from", "_to"];
+    private _ok = [_who, {
+        params ["_id", "_from", "_to"];
+        private _o = _id call BIS_fnc_objectFromNetId;
+        !isNull _o && { ([["GEOM", "VIEW"], ["FIRE", "GEOM"]] findIf { ((lineIntersectsSurfaces [_from, _to, objNull, objNull, true, 4, _x select 0, _x select 1]) findIf { ((_x select 2) isEqualTo _o) || { (_x select 3) isEqualTo _o } }) >= 0 }) >= 0 }
+    }, format ["%1 has the target to throw at", _who], 10, [_obj call BIS_fnc_netId, _from, _to]] call skd_fnc_tryWaitUntil;
+    [_ok, "==", true, format ["%1 has the target to throw at, where the check aims (the check's staging)", _who]] call skd_fnc_expect;
+}];
+
 // (any) Whether a lip "lips" found on _obj, the hook travelling the way _dir, is a real lip as
 // ROPE-03 holds the rock cliff to its bar: the face meets a level top (normal z at least the
 // top-normal setting) the top-depth setting deep at a corner, its height 0.05 m, 0.1 m and the
@@ -590,7 +632,7 @@ _m set ["noEdge", {
 // has one; onto the top 0.3 m behind the lip and onto the face 0.3 m below it, straight on and 45
 // degrees either way, from 6 m. Returns [throws judged, throws not judged, throws made, throws
 // that touched where ROPE-03 gives no edge], each throw as [label, dir, approach, kind, target,
-// contact, decision], the last also with "noEdge"'s answer. A throw is judged when it touched
+// contact, decision, origin], the last also with "noEdge"'s answer. A throw is judged when it touched
 // within 0.6 m of its aim, and not on an underside or a face that runs on ("noEdge"): ROPE-03
 // gives those no edge, so the check holds such a throw to miss, and lists it apart.
 _m set ["catchRound", {
@@ -605,7 +647,8 @@ _m set ["catchRound", {
         private _lip = [];
         {
             if (_lip isEqualTo []) then {
-                private _found = ([_obj, _dir, _x, _z0, _z1] call (_acc get "lips")) select { [_obj, _x, _dir] call _keep };
+                // A lip with neither a top nor a face to aim at gives no throw, so the search goes on.
+                private _found = ([_obj, _dir, _x, _z0, _z1] call (_acc get "lips")) select { ((_x select 1) isNotEqualTo [] || { (_x select 2) isNotEqualTo [] }) && { [_obj, _x, _dir] call _keep } };
                 if (_found isNotEqualTo []) then { _lip = _found select 0 };
             };
         } forEach _sides;
@@ -623,6 +666,12 @@ _m set ["catchRound", {
                         private _below = 1;
                         if (_kind isEqualTo "top") then { _target = _target vectorAdd [0, 0, -0.1]; _below = 1.5 };
                         (["p1", _target, _dir + 180 + _a, 6, _below] call (_acc get "stand")) params ["", "_block"];
+                        private _way = [sin (_dir + _a), cos (_dir + _a), 0];
+                        if (_kind isEqualTo "top") then {
+                            ["p1", _obj, _target vectorAdd [0, 0, 1], _target vectorAdd [0, 0, -0.5]] call (_acc get "seen");
+                        } else {
+                            ["p1", _obj, _target vectorAdd (_way vectorMultiply -1), _target vectorAdd (_way vectorMultiply 0.7)] call (_acc get "seen");
+                        };
                         private _seen = count (["server", "agh_decided"] call skd_fnc_events);
                         private _heard = ["server", { count (["agh_decided"] call ((call skd_lib_acceptance_m01) get "heard")) }] call skd_fnc_on;
                         private _shot = ["p1", "agh_hook_short", _target] call (_acc get "throw");
@@ -633,7 +682,8 @@ _m set ["catchRound", {
                         if (!isNull _block) then { deleteVehicle _block };
                         _made = _made + 1;
                         private _contact = _shot select 1;
-                        private _row = [_label, _dir, _a, _kind, _target, _contact select [1, 4], _dec];
+                        // Where the hook left the hand, as the report's origin the server pulls toward.
+                        private _row = [_label, _dir, _a, _kind, _target, _contact select [1, 4], _dec, (_shot select 0) select 1];
                         private _onObj = ((_contact select 2) distance _target) < 0.6;
                         if (!_onObj) then {
                             _off pushBack _row;
@@ -731,6 +781,12 @@ _m set ["catchTargets", {
     params ["_targets"];
     private _acc = call skd_lib_acceptance_m01;
     ["server", { ["agh_decided"] call ((call skd_lib_acceptance_m01) get "listen") }] call skd_fnc_on;
+    // The check moves the thrower from block to block by a rock or a building some 70 times, and
+    // the engine pushes a unit put against a surface out of it. Hurt so, a unit with ACE's
+    // medical falls unconscious and throws no more (r-20261210-070941-8, Land_BluntRock_spike):
+    // the thrower takes no damage while the check stages its throws, which hold the hook's
+    // decision and not the thrower's health. "cleanup" gives it back.
+    ["p1", { player allowDamage false; true }] call skd_fnc_on;
     private _x0 = _acc get "X";
     private _y0 = _acc get "Y";
     private _g = getTerrainHeightASL [_x0, _y0];
@@ -772,7 +828,7 @@ _m set ["catchTargets", {
         ["per kind of target: [kind, judged throws caught, judged throws]", _rates] call skd_fnc_evidence;
         [(_all select { ((_x select 1) select 0) isEqualTo [] }) apply { _x select 0 }, "==", [], "every target has throws that touch where they are aimed (the check's aim)"] call skd_fnc_expect;
         [_rates select { ((_x select 1) * 100) < ((_x select 2) * 95) }, "==", [], "of each kind's judged throws at least 95 in 100 catch (US-025 criterion 3, ROPE-03), [kind, caught, judged]"] call skd_fnc_expect;
-        [_wall select { ((_x select 6) select 2) isEqualTo "catch" }, "==", [], "no throw that touched an underside or a face running on above the catch height catches (ROPE-03), [target, dir, approach, kind, aimed at, contact, decision, why no edge]"] call skd_fnc_expect;
+        [_wall select { ((_x select 6) select 2) isEqualTo "catch" }, "==", [], "no throw that touched an underside or a face running on above the catch height catches (ROPE-03), [target, dir, approach, kind, aimed at, contact, decision, origin, why no edge]"] call skd_fnc_expect;
     }, [_all]] call skd_fnc_step;
     _all
 }];
@@ -849,6 +905,7 @@ _m set ["cleanup", {
         if (!isNil "acc_m01_drawnEh") then { removeMissionEventHandler ["EachFrame", acc_m01_drawnEh]; acc_m01_drawnEh = nil };
         if (!isNil "acc_m01_holdersEh") then { removeMissionEventHandler ["EachFrame", acc_m01_holdersEh]; acc_m01_holdersEh = nil };
         call ((call skd_lib_acceptance_m01) get "unlisten");
+        player allowDamage true;
     }, [], "p1"] call skd_fnc_cleanup;
     [{
         call ((call skd_lib_acceptance_m01) get "unlisten");
