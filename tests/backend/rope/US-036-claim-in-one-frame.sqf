@@ -21,13 +21,20 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 ["p1", _scene get "belowA", 0] call skd_fnc_place;
+// p1's machine hands back the soldier's net id: on a dedicated server the soldier reaches the server a
+// moment after it is made, so the server looks it up until it has it. In singleplayer, where the body
+// runs on p1's own machine, the soldier itself comes back.
 private _ai = ["p1", {
     private _ai = (createGroup west) createUnit ["B_Soldier_F", ASLToAGL ((getPosASL player) vectorAdd [0.8, 0, 0]), [], 0, "CAN_COLLIDE"];
     _ai setPosASL ((getPosASL player) vectorAdd [0.8, 0, 0]);
     _ai disableAI "MOVE";
     bk_raceAi = _ai;
-    _ai
+    [_ai, netId _ai] select isMultiplayer
 }] call skd_fnc_on;
+if (_ai isEqualType "") then {
+    ["server", { !isNull objectFromNetId (_this select 0) }, "the server has the soldier", 10, [_ai]] call skd_fnc_waitUntil;
+    _ai = objectFromNetId _ai;
+};
 [{
     if (!isNil "agh_climb_hold") then { [agh_climb_hold get "unit", "removed"] call agh_fnc_holdEnd };
     if (!isNil "bk_raceEh") then { removeMissionEventHandler ["EachFrame", bk_raceEh]; bk_raceEh = nil };
