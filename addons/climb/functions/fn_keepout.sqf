@@ -59,7 +59,7 @@ private _rays = [_dir, [(_dx - _dy) * 0.70711, (_dx + _dy) * 0.70711, 0], [(_dx 
                     if (_vInto > 0) then { _v = _v vectorAdd (_nh vectorMultiply _vInto) };
                 };
             };
-        } forEach (lineIntersectsSurfaces [_from, _p vectorAdd (_ray vectorMultiply _reach), _unit, _ignore, true, 3, "GEOM", "VIEW"]);
+        } forEach (lineIntersectsSurfaces [_from, _p vectorAdd (_ray vectorMultiply _reach), _unit, _ignore, true, 2, "GEOM", "VIEW"]);
     } forEach ([[_dir], _rays] select (_h == AGH_SIDE_RAYS_AT));
 } forEach AGH_BODY_HEIGHTS;
 [_step, _v]
