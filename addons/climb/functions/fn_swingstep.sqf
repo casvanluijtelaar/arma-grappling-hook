@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// [hold, frameTime] call agh_fnc_swingStep, on the climber's machine: one step of the climber's swing
+// (CLB-14). The climber is one point at their hands, with a velocity. The length of rope above the hands
+// changes by the hold's lenRate; gravity, the damping and the wall-walk push (CLB-11) change the velocity;
+// the keep-out stops the body at surfaces it moves toward across the ground (agh_fnc_keepOut); the rope
+// holds the hands no further from its top than the length above them, and takes away the part of the
+// velocity that would take them further, so it neither stretches nor bounces. A frame longer than
+// AGH_MAX_STEP counts as AGH_MAX_STEP (US-074). Writes the hold's hands, vel and len; moves nothing.
+#include "..\script_component.hpp"
+
+params ["_m", "_dt"];
+_dt = (_dt min AGH_MAX_STEP) max 0;
+if (_dt <= 0) exitWith {};
+
+private _top = _m get "top";
+private _hands = _m get "hands";
+private _v = _m get "vel";
+private _len = _m get "len";
+private _lenNew = ((_len + (_m get "lenRate") * _dt) max (_m get "lenTop")) min (_m get "lenMax");
+private _lenRate = (_lenNew - _len) / _dt;
+
+// Gravity and the damping, in proportion to the speed.
+private _acc = [0, 0, -AGH_GRAVITY] vectorAdd (_v vectorMultiply -AGH_DAMPING);
+
+// The wall-walk push, along the swing's path that way, while slower than the sideways speed that way.
+private _side = _m get "sideDir";
+if (_side isNotEqualTo [0, 0, 0] && { (_v vectorDotProduct _side) < (_m get "sideMax") }) then {
+    private _r = _hands vectorDiff _top;
+    private _tan = _side;
+    if (vectorMagnitude _r > 0.01) then {
+        private _rn = vectorNormalized _r;
+        _tan = _side vectorDiff (_rn vectorMultiply (_side vectorDotProduct _rn));
+    };
+    if (vectorMagnitude _tan > 0.01) then { _acc = _acc vectorAdd ((vectorNormalized _tan) vectorMultiply AGH_WALL_PUSH) };
+};
+
+_v = _v vectorAdd (_acc vectorMultiply _dt);
+private _step = _v vectorMultiply _dt;
+([_m, _hands, _step, _v] call agh_fnc_keepOut) params ["_stepK", "_vK"];
+_step = _stepK;
+_v = _vK;
+private _new = _hands vectorAdd _step;
+
+// The rope: never further from the top than the length above the hands, and never above the top.
+private _r = _new vectorDiff _top;
+private _d = vectorMagnitude _r;
+if (_d > _lenNew && { _d > 0.001 }) then {
+    private _rn = _r vectorMultiply (1 / _d);
+    _new = _top vectorAdd (_rn vectorMultiply _lenNew);
+    private _vr = _v vectorDotProduct _rn;
+    if (_vr > _lenRate) then { _v = _v vectorDiff (_rn vectorMultiply (_vr - _lenRate)) };
+};
+private _maxZ = (_top select 2) - (_m get "lenTop");
+if ((_new select 2) > _maxZ) then {
+    _new set [2, _maxZ];
+    if ((_v select 2) > 0) then { _v set [2, 0] };
+};
+
+_m set ["hands", _new];
+_m set ["vel", _v];
+_m set ["len", _lenNew];

@@ -24,4 +24,10 @@ if (_reach isEqualTo "") exitWith { [_unit, "refused", "outOfReach"] call agh_fn
 if !([_anchor] call agh_fnc_ropeIsFree) exitWith { [_unit, "refused", "taken"] call agh_fnc_answer };
 
 [_anchor, _unit] call agh_fnc_setHolder;
+// The length of rope above the hands the holder starts with, as the holder's machine sets it (agh_fnc_holdStart).
+([_anchor] call agh_fnc_ropeLenRange) params ["_lenTop", "_lenMax"];
+private _len = if (_reach isEqualTo "top") then { _lenTop } else {
+    (((((([_anchor] call agh_fnc_ropeLine) select 0) select 2) - (((getPosASL _unit) select 2) + AGH_ROPE_HANDS_UP)) max _lenTop) min _lenMax)
+};
+[_anchor, _lenMax - _len] call agh_fnc_ropeSetHeight;
 [_unit, "granted", [_anchor, _reach isEqualTo "top"]] call agh_fnc_answer;

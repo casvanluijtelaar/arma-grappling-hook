@@ -29,6 +29,8 @@ class CfgFunctions {
             AGH_CFGFUNC(edgeWalk,edgewalk);
             AGH_CFGFUNC(findEdge,findedge);
             AGH_CFGFUNC(findEdgeTop,findedgetop);
+            AGH_CFGFUNC(findStepTop,findsteptop);
+            AGH_CFGFUNC(roomCheck,roomcheck);
             AGH_CFGFUNC(playSound,playsound);
         };
     };

@@ -20,6 +20,10 @@ switch (_kind) do {
         _data params [["_anchor", objNull, [objNull]], ["_fromTop", false, [false]]];
         [_unit, _anchor, _fromTop] call agh_fnc_holdStart;
     };
+    case "climbOver": {
+        _data params [["_lip", [], [[]]], ["_end", [], [[]]], ["_inward", 0, [0]]];
+        [_unit, _lip, _end, _inward] call agh_fnc_climbOverMove;
+    };
     case "placed": {
         _unit removeItem _data;
     };

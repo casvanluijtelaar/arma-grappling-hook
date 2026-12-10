@@ -1,5 +1,5 @@
-// @check CTL-02 Every player's unit has the rope's scroll-menu actions, the three keys and the climb state OFF
-// @tags backend backend-m00 backend-rope CTL-01 CTL-02
+// @check CTL-02 Every player's unit has the rope's scroll-menu actions, the eight keys and the climb state OFF
+// @tags backend backend-m00 backend-m02 backend-rope CTL-01 CTL-02 CLB-11 CLB-12 US-014
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 60
 
@@ -8,15 +8,19 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // The actions of C6 and CTL-02 and the keys of CTL-01 (spec/07-tech-stack.md, 6.3), on every machine with
-// a player; none on the headless client.
+// a player; none on the headless client. The keys' defaults: climb up, climb down, move left and move right
+// on the player's own move keys, slide on move back with sprint, let go on Ctrl+X, climb over on Ctrl+C, push
+// off unbound until the user picks its key (plan/implementation-plan.md, section 5).
 
 call skd_lib_backend_rope;
 private _players = call (bk_rope get "players");
 
-["every player's unit has the five actions", {
+["every player's unit has the twelve actions", {
     [_players, {
         private _titles = (actionIDs player) apply { (player actionParams _x) select 0 };
-        ["Place hook (15 m)", "Place hook (30 m)", "Get on rope", "Retrieve rope", "Let go of the rope"] select { !(_x in _titles) }
+        ["Place hook (15 m)", "Place hook (30 m)", "Get on rope", "Retrieve rope", "Let go of the rope", "Climb over",
+            "Climb up the rope", "Climb down the rope", "Slide down the rope", "Move left along the wall", "Move right along the wall",
+            "Push off the wall"] select { !(_x in _titles) }
     }, "==", [], "no action of the mod is missing from the player's unit"] call skd_fnc_expectEach;
 }] call skd_fnc_step;
 
@@ -27,18 +31,33 @@ private _players = call (bk_rope get "players");
     } forEach _players;
     [_players, {
         private _offered = call skd_lib_backend_rope get "offered";
-        ["Place hook (15 m)", "Place hook (30 m)", "Get on rope", "Retrieve rope", "Let go of the rope"] select { [player, _x] call _offered }
+        ["Place hook (15 m)", "Place hook (30 m)", "Get on rope", "Retrieve rope", "Let go of the rope", "Climb over",
+            "Climb up the rope", "Climb down the rope", "Slide down the rope", "Move left along the wall", "Move right along the wall",
+            "Push off the wall"] select { [player, _x] call _offered }
     }, "==", [], "no action of the mod is offered"] call skd_fnc_expectEach;
 }] call skd_fnc_step;
 
-["the keys climb up, climb down and let go are registered under Grappling hooks, let go on Ctrl+X", {
+["the eight keys are registered under Grappling hooks with their defaults", {
     [_players, {
-        [
-            !isNil { ["Grappling hooks", "agh_climbUp"] call CBA_fnc_getKeybind },
-            !isNil { ["Grappling hooks", "agh_climbDown"] call CBA_fnc_getKeybind },
-            (["Grappling hooks", "agh_letGo"] call CBA_fnc_getKeybind) param [5, []]
-        ]
-    }, "==", [true, true, [45, [false, true, false]]], "the three keys, let go's default Ctrl+X"] call skd_fnc_expectEach;
+        private _key = {
+            params ["_action", "_fallback"];
+            private _keys = (actionKeys _action) select { _x < 256 };
+            [_fallback, _keys select 0] select (_keys isNotEqualTo [])
+        };
+        private _none = [false, false, false];
+        private _names = ["agh_climbUp", "agh_climbDown", "agh_slide", "agh_letGo", "agh_climbOver", "agh_moveLeft", "agh_moveRight", "agh_pushOff"];
+        private _want = [
+            [["MoveForward", 17] call _key, _none], [["MoveBack", 31] call _key, _none], [["MoveBack", 31] call _key, [true, false, false]],
+            [45, [false, true, false]], [46, [false, true, false]], [["MoveLeft", 30] call _key, _none], [["MoveRight", 32] call _key, _none],
+            [-1, _none]
+        ];
+        private _wrong = [];
+        {
+            private _got = (["Grappling hooks", _x] call CBA_fnc_getKeybind) param [5, []];
+            if (_got isNotEqualTo (_want select _forEachIndex)) then { _wrong pushBack [_x, _got, _want select _forEachIndex] };
+        } forEach _names;
+        _wrong
+    }, "==", [], "the eight keys with their defaults: none is missing or bound otherwise"] call skd_fnc_expectEach;
 }] call skd_fnc_step;
 
 ["a key off a rope passes through to the game", {

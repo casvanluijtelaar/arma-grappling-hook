@@ -2,10 +2,12 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// One frame of the hold (PR-07), on the climber's machine: releases a unit that is down (CLB-05) or whose rope
-// is gone, steps the unit along the line by its input, sets the climb state, puts the unit there with
-// setVelocityTransformation (C3), and keeps the server told of the height on the rope, at most four times a
-// second.
+// One frame of the hold (PR-07), on the climber's machine: releases a unit that is down (CLB-05) or whose
+// rope is gone; turns the keys into the rate the rope above the hands changes at and the wall-walk push,
+// with stamina and load (CLB-01, CLB-04, CLB-11); runs one step of the swing (agh_fnc_swingStep, CLB-14);
+// sets the climb state; puts the unit below its hands with setVelocityTransformation and the swing's
+// velocity (C3); keeps the server told of the length of rope above the hands; and, while a face is within
+// the wall reach, looks for a top to step off onto at most twice a second (CLB-15).
 #include "..\script_component.hpp"
 
 private _m = agh_climb_hold;
@@ -14,47 +16,157 @@ if (!alive _unit || {!(lifeState _unit in ["HEALTHY", "INJURED"])}) exitWith { [
 private _anchor = _m get "anchor";
 if (isNull _anchor || {_anchor getVariable ["agh_rope_removed", false]}) exitWith { [_unit, "removed"] call agh_fnc_holdEnd };
 
-private _top = _m get "topZ";
-private _bottom = _m get "bottomZ";
-private _input = _m get "input";
-private _vz = [0, agh_speedUp, -agh_speedDown] select ((["up", "down"] find _input) + 1);
-private _z = (((_m get "z") + _vz * diag_deltaTime) max _bottom) min _top;
-if (_z >= _top || {_z <= _bottom}) then { _vz = 0 };
+private _frame = diag_deltaTime;
+private _now = time;
+private _fatigue = !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]);
+private _load = ((1 - load _unit) max agh_loadFloor) min 1;
+private _len = _m get "len";
+private _lenTop = _m get "lenTop";
+private _lenMax = _m get "lenMax";
+private _out = _m get "out";
 
-// The climber is put on the ground before the hold ends: a long frame carries the step far past where the
-// last frame left them, and the hold's end leaves the unit where it stands.
-if (_input isEqualTo "down" && {_z <= _bottom} && {_m get "ground"}) exitWith {
-    _m set ["z", _z];
-    private _pos = (_m get "line") vectorAdd [0, 0, _z];
-    private _dir = vectorDir _unit;
-    _dir = vectorNormalized [_dir select 0, _dir select 1, 0];
-    _unit setVelocityTransformation [_pos, _pos, [0, 0, 0], [0, 0, 0], _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+// Stamina (CLB-04): out at zero, and blocked until it is back to AGH_STAMINA_RESUME.
+private _stamina = _m get "stamina";
+if (_fatigue) then {
+    if (_stamina <= 0) then { _m set ["tired", true] };
+    if ((_m get "tired") && { _stamina >= AGH_STAMINA_RESUME }) then { _m set ["tired", false] };
+} else {
+    _m set ["tired", false];
+};
+private _tired = _m get "tired";
+
+// The scroll menu's moves (CTL-02): climb up or down 1 m, and slide until the bottom or a key.
+private _input = _m get "input";
+private _menuLen = _m getOrDefault ["menuLen", -1];
+if (_menuLen >= 0 && { (_input isEqualTo "up" && { _len <= _menuLen }) || { _input isEqualTo "down" && { _len >= _menuLen } } }) then {
+    _input = "none";
+    _m set ["input", "none"];
+    _m set ["menuLen", -1];
+};
+if (_m get "menuSlide") then { _input = "slide" };
+if (_input isEqualTo "up" && { _tired }) then { _input = "none" };
+private _rate = switch (_input) do {
+    case "up": { -agh_speedUp * _load };
+    case "down": { agh_speedDown * _load };
+    case "slide": { agh_speedSlide };
+    default { 0 };
+};
+_m set ["lenRate", _rate];
+
+// The wall: measured each frame while it matters, else at the look below.
+private _side = _m get "side";
+private _menuSide = _m get "menuSide";
+if (_menuSide isNotEqualTo []) then { _side = _menuSide select 0 };
+private _pushing = _m get "pushing";
+private _wall = _m get "wall";
+if (_side isNotEqualTo "none" || { _pushing }) then {
+    _wall = [_m] call agh_fnc_wallDist;
+    _m set ["wall", _wall];
+};
+private _atTop = _len <= _lenTop + 0.001 && { _rate <= 0 };
+private _sideOn = _side isNotEqualTo "none" && { !_atTop } && { _wall >= 0 } && { !_tired } && { !_pushing };
+// Right as the climber sees it, facing the face.
+private _right = [-(_out select 1), _out select 0, 0];
+_m set ["sideDir", [[0, 0, 0], _right vectorMultiply ([-1, 1] select (_side isEqualTo "right"))] select _sideOn];
+_m set ["sideMax", agh_speedSide * _load];
+
+// The swing; at the top the climber hangs still straight below the anchor (CLB-06).
+if (_atTop) then {
+    _m set ["len", _lenTop];
+    _m set ["hands", (_m get "top") vectorAdd [0, 0, -_lenTop]];
+    _m set ["vel", [0, 0, 0]];
+} else {
+    [_m, _frame] call agh_fnc_swingStep;
+};
+_len = _m get "len";
+private _hands = _m get "hands";
+private _vel = _m get "vel";
+
+// The walk of the scroll menu ends after 1 m along the face, or once gravity holds the climber.
+if (_menuSide isNotEqualTo []) then {
+    _menuSide params ["", "_from", "_at"];
+    private _along = (_hands vectorDiff _from) vectorDotProduct _right;
+    if (abs _along >= 1 || { _now - _at > 0.5 && { abs (_vel vectorDotProduct _right) < AGH_REST_SPEED } } || { _now - _at > 10 } || { !_sideOn && { _now - _at > 0.2 } }) then {
+        _m set ["menuSide", []];
+    };
+};
+
+private _feet = (_hands vectorAdd (_out vectorMultiply AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
+private _dir = [-(_out select 0), -(_out select 1), 0];
+
+// Reaching the ground ends the climb standing: the climber is put on the surface below their feet first,
+// in the same frame (US-009, CLB-07).
+if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slide"] }) exitWith {
+    private _hit = lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, objNull, true, 1, "GEOM", "VIEW"];
+    if (_hit isNotEqualTo []) then { _feet = (_hit select 0) select 0 };
+    _unit setVelocityTransformation [_feet, _feet, [0, 0, 0], [0, 0, 0], _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
     [_unit, "ground"] call agh_fnc_holdEnd;
 };
 
+// Push off lasts until the climber is back within the wall reach, moving toward the face (CLB-12).
+if (_pushing && { _now - (_m get "pushAt") > 0.3 } && { _wall >= 0 } && { (_vel vectorDotProduct _out) <= 0 }) then {
+    _pushing = false;
+    _m set ["pushing", false];
+};
+
 private _state = switch (true) do {
-    case (_input isEqualTo "up" && {_z < _top}): { "CLIMBING_UP" };
-    case (_input isEqualTo "down" && {_z > _bottom}): { "CLIMBING_DOWN" };
-    case (_z >= _top): { "AT_TOP" };
-    case (_z <= _bottom && {!(_m get "ground")}): { "AT_END" };
+    case (_pushing): { "PUSHING_OFF" };
+    case (_input isEqualTo "up" && { _len > _lenTop }): { "CLIMBING_UP" };
+    case (_input isEqualTo "down" && { _len < _lenMax }): { "CLIMBING_DOWN" };
+    case (_input isEqualTo "slide" && { _len < _lenMax }): { "SLIDING" };
+    case (_len <= _lenTop + 0.001): { "AT_TOP" };
+    case (_len >= _lenMax - 0.001 && { !(_m get "ground") }): { "AT_END" };
+    case (_sideOn): { "MOVING_SIDEWAYS" };
     default { "HOLDING" };
 };
-_m set ["z", _z];
-_m set ["vz", _vz];
+if (_state isEqualTo "SLIDING" && { _input isEqualTo "slide" } && { _len >= _lenMax - 0.001 }) then { _m set ["menuSlide", false] };
 if (_state isNotEqualTo (_m get "state")) then {
     _m set ["state", _state];
     _unit setVariable ["agh_climbState", _state];
     [_unit, _state] call agh_fnc_holdAnim;
 };
 
-private _pos = (_m get "line") vectorAdd [0, 0, _z];
-private _vel = [0, 0, _vz];
-private _dir = vectorDir _unit;
-_dir = vectorNormalized [_dir select 0, _dir select 1, 0];
-_unit setVelocityTransformation [_pos, _pos, _vel, _vel, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+// Stamina, without ACE advanced fatigue: climbing up, climbing down and walking the wall drain it as
+// sprinting does, a second of sprint each second; sliding and a push off's swing keep it; holding on, the
+// top and the end let the engine recover it as standing still does (CLB-04).
+if (_fatigue) then {
+    if (_state in ["CLIMBING_UP", "CLIMBING_DOWN", "MOVING_SIDEWAYS"] || { _sideOn }) then {
+        _stamina = (_stamina - _frame) max 0;
+    } else {
+        if (_state in ["HOLDING", "AT_TOP", "AT_END"]) then { _stamina = _stamina max (getStamina _unit) };
+    };
+    _unit setStamina _stamina;
+    _m set ["stamina", _stamina];
+} else {
+    _m set ["stamina", getStamina _unit];
+};
 
-if (abs (_z - (_m get "sentZ")) > 0.1 && {diag_tickTime - (_m get "sentAt") >= 0.25}) then {
-    _m set ["sentZ", _z];
+_unit setVelocityTransformation [_feet, _feet, _vel, _vel, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+
+// At rest once slower than AGH_REST_SPEED for AGH_REST_TIME (CLB-14).
+if (vectorMagnitude _vel < AGH_REST_SPEED) then {
+    if ((_m get "slowSince") < 0) then { _m set ["slowSince", _now] };
+    _m set ["atRest", _now - (_m get "slowSince") >= AGH_REST_TIME];
+} else {
+    _m set ["slowSince", -1];
+    _m set ["atRest", false];
+};
+
+// The server is told the length of rope above the hands, as the height of the hands on the rope above their
+// lowest point, at most four times a second and on every change of state (PR-07 step 5).
+if ((abs (_len - (_m get "sentLen")) > 0.1 && { diag_tickTime - (_m get "sentAt") >= 0.25 }) || { _state isNotEqualTo (_m get "sentState") }) then {
+    _m set ["sentLen", _len];
     _m set ["sentAt", diag_tickTime];
-    [_unit, _z - _bottom] remoteExecCall ["agh_fnc_srvHeight", 2];
+    _m set ["sentState", _state];
+    [_unit, _lenMax - _len] remoteExecCall ["agh_fnc_srvHeight", 2];
+};
+
+// The look for a top to step off onto, while a face is within the wall reach (CLB-15).
+if (_now - (_m get "lookAt") >= AGH_LOOK_EVERY) then {
+    _m set ["lookAt", _now];
+    if (_side isEqualTo "none" && { !_pushing }) then {
+        _wall = [_m] call agh_fnc_wallDist;
+        _m set ["wall", _wall];
+    };
+    _m set ["stepTop", _state isNotEqualTo "AT_TOP" && { _wall >= 0 } && { ([_unit] call agh_fnc_findStepTop) select 0 }];
 };

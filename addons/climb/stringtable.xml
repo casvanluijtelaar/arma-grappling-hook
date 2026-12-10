@@ -7,14 +7,44 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
 -->
 <Project name="agh">
     <Package name="climb">
+        <Key ID="STR_agh_climb_actionClimbDown">
+            <English>Climb down the rope</English>
+        </Key>
+        <Key ID="STR_agh_climb_actionClimbOver">
+            <English>Climb over</English>
+        </Key>
+        <Key ID="STR_agh_climb_actionClimbUp">
+            <English>Climb up the rope</English>
+        </Key>
         <Key ID="STR_agh_climb_actionLetGo">
             <English>Let go of the rope</English>
+        </Key>
+        <Key ID="STR_agh_climb_actionMoveLeft">
+            <English>Move left along the wall</English>
+        </Key>
+        <Key ID="STR_agh_climb_actionMoveRight">
+            <English>Move right along the wall</English>
+        </Key>
+        <Key ID="STR_agh_climb_actionPushOff">
+            <English>Push off the wall</English>
+        </Key>
+        <Key ID="STR_agh_climb_actionSlide">
+            <English>Slide down the rope</English>
+        </Key>
+        <Key ID="STR_agh_climb_hintUnbound">
+            <English>not bound</English>
         </Key>
         <Key ID="STR_agh_climb_keyClimbDown">
             <English>Climb down the rope</English>
         </Key>
         <Key ID="STR_agh_climb_keyClimbDownTip">
             <English>Held: climbs down while on a rope. By default your move-back key.</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyClimbOver">
+            <English>Climb over</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyClimbOverTip">
+            <English>Climbs over at the top of the rope, or onto a top beside it within reach of your feet.</English>
         </Key>
         <Key ID="STR_agh_climb_keyClimbUp">
             <English>Climb up the rope</English>
@@ -27,6 +57,30 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         </Key>
         <Key ID="STR_agh_climb_keyLetGoTip">
             <English>Drops you from the rope at once, at any height.</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyMoveLeft">
+            <English>Move left along the wall</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyMoveLeftTip">
+            <English>Held: walks the wall to your left while on a rope. By default your move-left key.</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyMoveRight">
+            <English>Move right along the wall</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyMoveRightTip">
+            <English>Held: walks the wall to your right while on a rope. By default your move-right key.</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyPushOff">
+            <English>Push off the wall</English>
+        </Key>
+        <Key ID="STR_agh_climb_keyPushOffTip">
+            <English>Pushes you off the wall you hang against; hold move left or right to push off to that side.</English>
+        </Key>
+        <Key ID="STR_agh_climb_keySlide">
+            <English>Slide down the rope</English>
+        </Key>
+        <Key ID="STR_agh_climb_keySlideTip">
+            <English>Held: slides down while on a rope. By default your move-back key with sprint.</English>
         </Key>
     </Package>
 </Project>

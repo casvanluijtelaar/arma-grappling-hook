@@ -3,9 +3,10 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // Post-init on a machine with a player: the climb state of each unit it controls starts OFF unless this
-// machine holds it on a rope, the unit gets the scroll-menu action "Let go of the rope" (CTL-02), and the
-// keys climb up, climb down and let go are registered (CTL-01). A key acts only while the player is on a
-// rope; otherwise it passes through to the game. A respawned unit comes with the variables of the unit that
+// machine holds it on a rope, the unit gets the scroll-menu actions of a player on a rope (CTL-02), and the
+// keys climb up, climb down, slide, let go and climb over (CTL-01), move left and move right (CLB-11) and
+// push off (CLB-12) are registered. A key acts only while the player is on a rope; otherwise it passes
+// through to the game. A respawned unit comes with the variables of the unit that
 // died, its climb state among them, so the state is set and not only defaulted.
 #include "script_component.hpp"
 
@@ -19,7 +20,8 @@ if (!hasInterface) exitWith {};
     [_unit] call agh_fnc_addClimbActions;
 }, true] call CBA_fnc_addPlayerEventHandler;
 
-// Climb up and climb down default to the player's own move-forward and move-back keys.
+// Climb up and climb down default to the player's own move-forward and move-back keys, slide to move-back
+// with the sprint modifier, move left and move right to the player's own strafe keys.
 private _key = {
     params ["_action", "_fallback"];
     private _keys = (actionKeys _action) select { _x < 256 };
@@ -50,4 +52,47 @@ private _onRope = { !isNil "agh_climb_hold" && { (agh_climb_hold get "unit") isE
     compile format ["if !(call %1) exitWith { false }; [player] call agh_fnc_letGo; true", _onRope],
     {},
     [45, [false, true, false]], false
+] call CBA_fnc_addKeybind;
+
+[
+    "Grappling hooks", "agh_slide",
+    [localize "STR_agh_climb_keySlide", localize "STR_agh_climb_keySlideTip"],
+    compile format ["if !(call %1) exitWith { false }; [player, 'slide'] call agh_fnc_setClimbInput; true", _onRope],
+    compile format ["if !(call %1) exitWith { false }; if ((agh_climb_hold get 'input') isEqualTo 'slide') then { [player, 'none'] call agh_fnc_setClimbInput }; true", _onRope],
+    [["MoveBack", 31] call _key, [true, false, false]], false
+] call CBA_fnc_addKeybind;
+
+// Climb over: Ctrl+C, the default the user chose in the first in-game check (CTL-01).
+[
+    "Grappling hooks", "agh_climbOver",
+    [localize "STR_agh_climb_keyClimbOver", localize "STR_agh_climb_keyClimbOverTip"],
+    compile format ["if !(call %1) exitWith { false }; [player] call agh_fnc_climbOver; true", _onRope],
+    {},
+    [46, [false, true, false]], false
+] call CBA_fnc_addKeybind;
+
+[
+    "Grappling hooks", "agh_moveLeft",
+    [localize "STR_agh_climb_keyMoveLeft", localize "STR_agh_climb_keyMoveLeftTip"],
+    compile format ["if !(call %1) exitWith { false }; [player, 'left'] call agh_fnc_setSideInput; true", _onRope],
+    compile format ["if !(call %1) exitWith { false }; if ((agh_climb_hold get 'side') isEqualTo 'left') then { [player, 'none'] call agh_fnc_setSideInput }; true", _onRope],
+    [["MoveLeft", 30] call _key, [false, false, false]], false
+] call CBA_fnc_addKeybind;
+
+[
+    "Grappling hooks", "agh_moveRight",
+    [localize "STR_agh_climb_keyMoveRight", localize "STR_agh_climb_keyMoveRightTip"],
+    compile format ["if !(call %1) exitWith { false }; [player, 'right'] call agh_fnc_setSideInput; true", _onRope],
+    compile format ["if !(call %1) exitWith { false }; if ((agh_climb_hold get 'side') isEqualTo 'right') then { [player, 'none'] call agh_fnc_setSideInput }; true", _onRope],
+    [["MoveRight", 32] call _key, [false, false, false]], false
+] call CBA_fnc_addKeybind;
+
+// Push off has no default until the user picks one in M02's in-game check (plan/implementation-plan.md,
+// section 5); the player binds it in the addon controls.
+[
+    "Grappling hooks", "agh_pushOff",
+    [localize "STR_agh_climb_keyPushOff", localize "STR_agh_climb_keyPushOffTip"],
+    compile format ["if !(call %1) exitWith { false }; [player] call agh_fnc_pushOff; true", _onRope],
+    {},
+    [-1, [false, false, false]], false
 ] call CBA_fnc_addKeybind;

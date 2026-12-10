@@ -61,6 +61,8 @@ class CfgFunctions {
             AGH_CFGFUNC(ropeSegment,ropesegment);
             AGH_CFGFUNC(ropeObject,ropeobject);
             AGH_CFGFUNC(ropeHands,ropehands);
+            AGH_CFGFUNC(ropeLenRange,ropelenrange);
+            AGH_CFGFUNC(ropeSetHeight,ropesetheight);
             AGH_CFGFUNC(ropeDraw,ropedraw);
             AGH_CFGFUNC(ropeUndraw,ropeundraw);
             AGH_CFGFUNC(ropeDrawHeld,ropedrawheld);

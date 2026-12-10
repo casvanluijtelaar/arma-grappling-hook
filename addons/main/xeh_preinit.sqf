@@ -36,7 +36,44 @@ private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categ
     _climb, [0.05, 2, 0.5, 2], 1
 ] call CBA_fnc_addSetting;
 
-private _throw = [localize "STR_agh_main_category", localize "STR_agh_main_categoryThrow"];
+[
+    "agh_speedSlide", "SLIDER",
+    [localize "STR_agh_main_speedSlide", localize "STR_agh_main_speedSlideTip"],
+    _climb, [0.5, 6, 3, 2], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_speedSide", "SLIDER",
+    [localize "STR_agh_main_speedSide", localize "STR_agh_main_speedSideTip"],
+    _climb, [0.05, 2, 0.5, 2], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_loadFloor", "SLIDER",
+    [localize "STR_agh_main_loadFloor", localize "STR_agh_main_loadFloorTip"],
+    _climb, [0, 1, 0.3, 2], 1
+] call CBA_fnc_addSetting;
+
+// The room a climb over needs above a lip (CLB-08, CLB-15).
+[
+    "agh_roomHeight", "SLIDER",
+    [localize "STR_agh_main_roomHeight", localize "STR_agh_main_roomHeightTip"],
+    _climb, [0.5, 2, 1.0, 2], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_roomDepth", "SLIDER",
+    [localize "STR_agh_main_roomDepth", localize "STR_agh_main_roomDepthTip"],
+    _climb, [0.3, 2, 0.8, 2], 1
+] call CBA_fnc_addSetting;
+
+[
+    "agh_roomWidth", "SLIDER",
+    [localize "STR_agh_main_roomWidth", localize "STR_agh_main_roomWidthTip"],
+    _climb, [0.3, 1.5, 0.6, 2], 1
+] call CBA_fnc_addSetting;
+
+private _throw =[localize "STR_agh_main_category", localize "STR_agh_main_categoryThrow"];
 
 [
     "agh_throwReachHorizontal", "SLIDER",

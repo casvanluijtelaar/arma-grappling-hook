@@ -2,7 +2,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// Holding and moving the player on a rope, and the keys.
+// Holding the player on a rope and swinging them on it, climbing over, stamina, and the keys.
 #include "script_component.hpp"
 
 class CfgPatches {
@@ -28,6 +28,15 @@ class CfgFunctions {
             AGH_CFGFUNC(holdEnd,holdend);
             AGH_CFGFUNC(holdAnim,holdanim);
             AGH_CFGFUNC(addClimbActions,addclimbactions);
+            AGH_CFGFUNC(setSideInput,setsideinput);
+            AGH_CFGFUNC(pushOff,pushoff);
+            AGH_CFGFUNC(climbOver,climbover);
+            AGH_CFGFUNC(srvClimbOver,srvclimbover);
+            AGH_CFGFUNC(climbOverMove,climbovermove);
+            AGH_CFGFUNC(swingStep,swingstep);
+            AGH_CFGFUNC(keepOut,keepout);
+            AGH_CFGFUNC(wallDist,walldist);
+            AGH_CFGFUNC(keyHint,keyhint);
         };
     };
 };

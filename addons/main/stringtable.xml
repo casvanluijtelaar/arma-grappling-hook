@@ -52,6 +52,30 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_main_edgeTopNormalTip">
             <English>How level a top must be for a hook to hold on it: 1 is level.</English>
         </Key>
+        <Key ID="STR_agh_main_loadFloor">
+            <English>Load factor floor</English>
+        </Key>
+        <Key ID="STR_agh_main_loadFloorTip">
+            <English>Hand climbing and walking the wall are slowed by load, never below this share of their speed.</English>
+        </Key>
+        <Key ID="STR_agh_main_roomDepth">
+            <English>Room to climb over: depth (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_roomDepthTip">
+            <English>How far back from a lip a climb over needs clear room.</English>
+        </Key>
+        <Key ID="STR_agh_main_roomHeight">
+            <English>Room to climb over: height (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_roomHeightTip">
+            <English>How much clear height above a lip a climb over needs.</English>
+        </Key>
+        <Key ID="STR_agh_main_roomWidth">
+            <English>Room to climb over: width (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_roomWidthTip">
+            <English>How wide a clear room a climb over needs.</English>
+        </Key>
         <Key ID="STR_agh_main_ropeLengthLong">
             <English>Rope length, long version (m)</English>
         </Key>
@@ -69,6 +93,18 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         </Key>
         <Key ID="STR_agh_main_speedDownTip">
             <English>How fast a player climbs down a rope by hand.</English>
+        </Key>
+        <Key ID="STR_agh_main_speedSide">
+            <English>Sideways speed along the face (m/s)</English>
+        </Key>
+        <Key ID="STR_agh_main_speedSideTip">
+            <English>The speed walking the wall drives a player toward along the face.</English>
+        </Key>
+        <Key ID="STR_agh_main_speedSlide">
+            <English>Slide speed (m/s)</English>
+        </Key>
+        <Key ID="STR_agh_main_speedSlideTip">
+            <English>How fast a player slides down a rope. Not slowed by load.</English>
         </Key>
         <Key ID="STR_agh_main_speedUp">
             <English>Hand climb-up speed (m/s)</English>
