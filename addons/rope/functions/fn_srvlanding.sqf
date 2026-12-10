@@ -39,7 +39,7 @@ private _claim = {
 
 private _args = [_unit, _item, _origin, _touched, _normal, _arrival];
 private _at = [_unit, _item] call _claim;
-if (_at isNotEqualTo []) exitWith { (_args + [_at]) call agh_fnc_landingDecide };
+if (_at isNotEqualTo []) exitWith { (_args + [_at, _object]) call agh_fnc_landingDecide };
 private _box = [[]];
 [
     {
@@ -48,7 +48,7 @@ private _box = [[]];
         _box set [0, _p];
         _p isNotEqualTo []
     },
-    { params ["", "", "_args", "", "_box"]; (_args + [_box select 0]) call agh_fnc_landingDecide },
-    [_unit, _item, _args, _claim, _box, _sender], 2,
+    { params ["", "", "_args", "", "_box"]; (_args + [_box select 0, _this select 6]) call agh_fnc_landingDecide },
+    [_unit, _item, _args, _claim, _box, _sender, _object], 2,
     { diag_log text format ["AGH|refused|agh_fnc_srvLanding|%1", _this select 5] }
 ] call CBA_fnc_waitUntilAndExecute;

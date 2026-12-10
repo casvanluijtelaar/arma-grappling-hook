@@ -14,6 +14,7 @@ params ["_l", "_u", "_floorOk", ["_roundOk", false], ["_scan", true]];
 // Top: the lip's own top, level and the top-depth setting deep, or the floor the hook came from.
 private _b = _l vectorAdd (_u vectorMultiply -agh_edgeTopDepth);
 private _top = [_b vectorAdd [0, 0, 0.15], _b vectorAdd [0, 0, -0.15]] call agh_fnc_edgeRay;
+if (_top isEqualTo []) then { _top = [_b vectorAdd [0, 0, 0.15], _b vectorAdd [0, 0, -0.15], _u, _l select 2, _top] call agh_fnc_edgeDown };
 private _own = _roundOk || { _top isNotEqualTo [] && { ((_top select 1) select 2) >= agh_edgeTopNormal } };
 // Or a top that rounds over to the lip: within 1.2 m behind it, a level top the top-depth setting deep, the
 // surface rising to it from the lip with no gap and nowhere more than 0.3 m in a 0.1 m step (the walk's fall,
@@ -22,12 +23,16 @@ if (!_own && !_floorOk && _scan) then {
     private _zr = _l select 2;
     for "_k" from 0.1 to 1.201 step 0.1 do {
         private _q = _l vectorAdd (_u vectorMultiply -_k);
-        private _t = [[_q select 0, _q select 1, (_l select 2) + agh_edgeCatchHeight], [_q select 0, _q select 1, _zr - 0.05]] call agh_fnc_edgeRay;
+        private _ta = [_q select 0, _q select 1, (_l select 2) + agh_edgeCatchHeight];
+        private _tb = [_q select 0, _q select 1, _zr - 0.05];
+        private _t = EDGE_RAY(_ta,_tb);
+        if (_t isEqualTo []) then { _t = [_ta, _tb, _u, _zr, _t] call agh_fnc_edgeDown };
         if (_t isEqualTo [] || { ((_t select 1) select 2) <= 0 } || { ((_t select 0) select 2) - _zr > 0.3 }) exitWith {};
         _zr = (_t select 0) select 2;
         if (((_t select 1) select 2) >= agh_edgeTopNormal) then {
             private _q2 = _l vectorAdd (_u vectorMultiply -(_k + agh_edgeTopDepth));
             private _t2 = [[_q2 select 0, _q2 select 1, _zr + 0.1], [_q2 select 0, _q2 select 1, _zr - 0.1]] call agh_fnc_edgeRay;
+            if (_t2 isEqualTo []) then { _t2 = [[_q2 select 0, _q2 select 1, _zr + 0.1], [_q2 select 0, _q2 select 1, _zr - 0.1], _u, _zr, _t2] call agh_fnc_edgeDown };
             if (_t2 isNotEqualTo [] && { ((_t2 select 1) select 2) >= agh_edgeTopNormal }) then { _own = true; _top = _t };
         };
         if (_own) exitWith {};
@@ -49,7 +54,8 @@ private _p = _l vectorAdd (_u vectorMultiply 0.05);
 private _drop = false;
 private _step = false;
 for "_i" from 1 to 40 do {
-    private _d = [_p, [_p select 0, _p select 1, _bottom]] call agh_fnc_edgeRay;
+    private _pb = [_p select 0, _p select 1, _bottom];
+    private _d = EDGE_RAY(_p,_pb);
     if (_d isEqualTo []) exitWith { _drop = true };
     private _dp = _d select 0;
     private _next = _dp vectorAdd (_u vectorMultiply 0.1);

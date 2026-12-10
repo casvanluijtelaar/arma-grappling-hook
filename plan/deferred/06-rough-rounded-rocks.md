@@ -16,7 +16,7 @@ ROPE-03 holds the rock cliff to its bar, 95% of landings and 85% of placements d
 
 ## Current behaviour
 
-The edge finder decides a rough rock lip by ROPE-03 parts 1 to 4 as any lip, the rounded top within 1.2 m and the drop measured down the face included, and catches about half of the hooks thrown at them. Every miss target still misses: no rough rock lip makes the finder catch where it must not.
+The edge finder decides a rough rock lip by ROPE-03 parts 1 to 4 as any lip, the rounded top within 1.2 m and the drop measured down the face included, and decides about four in five of the backend test's landings at them right (below). Every miss target still misses: no rough rock lip makes the finder catch where it must not.
 
 The readings, in `sp-cba`, on the vanilla rocks of ROPE-03, 2026-12-09:
 
@@ -26,6 +26,7 @@ The readings, in `sp-cba`, on the vanilla rocks of ROPE-03, 2026-12-09:
 | The rounded top within 0.6 m; the oracle counting rounded tops and the drop down the face | run `r-20261209-194842-12`: 1,771 of 2,374, 74.6%; 61 of 111, 55.0% | run `r-20261209-195051-13`: 28 of 50 |
 | The rounded top within 1.2 m | run `r-20261209-204005-10`: 1,850 of 2,411, 76.7%; 61 of 111, 55.0% | run `r-20261209-202828-9`: 27 of 50 |
 | The same build, real and rough lips counted apart | run `r-20261209-212056-3`: real lips 1,455 of 1,481, 98.2%, and 21 of 21; rough lips 395 of 930, 42.5%, and 40 of 90, 44.4% | not split: the check does not tell real lips from rough ones |
+| The finder of 2026-12-10: the touched surface found on the geometry LOD up to 1 m past a touch reported off it, gaps under 0.1 m bridged, a level top that turns down into a face judged as a lip | run `r-20261210-030028-7`: real lips 1,473 of 1,481, 99.5%, and 21 of 21; rough lips 726 of 930, 78.1%, and 87 of 90, 96.7% | the check throws at real lips only (finding M01-004) |
 
 The acceptance throws per rock class on the last two builds: `Land_StoneSharp_small` 4 of 8 both times, `Land_StoneSharp_wall` 5 of 11, `Land_BluntRock_spike` 10 of 10, `Land_BluntRock_wallH` 8 of 11, `Land_SharpRock_monolith` 0 of 4, `Land_SharpRock_spike` 1 of 6.
 
@@ -33,7 +34,7 @@ The rough lips of the backend test, run `r-20261209-212056-3`, landings and plac
 
 ## The gap
 
-A hook thrown at a rough rock lip, which a player reads as a lip, misses about half the time, where US-025 promises a cliff edge catches. The finder's reasons are "no top of the depth" for the most part, then "no lip within reach", "drop too short" and "lip closed"; and a throw at a face sometimes touches an underside, which ROPE-03 calls no edge.
+A hook thrown at a rough rock lip, which a player reads as a lip, misses on about one landing in five of the backend test (the readings above), where US-025 promises a cliff edge catches. The finder's reasons are "no top of the depth" for the most part, then "no lip within reach", "drop too short" and "lip closed"; and a throw at a face sometimes touches an underside, which ROPE-03 calls no edge.
 
 The leading reading of the gap, not a proven one: the rock tops round over in slopes of 50° to 70° and in rough steps. Where the surface rises more than the walk's fall, 0.3 m in a 0.1 m step, the rounded top ends there by part 1; the finder's walk, in 0.1 m steps and judging at most three falls, stops on those steps before the lip, while an oracle reading part 1 every 0.04 m finds a level top within 1.2 m behind it. On `Land_StoneSharp_small` the rounded slope ends 0.7 m above the ground, which is within the drop setting, so it has no lip by part 2. Widening the rounded top from 0.6 m to 1.2 m moved the backend test's rock landings by two points and the acceptance throws not at all, so a wider top alone does not reach these lips.
 

@@ -2,9 +2,10 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [unit, itemClass, originASL, touchedASL, surfaceNormal, arrival, throwPosASL] call agh_fnc_landingDecide, on the
-// server: decides catch or miss for a landing report agh_fnc_srvLanding has tied to a throw (PR-04). throwPosASL
-// is where the server had the thrower at that throw. In PR-04's order:
+// [unit, itemClass, originASL, touchedASL, surfaceNormal, arrival, throwPosASL, touchedObject] call
+// agh_fnc_landingDecide, on the server: decides catch or miss for a landing report agh_fnc_srvLanding has tied to
+// a throw (PR-04). throwPosASL is where the server had the thrower at that throw; touchedObject is the object the
+// report names, objNull for terrain. In PR-04's order:
 //   1. The item is switched on. Every item is on until M08 (plan/implementation-plan.md, section 5).
 //   2. The origin is within the report tolerance, 5 m, of where the server has the unit now or had it at the
 //      throw; the touched point is within the rope's length of the origin. Reason: outOfReach.
@@ -17,7 +18,7 @@
 // Either raises agh_decided on the server: [unit, itemClass, "catch" | "miss", reason], reason "" on a catch.
 #include "..\script_component.hpp"
 
-params ["_unit", "_item", "_origin", "_touched", "_normal", "_arrival", "_at"];
+params ["_unit", "_item", "_origin", "_touched", "_normal", "_arrival", "_at", ["_object", objNull]];
 private _version = getText (configFile >> "CfgMagazines" >> _item >> "agh_version");
 private _length = [agh_ropeLengthShort, agh_ropeLengthLong] select (_version == "long");
 
@@ -27,7 +28,7 @@ private _decision = call {
     if (_arrival isEqualTo []) then {
         _arrival = if (vectorMagnitude _normal > 0.5) then { _normal vectorMultiply -1 } else { _touched vectorDiff _origin };
     };
-    ([_touched, _arrival, _origin, _unit] call agh_fnc_findEdge) params ["_found", "", "_lip", "_facing"];
+    ([_touched, _arrival, _origin, _unit, _object] call agh_fnc_findEdge) params ["_found", "", "_lip", "_facing"];
     if (!_found) exitWith { ["miss", "noEdge"] };
     if ((_lip distance _origin) > _length) exitWith { ["miss", "outOfReach"] };
     ["catch", "", _lip, _facing]

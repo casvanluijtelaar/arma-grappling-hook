@@ -5,3 +5,7 @@
 #define COMPONENT common
 #include "\z\agh\addons\main\script_mod.hpp"
 #include "\z\agh\addons\main\script_macros.hpp"
+// The edge finder's ray, agh_fnc_edgeRay: the first surface on the line from FROM to TO on the geometry LOD, with
+// the view geometry where a model has none (ROPE-03), or []. The walk casts it on every step, where a function call
+// costs as much as the ray, so it is written out there (PERF-06). FROM and TO are variables.
+#define EDGE_RAY(FROM,TO) ((lineIntersectsSurfaces [FROM, TO, agh_edge_ignore, objNull, true, 1, "GEOM", "VIEW"]) param [0, []])

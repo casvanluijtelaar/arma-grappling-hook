@@ -8,5 +8,4 @@
 #include "..\script_component.hpp"
 
 params ["_a", "_b"];
-private _ix = lineIntersectsSurfaces [_a, _b, agh_edge_ignore, objNull, true, 1, "GEOM", "VIEW"];
-if (_ix isEqualTo []) then { [] } else { _ix select 0 }
+EDGE_RAY(_a,_b)

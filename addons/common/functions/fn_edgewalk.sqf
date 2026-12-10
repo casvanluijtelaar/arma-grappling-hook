@@ -11,8 +11,9 @@
 // Steps of 0.1 m. Each probe starts the catch height above the surface, so the hook is dragged up and over what
 // rises in its way (a railing, a parapet, a sill), and reaches the drop setting below it. The surface falls
 // away where nothing lies within the drop setting below, or where it falls more than 0.3 m in a step (a face
-// steeper than about 70 degrees); a fall that is not an edge is a step the hook is dragged down, and at most
-// three are judged. A railing or a sheet thinner than a step is found by a ray along the walk at the hook's
+// steeper than about 70 degrees), and a level top ends where it turns down into a face; a fall that is not an
+// edge is a step the hook is dragged down, and at most three are judged. A probe goes across a gap narrower
+// than 0.1 m (agh_fnc_edgeDown). A railing or a sheet thinner than a step is found by a ray along the walk at the hook's
 // height where the surface seems to fall away or goes on level; the hook is dragged up onto its top, and the lip
 // is there.
 #include "..\script_component.hpp"
@@ -21,7 +22,9 @@ params ["_t", "_u", "_max", "_floorLevel", ["_further", 0]];
 // Beyond maxWalk, up to maxWalk plus further, the walk goes on across the floor and takes only a lip that is the
 // top of a railing, parapet or sill: more than 0.3 m and no more than the catch height above where it started.
 private _z0 = _t select 2;
-private _faceH = agh_edgeCatchHeight;
+// Heights against the catch height are judged to 0.05 m (ROPE-03): a 1 m parapet stands within a few
+// millimetres of 1 m, as the rim of Land_Cargo_HQ_V1_F stands 1.003 m above its roof.
+private _faceH = agh_edgeCatchHeight + 0.05;
 private _drop = agh_edgeDrop;
 private _depth = agh_edgeTopDepth;
 private _topN = agh_edgeTopNormal;
@@ -37,6 +40,7 @@ if (_floorLevel) then {
     for "_b" from 0.05 to (_depth + 0.01) step 0.05 do {
         private _pb = _t vectorAdd (_u vectorMultiply -_b);
         private _hb = [[_pb select 0, _pb select 1, _z + 0.15], [_pb select 0, _pb select 1, _z - 0.15]] call agh_fnc_edgeRay;
+        if (_hb isEqualTo []) then { _hb = [[_pb select 0, _pb select 1, _z + 0.15], [_pb select 0, _pb select 1, _z - 0.15], _u, _z, _hb] call agh_fnc_edgeDown };
         if (_hb isEqualTo [] || { ((_hb select 1) select 2) < _topN }) exitWith {};
         _run = 0.1 + _b;
     };
@@ -58,7 +62,10 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
     if (_done) exitWith {};
     private _beyond = _s > _max + 0.05;
     private _p = _t vectorAdd (_u vectorMultiply _s);
-    private _h = [[_p select 0, _p select 1, _z + _faceH], [_p select 0, _p select 1, _z - _drop]] call agh_fnc_edgeRay;
+    private _pt = [_p select 0, _p select 1, _z + _faceH];
+    private _pd = [_p select 0, _p select 1, _z - _drop];
+    private _h = EDGE_RAY(_pt,_pd);
+    if (_h isEqualTo [] || { ((_h select 0) select 2) < _z - 0.3 }) then { _h = [_pt, _pd, _u, _z, _h] call agh_fnc_edgeDown };
     // A probe whose first surface faces down started inside something solid: the hook cannot be dragged there.
     if (_h isNotEqualTo [] && { ((_h select 1) select 2) < 0 }) exitWith {};
     private _hz = if (_h isEqualTo []) then { -1e6 } else { (_h select 0) select 2 };
@@ -68,7 +75,9 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
     // surface only a level top more than 0.3 m up counts, so the rise of a rough top is walked as before.
     if (_hz < _z - 0.3 || { _hz <= _z + 0.15 }) then {
         private _pl = _t vectorAdd (_u vectorMultiply _last);
-        private _hb = [[_pl select 0, _pl select 1, _z + 0.1], [_p select 0, _p select 1, _z + 0.1] vectorAdd (_u vectorMultiply 0.05)] call agh_fnc_edgeRay;
+        private _ra = [_pl select 0, _pl select 1, _z + 0.1];
+        private _rb = [_p select 0, _p select 1, _z + 0.1] vectorAdd (_u vectorMultiply 0.05);
+        private _hb = EDGE_RAY(_ra,_rb);
         if (_hb isNotEqualTo [] && { abs (((_hb select 1) select 2)) < 0.5 }) then {
             private _c = (_hb select 0) vectorAdd (_u vectorMultiply 0.02);
             private _ht = [[_c select 0, _c select 1, _z + _faceH], [_c select 0, _c select 1, _z + 0.05]] call agh_fnc_edgeRay;
@@ -85,20 +94,28 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
     // Beyond maxWalk only a railing, parapet or sill rising from the floor counts: a floor that falls away there,
     // with nothing climbed, ends the walk.
     if (_beyond && { !_climbed } && { _z - _z0 <= 0.3 } && { _hz < _z0 - 0.15 }) exitWith {};
-    if (!_climbed && { _hz < _z - 0.3 } && { _judged < 3 }) then {
+    // Where a level top turns down into a face, steeper than the top normal, is a lip too (ROPE-03): a face of
+    // 60 to 70 degrees falls less than 0.3 m in a step, and less still to a walk that crosses it at a slant,
+    // as a hook pulled at 45 degrees across a rock's lip does. The drop is then followed down the face.
+    private _turn = !_climbed && { !_beyond } && { _h isNotEqualTo [] } && { _hz >= _z - 0.3 } && { ((_h select 1) select 2) < _topN } && { _lastLevel >= 0 } && { _judgedAt < _lastLevel } && { _s - _lastLevel <= 0.25 } && { _hz < _levelZ - 0.05 };
+    if (!_climbed && { _hz < _z - 0.3 || _turn } && { _judged < 3 }) then {
         private _l = [];
         if (_obstS >= 0 && { _s - _obstS < 0.15 }) then { _l = +_obst } else {
-            // Where the surface ends, between the last probe on it and this one.
-            private _lo = _last;
+            // Where the surface ends, between the last probe on it and this one; or where the level top ends,
+            // between the last level probe and this one.
+            private _zl = [_z, _levelZ] select _turn;
+            private _lo = [_last, _lastLevel] select _turn;
             private _hi = _s;
             for "_i" from 1 to 3 do {
                 private _m = (_lo + _hi) / 2;
                 private _pm = _t vectorAdd (_u vectorMultiply _m);
-                private _hm = [[_pm select 0, _pm select 1, _z + 0.15], [_pm select 0, _pm select 1, _z - 0.3]] call agh_fnc_edgeRay;
-                if (_hm isEqualTo []) then { _hi = _m } else { _lo = _m };
+                private _ma = [_pm select 0, _pm select 1, _zl + 0.15];
+                private _mb = [_pm select 0, _pm select 1, _zl - 0.3];
+                private _hm = EDGE_RAY(_ma,_mb);
+                if (_hm isEqualTo [] || { _turn && { ((_hm select 1) select 2) < _topN || { ((_hm select 0) select 2) < _zl - 0.05 } } }) then { _hi = _m } else { _lo = _m };
             };
             _l = _t vectorAdd (_u vectorMultiply _lo);
-            _l set [2, _z];
+            _l set [2, _zl];
         };
         if (_beyond && { (_l select 2) - _z0 <= 0.3 || { (_l select 2) - _z0 > _faceH } }) exitWith { _done = true };
         _judged = _judged + 1;
