@@ -7,15 +7,16 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// The hold moves the climber by the speed times the frame's time. A frame that lasts long, as when the game
-// stalls for a moment, can carry the climber past the bottom of a rope that reaches the ground, which ends
-// the hold on the ground. p1 climbs down to 3 m above the ground at 5 m/s, and one frame then carries the
-// climb 2.5 m or 7.5 m: in the frame the hold ends p1 stands on the ground, unhurt, and never falls from
-// where the last short frame left it (US-009, CLB-02: no fall the player did not choose). In singleplayer
-// the frame lasts 0.5 s or 1.5 s at 5 m/s. On a dedicated server the hold runs on p1, the climber's own
-// machine, and the server frees the rope; there the frame lasts 0.5 s at 5 m/s or at 15 m/s, the same
-// distances, since a game client runs at about 19 frames a second while its window is not shown and a
-// frame of 1.5 s takes its rate over 5 s under the health watch's floor of 10 (run r-20261208-221759-3).
+// The hold moves the climber by the speed times the frame's time, and a frame counts at most AGH_MAX_STEP,
+// 0.05 s (US-074). A frame that lasts long, as when the game stalls for a moment, so carries the climb at
+// most 0.25 m at 5 m/s or 0.75 m at 15 m/s, and the frames after it carry the climber on down the rope
+// until the ground below the feet ends the hold. p1 climbs down to 3 m above the ground at 5 m/s, one frame
+// then stalls, and the climb goes on at the stall's speed: in the frame the hold ends p1 stands on the
+// ground, unhurt, and never falls from where a frame left it (US-009, CLB-02: no fall the player did not
+// choose). In singleplayer the stall lasts 0.5 s or 1.5 s at 5 m/s. On a dedicated server the hold runs on
+// p1, the climber's own machine, and the server frees the rope; there the stall lasts 0.5 s at 5 m/s or at
+// 15 m/s, since a game client runs at about 19 frames a second while its window is not shown and a frame of
+// 1.5 s takes its rate over 5 s under the health watch's floor of 10 (run r-20261208-221759-3).
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
