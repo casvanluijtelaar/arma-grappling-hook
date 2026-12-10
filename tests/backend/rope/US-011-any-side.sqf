@@ -21,7 +21,7 @@ private _b = ["p1", "agh_placed_short", _scene get "onTopB", 180] call (bk_rope 
 [{ if (side group player isNotEqualTo west) then { [player] joinSilent (createGroup west) } }, [], "p1"] call skd_fnc_cleanup;
 
 ["p1 joins OPFOR and still has the rope as the server", {
-    ["p1", { [player] joinSilent (createGroup east); side group player }, "==", east, "p1 is of OPFOR", 5] call skd_fnc_expectOn;
+    ["p1", { [player] joinSilent (createGroup east); str (side group player) }, "==", "EAST", "p1 is of OPFOR", 5] call skd_fnc_expectOn;
     [_b, ["p1"]] call (bk_rope get "expectAgree");
     [_b, ["p1"]] call (bk_rope get "expectDrawn");
 }] call skd_fnc_step;

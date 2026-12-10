@@ -30,6 +30,16 @@ private _count = {
     }] call skd_fnc_on
 };
 
+// Condition on p1: the unit carries the 12 titles of the mod's actions, each exactly once.
+private _once = {
+    private _t = (actionIDs player) apply { (player actionParams _x) select 0 };
+    private _mod = ["Place hook (15 m)", "Place hook (30 m)", "Get on rope", "Retrieve rope", localize "STR_agh_climb_actionLetGo",
+        localize "STR_agh_climb_actionClimbOver", localize "STR_agh_climb_actionClimbUp", localize "STR_agh_climb_actionClimbDown",
+        localize "STR_agh_climb_actionSlide", localize "STR_agh_climb_actionMoveLeft", localize "STR_agh_climb_actionMoveRight",
+        localize "STR_agh_climb_actionPushOff"];
+    (_mod findIf { private _m = _x; ({ _x isEqualTo _m } count _t) != 1 }) < 0
+};
+
 ["the mod's actions as the session starts", {
     private _n = call _count;
     ["actions at the start", ["p1", { (actionIDs player) apply { (player actionParams _x) select 0 } }] call skd_fnc_on] call skd_fnc_evidence;
@@ -38,10 +48,7 @@ private _count = {
 
 ["the mission removes all actions: each comes back once within 3 s", {
     ["p1", { removeAllActions player; actionIDs player }, "==", [], "removeAllActions leaves p1's unit with none", 5] call skd_fnc_expectOn;
-    ["p1", {
-        private _t = (actionIDs player) apply { (player actionParams _x) select 0 };
-        count _t == 12 && { count (_t arrayIntersect _t) == 12 }
-    }, "the 12 actions are back, each once", 3] call skd_fnc_waitUntil;
+    ["p1", _once, "the 12 actions are back, each once", 3] call skd_fnc_waitUntil;
     ["p1", { _this call (call skd_lib_backend_rope get "give") }, [_p1, ["agh_placed_short"]]] call skd_fnc_on;
     ["p1", { [player, "Place hook (15 m)"] call (call skd_lib_backend_rope get "offered") }, "==", true, "place hook is offered", 5] call skd_fnc_expectOn;
 }] call skd_fnc_step;
@@ -52,10 +59,7 @@ private _count = {
         player removeAction (_id select 0);
         true
     }] call skd_fnc_on;
-    ["p1", {
-        private _t = (actionIDs player) apply { (player actionParams _x) select 0 };
-        count _t == 12 && { count (_t arrayIntersect _t) == 12 } && { "Get on rope" in _t }
-    }, "the 12 actions are back, each once", 3] call skd_fnc_waitUntil;
+    ["p1", _once, "the 12 actions are back, each once", 3] call skd_fnc_waitUntil;
     [call _count, "==", [12, []], "the marks name the 12 actions the unit carries"] call skd_fnc_expect;
 }] call skd_fnc_step;
 

@@ -7,13 +7,14 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// ROPE-07 and US-050 1 to 3 (docs/placed-rope.md, "A broken rope"). p1 places the short rope A, gets on
+// ROPE-07 and US-050 1 to 3 (docs/multiplayer.md, "A broken rope"). p1 places the short rope A, gets on
 // from the top and climbs down 2 m. A script on the server deletes the anchor, as the engine, a mission or
 // another mod might. p1 falls as on a let go; agh_ropeDown with "broken" reaches every machine with a
-// player; the count is 0 on every machine; nothing of the rope is listed or drawn, and get on and retrieve
-// are not offered where it hung; a missed hook with the placed hook lies at the foot of the face below the
-// lip, and p1 takes it with the game's Take. Then a free rope B is deleted from p1's machine: the server
-// takes it down as broken too.
+// player; the count is 0 on every machine; no machine lists or draws the rope, so none offers its
+// actions; a missed hook with the placed hook lies at the foot of the face below the lip. Then a free rope
+// B is deleted from p1's machine: the server takes it down as broken too. Taking the hook up is the
+// user's, in G7 (backend/g7/US-050-a-broken-ropes-hook): a script's Take of a placed hook does not put it
+// where the inventory lists it.
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -50,7 +51,7 @@ private _lip = getPosASL _a;
     ["p1", { _this call (call skd_lib_backend_rope get "stopKeepAlive"); _this call (call skd_lib_backend_rope get "heal") }, [_p1]] call skd_fnc_on;
 }] call skd_fnc_step;
 
-["the hook lies at the foot of the face as a missed hook, and p1 takes it", {
+["the hook lies at the foot of the face as a missed hook", {
     ["server", {
         private _h = allMissionObjects "agh_hook_holder";
         count _h == 1 && { vectorMagnitude velocity (_h select 0) < 0.05 }
@@ -61,10 +62,8 @@ private _lip = getPosASL _a;
     private _off = (getPosASL _h) vectorDiff _lip;
     [[_off select 0, _off select 1, 0] distance [0, 0, 0], "<", 3, "it lies within 3 m across the ground of the lip"] call skd_fnc_expect;
     [((getPosASL _h) select 2) - (_scene get "ground"), "<", 1, "it lies on the ground at the foot of the face"] call skd_fnc_expect;
-    ["p1", getPosASL _h, 180] call skd_fnc_place;
-    ["p1", { _this call (call skd_lib_backend_rope get "give") }, [_p1, []]] call skd_fnc_on;
-    ["p1", { (_this select 0) action ["TakeItem", _this select 1, "agh_placed_short"]; true }, [_p1, _h]] call skd_fnc_on;
-    ["p1", { "agh_placed_short" in items (_this select 0) }, "p1 takes the hook with the game's Take", 10, [_p1]] call skd_fnc_waitUntil;
+    [typeOf _h, "==", "agh_hook_holder", "it is the mod's missed hook, which every machine has"] call skd_fnc_expect;
+    deleteVehicle _h;
 }] call skd_fnc_step;
 
 ["a free rope deleted from p1's machine comes down as broken too", {
@@ -78,4 +77,13 @@ private _lip = getPosASL _a;
         [count _evs, "==", 2, format ["%1 raised agh_ropeDown once for each rope", _x]] call skd_fnc_expect;
     } forEach _players;
     ["server", { count (allMissionObjects "agh_hook_holder") == 1 }, "rope B's hook lies as a missed hook", 10] call skd_fnc_waitUntil;
+}] call skd_fnc_step;
+
+["a free rope whose anchor is destroyed comes down as broken and its anchor goes", {
+    private _c = ["p1", "agh_placed_short", _scene get "onTopA", 180] call (bk_rope get "place");
+    _c setDamage 1;
+    [_all, { missionNamespace getVariable ["agh_ropeCount", -1] }, "==", 0, "the count is 0 again on every machine", 10] call skd_fnc_expectEach;
+    ["server", { isNull (_this select 0) && { count (allMissionObjects "agh_anchor") == 0 } }, "the destroyed anchor is deleted", 10, [_c]] call skd_fnc_waitUntil;
+    [_players, { [count agh_rope_list, count agh_rope_drawn] }, "==", [0, 0], "no machine lists or draws rope C", 10] call skd_fnc_expectEach;
+    ["server", { count (allMissionObjects "agh_hook_holder") == 2 }, "rope C's hook lies as a missed hook", 10] call skd_fnc_waitUntil;
 }] call skd_fnc_step;

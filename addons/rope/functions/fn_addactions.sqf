@@ -14,7 +14,7 @@
 
 params ["_unit"];
 (_unit getVariable ["agh_rope_actions", []]) params [["_owner", objNull], ["_ids", []]];
-if (_owner isEqualTo _unit && {_ids isNotEqualTo []} && {(_ids findIf { (_unit actionParams _x) isEqualTo [] }) < 0}) exitWith {};
+if (_owner isEqualTo _unit && {_ids isNotEqualTo []} && {private _have = actionIDs _unit; (_ids findIf { !(_x in _have) }) < 0}) exitWith {};
 if (_owner isEqualTo _unit) then { { _unit removeAction _x } forEach _ids };
 
 private _off = "_this isEqualTo _target && {(_target getVariable ['agh_climbState', 'OFF']) isEqualTo 'OFF'}";
