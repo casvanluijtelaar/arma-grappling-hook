@@ -59,3 +59,36 @@ A player who throws a hook at a cargo tower's platform, a cargo HQ's roof or a r
 ## The checks
 
 `acceptance/m01/US-025-4-flat-roof-and-tower-platform` and `acceptance/m01/US-025-5-rock-cliff`, tagged `M01-004`, in `sp-*` and `dedicated-hc-*`. Each fails with "every throw at a lip catches (US-025 criterion 3)".
+
+## At the verify of 2026-12-10
+
+The promise now reads, ROPE-03: "of each kind's landings at least 95% are decided right ... and a miss target never catches", with the rock cliff "held to the bar at its real lips: where the face meets a level top the top-depth setting deep at a corner, and drops sheer below it, with nothing within the drop setting below the lip 0.3 m out from it". US-025 criterion 3: "at least 95 times in 100 for each kind of target".
+
+The checks are brought to it, from those words (`tests/acceptance/docs/m01-suite.md`, "Finding lips without the mod"): each kind's judged throws must catch at least 95 in 100; the flat roof counts `Land_i_Shop_01_V1_F`'s roof edges with `Land_Cargo_HQ_V1_F`, as ROPE-03 names both; every target is thrown at from all four sides, so each kind has 27 judged throws or more; the rock cliff is thrown at only at lips the check finds real, and `Land_StoneSharp_small` not at all; and a throw that touches an underside, or a face that runs on above the catch height, such as the wall above `Land_Cargo_Patrol_V1_F`'s north and west ledges, is not judged as a throw at a lip and must not catch. The checks now fail with "of each kind's judged throws at least 95 in 100 catch".
+
+At `e9301ad`, judged throws caught, nearly every throw deciding the same way on every repeat:
+
+| Kind | Target | `sp-cba`, `r-20261209-230119-7`, each of 3 repeats | `sp-cba-ace`, `r-20261210-000957-8` |
+|---|---|---|---|
+| flat roof | `Land_i_Shop_01_V1_F` | 11 of 11 | 11 of 11 |
+| flat roof | `Land_Cargo_HQ_V1_F` | 17 of 20 | 18 of 20 |
+| flat roof | the kind | 28 of 31, 90.3% | 29 of 31, 93.5% |
+| tower platform | `Land_Cargo_Patrol_V1_F` | 10 of 18 | 10 of 18 |
+| tower platform | `Land_Cargo_Tower_V1_F` | 9 of 9, 8 of 9, 8 of 9 | 9 of 9 |
+| tower platform | the kind | 19, 18, 18 of 27, 67% to 70% | 19 of 27, 70.4% |
+| rock cliff, real lips | `Land_StoneSharp_wall` | 9 of 9 | 9 of 9 |
+| rock cliff, real lips | `Land_BluntRock_spike` | 15 of 16 | not reached: the throw key did not throw within ten presses, the check's staging |
+| rock cliff, real lips | `Land_BluntRock_wallH` | 16 of 17 | not reached |
+| rock cliff, real lips | `Land_SharpRock_monolith` | 0 of 12 | not reached |
+| rock cliff, real lips | `Land_SharpRock_spike` | 11 of 11 | not reached |
+| rock cliff, real lips | the kind | 51 of 65, 78.5% | not reached |
+
+No throw onto an underside or a face that runs on caught. Each check lists every judged throw that did not catch with its aim, its touch and the decision. Among them, every one decided `miss`, `noEdge`:
+
+- `Land_Cargo_Patrol_V1_F`, east side: three hooks that touch the face 0.2 m below the platform's lip, straight on and 45 degrees either way, where the face ends at the platform floor and nothing stands on the lip. ROPE-03 drags a hook from a face "over the face's end up to the catch height above".
+- `Land_Cargo_Patrol_V1_F`, north and west sides: hooks that touch the face 0.3 m below the 0.18 m ledge, or the ledge itself. The game reports these touches up to 0.17 m behind the geometry LOD's face, flush with the wall above the ledge.
+- `Land_Cargo_Patrol_V1_F`, south side: a hook on the platform floor 0.2 m behind its open lip, thrown at 45 degrees.
+- `Land_Cargo_HQ_V1_F`, west side: a hook on the roof 0.2 to 0.4 m behind its lip, straight on; east side, hooks that touch the railing's face.
+- `Land_SharpRock_monolith`: every throw at its real lips on three sides. The game reports each touch 0.2 to 0.4 m out from the lip the geometry LOD has, on a surface sloping 30 to 60 degrees that the geometry LOD does not have there.
+
+What it costs the player is as above: a hook aimed true at a tower platform, a cargo HQ's roof or a monolith rock's lip falls on a share of throws well past the 5 in 100 the spec allows, and the same throw falls every time.

@@ -10,8 +10,9 @@
 // shows it one only to a hook thrown east, at its west side. Land_i_Stone_HouseBig_V1_F is not
 // thrown at: every throw the check aims at the lips it finds there goes past them into the house
 // (run r-20261209-060924-34), so it holds no throw (tests/acceptance/docs/m01-suite.md). It throws the short hook
-// onto the top behind it and onto the face below it, straight on and 45 degrees either way. Every throw at a
-// lip catches.
+// onto the top behind it and onto the face below it, straight on and 45 degrees either way. The
+// check cannot tell a sill's lip from a parapet's on these houses, so their throws are one kind,
+// "balcony or window sill", of whose judged throws at least 95 in 100 catch (ROPE-03).
 
 private _acc = call skd_lib_acceptance_m01;
 call (_acc get "cleanup");
@@ -22,7 +23,7 @@ call (_acc get "cleanup");
 // apart across its width, and the lowest lip of the first column that has one is thrown at.
 private _cols = [0, 1, -1, 2, -2, 3, -3, 4, -4, 5, -5, 6, -6, 7, -7];
 private _targets = [
-    ["Land_i_House_Big_01_V1_F", [90], 0, _cols],
-    ["Land_i_House_Big_02_V1_F", [0, 90, 180, 270], 0, _cols]
+    ["Land_i_House_Big_01_V1_F", [90], 0, _cols, "balcony or window sill"],
+    ["Land_i_House_Big_02_V1_F", [0, 90, 180, 270], 0, _cols, "balcony or window sill"]
 ];
 [_targets] call (_acc get "catchTargets");

@@ -520,24 +520,92 @@ _m set ["stand", {
     [_pos, _block]
 }];
 
-// (body) Throws the short hook at each lip of _obj that "lips" finds, the way each of _dirs
-// (degrees, the way the hook travels), in the first of the columns _sides that has one, between
-// _z0 and _z1 ASL: onto the top 0.3 m behind the lip and onto the face 0.3 m below it, straight
-// on and 45 degrees either way, from 6 m. US-025 criterion 3 promises each catches. Returns
-// [wrong decisions, throws that touched something else than _obj, throws made], each throw as
-// [label, dir, approach, kind, target, contact, decision].
-_m set ["catchRound", {
-    params ["_label", "_obj", "_dirs", "_z0", "_z1", ["_sides", [0, 1, -1, 2, -2]]];
+// (any) Whether a lip "lips" found on _obj, the hook travelling the way _dir, is a real lip as
+// ROPE-03 holds the rock cliff to its bar: the face meets a level top (normal z at least the
+// top-normal setting) the top-depth setting deep at a corner, its height 0.05 m, 0.1 m and the
+// top depth behind the lip within 0.05 m of each other and of the lip's, so the top does not
+// round over to the lip; and it drops sheer, nothing within the drop setting below the lip 0.3 m
+// out from it, so the face does not lean out below it. A lip that fails either is a rough
+// rounded rock, not held to the bar (plan/deferred/06-rough-rounded-rocks.md).
+_m set ["realLip", {
+    params ["_obj", "_entry", "_dir"];
     private _acc = call skd_lib_acceptance_m01;
-    private _wrong = [];
+    private _lip = _entry select 0;
+    private _zl = _lip select 2;
+    private _d = [sin _dir, cos _dir, 0];
+    private _nz = missionNamespace getVariable ["agh_edgeTopNormal", 0.8];
+    private _depth = missionNamespace getVariable ["agh_edgeTopDepth", 0.15];
+    private _dropH = missionNamespace getVariable ["agh_edgeDrop", 1.5];
+    private _hs = [];
+    {
+        private _at = _lip vectorAdd (_d vectorMultiply _x);
+        private _h = [[_at select 0, _at select 1, _zl + 0.5], [_at select 0, _at select 1, _zl - 0.5], _obj] call (_acc get "rayOn");
+        _hs pushBack ([-1e9, (_h select 0) select 2] select (_h isNotEqualTo [] && { ((_h select 1) select 2) >= _nz }));
+    } forEach [0.05, 0.1, _depth];
+    private _flat = ((selectMax _hs) - (selectMin _hs)) < 0.05 && { (selectMax _hs) < _zl + 0.1 } && { (selectMin _hs) > _zl - 0.1 };
+    private _out = _lip vectorAdd (_d vectorMultiply -0.3);
+    private _sheer = !([[_out select 0, _out select 1, _zl - 0.05], [_out select 0, _out select 1, _zl - _dropH]] call (_acc get "rayAny"));
+    _flat && _sheer
+}];
+
+// (any) Whether the hook touched _obj at _c where ROPE-03 gives no edge whatever lies near, the
+// hook travelling the way _dir: "underside" for a surface that faces more than 30 degrees below
+// level, "runs on" for a face that runs on higher than the catch height above the touched point,
+// which ROPE-03 counts the flat wall face, a miss target; "" otherwise. The touch is on a top
+// when a ray down 0.03 m out from it meets a level surface within 0.05 m of it. It is on an
+// underside when a ray up and in from 0.3 m below and 0.3 m out meets, within 0.05 m of it, a
+// surface whose normal z is under -0.5. A face runs on when level rays toward it 0.3 m, 0.6 m
+// and the catch height plus 0.15 m above the touch each meet a face (normal z under the
+// top-normal setting) within 0.1 m, along the way the hook travels, of the face a level ray at the
+// touch's height meets: the same face, not one set back behind a top.
+_m set ["noEdge", {
+    params ["_obj", "_c", "_dir"];
+    private _acc = call skd_lib_acceptance_m01;
+    private _d = [sin _dir, cos _dir, 0];
+    private _nz = missionNamespace getVariable ["agh_edgeTopNormal", 0.8];
+    private _ch = missionNamespace getVariable ["agh_edgeCatchHeight", 1];
+    private _o = _c vectorAdd (_d vectorMultiply -0.03);
+    private _down = [[_o select 0, _o select 1, (_c select 2) + 0.3], [_o select 0, _o select 1, (_c select 2) - 0.3], _obj] call (_acc get "rayOn");
+    if (_down isNotEqualTo [] && { ((_down select 1) select 2) >= _nz } && { abs (((_down select 0) select 2) - (_c select 2)) < 0.05 }) exitWith { "" };
+    private _up = [(_c vectorAdd (_d vectorMultiply -0.3)) vectorAdd [0, 0, -0.3], (_c vectorAdd (_d vectorMultiply 0.1)) vectorAdd [0, 0, 0.1], _obj] call (_acc get "rayOn");
+    if (_up isNotEqualTo [] && { ((_up select 1) select 2) < -0.5 } && { ((_up select 0) distance _c) < 0.05 }) exitWith { "underside" };
+    // The face touched, on the geometry LOD: the game gives a touch on the fire geometry, which
+    // can lie up to some 0.2 m behind the geometry LOD's face (Land_Cargo_Patrol_V1_F's north face).
+    private _f = [_c vectorAdd (_d vectorMultiply -0.5), _c vectorAdd (_d vectorMultiply 0.5), _obj] call (_acc get "rayOn");
+    _f = if (_f isEqualTo []) then { _c } else { _f select 0 };
+    private _on = true;
+    {
+        if (_on) then {
+            private _from = (_c vectorAdd (_d vectorMultiply -0.5)) vectorAdd [0, 0, _x];
+            private _h = [_from, _from vectorAdd _d, _obj] call (_acc get "rayOn");
+            _on = _h isNotEqualTo [] && { abs (((_h select 0) vectorDiff _f) vectorDotProduct _d) < 0.1 } && { ((_h select 1) select 2) < _nz };
+        };
+    } forEach [0.3, 0.6, _ch + 0.15];
+    ["", "runs on"] select _on
+}];
+
+// (body) Throws the short hook at a lip of _obj that "lips" finds, the way each of _dirs
+// (degrees, the way the hook travels), between _z0 and _z1 ASL: the lowest lip that _keep
+// ([obj, lip, dir] call _keep, true by default) holds, in the first of the columns _sides that
+// has one; onto the top 0.3 m behind the lip and onto the face 0.3 m below it, straight on and 45
+// degrees either way, from 6 m. Returns [throws judged, throws not judged, throws made, throws
+// that touched where ROPE-03 gives no edge], each throw as [label, dir, approach, kind, target,
+// contact, decision], the last also with "noEdge"'s answer. A throw is judged when it touched
+// within 0.6 m of its aim, and not on an underside or a face that runs on ("noEdge"): ROPE-03
+// gives those no edge, so the check holds such a throw to miss, and lists it apart.
+_m set ["catchRound", {
+    params ["_label", "_obj", "_dirs", "_z0", "_z1", ["_sides", [0, 1, -1, 2, -2]], ["_keep", { true }]];
+    private _acc = call skd_lib_acceptance_m01;
+    private _judged = [];
     private _off = [];
+    private _wall = [];
     private _made = 0;
     {
         private _dir = _x;
         private _lip = [];
         {
             if (_lip isEqualTo []) then {
-                private _found = [_obj, _dir, _x, _z0, _z1] call (_acc get "lips");
+                private _found = ([_obj, _dir, _x, _z0, _z1] call (_acc get "lips")) select { [_obj, _x, _dir] call _keep };
                 if (_found isNotEqualTo []) then { _lip = _found select 0 };
             };
         } forEach _sides;
@@ -567,11 +635,15 @@ _m set ["catchRound", {
                         private _contact = _shot select 1;
                         private _row = [_label, _dir, _a, _kind, _target, _contact select [1, 4], _dec];
                         private _onObj = ((_contact select 2) distance _target) < 0.6;
-                        if (!_onObj) then { _off pushBack _row };
+                        if (!_onObj) then {
+                            _off pushBack _row;
+                        } else {
+                            private _no = [_obj, _contact select 2, _dir + _a] call (_acc get "noEdge");
+                            if (_no isEqualTo "") then { _judged pushBack _row } else { _wall pushBack (_row + [_no]) };
+                        };
                         if ((_dec select 2) isEqualTo "catch") then {
                             call (_acc get "takeDown");
                         } else {
-                            if (_onObj) then { _wrong pushBack _row };
                             ["server", { { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder"); true }] call skd_fnc_on;
                         };
                     };
@@ -579,7 +651,7 @@ _m set ["catchRound", {
             } forEach [0, 45, -45];
         };
     } forEach _dirs;
-    [_wrong, _off, _made]
+    [_judged, _off, _made, _wall]
 }];
 
 // (body) p1 throws the short hook at _target on _obj (objNull for the ground) from _dist m the
@@ -647,12 +719,16 @@ _m set ["aimPoint", {
     _best
 }];
 
-// (body) For each [class, dirs] of _targets, in a step of its own: the object stands on the
-// open ground at X, Y, and catchRound throws at it; the object goes again. Then the check
-// judges, once every target was thrown at: every throw touched its target, and every throw at
-// a lip caught (US-025 criterion 3). Returns [[class, catchRound's result], ...].
+// (body) For each [class, dirs, object dir, columns, kind, keep] of _targets, in a step of its
+// own: the object stands on the open ground at X, Y, and catchRound throws at it; the object goes
+// again. The kind of target (ROPE-03) is the class unless given; keep picks the lips held to the
+// bar (catchRound). Then the check judges, once every target was thrown at: every target has
+// judged throws; of each kind's judged throws at least 95 in 100 caught (US-025 criterion 3,
+// ROPE-03's bar, read on the throws of the one run); and no throw that touched an underside or a
+// face running on above the catch height caught, as ROPE-03 gives those no edge. Returns [[class, catchRound's result,
+// kind], ...].
 _m set ["catchTargets", {
-    params ["_targets", ["_dirOf", 0]];
+    params ["_targets"];
     private _acc = call skd_lib_acceptance_m01;
     ["server", { ["agh_decided"] call ((call skd_lib_acceptance_m01) get "listen") }] call skd_fnc_on;
     private _x0 = _acc get "X";
@@ -660,29 +736,43 @@ _m set ["catchTargets", {
     private _g = getTerrainHeightASL [_x0, _y0];
     private _all = [];
     {
-        _x params ["_class", "_dirs", ["_objDir", 0], ["_sides", [0, 1, -1, 2, -2]]];
+        _x params ["_class", "_dirs", ["_objDir", 0], ["_sides", [0, 1, -1, 2, -2]], ["_kind", ""], ["_keep", { true }]];
+        if (_kind isEqualTo "") then { _kind = _class };
         [format ["%1: throws at its lips", _class], {
-            params ["_class", "_dirs", "_objDir", "_x0", "_y0", "_g", "_all", "_sides"];
+            params ["_class", "_dirs", "_objDir", "_x0", "_y0", "_g", "_all", "_sides", "_kind", "_keep"];
             private _acc = call skd_lib_acceptance_m01;
             private _obj = [_class, [_x0, _y0, _g], _objDir] call skd_fnc_create;
             private _top = _g + 2 * ((((boundingBoxReal _obj) select 1) select 2) max 1) + 1;
-            private _r = [_class, _obj, _dirs, _g + 0.3, _top, _sides] call (_acc get "catchRound");
+            private _r = [_class, _obj, _dirs, _g + 0.3, _top, _sides, _keep] call (_acc get "catchRound");
             deleteVehicle _obj;
-            _all pushBack [_class, _r];
-            [format ["%1: throws made, throws that touched something else, throws at a lip that missed", _class], [_r select 2, _r select 1, _r select 0]] call skd_fnc_evidence;
-        }, [_class, _dirs, _objDir, _x0, _y0, _g, _all, _sides]] call skd_fnc_step;
+            _all pushBack [_class, _r, _kind];
+            private _missed = (_r select 0) select { !(((_x select 6) select 2) isEqualTo "catch") };
+            [format ["%1 (%2): throws made, judged, judged that did not catch, not judged, where ROPE-03 gives no edge", _class, _kind], [_r select 2, count (_r select 0), _missed, _r select 1, _r select 3]] call skd_fnc_evidence;
+        }, [_class, _dirs, _objDir, _x0, _y0, _g, _all, _sides, _kind, _keep]] call skd_fnc_step;
     } forEach _targets;
-    ["every throw touched its target and every throw at a lip caught", {
+    ["every target has judged throws, each kind catches at the bar, and no wall face catches", {
         params ["_all"];
         private _off = [];
-        private _wrong = [];
-        { _off append ((_x select 1) select 1); _wrong append ((_x select 1) select 0) } forEach _all;
+        private _wall = [];
+        private _kinds = createHashMap;
+        {
+            _x params ["_class", "_r", "_kind"];
+            _off append (_r select 1);
+            _wall append (_r select 3);
+            private _k = _kinds getOrDefault [_kind, [0, 0]];
+            private _caught = { ((_x select 6) select 2) isEqualTo "catch" } count (_r select 0);
+            _kinds set [_kind, [(_k select 0) + _caught, (_k select 1) + count (_r select 0)]];
+        } forEach _all;
         // A throw that touches more than 0.6 m from where it was aimed, through a railing's gap or a
         // window, is the check's aim and is not judged; it is listed, and every target must have
         // throws that touched where they were aimed.
         ["throws that touched more than 0.6 m from their aim, and sides where the check finds no lip, not judged", _off] call skd_fnc_evidence;
-        [_all select { ((_x select 1) select 2) <= ({ (_x select 3) isNotEqualTo "no lip found by the check" } count ((_x select 1) select 1)) }, "==", [], "every target has throws that touch where they are aimed (the check's aim)"] call skd_fnc_expect;
-        [_wrong, "==", [], "every throw at a lip catches (US-025 criterion 3), [target, dir, approach, kind, aimed at, contact, decision]"] call skd_fnc_expect;
+        private _rates = [];
+        { _rates pushBack [_x, _y select 0, _y select 1] } forEach _kinds;
+        ["per kind of target: [kind, judged throws caught, judged throws]", _rates] call skd_fnc_evidence;
+        [(_all select { ((_x select 1) select 0) isEqualTo [] }) apply { _x select 0 }, "==", [], "every target has throws that touch where they are aimed (the check's aim)"] call skd_fnc_expect;
+        [_rates select { ((_x select 1) * 100) < ((_x select 2) * 95) }, "==", [], "of each kind's judged throws at least 95 in 100 catch (US-025 criterion 3, ROPE-03), [kind, caught, judged]"] call skd_fnc_expect;
+        [_wall select { ((_x select 6) select 2) isEqualTo "catch" }, "==", [], "no throw that touched an underside or a face running on above the catch height catches (ROPE-03), [target, dir, approach, kind, aimed at, contact, decision, why no edge]"] call skd_fnc_expect;
     }, [_all]] call skd_fnc_step;
     _all
 }];
