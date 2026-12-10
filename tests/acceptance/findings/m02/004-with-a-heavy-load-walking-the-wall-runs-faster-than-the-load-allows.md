@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/CLB-04-a-heavy-load-climbs-at-the-floor]
 stories: [US-066]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-10T20:10:00+01:00
+    note: "The wall-walk push adds no more in a step than brings the speed along the face up to the sideways speed slowed by load, whatever the frame's length (docs/climbing.md, \"The swing\", step 2). Test backend/climb/CLB-11-walk-the-wall-at-the-load-floor; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
 verified: []
 ---
 

@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-072-5-climb-through-a-ledge-the-rope-runs-through]
 stories: [US-072]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-10T20:10:00+01:00
+    note: "A rope's bottom is the lowest surface below its line within its length, so the climber slides and climbs through a ledge the posed rope runs through, as ROPE-01 has it (docs/placed-rope.md). Test backend/climb/US-072-slide-through-a-ledge; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
 verified: []
 ---
 

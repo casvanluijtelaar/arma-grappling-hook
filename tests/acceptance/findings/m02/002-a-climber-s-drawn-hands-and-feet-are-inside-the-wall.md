@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-072-1-swing-back-into-the-wall]
 stories: [US-072]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-10T20:10:00+01:00
+    note: "The keep-out takes the front of the body at the hands' line, 0.55 m in front of the unit (AGH_ROPE_HANDS_OUT), where the pose draws the hands and feet, and the swing point sits 1 cm beyond the keep-out, so every drawn part rests about 0.3 m off the face, at rest, through a push off and through a walk (docs/climbing.md, \"The swing\"). Test backend/climb/US-072-drawn-body-off-the-face; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
 verified: []
 ---
 

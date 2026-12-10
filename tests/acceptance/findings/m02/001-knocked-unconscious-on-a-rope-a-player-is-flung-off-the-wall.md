@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/CLB-05-knocked-unconscious-falls-off]
 stories: [US-032, US-020]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-10T20:10:00+01:00
+    note: "The climbing pose draws the hands and feet about 0.5 m in front of the unit, and that body lay in the face, which the game then threw the unconscious body out of. The keep-out now holds the drawn body 0.3 m off the face (M02-002), and a climber knocked out drops at its foot. Test backend/climb/CLB-05-unconscious-drops-at-the-foot; the finding's checks pass in sp-cba (run r-20261210-185916-2) and sp-cba-ace (run r-20261210-190451-3)."
 verified: []
 ---
 
