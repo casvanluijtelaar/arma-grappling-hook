@@ -1,0 +1,72 @@
+---
+type: Documentation
+title: Climbing a rope
+description: "How a player on a rope hangs and swings on it, climbs, slides, walks the wall, pushes off, tires, steps off onto a top beside the rope and climbs over, which keys and scroll-menu actions do it, and which state, functions and events show it."
+---
+
+# Climbing a rope
+
+A player gets on a rope as `docs/placed-rope.md` says. Once the server grants it, the player's own machine hangs the player on the rope and runs everything below, one `EachFrame` handler while they are on it (C3, PERF-02).
+
+## For the player: keys and actions
+
+Every key is a CBA keybind under **Grappling hooks** in the game's addon controls (Esc, Options, Controls, Configure Addons), and every action is also in the scroll menu, offered only while it applies (CTL-01, CTL-02, CLB-11, CLB-12). A key acts only while you are on a rope; otherwise it passes through to the game.
+
+| Action | Key, by default | Scroll menu | What it does |
+|---|---|---|---|
+| Climb up the rope | your move-forward key, held | "Climb up the rope", 1 m | Shortens the rope above your hands at the climb-up speed, slowed by load. |
+| Climb down the rope | your move-back key, held | "Climb down the rope", 1 m | Lengthens it at the climb-down speed, slowed by load. |
+| Slide down the rope | your move-back key with sprint (Shift), held | "Slide down the rope", until the bottom or a key | Lengthens it at the slide speed, not slowed by load. |
+| Let go of the rope | Ctrl+X | "Let go of the rope" | Drops you at once, with the velocity you have. |
+| Climb over | Ctrl+C | "Climb over", at the top or with a top in reach | Climbs over at the top, or steps off onto a balcony, ledge, sill or roof within reach of your feet. |
+| Move left along the wall, Move right along the wall | your strafe keys, held | "Move left along the wall", "Move right along the wall": 1 m or until gravity holds you | Walks the wall that way. |
+| Push off the wall | none until the user picks it in M02's in-game check; bind it yourself | "Push off the wall" | Pushes you off the wall; with a strafe key held, at 45° to that side. |
+
+On getting on, a hint shows for 5 seconds with the keys you have bound to each of them (FB-04). How to select and throw a hook with the game is in `docs/thrown-hook.md`, "The items": the hooks are throwables, chosen with the game's throwable selection and thrown with its throw.
+
+## The swing
+
+The climber is one point at their hands, with a velocity, and their body hangs upright below it, the feet 1.6 m below the hands and 0.15 m further from the face (CLB-14). The point swings about the rope's top, 0.1 m out over the drop from the anchor on the lip (`AGH_SWING_OUT`), so at rest the body lies against a face below the lip, held off it by the keep-out. Each frame, on the climber's machine, `agh_fnc_swingStep`:
+
+1. changes the length of rope above the hands by the rate the keys give (climbing up, down, sliding), between 0.2 m at the top and the length at which the feet reach the rope's bottom;
+2. adds gravity, 9.81 m/s² down, and the damping, 0.6 of the velocity per second; and, while walking the wall, the wall-walk push, 4.9 m/s² along the swing's path to that side, while slower that way than the sideways speed;
+3. steps the point by the velocity, a frame longer than 0.05 s counting as 0.05 s (US-074);
+4. stops the body at any surface it moves toward across the ground, 0.3 m off it (the keep-out, `agh_fnc_keepOut`): three rays along the step, at the feet, the hips and the hands, on the geometry LOD with the view geometry where a model has none, as the edge finder looks, skipping the climber and the drawn rope. The part of the velocity into the surface goes, with no bounce. Movement up and down is never stopped, and a body already closer is not pushed out, so a climber passes through a ledge the posed rope runs through;
+5. holds the point no further from the top than the length above the hands, taking away the velocity that would take it further, so the rope never stretches; and never above the top.
+
+The climber's machine then puts the unit there with `setVelocityTransformation` and the swing's velocity, facing the face. A climber whose speed has stayed under 0.05 m/s for 1 s is at rest. At the top the climber hangs still, straight below the anchor.
+
+Walking the wall pushes the climber along the face until gravity's pull back matches the push, 30° off straight below the top; released, they swing back under it and come to rest. A push off adds 3.0 m/s straight out from the face, or at 45° to the side whose key is held; with 10 m above the hands it takes the climber about 2 m out and back onto the face in about 3.5 s, with 3 m about 1.2 m and 1.8 s (SPK-08, `docs/milestones/m02.md`). Climb down or slide held meanwhile pays out rope, so they bound down the face. Both need a face within the wall reach, 1.0 m from the feet toward the face, measured by two rays near the feet (`agh_fnc_wallDist`); push off also needs the climber not moving away from the face faster than 0.1 m/s. Neither does anything at the top or while the climber swings clear of the face, and push off ends once they are back within the wall reach, moving toward the face.
+
+## Stamina and load
+
+Without ACE advanced fatigue, the climber's machine keeps the unit's stamina itself (CLB-04): climbing up, climbing down and walking the wall drain one second of stamina each second, as sprinting does; each push off drains one second; sliding and a push off's swing keep it; holding on, the top and the end let the engine recover it as standing still does. At zero, climbing up, walking the wall and push off stop, and the "out of stamina" hint shows with `agh_refused [unit, "noStamina"]`; they stay blocked until stamina is back to 10 s of sprint (`AGH_STAMINA_RESUME`). Holding on, swinging, climbing down, sliding and letting go still work. Hand climbing and walking the wall run at their speed times (1 − load), the game's `load`, never below `agh_loadFloor`. With ACE advanced fatigue on, the mod leaves stamina alone (DEF-02).
+
+## Climbing over and stepping off
+
+Climb over, `agh_fnc_climbOver [unit]`, asks the server, `agh_fnc_srvClimbOver [unit]`, when the climber is at the top or their machine finds a top in reach; otherwise it does nothing. While a face is within the wall reach, the climber's machine looks for a top to step off onto twice a second (`agh_fnc_findStepTop`), and climb over is offered while it finds one (CLB-15). The look runs from the feet the way the climber faces and 30°, 60° and 90° to each side: down rays every 0.15 m out find the first top, from 0.5 m below the feet to 1.0 m above, and the edge finder's walk back toward the climber decides the lip with the top, the drop and the host of ROPE-03; the lip must be within 1.0 m of the feet across the ground.
+
+The server decides with its own checks (AUTH-03, AUTH-06): at the top, by the length of rope above the hands that the climber's machine reported, it checks the room above the anchor's lip; elsewhere it looks for a top from the climber's feet as it has them, and checks the room above that lip (`agh_fnc_roomCheck`): a box `agh_roomWidth` wide, from 0.1 m in front of the lip back `agh_roomDepth`, from 0.15 m above the lip to `agh_roomHeight`, crossed by rays at three heights and three places across it and up through it at its front and back. Without room it answers `noRoom` and the climber stays where they are; with no top in reach it does nothing. Granted, it frees the rope, and the climber's machine ends the hold in `CLIMBING_OVER`, moves the unit up over the lip onto the top in 1.2 s, and leaves it crouched there, `OFF`, holding the weapon it held (`agh_fnc_climbOverMove`). The climb over is a vanilla placeholder until M05.
+
+## The rope through the hands
+
+Every machine draws the held rope through the hands it sees, `agh_fnc_ropeHands`: 1.6 m above the holder's drawn feet and 0.15 m in front of them, the way the holder faces, from the rope's top to the hands and straight down from them (ROPE-01). The server keeps the holder's height on the rope, which gives the length of rope above the hands, and shares that length as `agh_rope_above` on the anchor each time it moves 0.25 m. Every machine, the server included, draws the rope only through hands within that length plus 1.5 m of the rope's top and below it, and through the nearest such point when it sees the hands outside (AUTH-06, US-073).
+
+## State, functions and events
+
+| What | Where | Meaning |
+|---|---|---|
+| `agh_climbState` | the unit, local | `HOLDING`, `CLIMBING_UP`, `CLIMBING_DOWN`, `SLIDING`, `MOVING_SIDEWAYS`, `PUSHING_OFF`, `AT_TOP`, `AT_END`, `CLIMBING_OVER`, `OFF` |
+| `agh_fnc_setClimbInput [unit, "up" \| "down" \| "slide" \| "none"]` | the climber's machine | PR-07 |
+| `agh_fnc_setSideInput [unit, "left" \| "right" \| "none"]` | the climber's machine | CLB-11 |
+| `agh_fnc_pushOff [unit]` | the climber's machine | CLB-12 |
+| `agh_fnc_climbOver [unit]` | the climber's machine | PR-08, CLB-15 |
+| `agh_refused [unit, reason]` | the climber's machine | `noStamina` from the climber's machine; `noRoom` from the server |
+
+The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_loadFloor`, `agh_roomHeight`, `agh_roomDepth` and `agh_roomWidth`, with the defaults of `spec/04-functional-requirements.md`, section 1.
+
+## Not built yet
+
+- The mod's own animation states replace the vanilla placeholders (`LadderCivilUpLoop`, `LadderCivilDownLoop`, `LadderCivilStatic`) and the scripted climb over in M05.
+- The rope below the hands hangs straight down and does not swing; the rope that swings is M14.
+- How the swing looks from a second player's machine and a late joiner's is checked on another machine (DEF-07).

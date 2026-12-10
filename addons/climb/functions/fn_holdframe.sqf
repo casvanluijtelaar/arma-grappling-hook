@@ -28,7 +28,13 @@ private _out = _m get "out";
 // Stamina (CLB-04): out at zero, and blocked until it is back to AGH_STAMINA_RESUME.
 private _stamina = _m get "stamina";
 if (_fatigue) then {
-    if (_stamina <= 0) then { _m set ["tired", true] };
+    if (_stamina <= 0 && { !(_m get "tired") }) then {
+        _m set ["tired", true];
+        if ((_m get "input") isEqualTo "up" || { (_m get "side") isNotEqualTo "none" }) then {
+            ["agh_refused", [_unit, "noStamina"]] call CBA_fnc_localEvent;
+            if (_unit isEqualTo player) then { ["noStamina"] call agh_fnc_hint };
+        };
+    };
     if ((_m get "tired") && { _stamina >= AGH_STAMINA_RESUME }) then { _m set ["tired", false] };
 } else {
     _m set ["tired", false];

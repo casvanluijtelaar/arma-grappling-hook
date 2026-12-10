@@ -31,6 +31,7 @@ bk_swing = createHashMapFromArray [
         private _down = agh_speedDown;
         agh_speedUp = _speed;
         agh_speedDown = _speed;
+        _len = (_len max ((agh_climb_hold get "lenTop") + 0.001)) min ((agh_climb_hold get "lenMax") - 0.001);
         bk_swingLen = _len;
         private _dirUp = (agh_climb_hold get "len") > _len;
         bk_swingLenEh = addMissionEventHandler ["EachFrame", {
@@ -160,6 +161,7 @@ bk_swing = createHashMapFromArray [
                 if (!isNil "bk_swingLenEh") then { removeMissionEventHandler ["EachFrame", bk_swingLenEh]; bk_swingLenEh = nil };
                 if (!isNil "agh_climb_hold") then { [agh_climb_hold get "unit", "removed"] call agh_fnc_holdEnd };
                 player setStamina 60;
+                player enableSimulation true;
             }, [], _x] call skd_fnc_cleanup;
         } forEach ((call skd_fnc_machines) select { (_x select [0, 1]) isEqualTo "p" });
     }]
