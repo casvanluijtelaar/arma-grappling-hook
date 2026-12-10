@@ -242,7 +242,7 @@ _m set ["catchAt", {
     (_lips select ([0, count _lips - 1] select _highest)) params ["_lip", "_top"];
     private _target = _top vectorAdd [0, 0, -0.1];
     (["p1", _target, _bearing, 6, _below] call (_acc get "stand")) params ["", "_block"];
-    ["p1", _obj, _target vectorAdd [0, 0, 1], _target vectorAdd [0, 0, -0.5]] call (_acc get "seen");
+    [["p1", _obj, _target vectorAdd [0, 0, 1], _target vectorAdd [0, 0, -0.5]] call (_acc get "seen"), "==", true, "p1 has the target to throw at, where the check aims (the check's staging)"] call skd_fnc_expect;
     private _seen = count (["server", "agh_decided"] call skd_fnc_events);
     private _shot = ["p1", _item, _target] call (_acc get "throw");
     private _dec = [_seen] call (_acc get "decided");
@@ -551,15 +551,23 @@ _m set ["stand", {
 // there from _from to _to meets it. On a dedicated server an object the check made reaches the
 // player's machine a moment later, and a hook thrown before it is there flies on through where it
 // stands (US-001-1, r-20261210-073655-11: the first throw of a fresh session touched the ground
-// 14 m beyond the shop's roof). Fails the check, as its staging, if it never arrives.
+// 14 m beyond the shop's roof). Returns whether it arrived, and lists what the ray meets when not.
+// A catch round throws anyway, as a throw that touches away from its aim is not judged; a single
+// catch ("catchAt") fails as its staging.
 _m set ["seen", {
     params ["_who", "_obj", "_from", "_to"];
     private _ok = [_who, {
         params ["_id", "_from", "_to"];
         private _o = _id call BIS_fnc_objectFromNetId;
-        !isNull _o && { ([["GEOM", "VIEW"], ["FIRE", "GEOM"]] findIf { ((lineIntersectsSurfaces [_from, _to, objNull, objNull, true, 4, _x select 0, _x select 1]) findIf { ((_x select 2) isEqualTo _o) || { (_x select 3) isEqualTo _o } }) >= 0 }) >= 0 }
+        !isNull _o && { ([["GEOM", "VIEW"], ["FIRE", "GEOM"]] findIf { ((lineIntersectsSurfaces [_from, _to, objNull, objNull, true, 16, _x select 0, _x select 1]) findIf { ((_x select 2) isEqualTo _o) || { (_x select 3) isEqualTo _o } }) >= 0 }) >= 0 }
     }, format ["%1 has the target to throw at", _who], 10, [_obj call BIS_fnc_netId, _from, _to]] call skd_fnc_tryWaitUntil;
-    [_ok, "==", true, format ["%1 has the target to throw at, where the check aims (the check's staging)", _who]] call skd_fnc_expect;
+    if (!_ok) then {
+        [format ["%1 does not have the target where the check aims: object, ray from, to, and what the ray meets there", _who], [_who, {
+            params ["_id", "_from", "_to"];
+            [_id call BIS_fnc_objectFromNetId, _from, _to, (lineIntersectsSurfaces [_from, _to, objNull, objNull, true, 16, "GEOM", "VIEW"]) apply { [_x select 0, _x select 2, _x select 3] }]
+        }, [_obj call BIS_fnc_netId, _from, _to]] call skd_fnc_on] call skd_fnc_evidence;
+    };
+    _ok
 }];
 
 // (any) Whether a lip "lips" found on _obj, the hook travelling the way _dir, is a real lip as
@@ -798,8 +806,16 @@ _m set ["catchTargets", {
             params ["_class", "_dirs", "_objDir", "_x0", "_y0", "_g", "_all", "_sides", "_kind", "_keep"];
             private _acc = call skd_lib_acceptance_m01;
             private _obj = [_class, [_x0, _y0, _g], _objDir] call skd_fnc_create;
+            // What harms the target while the check throws at it: each hit, [selection, damage,
+            // source, projectile], and whether it was destroyed.
+            acc_m01_harm = [];
+            _obj addEventHandler ["HandleDamage", { params ["", "_sel", "_dmg", "_src", "_proj"]; if (count acc_m01_harm < 50) then { acc_m01_harm pushBack [_sel, _dmg, typeOf _src, _proj] }; nil }];
+            _obj addEventHandler ["Killed", { params ["", "_src", "_inst"]; acc_m01_harm pushBack ["killed", typeOf _src, typeOf _inst] }];
             private _top = _g + 2 * ((((boundingBoxReal _obj) select 1) select 2) max 1) + 1;
             private _r = [_class, _obj, _dirs, _g + 0.3, _top, _sides, _keep] call (_acc get "catchRound");
+            if (acc_m01_harm isNotEqualTo [] || { isNull _obj } || { !alive _obj }) then {
+                [format ["%1: what harmed it while the check threw at it, and whether it stands", _class], [acc_m01_harm, !isNull _obj && { alive _obj }, if (isNull _obj) then { [] } else { getPosASL _obj }]] call skd_fnc_evidence;
+            };
             deleteVehicle _obj;
             _all pushBack [_class, _r, _kind];
             private _missed = (_r select 0) select { !(((_x select 6) select 2) isEqualTo "catch") };
