@@ -44,6 +44,14 @@ _m set ["logStop", {
     true
 }];
 
+// (p1) Gives p1 back the stamina of a rested soldier: a session's reset does not, and a check
+// before may have climbed it out of breath. Returns the stamina.
+_m set ["rested", {
+    player setFatigue 0;
+    player setStamina 60;
+    getStamina player
+}];
+
 // (p1) Whether p1 has been at rest for 1 s: its speed under 0.05 m/s (CLB-14). Needs "log".
 _m set ["still", { diag_tickTime - acc_m02_moved > 1 }];
 
@@ -93,6 +101,7 @@ _m set ["holdAt", {
 _m set ["onRope", {
     private _m0 = call skd_lib_acceptance_m00;
     call (_m0 get "cleanup");
+    ["p1", { call ((call skd_lib_acceptance_m02) get "rested") }] call skd_fnc_on;
     private _top = call (_m0 get "scene");
     private _anchor = [_top] call (_m0 get "putUp");
     [_top] call (_m0 get "getOnTop");
@@ -104,12 +113,19 @@ _m set ["onRope", {
 // the ground, once p1 is off any rope. M00's "cleanup" retrieves from the foot of the face.
 _m set ["cleanupTop", {
     params ["_top"];
+    [[100, 125.6, _top]] call ((call skd_lib_acceptance_m02) get "cleanupAt");
+}];
+
+// (body) Registers the cleanup on p1 that, once p1 is off any rope, retrieves every rope left
+// from _pos ASL, a point within the reach of them.
+_m set ["cleanupAt", {
+    params ["_pos"];
     [{
-        params ["_top"];
+        params ["_pos"];
         // M00's cleanup puts p1 at the foot of the face in the same moment; this one goes after
         // it, and tries again until the ropes are down, at most five times.
-        [_top] spawn {
-            params ["_top"];
+        [_pos] spawn {
+            params ["_pos"];
             private _t = diag_tickTime;
             waitUntil { isNull (player getVariable ["agh_onRope", objNull]) || { diag_tickTime - _t > 6 } };
             for "_i" from 1 to 5 do {
@@ -117,13 +133,72 @@ _m set ["cleanupTop", {
                     private _w = diag_tickTime;
                     waitUntil { diag_tickTime - _w > 0.6 };
                     {
-                        player setPosASL [100, 125.6, _top];
+                        player setPosASL _pos;
                         [player, _x] call agh_fnc_retrieve;
                     } forEach (allMissionObjects "agh_anchor");
                 };
             };
         };
-    }, [_top], "p1"] call skd_fnc_cleanup;
+    }, [_pos], "p1"] call skd_fnc_cleanup;
+}];
+
+// (body) The free hang: at [130, 140] a VR block on the ground and on it another, 3 m further
+// south, so the upper 9 m of a rope placed on the upper block's south lip hangs down its face,
+// and the lower 9 m hangs 3.4 m out from the lower block's face, with no wall within the wall
+// reach. p1 places the long hook there and gets on from the top, AT_TOP. Registers the
+// cleanups. Returns [top ASL, anchor, ground ASL].
+_m set ["freeHang", {
+    private _acc = call skd_lib_acceptance_m02;
+    private _g = getTerrainHeightASL [130, 128];
+    ["Land_VR_Block_04_F", [130, 140, _g]] call (_acc get "make");
+    ["Land_VR_Block_04_F", [130, 137, _g + 9]] call (_acc get "make");
+    private _top = _g + 18;
+    call ((call skd_lib_acceptance_m00) get "cleanup");
+    [[130, 130.4, _g]] call (_acc get "cleanupAt");
+    private _anchor = [[130, 132.6, _top], 180, "agh_placed_long", "Place hook (30 m)"] call (_acc get "putUpAt");
+    [[130, 132.6, _top], 180] call (_acc get "getOnAt");
+    [_top, _anchor, _g]
+}];
+
+// (body) p1, at _pos ASL facing _dir with the placed hook _item, chooses the place action
+// _title. Returns the anchor once p1 has the rope's state.
+_m set ["putUpAt", {
+    params ["_pos", "_dir", "_item", "_title"];
+    private _unit = ["p1"] call skd_fnc_player;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "kit"); player removeItems "agh_placed_long"; player removeItems "agh_placed_short"; player addItem (_this select 0); (_this select 0) in items player }, "==", true, format ["p1 carries %1", _item], 10, [_item]] call skd_fnc_expectOn;
+    private _n = ["server", { count (allMissionObjects "agh_anchor") }] call skd_fnc_on;
+    ["p1", _pos, _dir] call skd_fnc_place;
+    ["p1", _unit, _title, 10] call skd_fnc_useAction;
+    ["server", { count (allMissionObjects "agh_anchor") > (_this select 0) }, "the server has the rope up", 10, [_n]] call skd_fnc_waitUntil;
+    private _anchor = ["server", { private _a = allMissionObjects "agh_anchor"; _a select (count _a - 1) }] call skd_fnc_on;
+    ["p1", { !isNil {(_this select 0) getVariable "agh_holder"} }, "p1 has the rope's state", 10, [_anchor]] call skd_fnc_waitUntil;
+    _anchor
+}];
+
+// (body) p1, healed and standing still, is put at _pos facing _dir and chooses "Get on rope".
+_m set ["getOnAt", {
+    params ["_pos", "_dir"];
+    private _unit = ["p1"] call skd_fnc_player;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "heal") }] call skd_fnc_on;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "standing") && { vectorMagnitude velocity player < 0.05 } }, "p1 stands still before it is put at the rope", 15] call skd_fnc_waitUntil;
+    ["p1", _pos, _dir] call skd_fnc_place;
+    ["p1", _unit, "Get on rope", 10] call skd_fnc_useAction;
+    ["p1", { player getVariable ["agh_climbState", "OFF"] }, "!=", "OFF", "p1 is on the rope", 10] call skd_fnc_expectOn;
+}];
+
+// (body) p1 pushes off with the push off key (agh_pushOff, pressed by its mod and action names)
+// while the keys _held are held down, and the swing is read from p1's log over _secs s.
+// Returns [tick of the press, "swing" of it].
+_m set ["push", {
+    params [["_held", []], ["_secs", 6]];
+    ["p1", { call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
+    { ["p1", "Grappling hooks", _x, "down"] call skd_fnc_pressKey } forEach _held;
+    private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
+    ["p1", "Grappling hooks", "agh_pushOff"] call skd_fnc_pressKey;
+    ["p1", { diag_tickTime > (_this select 0) + (_this select 1) }, format ["%1 s of the swing pass", _secs], _secs + 10, [_t0, _secs]] call skd_fnc_waitUntil;
+    { ["p1", "Grappling hooks", _x, "up"] call skd_fnc_pressKey } forEach _held;
+    private _s = ["p1", { [_this select 0] call ((call skd_lib_acceptance_m02) get "swing") }, [_t0]] call skd_fnc_on;
+    [_t0, _s]
 }];
 
 // (p1) The push off or swing in the log from _t0 to _t1, read against the face of M00's scene:
