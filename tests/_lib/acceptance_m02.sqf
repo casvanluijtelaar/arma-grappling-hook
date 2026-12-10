@@ -287,6 +287,38 @@ _m set ["watchStop", {
     [_big, _step, _n, if (_span > 0) then { (count _r) / _span } else { 0 }]
 }];
 
+// (any) Starts logging, each frame on this machine, where it draws the parts of _unit's body
+// from its feet to its hands: in acc_m02_limbs, [tick, [[selection, position ASL (visual)], ...]]
+// for the hands, the feet, the head, the pelvis and the chest (spine3), at most 20000 rows.
+_m set ["limbs", {
+    params ["_unit"];
+    acc_m02_limbs = [];
+    acc_m02_limbsUnit = _unit;
+    if (!isNil "acc_m02_limbsEh") then { removeMissionEventHandler ["EachFrame", acc_m02_limbsEh] };
+    acc_m02_limbsEh = addMissionEventHandler ["EachFrame", {
+        private _u = acc_m02_limbsUnit;
+        if (count acc_m02_limbs < 20000) then {
+            acc_m02_limbs pushBack [diag_tickTime, ["lefthand", "righthand", "leftfoot", "rightfoot", "head", "pelvis", "spine3"] apply { [_x, _u modelToWorldVisualWorld (_u selectionPosition _x)] }];
+        };
+    }];
+    true
+}];
+
+// (any) Ends "limbs" and returns, over its frames, the least of _code over every part, with
+// the part and the tick: _code takes a position ASL and gives how far it lies out of a surface
+// (negative inside it). Returns [least, selection, tick, frames].
+_m set ["limbsStop", {
+    params ["_code"];
+    if (!isNil "acc_m02_limbsEh") then { removeMissionEventHandler ["EachFrame", acc_m02_limbsEh] };
+    acc_m02_limbsEh = nil;
+    private _least = [1e9, "", 0];
+    {
+        private _t = _x select 0;
+        { private _d = (_x select 1) call _code; if (_d < (_least select 0)) then { _least = [_d, _x select 0, _t] } } forEach (_x select 1);
+    } forEach acc_m02_limbs;
+    _least + [count acc_m02_limbs]
+}];
+
 // (any) How far the rope this machine draws for _anchor lies from the server's rope _pose: the
 // largest distance from a drawn point to the nearest posed point and back (MP-01).
 _m set ["apart", {
