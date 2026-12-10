@@ -61,7 +61,9 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         private _max = (_a getVariable ["agh_rope_above", 0]) + 1.5;
         private _pts = _a getVariable ["agh_ropeDrawn", []];
         private _hands = [_a] call agh_fnc_ropeHands;
-        (_hands isNotEqualTo []) && { (_pts findIf { (_x distance _hands) < 0.01 }) >= 0 }
+        // Within 5 cm: the hands lie 0.55 m in front of the unit the way it faces, and its facing as drawn
+        // moves a little between the frame that drew the rope and this read.
+        (_hands isNotEqualTo []) && { (_pts findIf { (_x distance _hands) < 0.05 }) >= 0 }
     }, "p1 draws its rope through the hands within the range", 10, [_a]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
