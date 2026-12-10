@@ -28,6 +28,10 @@ if (!hasInterface) exitWith {};
     };
     [_unit] call agh_fnc_addClimbActions;
 }, true] call CBA_fnc_addPlayerEventHandler;
+// A mission that removes the player's actions takes these with them; added again within a second (CTL-03).
+[{
+    if (!isNull player) then { [player] call agh_fnc_addClimbActions };
+}, 1] call CBA_fnc_addPerFrameHandler;
 
 // Climb up and climb down default to the player's own move-forward and move-back keys, slide to move-back
 // with the sprint modifier, move left and move right to the player's own strafe keys, the game's actions

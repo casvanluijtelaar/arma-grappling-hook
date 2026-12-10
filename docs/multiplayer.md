@@ -1,0 +1,59 @@
+---
+type: Documentation
+title: The rope in multiplayer
+description: "How the server holds authority over a shared rope, how two requests at once give one holder, how a player who joins late, leaves, crashes or respawns finds the ropes, how actions survive a mission's scripts, what goes over the network for a climber, what a watcher sees, and what a broken rope leaves."
+---
+
+# The rope in multiplayer
+
+M03 makes one rope hold up for a whole squad on a dedicated server. Everything here runs alike in singleplayer, where the one machine is the server and the player's at once, and on a dedicated server with game clients and headless clients: server code is chosen by `isServer` and player code by `hasInterface`, never by `isDedicated` (PLAT-01, P2). The player-hosted server and the Linux dedicated server are M16's (`plan/milestones/m16.md`).
+
+## Authority
+
+The server decides every rule and writes all of a rope's state (P1, AUTH-01): the anchor and its public variables (`spec/07-tech-stack.md`, section 6.4), the holder, the count. A player's machine asks with `remoteExecCall` to one of the server functions of section 6.5, whitelisted for the server alone (AUTH-07), and moves its player only on the server's answer (AUTH-06).
+
+### Requests
+
+Every server function runs the request checks first (`agh_fnc_requestOk`, AUTH-02, AUTH-03): the arguments are an array with the right count and types, the first a unit, and in multiplayer that unit is local to the machine that sent the request. A request from a headless client arrives with sender 0 and fails, as does one that names a unit of the server, of the headless client or of another player. A request that fails, or names an anchor that is no rope, is dropped without a script error and logged once on the server, `AGH|refused|<function>|<sender>`, and gets no answer and no hint (FB-03). A request the rules refuse, such as a retrieve of a rope someone is on, answers the asking machine with the reason.
+
+### The claim
+
+`agh_fnc_srvGetOn` reads the holder and writes it in one unscheduled step (AUTH-04, C2): a `remoteExecCall` runs it unscheduled, so nothing runs between the read and the write. Two requests that reach the server together, from one machine or two, give the rope to the first; the second finds it taken and its machine hears `taken`, raises `agh_refused` and shows "Someone is on this rope.". The refused unit is never moved, since only the grant moves a unit (AUTH-06).
+
+A null or dead holder counts as free when the next request comes (`agh_fnc_ropeIsFree`, C7), so a holder the server missed never blocks the rope (MP-02, US-029 2).
+
+### Any player of any side
+
+Nothing of the rope reads a unit's side: any player of any side lists, draws, gets on, climbs over and retrieves any rope (ROPE-04, ROPE-05, US-011).
+
+## Refusals
+
+"Get on rope" and "Retrieve rope" are offered while any rope is in reach, held or free (RET-01, CTL-02): only the server knows for sure who holds it, so the player who chooses either at a held rope is refused and told why. Each refusal shows the reason's hint (FB-03), among them `taken`, "Someone is on this rope.", and `outOfReach`, "Too far from the rope.", the server judging the reach from where it has the unit.
+
+## Actions
+
+Every action is an `addAction` on the player's own unit (C6), never in the commanding menu, so a mission that hides the commanding menu leaves them be (US-052 2). Each machine with a player adds them on every unit change, a respawn included (`docs/placed-rope.md`, "The items and the actions"), and, since a mission's `removeAllActions` or `removeAction` takes them away without any event, looks once a second whether its player's unit still carries each of them and adds them again, the ones still there removed first so none shows twice (US-052 1, CTL-03). The unit's marks `agh_rope_actions` and `agh_climb_actions` hold `[unit, action ids]`. The keys are CBA keybinds and need nothing on a unit change.
+
+## Join in progress
+
+A rope's one join entry, `agh_fnc_clRopeAppeared`, tied to its anchor, reaches a player who joins before their own scripts run (C5, PR-12, PERF-04); the joining machine lists the rope once its state has arrived, draws it, and offers its actions. A removed rope's entry goes with it. A player who leaves and joins again is a joining player like any other.
+
+## Disconnect
+
+When a player leaves or crashes, the server's `HandleDisconnect` frees every rope the player's unit holds at once (`agh_fnc_onDisconnect`, MP-02, PLAT-09) and deletes the climber's helper, so the unit, whether it goes or stays behind as an AI, drops off the rope. The ropes the player put up stay, unchanged, for anyone (MP-03). A crash reaches the server only at its own timeout for a player who stops answering; from then on it is the same disconnect. While a rope is held, the server also checks the holder twice a second and frees the rope once the holder is gone, dead or down.
+
+## Respawn
+
+The engine hands a respawned unit the variables of the unit that died. The server clears the `agh_onRope` a respawned unit comes with; the player's machine sets the new unit's climb state to `OFF` and adds its actions (`docs/placed-rope.md`). A player who died on a rope freed it at the death: the climber's machine lets go the first frame the unit is dead or down, and the server's watch frees the rope within half a second, a dead holder counting as free meanwhile (US-053 3).
+
+## What goes over the network
+
+A rope's state goes out only when it changes: up, down, or a new holder (PERF-03). Nothing goes out for a rope nobody is on (PERF-01). For a held rope, the climber's machine reports the height of the hands on the rope at most four times a second (`agh_fnc_srvHeight`), and the server shares the length of rope above the hands, `agh_rope_above` on the anchor, each time it has moved 0.25 m, and no more than 10 times a second however often a client reports: a report within 0.1 s of the last share is shared once that 0.1 s is up, with the newest height (`agh_fnc_ropeSetHeight`). The climber's movement reaches every other machine through the engine's own sync of the unit and of the helper it hangs from (C3).
+
+## What a watcher sees
+
+The climber hangs from a helper of the mod's own that the climber's machine moves with a velocity (C3, `docs/climbing.md`), so every other machine draws the helper, and the unit attached to it, smoothly along the climb and the swing, and stops it where the climber's machine stops it (MP-06, US-057; SPK-08, `docs/milestones/m02.md`).
+
+## A broken rope
+
+The rope is drawn from local simple objects that nothing in the engine breaks (ROPE-06), so a rope breaks only when its anchor goes without the mod taking it down: deleted by the engine, a mission script or another mod, from any machine, or destroyed. The server's `Deleted` and `Killed` handlers on the anchor then take the rope down as broken (`agh_fnc_ropeBroken`, ROPE-07, C15): the holder is released and falls as on a let go, the count drops, `agh_ropeDown` with `broken` reaches every machine with a player, whose rope and actions go, and a missed hook of the rope's item falls from 0.55 m out over the drop from the lip and lies at the foot of the face, where anyone takes it with the game's "Take" (US-050). The event's anchor is `objNull` on a machine it reaches after the anchor is gone. The climber's own machine also lets go the first frame its anchor is gone.

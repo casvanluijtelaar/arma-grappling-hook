@@ -12,13 +12,13 @@ M00 builds the placed hook and the rope it leaves, through PR-05, PR-06, PR-07, 
 
 `agh_placed_short` and `agh_placed_long` are CBA miscellaneous items (`CBA_MiscItem`) with masses 35 and 66, a vanilla stand-in model and picture, and the version of the rope they leave in their config entry `agh_version` (`short`, `long`). The rope's length is the setting `agh_ropeLengthShort` (15 m) or `agh_ropeLengthLong` (30 m).
 
-Each machine with a player adds the interaction-menu actions to its player's unit, and again to each new unit it controls, a respawned unit included (C6). The engine hands a respawned unit the variables of the unit that died, so the machine marks a unit that has the actions with the unit itself, sets a new unit's climb state to `OFF` unless it holds that unit on a rope, and the server clears the `agh_onRope` a respawned unit comes with (`EntityRespawned`):
+Each machine with a player adds the interaction-menu actions to its player's unit, and again to each new unit it controls, a respawned unit included, and again within a second when a mission removes them (C6, `docs/multiplayer.md`, "Actions"). The engine hands a respawned unit the variables of the unit that died, so the machine marks a unit that has the actions with the unit itself, sets a new unit's climb state to `OFF` unless it holds that unit on a rope, and the server clears the `agh_onRope` a respawned unit comes with (`EntityRespawned`):
 
 | Action | Offered while | Calls |
 |---|---|---|
 | Place hook (15 m), Place hook (30 m) | the unit is off any rope and carries that placed hook | `agh_fnc_placeHook [unit, itemClass]` |
-| Get on rope | the unit is off any rope and a free rope is in reach | `agh_fnc_getOn [unit, anchor]` |
-| Retrieve rope | the unit is off any rope and a free rope is in reach | `agh_fnc_retrieve [unit, anchor]` |
+| Get on rope | the unit is off any rope and a rope is in reach, held or free (the server refuses a held one with `taken`) | `agh_fnc_getOn [unit, anchor]` |
+| Retrieve rope | the unit is off any rope and a rope is in reach, held or free | `agh_fnc_retrieve [unit, anchor]` |
 | Let go of the rope | the unit is on a rope | `agh_fnc_letGo [unit]`, as the let go key |
 
 These are the game's scroll-menu actions (CTL-02); every action of the mod is in the scroll menu, and the actions of a player on a rope are in `docs/climbing.md`. A rope is in reach when the unit stands within 2.0 m of the nearest point of the rope's line, or on the top within 1.5 m of the anchor (`spec/04-functional-requirements.md`, section 1). The menu works the rope in reach out at most five times a second, from the ropes the machine has listed.
@@ -63,7 +63,8 @@ The hold ends:
 - **Climb over**, at the top or onto a top beside the rope: the server frees the rope when it grants it (`docs/climbing.md`).
 - **On the ground**: climbing down or sliding down a rope that reaches the ground ends the climb there, standing; `srvLeave` with `ground`. The frame that reaches the bottom puts the climber on it before the hold ends, so a long frame, which carries the step past where the last frame left them, never ends the hold with the climber in the air (`backend/climb/PR-07-ground-in-a-long-frame`).
 - **Down**: the first frame the unit is dead or not awake, it is let go of so the engine takes the body; `srvLeave` with `down`.
-- **The rope comes down** while held: the server sends `agh_fnc_clRelease [unit]` and the unit falls as if it let go.
+- **The rope comes down** while held, removed by Zeus or broken, since nobody retrieves a held rope: the server sends `agh_fnc_clRelease [unit]` and the unit falls as if it let go (`docs/multiplayer.md`, "A broken rope").
+- **The player leaves or crashes**: the server frees the rope once it learns of it (`docs/multiplayer.md`, "Disconnect").
 
 Freeing the rope writes `agh_holder` and `agh_onRope` to `objNull` and raises `agh_holderChanged [anchor, objNull]`.
 
@@ -72,6 +73,8 @@ Freeing the rope writes `agh_holder` and `agh_onRope` to `objNull` and raises `a
 `agh_fnc_retrieve` sends `agh_fnc_srvRetrieve [unit, anchor]`. The server checks reach (`outOfReach`) and that the rope is free (`taken`), then takes the rope down: it lowers `agh_ropeCount`, removes the join entry, raises `agh_ropeDown [anchor, "retrieved"]` on every machine with a player, and deletes the anchor 2 s later, once the event has gone out. The item goes to the unit's inventory if it fits, through the unit's machine; else the server lays it at the unit's feet in a ground weapon holder.
 
 ## Requests and refusals
+
+How the server's authority, the claim, join in progress, disconnect and respawn work for a squad on one rope is in `docs/multiplayer.md`.
 
 Every server function above runs the request checks first (AUTH-02, AUTH-03): the arguments have the right count and types, the first is a unit, and in multiplayer the unit is local to the machine that sent the request. A headless client's request arrives with no sender and fails them, and the mod's client functions send nothing from a machine without a player. A request that fails, or names something that is not a rope, is dropped with no answer and one log line, `AGH|refused|<function>|<sender>`. A refusal for a rule answers the unit's machine, which raises `agh_refused [unit, reason]` and shows the reason's hint (FB-03). The server's answers and the join entry are whitelisted for clients, and a client function runs only when the server sent it (AUTH-07). On a player-hosted server the host's own request is accepted for the host's unit; M16 brings that setup (`plan/milestones/m16.md`).
 

@@ -4,32 +4,41 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit] call agh_fnc_addActions, on a machine with a player: adds the interaction-menu actions to the
 // player's unit (CTL-02): "Place hook" while the unit carries a placed hook, and "Get on rope" and
-// "Retrieve rope" while a free rope is in reach. Run for each new player unit (C6). The mark of a unit
-// that has them names the unit itself, because the engine hands a respawned unit the variables of the unit
-// that died, and the new unit has none of its actions.
+// "Retrieve rope" while a rope is in reach, free or held: the server refuses a held one with taken, so the
+// player sees "Someone is on this rope." (US-019, US-026), and a free one in reach is chosen first. Run for each new player unit and once a second (C6). The
+// mark on the unit, agh_rope_actions, is [unit, action ids]: it names the unit itself, because the engine
+// hands a respawned unit the variables of the unit that died, and the new unit has none of its actions;
+// and it lists the ids, so actions a mission removed (CTL-03, US-052) are found missing and added again,
+// the ones left removed first so none shows twice.
 #include "..\script_component.hpp"
 
 params ["_unit"];
-if ((_unit getVariable ["agh_rope_actions", objNull]) isEqualTo _unit) exitWith {};
-_unit setVariable ["agh_rope_actions", _unit];
+(_unit getVariable ["agh_rope_actions", []]) params [["_owner", objNull], ["_ids", []]];
+if (_owner isEqualTo _unit && {_ids isNotEqualTo []} && {(_ids findIf { (_unit actionParams _x) isEqualTo [] }) < 0}) exitWith {};
+if (_owner isEqualTo _unit) then { { _unit removeAction _x } forEach _ids };
 
 private _off = "_this isEqualTo _target && {(_target getVariable ['agh_climbState', 'OFF']) isEqualTo 'OFF'}";
+_ids = [];
 {
     _x params ["_item", "_title"];
-    _unit addAction [localize _title, {
+    _ids pushBack (_unit addAction [localize _title, {
         params ["_target", "", "", "_item"];
         [_target, _item] call agh_fnc_placeHook;
-    }, _item, 1.4, false, true, "", format ["%1 && {'%2' in items _target}", _off, _item]];
+    }, _item, 1.4, false, true, "", format ["%1 && {'%2' in items _target}", _off, _item]]);
 } forEach [["agh_placed_short", "STR_agh_rope_actionPlaceShort"], ["agh_placed_long", "STR_agh_rope_actionPlaceLong"]];
 
-_unit addAction [localize "STR_agh_rope_actionGetOn", {
+_ids pushBack (_unit addAction [localize "STR_agh_rope_actionGetOn", {
     params ["_target"];
     private _anchor = [_target, true] call agh_fnc_ropeInReach;
+    if (isNull _anchor) then { _anchor = [_target, false] call agh_fnc_ropeInReach };
     if (!isNull _anchor) then { [_target, _anchor] call agh_fnc_getOn };
-}, nil, 1.5, true, true, "", _off + " && {!isNull ([_target, true] call agh_fnc_ropeInReach)}"];
+}, nil, 1.5, true, true, "", _off + " && {!isNull ([_target, false] call agh_fnc_ropeInReach)}"]);
 
-_unit addAction [localize "STR_agh_rope_actionRetrieve", {
+_ids pushBack (_unit addAction [localize "STR_agh_rope_actionRetrieve", {
     params ["_target"];
     private _anchor = [_target, true] call agh_fnc_ropeInReach;
+    if (isNull _anchor) then { _anchor = [_target, false] call agh_fnc_ropeInReach };
     if (!isNull _anchor) then { [_target, _anchor] call agh_fnc_retrieve };
-}, nil, 1.3, false, true, "", _off + " && {!isNull ([_target, true] call agh_fnc_ropeInReach)}"];
+}, nil, 1.3, false, true, "", _off + " && {!isNull ([_target, false] call agh_fnc_ropeInReach)}"]);
+
+_unit setVariable ["agh_rope_actions", [_unit, _ids]];

@@ -54,6 +54,8 @@ class CfgFunctions {
             AGH_CFGFUNC(clRopeAppeared,clropeappeared);
             AGH_CFGFUNC(ropeCreate,ropecreate);
             AGH_CFGFUNC(ropeRemove,roperemove);
+            AGH_CFGFUNC(ropeBroken,ropebroken);
+            AGH_CFGFUNC(onDisconnect,ondisconnect);
             AGH_CFGFUNC(ropeLine,ropeline);
             AGH_CFGFUNC(ropePose,ropepose);
             AGH_CFGFUNC(ropeParts,ropeparts);

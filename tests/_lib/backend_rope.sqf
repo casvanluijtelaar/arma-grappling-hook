@@ -240,6 +240,37 @@ bk_rope = createHashMapFromArray [
         (_u call compile ((_u actionParams (_ids select _i)) select 7)) isEqualTo true
     }],
 
+    // [unit] call watchStart, on a machine that watches a climber: records each frame where this machine
+    // draws the unit (getPosASLVisual), with the time, until [] call watchStop, which returns the record.
+    ["watchStart", {
+        params ["_u"];
+        bk_watchLog = [];
+        bk_watchU = _u;
+        bk_watchEh = addMissionEventHandler ["EachFrame", { bk_watchLog pushBack [diag_tickTime, getPosASLVisual bk_watchU] }];
+        true
+    }],
+    ["watchStop", {
+        if (!isNil "bk_watchEh") then { removeMissionEventHandler ["EachFrame", bk_watchEh]; bk_watchEh = nil };
+        +(missionNamespace getVariable ["bk_watchLog", []])
+    }],
+
+    // [record, upward] call watchJumps: how a watched climb looks (MP-06, US-057): [the longest move from one
+    // frame to the next, the furthest the unit went back against the climb's way (down for an upward climb,
+    // up for a downward one) from the furthest it had reached, frames].
+    ["watchJumps", {
+        params ["_log", "_up"];
+        private _step = 0;
+        private _back = 0;
+        private _best = [1e9, -1e9] select _up;
+        {
+            private _p = _x select 1;
+            if (_forEachIndex > 0) then { _step = _step max (_p distance ((_log select (_forEachIndex - 1)) select 1)) };
+            private _z = _p select 2;
+            if (_up) then { _best = _best max _z; _back = _back max (_best - _z) } else { _best = _best min _z; _back = _back max (_z - _best) };
+        } forEach _log;
+        [_step call (bk_rope get "r"), _back call (bk_rope get "r"), count _log]
+    }],
+
     // --- in the body ---------------------------------------------------------------------------------
 
     // [] call players (body): the machines with a player that run now.

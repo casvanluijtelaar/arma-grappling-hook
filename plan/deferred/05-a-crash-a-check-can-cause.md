@@ -1,10 +1,10 @@
 ---
 type: Deferred
 title: A crash a check can cause
-description: "Letting a Shakedown check make a game client crash and judge what the mod does about it, so the crash half of PLAT-09, US-029 and US-031 is checked by itself as the disconnect half is; for M03."
+description: "Letting a Shakedown check make a game client crash and judge what the mod does about it, so the crash half of PLAT-09, US-029 and US-031 is checked by itself as the disconnect half is; until then the user checks the crash by hand in G7, M03's fallback."
 id: DEF-05
-state: planned
-milestone: M03
+state: open
+milestone: null
 generated: { by: "claude-code/backend", at: 2026-11-26T19:47:46+01:00 }
 ---
 
@@ -17,6 +17,8 @@ PLAT-09, US-029 criterion 1 and US-031 criterion 1 promise what happens when a p
 ## Current behaviour
 
 `skd_fnc_leave` has the server kick the client, which the server sees as a disconnect, and `skd_fnc_join` brings it back (Shakedown 0.2.1, `engineering/spec/contract/check-api.md`, "Joining and leaving"). A game process that ends without the runner asking is a lost machine: the check running ends `invalid` / `machine-lost` and the session is broken (`docs/outcomes-and-broken-sessions.md`). Shakedown's fixture mod can crash a client on demand, but a release holds no fixture mod (`docs/install.md`), and failure simulation is not in its contract yet (`engineering/spec/contract/check-api.md`, "Not in this contract yet"). M00's check of the placer leaving uses `skd_fnc_leave` in place of a crash.
+
+M03 takes option 3, the fallback, under the user's standing instruction of 2026-12-09 that the coordinator asks no questions and takes the option a round recommends (`coordinator.md`): the crash half is a step of M03's G7, `backend/g7/US-029-crash-while-holding`, in which the user ends the game process of a client that holds the rope it put up, and the round reads from the server's log when the server freed the rope and that the rope stayed (`docs/milestones/m03.md`, "G7"). The leave half runs by itself in `dedicated-hc-*`, `backend/rope/US-029-holder-leaves`, and in `dedicated-two-*`, `backend/rope/US-031-placer-leaves`. The mod frees a rope on the server's disconnect event, which a crash raises too once the server drops the player, so the two halves run the same code from that event on (`docs/multiplayer.md`, "Disconnect").
 
 ## The gap
 

@@ -27,6 +27,15 @@ _anchor setVariable ["agh_item", _item, true];
 _anchor setVariable ["agh_source", _source, true];
 _anchor setVariable ["agh_facing", _facing, true];
 
+// An anchor the engine, a mission script or another mod deletes or destroys takes its rope down as broken
+// (ROPE-07). The mod's own removal marks the anchor first, so these handlers leave it alone.
+_anchor addEventHandler ["Deleted", { [_this select 0] call agh_fnc_ropeBroken }];
+_anchor addEventHandler ["Killed", {
+    params ["_anchor"];
+    [_anchor] call agh_fnc_ropeBroken;
+    deleteVehicle _anchor;
+}];
+
 agh_ropeCount = agh_ropeCount + 1;
 publicVariable "agh_ropeCount";
 
