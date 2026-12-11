@@ -7,8 +7,8 @@
 // runs two players. p1 and p2 stand at the free rope's foot, both in reach. Each machine arms an
 // EachFrame handler that chooses get on (agh_fnc_getOn, as the action does) in the first frame
 // its serverTime reaches the same moment, 2 s ahead, so both requests leave within a frame of
-// each other. Three rounds. Each round: exactly one is the server's holder and agh_holderChanged
-// is raised once on the server; the other's machine raises agh_refused [unit, "taken"], the hint
+// each other. Three rounds. Each round: exactly one is the server's holder and p1's machine hears
+// agh_holderChanged once (6.6 raises it on every machine with a player); the other's machine raises agh_refused [unit, "taken"], the hint
 // "Someone is on this rope."; and on the other's own machine, every frame from the arming until
 // 3 s after, the other is attached to nothing, has agh_onRope null and climb state OFF, and stays
 // within 0.3 m of where it stood. The winner lets go before the next round.
@@ -18,7 +18,7 @@ private _m3 = call skd_lib_acceptance_m03;
 private _units = [["p1"] call skd_fnc_player, ["p2"] call skd_fnc_player];
 private _who = ["p1", "p2"];
 { [_x, { call ((call skd_lib_acceptance_m02) get "listen") }] call skd_fnc_on; [{ call ((call skd_lib_acceptance_m02) get "unlisten") }, [], _x] call skd_fnc_cleanup } forEach _who;
-["server", "agh_holderChanged"] call skd_fnc_record;
+["p1", "agh_holderChanged"] call skd_fnc_record;
 
 for "_round" from 1 to 3 do {
     [format ["round %1: p1 and p2 ask at the same server time", _round], {
@@ -32,7 +32,7 @@ for "_round" from 1 to 3 do {
             [_x, { ["Get on rope"] call ((call skd_lib_acceptance_m00) get "offered") }, format ["%1 is in reach of the rope", _x], 10] call skd_fnc_waitUntil;
         } forEach _who;
         ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the rope is free", 10, [_anchor]] call skd_fnc_waitUntil;
-        private _seen0 = count (["server", "agh_holderChanged"] call skd_fnc_events);
+        private _seen0 = count (["p1", "agh_holderChanged"] call skd_fnc_events);
         private _at = (["server", { serverTime }] call skd_fnc_on) + 2;
         {
             [_x, {
@@ -58,7 +58,7 @@ for "_round" from 1 to 3 do {
         private _holder = ["server", { (_this select 0) getVariable ["agh_holder", objNull] }, [_anchor]] call skd_fnc_on;
         private _heard = _who apply { [_x, { acc_m02_refused apply { _x select 1 } }] call skd_fnc_on };
         private _tracks = _who apply { ([_x, { call ((call skd_lib_acceptance_m03) get "trackStop") }] call skd_fnc_on) select 0 };
-        private _changes = ((["server", "agh_holderChanged"] call skd_fnc_events) select [_seen0, 100]) apply { (_x get "args") select 1 };
+        private _changes = ((["p1", "agh_holderChanged"] call skd_fnc_events) select [_seen0, 100]) apply { (_x get "args") select 1 };
         ["[serverTime, frame] each asked at; the holder; agh_refused on p1 and p2; agh_holderChanged's units; each own track [frames, ever attached, ever agh_onRope, climb states, farthest moved]", [_asked, _holder, _heard, _changes, _tracks]] call skd_fnc_evidence;
         private _won = _units find _holder;
         [_won >= 0, "==", true, "the server has exactly one of the two as the holder"] call skd_fnc_expect;

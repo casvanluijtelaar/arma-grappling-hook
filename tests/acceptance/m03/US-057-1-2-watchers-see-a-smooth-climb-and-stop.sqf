@@ -7,7 +7,7 @@
 // section 1, "A smooth climb as another machine draws it", says. The watchers are every machine
 // but p1: the server and hc1 in dedicated-hc-*, which draw p1's unit through the engine's own
 // sync as any other machine does, and p2 in dedicated-two-* (DEF-07). p1 holds the rope at its
-// foot and climbs up with the climb up key held 10 s, then down with the climb down key held 3 s.
+// foot and climbs up with the climb up key held 10 s, then down with the climb down key held 4 s, so each way covers over 1 m.
 // For each way, each watcher logs where it draws p1 (getPosASLVisual) each frame from before the
 // key is pressed until p1 has been at rest 1 s; then:
 // - no jump: over the frames p1 is drawn moving faster than 0.3 m/s, a frame's step changes by no
@@ -47,7 +47,7 @@ private _watchers = ((call (_m3 get "watchers")) + (call (_m3 get "players"))) -
             [((_now select _forEachIndex) distance _own), "<=", 0.1, format ["%1 draws p1 stopped where p1 stops", _w]] call skd_fnc_expect;
         } forEach _seen;
     }, [_way, _key, _secs, _dir, _unit, _watchers, _m3]] call skd_fnc_step;
-} forEach [["up", "agh_climbUp", 10, 1], ["down", "agh_climbDown", 3, -1]];
+} forEach [["up", "agh_climbUp", 10, 1], ["down", "agh_climbDown", 4, -1]];
 
 ["p1", { [player] call agh_fnc_letGo; true }] call skd_fnc_on;
 ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 15] call skd_fnc_waitUntil;

@@ -8,7 +8,8 @@
 // reach, 1.4 m either side of the rope's line so the one who hangs on it does not shove the
 // other, and p1's machine calls agh_fnc_getOn for each in the same frame, as two players' choices
 // would. Twice, p1's request first and then the soldier's first. Each time: the server has
-// exactly one of them as the holder and raises agh_holderChanged once; the other gets
+// exactly one of them as the holder and p1's machine hears agh_holderChanged once (6.6 raises it
+// on every machine with a player, which a dedicated server is not); the other gets
 // agh_refused [unit, "taken"] on p1's machine, the hint "Someone is on this rope."; and every
 // frame from the requests until 3 s later the other is attached to nothing, has agh_onRope null on
 // the server and on p1's machine and climb state OFF, and stays within 0.3 m of where it stood.
@@ -20,7 +21,7 @@ private _m3 = call skd_lib_acceptance_m03;
 private _p1 = ["p1"] call skd_fnc_player;
 ["p1", { call ((call skd_lib_acceptance_m02) get "listen") }] call skd_fnc_on;
 [{ call ((call skd_lib_acceptance_m02) get "unlisten") }, [], "p1"] call skd_fnc_cleanup;
-["server", "agh_holderChanged"] call skd_fnc_record;
+["p1", "agh_holderChanged"] call skd_fnc_record;
 
 {
     private _first = _x;
@@ -34,7 +35,7 @@ private _p1 = ["p1"] call skd_fnc_player;
         ["p1", { params ["_u", "_f"]; _u setVelocity [0, 0, 0]; _u setPosASL [_f select 0, _f select 1, getTerrainHeightASL _f]; true }, [_ai, _f]] call skd_fnc_on;
         ["p1", { ["Get on rope"] call ((call skd_lib_acceptance_m00) get "offered") }, "p1 is in reach of the rope", 10] call skd_fnc_waitUntil;
         ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the rope is free", 10, [_anchor]] call skd_fnc_waitUntil;
-        private _seen0 = count (["server", "agh_holderChanged"] call skd_fnc_events);
+        private _seen0 = count (["p1", "agh_holderChanged"] call skd_fnc_events);
         // The server tracks both units' agh_onRope each frame too, as it writes it.
         ["server", { [[_this select 0, _this select 1]] call ((call skd_lib_acceptance_m03) get "track") }, [_p1, _ai]] call skd_fnc_on;
         private _frame = ["p1", {
@@ -52,7 +53,7 @@ private _p1 = ["p1"] call skd_fnc_player;
         private _heard = ["p1", { acc_m02_refused apply { _x select 1 } }] call skd_fnc_on;
         private _onP1 = ["p1", { call ((call skd_lib_acceptance_m03) get "trackStop") }] call skd_fnc_on;
         private _onSrv = ["server", { call ((call skd_lib_acceptance_m03) get "trackStop") }] call skd_fnc_on;
-        private _changes = ((["server", "agh_holderChanged"] call skd_fnc_events) select [_seen0, 100]) apply { (_x get "args") select 1 };
+        private _changes = ((["p1", "agh_holderChanged"] call skd_fnc_events) select [_seen0, 100]) apply { (_x get "args") select 1 };
         private _won = [_p1, _ai] find _holder;
         private _lost = 1 - _won;
         [format ["%1 first: sent in p1's frame; the holder; agh_refused on p1; agh_holderChanged's units on the server; per unit [frames, ever attached, ever agh_onRope, climb states, farthest moved] on p1 and on the server", _first], [_frame, _holder, _heard, _changes, _onP1, _onSrv]] call skd_fnc_evidence;
