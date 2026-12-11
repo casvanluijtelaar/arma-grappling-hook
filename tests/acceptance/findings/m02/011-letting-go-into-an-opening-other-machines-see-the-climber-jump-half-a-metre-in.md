@@ -37,7 +37,7 @@ The largest change of a frame's step, on the frames where p1 moves faster than 0
 | `r-20261211-103309-7` | 0.76 m (0.57 m at the let go; the rest the get on at the top, before the check's fix that leaves it out) | |
 | `r-20261211-103435-8`, repeats 1 to 3 | 0.573, 0.601, 0.580 m | 0.588, 0.593, 0.594 m |
 
-Three of three, on both machines, against a bar of 0.1 m. Read at the unit's origin instead of the drawn feet, the step is 0.82 m (`r-20261211-101255-4`, G6). Before the let go the swing in is drawn with steps changing by 0.07 m at most.
+Three of three, on both machines, against a bar of 0.1 m. Read at the unit's origin instead of the drawn feet, the step is 0.82 m (`r-20261211-101255-4`, G6). Before the let go the swing in is drawn with steps changing by 0.07 m at most. In `dedicated-hc-cba-ace` the let go is drawn with no step over 0.25 m in four swings (`r-20261211-105130-10`, `r-20261211-110551-11`); the check fails there on the slide before it, M02-012.
 
 ## What it costs the player
 

@@ -1,0 +1,50 @@
+---
+type: Finding
+title: "M02-012 With ACE, other machines draw a climber sliding in a swing in uneven steps"
+description: "In dedicated-hc-cba-ace, a climber who pushes off and slides down while the swing carries them is drawn by the server or the headless client with a change of a frame's step of 0.11 to 0.24 m, frames standing still and then catching up, in three of four swings."
+id: M02-012
+milestone: M02
+raised_by: tester
+for: backend
+checks: [acceptance/m02/US-070-swing-in-through-an-opening]
+stories: [US-070]
+addressed: []
+verified: []
+---
+
+# M02-012 With ACE, other machines draw a climber sliding in a swing in uneven steps
+
+## The promise
+
+US-070 criterion 5: "Another player, on a dedicated server, sees me swing in and land where I land, smoothly and without jumps." MP-06 (`spec/04-functional-requirements.md`): a watcher sees a climber "move along the rope and swing on it ... smoothly, on the path the climber takes, without jumps". SPK-08 holds "no jump" to a change of a frame's step of at most 0.1 m where another machine draws the climber, the bar M02-007 and DEF-08 use.
+
+## What the mod does
+
+In `dedicated-hc-cba-ace`, on the mod of `main` at `dd994c0`, p1 hangs above a gap in a wall, pushes off and 0.3 s later slides (3 m/s) until its feet are 0.7 m above the gap's floor, while the swing carries it out and back in. The server and `hc1` log, each frame, where they draw p1's feet (the middle of the drawn `leftfoot` and `rightfoot`). On the server, `r-20261211-110551-11`, repeat 3, at the slide's start near the swing's outer end, time from the largest change:
+
+    t s           drawn feet ASL [x, y, z]
+    -0.09 to -0.02   [159.627, 131.206, 15.812]   four frames standing still
+     0.00          [159.627, 131.124, 15.585]    0.24 m in one frame
+     0.02          [159.627, 131.042, 15.356]    0.24 m
+     0.04          [159.627, 130.960, 15.127]    0.24 m
+     0.07 to 0.11  [159.627, 130.957, 15.118]    three frames standing still
+     0.13          [159.627, 130.933, 15.042]    0.08 m a frame from here on
+
+The largest change of a frame's step, on the frames where p1 moves faster than 0.3 m/s, from when p1 hangs above the gap until it lands:
+
+| Run | server | hc1 |
+|---|---|---|
+| `r-20261211-105130-10` (G6) | 0.076 m | 0.098 m, passed |
+| `r-20261211-110551-11`, repeat 1 | 0.074 m | 0.192 m |
+| repeat 2 | 0.109 m | 0.083 m |
+| repeat 3 | 0.241 m | 0.100 m |
+
+Three of four over the bar on one machine or the other. The let go itself is drawn with no step over 0.25 m here, unlike `dedicated-hc-cba` (M02-011). p1's machine ran at about 29 frames a second in this session; the check does not log p1's own frame times, so whether p1 held a frame is not known.
+
+## What it costs the player
+
+A teammate watching a climber slide down mid-swing sees them hang still for a tenth of a second, then drop a quarter metre a frame to catch up: the slide stutters instead of running smoothly.
+
+## The checks
+
+`acceptance/m02/US-070-swing-in-through-an-opening`, tagged `M02-012`, in `dedicated-hc-cba` and `dedicated-hc-cba-ace`: it fails with "server draws the swing in and the landing without jumps" or "hc1 draws ..." when either machine's largest change of a frame's step at p1's drawn feet is over 0.1 m.

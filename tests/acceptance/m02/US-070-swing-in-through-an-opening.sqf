@@ -1,5 +1,5 @@
 // @check US-070 A push off and a slide swing p1 into an opening in the wall below it; let go swinging in, it lands inside, let go swinging out, it falls outside
-// @tags acceptance acceptance-m02 US-070 CLB-12 CLB-14 CLB-02 MP-06 M02-006 M02-011
+// @tags acceptance acceptance-m02 US-070 CLB-12 CLB-14 CLB-02 MP-06 M02-006 M02-011 M02-012
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //
