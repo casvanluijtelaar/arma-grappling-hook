@@ -270,14 +270,23 @@ _m set ["jumps", {
 }];
 
 // (any) Starts logging, each frame on this machine, where it draws p1's unit: in acc_m02_seen,
-// [tick, position ASL (visual)], at most 20000 rows. A watcher's view (MP-06).
+// [tick, position ASL (visual)], at most 20000 rows. A watcher's view (MP-06). With _drawn true
+// it logs the middle of the drawn feet instead of the unit's origin: the body a watcher sees
+// across a let go, which puts the origin where the pose drew the body (m02-suite.md).
 _m set ["watch", {
-    params ["_unit"];
+    params ["_unit", ["_drawn", false]];
     acc_m02_seen = [];
     acc_m02_seenUnit = _unit;
+    acc_m02_seenDrawn = _drawn;
     if (!isNil "acc_m02_seenEh") then { removeMissionEventHandler ["EachFrame", acc_m02_seenEh] };
     acc_m02_seenEh = addMissionEventHandler ["EachFrame", {
-        if (count acc_m02_seen < 20000) then { acc_m02_seen pushBack [diag_tickTime, getPosASLVisual acc_m02_seenUnit] };
+        if (count acc_m02_seen < 20000) then {
+            private _u = acc_m02_seenUnit;
+            private _p = if (acc_m02_seenDrawn) then {
+                ((_u modelToWorldVisualWorld (_u selectionPosition "leftfoot")) vectorAdd (_u modelToWorldVisualWorld (_u selectionPosition "rightfoot"))) vectorMultiply 0.5
+            } else { getPosASLVisual _u };
+            acc_m02_seen pushBack [diag_tickTime, _p];
+        };
     }];
     true
 }];

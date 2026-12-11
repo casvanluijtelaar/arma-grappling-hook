@@ -17,7 +17,8 @@
 // the let go key's function, so the moment is a frame's): it lands on the floor inside, past the
 // plane, at the floor's height within 0.3 m, under the game's own fall (read, not dealt). On a
 // dedicated server the server and hc1 draw the swing in with no change of a frame's step over
-// 0.1 m. Then the same, letting go once the drawn feet swing back out past 0.5 m outside the
+// 0.1 m, read at the drawn feet as the swing is: the let go puts the unit's origin where the
+// pose drew the body, a step of the origin of 0.55 m or more that nobody sees. Then the same, letting go once the drawn feet swing back out past 0.5 m outside the
 // plane, moving out: it lands on the ground outside, out from the plane.
 
 private _acc = call skd_lib_acceptance_m02;
@@ -71,7 +72,7 @@ private _swingIn = {
 ["swinging in, let go lands inside", {
     params ["_swingIn", "_g", "_top", "_FY", "_dedicated", "_unit"];
     private _watchers = if (_dedicated) then { ["server", "hc1"] } else { [] };
-    { [_x, { [_this select 0] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
+    { [_x, { [_this select 0, true] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
     private _r = ["in", _g, _top, _FY] call _swingIn;
     ["let go swinging in: [[drawn feet, their speed in, the unit's origin], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
     private _p = _r select 1;
