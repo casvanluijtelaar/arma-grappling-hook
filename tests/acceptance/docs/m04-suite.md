@@ -31,6 +31,15 @@ The bars are `spec/04-functional-requirements.md`, section 1, "The grapple gun a
 - `nothingLeft` holds the server to no line anchor, no rope beyond those staged and no missed hook, and each player's machine to no line and no rope segment drawn within 20 m of the face.
 - `drawn` compares a machine's `agh_ropeDrawn` with the server's pose of the line (`agh_fnc_ropePose`), its ends with the anchor and the rider's hands as that machine draws them, and looks for a point at the map's origin.
 
+## What the game does that a check allows for
+
+- **The engine passes over an action asked for while another plays out.** A `DropWeapon` or a `forceWeaponFire` asked for while the weapon is still being raised or the unit's last move ends is not done, as a player's second click is not. A check asks again each 0.5 to 1 s until it is done. The hook is out only some seconds, so US-028-4 asks for the drop only while it is out, and fires again, up to three shots, where the hook is back first.
+- **The line anchor lingers about 2 s after the hook is back**, as a rope's anchor waits for its own event. The reel and the line's freeing are timed by the gun's states, `REELING` to `LOADED`, and by the anchor's holder or the anchor going null, never by the anchor's deletion (US-004-2-4, US-029-3).
+- **A side's knowledge of a unit outlives a session reset.** `east knowsAbout p1` stays as a run before left it, so US-013-2 holds its own soldier to learn nothing and its side to learn nothing new, rather than to an absolute 0.
+- **A rifle takes up a magazine the unit already carries when it is added.** The magazine goes in before the weapon, or the rifle stays empty.
+- **A soldier behind the 9 m block does not stir at a rifle fired on its far side** within 20 s. US-013-2's control fires in the open beside the soldier.
+- **A number read on another machine can differ from the server's in its last digits.** `sameLine` compares the line's state field by field, the length and the bottom within 0.01 m, and names what differs.
+
 ## Forging the gun's reports
 
 A modified client is `p1`'s own machine sending section 6.5's server functions itself. A forged landing goes in the frame of a real shot, before its hook has touched anything, through `arm`'s forge (GUN-06); reports with no shot to answer, on the line, and malformed misses go from the body (AUTH-03). A forged get on and retrieve for a line come from the other's machine, and a get on from a soldier the headless client made (US-049). These run on `dedicated-hc-*`: in singleplayer the player's machine is the server. That each dropped request is logged once, `AGH|refused|<function>|<sender>`, is read after the run with `shakedown logs --machine server --run <run> --check <check> --grep "AGH\|refused"`.
