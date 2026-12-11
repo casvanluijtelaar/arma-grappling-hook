@@ -4,10 +4,10 @@
 // @timeout 180
 //
 // US-004 criterion 2, dying. p1 rides the line up 2.5 s and dies (setDamage 1 on its machine,
-// as M00's CTL-02-3 does). The server frees the line; it reels in, and the line anchor goes after
-// the line out, from the line anchor to the hands the server had just before, over the reel-in
-// speed, within 0.5 s of the server having the line free, timed on the server's clock; the gun on
-// the body is REELING meanwhile. Nothing of the line stays, on the server or p1. Singleplayer is
+// as M00's CTL-02-3 does). The server frees the line; within 0.5 s the gun on the body is REELING,
+// and it is LOADED after the line out, from the line anchor to the hands the server had just
+// before, over the reel-in speed, within 0.5 s, timed on the server's clock (docs/grapple-gun.md:
+// when the hook is back the line goes and the gun is LOADED). Nothing of the line stays, on the server or p1. Singleplayer is
 // not named: it has no respawn, and a player who dies there ends the mission; the promise is the
 // same machine by machine (spec/07-tech-stack.md, 6.7). p1 respawns in a new unit, off any line.
 
@@ -41,8 +41,12 @@ private _first = ["p1", { netId player }] call skd_fnc_on;
     private _t = ["server", { [acc_m04_freed, acc_m04_gone, acc_m04_states] }] call skd_fnc_on;
     private _expect = _out / _speed;
     ["on the server's clock [line free, line gone, the body's gun states]; the line out m; expected s", [_t, _out, _expect]] call skd_fnc_evidence;
-    ["REELING" in ((_t select 2) apply { _x select 1 }), "==", true, "the gun on the body reels its line in"] call skd_fnc_expect;
-    [abs (((_t select 1) - (_t select 0)) - _expect), "<=", 0.5, format ["the line goes after the line out over the reel-in speed, %1 s, within 0.5 s", _expect]] call skd_fnc_expect;
+    private _states = _t select 2;
+    private _r = _states findIf { (_x select 1) isEqualTo "REELING" };
+    private _l = _states findIf { (_x select 1) isEqualTo "LOADED" };
+    [_r >= 0 && { _l > _r }, "==", true, "the gun on the body reels its line in: REELING, then LOADED"] call skd_fnc_expect;
+    [abs ((((_states select _l) select 0) - ((_states select _r) select 0)) - _expect), "<=", 0.5, format ["the reel lasts the line out over the reel-in speed, %1 s, within 0.5 s", _expect]] call skd_fnc_expect;
+    [((_states select _r) select 0) - (_t select 0), "<=", 0.5, "the reel starts within 0.5 s of the server freeing the line"] call skd_fnc_expect;
     [0, 0, "after the death:"] call (_m4 get "nothingLeft");
     ["p1", { alive player && { netId player != (_this select 0) } }, "p1 is alive again in a new unit", 30, [_first]] call skd_fnc_waitUntil;
     ["p1", { [player getVariable ["agh_climbState", "OFF"], isNull (player getVariable ["agh_onRope", objNull])] }, "==", ["OFF", true], "the respawned p1 is on no line", 5] call skd_fnc_expectOn;
