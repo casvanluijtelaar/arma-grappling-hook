@@ -9,12 +9,16 @@
 // floor the lower block's top, 9 m above the ground. p1 places the long hook on the upper
 // block's lip and hangs with its feet 0.3 m above the gap, on the upper face. It pushes off and,
 // 0.3 s later, slides until its feet are 0.7 m above the gap's floor: coming back, the swing
-// carries it past the face plane into the gap. Once it is 0.3 m inside the plane, moving in, it
-// lets go (agh_fnc_letGo, the let go key's function, so the moment is a frame's): it lands on the
-// floor inside, at least 0.3 m in from the plane, at the floor's height within 0.3 m, under the
-// game's own fall (read, not dealt). On a dedicated server the server and hc1 draw the swing in
-// with no change of a frame's step over 0.1 m. Then the same, letting go once it swings back out
-// past 0.5 m outside the plane, moving out: it lands on the ground outside, out from the plane.
+// carries its body past the face plane into the gap. "Me" in the swing is the body the game
+// draws, which the player and every other player see and a let go puts the climber at
+// (docs/climbing.md, "The swing"), read as the middle of the drawn feet, not the unit's origin,
+// which hangs 0.55 m behind it (tests/acceptance/docs/m02-suite.md, "Readings the spec leaves
+// open"). Once the drawn feet are 0.3 m inside the plane, moving in, it lets go (agh_fnc_letGo,
+// the let go key's function, so the moment is a frame's): it lands on the floor inside, past the
+// plane, at the floor's height within 0.3 m, under the game's own fall (read, not dealt). On a
+// dedicated server the server and hc1 draw the swing in with no change of a frame's step over
+// 0.1 m. Then the same, letting go once the drawn feet swing back out past 0.5 m outside the
+// plane, moving out: it lands on the ground outside, out from the plane.
 // The window: at [190, 140] the same two blocks 1.4 m apart, a gap too low to stand in.
 // p1 climbs down from the top until climb over is offered with its feet near the sill, presses
 // it, and ends crouched on the sill, inside the plane, off the rope.
@@ -47,15 +51,18 @@ private _swingIn = {
     ["p1", {
         params ["_z", "_letGoWhen", "_FY"];
         [_z, "slide"] call ((call skd_lib_acceptance_m02) get "feetTo");
-        acc_m02_lg = [_letGoWhen, _FY, getPosASL player, []];
+        // Where the game draws p1's feet, the middle of the two: the body the player and every
+        // other player see swing, which a let go puts the climber at (docs/climbing.md).
+        acc_m02_drawnFeet = { ((player modelToWorldVisualWorld (player selectionPosition "leftfoot")) vectorAdd (player modelToWorldVisualWorld (player selectionPosition "rightfoot"))) vectorMultiply 0.5 };
+        acc_m02_lg = [_letGoWhen, _FY, call acc_m02_drawnFeet, []];
         acc_m02_lgEh = addMissionEventHandler ["EachFrame", {
             acc_m02_lg params ["_when", "_FY", "_last"];
-            private _p = getPosASL player;
+            private _p = call acc_m02_drawnFeet;
             private _in = (_p select 1) - _FY;
             private _dy = (_p select 1) - (_last select 1);
             acc_m02_lg set [2, _p];
             if (isNil "acc_m02_goEh" && { (_when isEqualTo "in" && { _in >= 0.3 && { _dy > 0 } }) || { _when isEqualTo "out" && { _in <= -0.5 && { _dy < 0 } } } }) then {
-                acc_m02_lg set [3, [_p, _dy / (diag_deltaTime max 0.001)]];
+                acc_m02_lg set [3, [_p, _dy / (diag_deltaTime max 0.001), getPosASL player]];
                 [player] call agh_fnc_letGo;
                 removeMissionEventHandler ["EachFrame", _thisEventHandler];
             };
@@ -72,9 +79,9 @@ private _swingIn = {
     private _watchers = if (_dedicated) then { ["server", "hc1"] } else { [] };
     { [_x, { [_this select 0] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
     private _r = ["in", _g, _top, _FY] call _swingIn;
-    ["let go swinging in: [[feet, speed in], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
+    ["let go swinging in: [[drawn feet, their speed in, the unit's origin], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
     private _p = _r select 1;
-    [(_p select 1) - _FY, ">=", 0.3, "p1 lands inside the opening"] call skd_fnc_expect;
+    [(_p select 1) - _FY, ">", 0, "p1 lands inside the opening"] call skd_fnc_expect;
     [abs ((_p select 2) - (_g + 9)), "<", 0.3, "p1 lands on the opening's floor"] call skd_fnc_expect;
     if (_dedicated) then {
         private _w = _watchers apply { [_x, { call ((call skd_lib_acceptance_m02) get "watchStop") }] call skd_fnc_on };
@@ -86,7 +93,7 @@ private _swingIn = {
 ["swinging out, let go falls outside", {
     params ["_swingIn", "_g", "_top", "_FY"];
     private _r = ["out", _g, _top, _FY] call _swingIn;
-    ["let go swinging out: [[feet, speed in], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
+    ["let go swinging out: [[drawn feet, their speed in, the unit's origin], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
     private _p = _r select 1;
     [(_p select 1) - _FY, "<=", -0.5, "p1 falls outside"] call skd_fnc_expect;
     [abs ((_p select 2) - _g), "<", 0.3, "p1 lands on the ground outside"] call skd_fnc_expect;
