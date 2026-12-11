@@ -109,8 +109,14 @@ private _swingIn = {
     ["p1", { ["Climb over"] call ((call skd_lib_acceptance_m02) get "offered") }, "climb over is offered as p1's feet reach the sill", 60] call skd_fnc_waitUntil;
     ["p1", "Grappling hooks", "agh_climbDown", "up"] call skd_fnc_pressKey;
     private _feet = ["p1", { getPosASL player }] call skd_fnc_on;
+    ["p1", { call ((call skd_lib_acceptance_m02) get "listen") }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_climbOver"] call skd_fnc_pressKey;
-    ["p1", { player getVariable ["agh_climbState", "OFF"] }, "==", "OFF", "p1 is over", 10] call skd_fnc_expectOn;
+    private _over = ["p1", { player getVariable ["agh_climbState", "OFF"] isEqualTo "OFF" }, "p1 is over", 10] call skd_fnc_tryWaitUntil;
+    if (!_over) then {
+        ["climb over did nothing: [feet, climb state, climb over still offered, agh_refused raised]", ["p1", { [getPosASL player, player getVariable ["agh_climbState", "OFF"], ["Climb over"] call ((call skd_lib_acceptance_m02) get "offered"), acc_m02_refused] }] call skd_fnc_on] call skd_fnc_evidence;
+    };
+    ["p1", { call ((call skd_lib_acceptance_m02) get "unlisten") }] call skd_fnc_on;
+    ["p1", { player getVariable ["agh_climbState", "OFF"] }, "==", "OFF", "p1 is over", 1] call skd_fnc_expectOn;
     private _r = ["p1", { [getPosASL player, stance player, isNull (player getVariable ["agh_onRope", objNull])] }] call skd_fnc_on;
     ["the window: feet when climb over was offered; feet, stance, off the rope after it", [_feet, _r]] call skd_fnc_evidence;
     [abs ((((_r select 0)) select 2) - (_g + 9)), "<", 0.3, "p1 is on the sill"] call skd_fnc_expect;
