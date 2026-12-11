@@ -21,16 +21,21 @@ private _helper = _m getOrDefault ["helper", objNull];
 private _at = [getPosASL _unit, getPosASL _helper] select (!isNull _helper);
 // The climbing pose draws the body AGH_ROPE_HANDS_OUT in front of the unit's origin, at the hands' line. A
 // unit that leaves the rope by letting go, by the rope coming down or by going down is put where its body was
-// drawn, as far toward the face as leaves its origin AGH_LEAVE_ROOM off anything in the way: one who lets go
-// with their body in an opening lands in it, and the body does not jump back off the face as the hold ends
-// (CLB-02, US-070, M02-006).
+// drawn, as far toward the face as leaves its origin AGH_LEAVE_ROOM off anything in the way but the held
+// rope: one who lets go with their body in an opening lands in it, and the body does not jump back off the
+// face as the hold ends (CLB-02, US-070, M02-006).
 if (_reason in ["letGo", "removed", "down"]) then {
     private _in = (_m get "out") vectorMultiply -1;
     private _shift = AGH_ROPE_HANDS_OUT;
     {
         private _p = _at vectorAdd [0, 0, _x];
-        private _hit = lineIntersectsSurfaces [_p, _p vectorAdd (_in vectorMultiply (AGH_ROPE_HANDS_OUT + AGH_LEAVE_ROOM)), _unit, _helper, true, 1, "GEOM", "VIEW"];
-        if (_hit isNotEqualTo []) then { _shift = _shift min ((((_hit select 0) select 0) distance _p) - AGH_LEAVE_ROOM) };
+        // The held rope hangs through the hands' line, in the way: it is skipped.
+        {
+            _x params ["_pos", "", "_obj"];
+            if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith {
+                _shift = _shift min ((_pos distance _p) - AGH_LEAVE_ROOM);
+            };
+        } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_in vectorMultiply (AGH_ROPE_HANDS_OUT + AGH_LEAVE_ROOM)), _unit, _helper, true, 4, "GEOM", "VIEW"]);
     } forEach AGH_BODY_HEIGHTS;
     if (_shift > 0) then { _at = _at vectorAdd (_in vectorMultiply _shift) };
 };

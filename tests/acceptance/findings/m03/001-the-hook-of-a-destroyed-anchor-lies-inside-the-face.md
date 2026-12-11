@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m03/ROPE-07-deleted-from-a-client-or-destroyed]
 stories: [US-050]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-11T02:25:00+01:00
+    note: "No cause found and no code changed. In sp-cba on the M00 face, a long placed hook's rope put up at [100, 124.75, 23] facing 180: destroyed with setDamage 1 while free, and again with p1 holding it about 2.3 m up, the anchor still read [100, 124.75, 23], facing 180, in its Killed handler, and the missed hook fell from [100, 124.2, 23] and came to rest at [100, 124.2, 5.00], 0.55 m out, both times. A missed hook dropped by itself onto p1 standing where a let go put a climber before M02-006's fix came to rest 0.70 m out. The finding's check passed 5 of 5 in G6. Run it again on main once M02-006's fix lands."
 verified: []
 ---
 

@@ -52,7 +52,7 @@ A rope's state goes out only when it changes: up, down, or a new holder (PERF-03
 
 ## What a watcher sees
 
-The climber hangs from a helper of the mod's own that the climber's machine moves with a velocity (C3, `docs/climbing.md`), so every other machine draws the helper, and the unit attached to it, smoothly along the climb and the swing, and stops it where the climber's machine stops it (MP-06, US-057; SPK-08, `docs/milestones/m02.md`).
+The climber hangs from a helper of the mod's own that the climber's machine puts each frame where the swing has it, with no velocity (C3, `docs/climbing.md`), so every other machine draws the helper, and the unit attached to it, smoothly along the climb and the swing, and stops it where the climber's machine stops it (MP-06, US-057; SPK-08, `docs/milestones/m02.md`).
 
 ## A broken rope
 

@@ -12,6 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T00:30:00+01:00
     note: "A climber who lets go is put where the climbing pose drew their body, 0.55 m toward the face from the unit's origin, as far as leaves 0.45 m of room, so a let go with the drawn body in the gap lands inside (docs/climbing.md, \"The swing\"). While on the rope the unit's origin stays 0.55 m behind the drawn body, as docs/climbing.md says, so a reading of the origin before the let go still shows it outside the plane. Test backend/climb/US-070-let-go-where-the-body-is-drawn. Pending its runs: neither the test nor the finding's check has run on this code yet."
+  - by: claude-code/backend
+    at: 2026-12-11T03:10:00+01:00
+    note: "Ran on this code, and the finding's check still fails in sp-cba and sp-cba-ace with \"p1 swings in and lets go\" not met (r-20261211-010717-5, r-20261211-012141-7, r-20261211-015809-15). The ray that finds room for the let go now passes through the held rope, which hangs through where the body is drawn. Test backend/climb/US-070-let-go-where-the-body-is-drawn passes in sp-cba, sp-cba-ace and dedicated-hc-cba: swinging out, a let go puts the climber about 0.4 m toward the face; at rest the game moves a unit put inside the rope back out to its side. The check waits for the unit's origin to be 0.3 m inside the plane. docs/climbing.md puts the origin 0.55 m behind the drawn body, and here the hands hang about 0.2 m below the upper block's underside, so the rope pivots at that edge and the origin cannot swing that far in. The drawn feet do reach about 0.44 m inside the plane, and a let go there puts the climber where the body was drawn. Whether a let go should be judged by the drawn body or by the origin is a question for the tester and the coordinator; no further code change was made."
 verified: []
 ---
 

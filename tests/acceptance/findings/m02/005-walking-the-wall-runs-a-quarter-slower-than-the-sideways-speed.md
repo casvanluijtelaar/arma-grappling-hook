@@ -12,6 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T00:30:00+01:00
     note: "On a taut rope only the part of gravity along the swing's path acts, so the wall-walk push sees what gravity takes from the speed along the face each frame and the walk keeps to the sideways speed slowed by load (docs/climbing.md, \"The swing\", step 2). Test backend/climb/CLB-11-walk-the-wall-at-the-sideways-speed. Pending its runs: neither the test nor the finding's check has run on this code yet."
+  - by: claude-code/backend
+    at: 2026-12-11T03:10:00+01:00
+    note: "Ran on this code. Test backend/climb/CLB-11-walk-the-wall-at-the-sideways-speed passed in sp-cba (average 0.255 m/s against 0.254 m/s, the fastest second 0.255 m/s, a stop at 31.4 degrees), sp-cba-ace and dedicated-hc-cba. The finding's check passed in sp-cba twice (r-20261211-010717-5, r-20261211-015809-15) and in sp-cba-ace (r-20261211-012141-7). The climb tests the change touches, US-009, CLB-02, CLB-04, CLB-05, CLB-11 at the load floor, PR-07, PR-08 and US-072, passed in sp-cba and sp-cba-ace."
 verified: []
 ---
 
