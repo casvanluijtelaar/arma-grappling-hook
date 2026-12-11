@@ -25,7 +25,7 @@ private _count = ["server", { missionNamespace getVariable ["agh_ropeCount", -1]
 ["the server decides a catch and puts the line up from the lip", {
     params ["_line", "_shot", "_dec", "_unit", "_top", "_fy", "_count"];
     private _m4 = call skd_lib_acceptance_m04;
-    [_dec, "==", [_unit, "agh_gun_hook", "catch", ""], "agh_decided [p1, agh_gun_hook, catch, \"\"]"] call skd_fnc_expect;
+    [_dec, "==", [_unit, "agh_gun_hook", "catch", ""], "agh_decided [p1, agh_gun_hook, catch, no reason]"] call skd_fnc_expect;
     ["server", { ((_this select 0) getVariable ["agh_gunState", ""]) }, "==", "ON_LINE", "the server has the gun ON_LINE", 5, [_unit]] call skd_fnc_expectOn;
     private _s = ["server", { _this call ((call skd_lib_acceptance_m04) get "lineState") }, [_line]] call skd_fnc_on;
     private _fire = _shot select 0;

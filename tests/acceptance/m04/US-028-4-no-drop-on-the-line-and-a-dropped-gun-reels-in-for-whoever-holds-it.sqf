@@ -48,7 +48,19 @@ private _unit = ["p1"] call skd_fnc_player;
         netId _wh
     }] call skd_fnc_on;
     [{ { private _o = objectFromNetId _x; if (!isNull _o) then { deleteVehicle _o } } forEach _this }, [_wh], "server"] call skd_fnc_cleanup;
-    ["p1", { private _o = objectFromNetId (_this select 0); !isNull _o && { "agh_gun" in weaponCargo _o } && { !("agh_gun" in weapons player) } }, "p1 drops the gun into the holder", 10, [_wh]] call skd_fnc_waitUntil;
+    // The engine may pass over a drop asked for while the unit's last action plays out, as a
+    // player's second click does; the drop is asked again each second until it is done.
+    private _dropped = ["p1", {
+        private _o = objectFromNetId (_this select 0);
+        private _done = !isNull _o && { "agh_gun" in weaponCargo _o } && { !("agh_gun" in weapons player) };
+        if (!_done && { diag_tickTime > (missionNamespace getVariable ["acc_m04_dropAt", 0]) + 1 }) then {
+            acc_m04_dropAt = diag_tickTime;
+            player action ["DropWeapon", _o, "agh_gun"];
+        };
+        _done
+    }, "p1 drops the gun into the holder", 10, [_wh]] call skd_fnc_tryWaitUntil;
+    ["p1 after the drop: [weapons, the holder's weapons, gun state, animation]", ["p1", { [weapons player, weaponCargo objectFromNetId (_this select 0), player getVariable ["agh_gunState", ""], animationState player] }, [_wh]] call skd_fnc_on] call skd_fnc_evidence;
+    [_dropped, "==", true, "p1 drops the gun into the holder while its hook is out (the check's staging)"] call skd_fnc_expect;
     private _at = ["p1", { getPosASL objectFromNetId (_this select 0) }, [_wh]] call skd_fnc_on;
     if (_who isEqualTo "p1") then {
         ["p1", { params ["_u", "_at"]; _u setVelocity [0, 0, 0]; _u setPosASL (_at vectorAdd [0.8, 0, 0]); true }, [_other, _at]] call skd_fnc_on;

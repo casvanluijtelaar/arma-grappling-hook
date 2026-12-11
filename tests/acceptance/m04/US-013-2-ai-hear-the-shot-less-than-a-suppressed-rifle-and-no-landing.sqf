@@ -78,8 +78,9 @@ private _alert = { ["server", { params ["_s", "_u"]; [behaviour _s, _s knowsAbou
 ["the control: an unsuppressed rifle shot alerts the soldier", {
     params ["_ai", "_unit", "_alert"];
     ["p1", {
-        player addWeapon "arifle_MX_F";
+        // A weapon takes up a magazine the unit already carries when it is added.
         player addMagazine "30Rnd_65x39_caseless_mag";
+        player addWeapon "arifle_MX_F";
         player selectWeapon "arifle_MX_F";
         true
     }] call skd_fnc_on;
