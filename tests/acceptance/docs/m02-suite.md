@@ -8,7 +8,7 @@ description: "How the test developer's checks of M02 climb, walk the wall, push 
 
 The checks in `tests/acceptance/m02/` hold M02's stories US-005, US-006, US-007, US-014, US-020, US-022, US-023, US-024, US-027, US-032, US-059, US-066, US-067, US-070 to US-074 and its requirements (`plan/milestones/m02.md`). They are written from the contract alone: `spec/07-tech-stack.md`, section 6, `docs/climbing.md`, `docs/placed-rope.md`, the stories and `spec/04-functional-requirements.md`. The helpers are the test developer's library file `tests/_lib/acceptance_m02.sqf`, `call skd_lib_acceptance_m02`, a map of helpers by name. The checks call M00's helpers (`skd_lib_acceptance_m00`: the scene, putting the rope up, getting on, the cleanup, reading a fall's damage) directly; the M00 and M01 suites are unchanged.
 
-Every check is tagged `acceptance`, `acceptance-m02`, the IDs it holds the mod to and the finding it shows, so `shakedown run --tag acceptance-m02` runs the milestone and `--tag M02-002` a finding's checks.
+Every check is tagged `acceptance`, `acceptance-m02`, the IDs it holds the mod to and the finding it shows, so `shakedown run --tag acceptance-m02` runs the milestone and `--tag M02-002` a finding's checks. The one exception is a promise deferred after its finding's fix rounds: `acceptance/m02/US-074-a-long-frame-does-not-fling-me`, US-074 criterion 3 as the server and the headless client draw a hitched swing, waits on DEF-08 and carries `DEF-08` instead of `acceptance-m02`, so G6 leaves it out and `--tag DEF-08` runs it (`spec/07-tech-stack.md`, section 6.7, "The filter"); US-074's criteria 1 and 2 are `acceptance/m02/US-074-1-2-a-long-frame-moves-me-no-further`.
 
 ## Setups
 
