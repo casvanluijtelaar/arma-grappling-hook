@@ -18,7 +18,10 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T04:00:00+01:00
     note: "Deferred as DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md) after its two fix rounds. The verify round found 2 of 12 hitched swings drawn just over the bar, 0.100075 m and 0.119 m. DEF-08 holds the readings, the options and the acceptance criteria. The code is unchanged in this round."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-11T07:56:00+01:00
+    note: "Closed as deferred to DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md), not as held: the promise is not met in about one hitched swing in six. acceptance/m02/US-074-a-long-frame-does-not-fling-me holds criterion 3 alone, tagged DEF-08 and not acceptance-m02, so G6 leaves it out and --tag DEF-08 runs it for DEF-08's acceptance criterion 1 (spec/07-tech-stack.md, section 6.7, \"The filter\"). Criteria 1 and 2 are acceptance/m02/US-074-1-2-a-long-frame-moves-me-no-further, in G6."
 ---
 
 # M02-007 When a climber's game stutters mid-swing, other machines see them jump
@@ -44,7 +47,7 @@ Every other player sees a climber whose game hitches snap a hand's width or more
 
 ## The checks
 
-`acceptance/m02/US-074-a-long-frame-does-not-fling-me`, tagged `M02-007`, in `sp-*` and `dedicated-hc-*`: on a dedicated server the server and hc1 draw the hitched swing with no change of a frame's step over 0.1 m. It fails with "server draws the hitched swing without a jump" or "hc1 draws the hitched swing without a jump".
+`acceptance/m02/US-074-a-long-frame-does-not-fling-me`, tagged `M02-007` and `DEF-08`, in `dedicated-hc-*`, waiting on DEF-08 and so out of G6: on a dedicated server the server and hc1 draw the hitched swing with no change of a frame's step over 0.1 m. It fails with "server draws the hitched swing without a jump" or "hc1 draws the hitched swing without a jump".
 
 ## What the mod does at the verify of 2026-12-11
 

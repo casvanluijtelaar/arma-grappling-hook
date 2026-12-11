@@ -1,5 +1,5 @@
 // @check CLB-05 Knocked unconscious on a rope, p1 is released at once and falls, the server frees the rope, and p1 wakes where it fell
-// @tags acceptance acceptance-m02 CLB-05 CMP-01 US-032 M02-001
+// @tags acceptance acceptance-m02 CLB-05 CMP-01 US-032 M02-001 M02-010
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 150
 //
