@@ -1,5 +1,5 @@
 // @check CLB-05 A climber knocked unconscious against a face is released and drops at its foot, not flung off the wall
-// @tags backend backend-m03 backend-climb CLB-05 US-032 US-020 M02-001
+// @tags backend backend-m03 backend-climb CLB-05 US-032 US-020 M02-001 M02-010
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 180
 
@@ -7,10 +7,12 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// CLB-05, US-032 2, finding M02-001. p1 gets on the long rope A from the foot of the stack's face and climbs
-// until its feet hang 3 m above the ground, at rest against the face. It is knocked unconscious, by ACE's own
-// state where ACE is loaded, else the game's. Within 0.5 s it is off the rope, within 2 s the server has freed
-// the rope, and its body comes to rest within 1 m across the ground of below where it hung. Woken, it stands.
+// CLB-05, US-032 2, findings M02-001 and M02-010. p1 gets on the long rope A from the foot of the stack's face
+// and climbs until its feet hang 3 m above the ground, at rest against the face. It is knocked unconscious, by
+// ACE's own state where ACE is loaded, else the game's. Within 0.5 s it is off the rope, in the first frame off
+// it no more than 0.1 m across the ground from where it hung (a unit that goes down is not moved toward the
+// face, whose body the engine would throw out of it), within 2 s the server has freed the rope, and its body
+// comes to rest within 1 m across the ground of below where it hung. Woken, it stands.
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -37,11 +39,23 @@ private _hung = [];
     ["p1", {
         params ["_u"];
         [_u] call (call skd_lib_backend_rope get "keepAlive");
+        // Where p1 is in the first frame it is off the rope.
+        bk_offAt = [];
+        bk_offEh = addMissionEventHandler ["EachFrame", {
+            if (isNil "agh_climb_hold") then {
+                bk_offAt = getPosASL player;
+                removeMissionEventHandler ["EachFrame", bk_offEh];
+            };
+        }];
         bk_downAt = diag_tickTime;
         if (!isNil "ace_medical_fnc_setUnconscious") then { [_u, true] call ace_medical_fnc_setUnconscious } else { _u setUnconscious true };
         true
     }, [_p1]] call skd_fnc_on;
     ["p1", { isNil "agh_climb_hold" && { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "OFF" } }, "p1 is off the rope", 0.5, [_p1]] call skd_fnc_waitUntil;
+    private _off = ["p1", { bk_offAt }] call skd_fnc_on;
+    private _moved = if (_off isEqualTo []) then { -1 } else { [_off select 0, _off select 1, 0] distance [_hung select 0, _hung select 1, 0] };
+    ["where p1 is in its first frame off the rope, and how far across the ground from where it hung", [_off, _moved]] call skd_fnc_evidence;
+    [_moved >= 0 && { _moved <= 0.1 }, "==", true, "in its first frame off the rope p1 is within 0.1 m across the ground of where it hung"] call skd_fnc_expect;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 2, [_a]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 

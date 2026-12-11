@@ -4,8 +4,8 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, reason] call agh_fnc_holdEnd, on the climber's machine: ends the hold. "letGo" and "removed" (the
 // rope came down) release the unit where its body was drawn with the swing's velocity, mid-swing included, and the engine's fall takes
-// it from there (CLB-02); "ground" leaves it standing; "down" only lets go, so the engine takes the body
-// (CLB-05); "over" leaves the unit to the climb over (agh_fnc_climbOverMove). The server is told, except
+// it from there (CLB-02); "ground" leaves it standing; "down" only lets go where the unit hangs, so the engine
+// takes the body (CLB-05); "over" leaves the unit to the climb over (agh_fnc_climbOverMove). The server is told, except
 // when it removed the rope itself or granted the climb over, which freed the rope.
 #include "..\script_component.hpp"
 
@@ -20,11 +20,13 @@ _unit setVariable ["agh_climbState", ["OFF", "CLIMBING_OVER"] select (_reason is
 private _helper = _m getOrDefault ["helper", objNull];
 private _at = [getPosASL _unit, getPosASL _helper] select (!isNull _helper);
 // The climbing pose draws the body AGH_ROPE_HANDS_OUT in front of the unit's origin, at the hands' line. A
-// unit that leaves the rope by letting go, by the rope coming down or by going down is put where its body was
-// drawn, as far toward the face as leaves its origin AGH_LEAVE_ROOM off anything in the way but the held
-// rope: one who lets go with their body in an opening lands in it, and the body does not jump back off the
-// face as the hold ends (CLB-02, US-070, M02-006).
-if (_reason in ["letGo", "removed", "down"]) then {
+// unit that leaves the rope by letting go or by the rope coming down is put where its body was drawn, as far
+// toward the face as leaves its origin AGH_LEAVE_ROOM off anything in the way but the held rope: one who lets
+// go with their body in an opening lands in it, and the body does not jump back off the face as the hold ends
+// (CLB-02, US-070, M02-006). A unit that goes down stays where it hangs: the unconscious or dead body the
+// engine takes lies around the origin, and an origin AGH_LEAVE_ROOM off the face puts that body in the face,
+// which the engine throws it out of (CLB-05, M02-010).
+if (_reason in ["letGo", "removed"]) then {
     private _in = (_m get "out") vectorMultiply -1;
     private _shift = AGH_ROPE_HANDS_OUT;
     {
