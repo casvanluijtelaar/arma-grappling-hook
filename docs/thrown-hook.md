@@ -57,7 +57,7 @@ The placement scan of a placed hook, `agh_fnc_findEdgeTop` (PLC-01), takes nothi
 
 ## State and events a check reads
 
-The anchor's public state is the placed rope's, with `agh_source` `thrown` and `agh_item` the thrown magazine (`docs/placed-rope.md`). The server raises `agh_decided` and `agh_soundPlayed`. A missed hook is an `agh_hook_holder` whose `magazineCargo` is the thrown item.
+The anchor's public state is the placed rope's, with `agh_source` `thrown` and `agh_item` the thrown magazine (`docs/placed-rope.md`). The server raises `agh_decided` and `agh_soundPlayed`. A missed hook is an `agh_hook_holder` whose `magazineCargo` is the thrown item; where a missed hook lies below within 1.5 m across the ground, a hook is laid on the ground instead, 1.5 m to either side along the touched surface or 1.2 m further out, the first of those 1.5 m clear of every missed hook there (`agh_fnc_missedHook`, M03-001).
 
 ## Not built yet
 

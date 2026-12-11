@@ -7,7 +7,8 @@
 // room depth, from 0.15 m above the lip up to the room height, inward being the direction from the lip onto
 // the top in degrees. Rays across the box at three heights and three places across it, and up through it at
 // its front and back, on the geometry LOD with the view geometry where a model has none (ROPE-03); they skip
-// ignore, the climber. Returns [clear, endASL], endASL being where a climber over the lip ends: half the room
+// ignore, the climber, and any rope, such as the one the climber hangs on, which runs down through the room's
+// front at a sill beside or below its anchor (CLB-15, M02-008). Returns [clear, endASL], endASL being where a climber over the lip ends: half the room
 // depth back from the lip, on the surface there, down to the catch height and 0.2 m below the lip, so that a
 // floor behind a parapet is found.
 #include "..\script_component.hpp"
@@ -19,16 +20,22 @@ private _s = [cos _inward, -(sin _inward), 0];
 private _h = agh_roomHeight;
 private _d = agh_roomDepth;
 private _w = agh_roomWidth / 2;
+// [from, to] call _ray: whether a surface other than a rope is on the line.
+private _ray = {
+    params ["_a", "_b"];
+    ((lineIntersectsSurfaces [_a, _b, agh_edge_ignore, attachedTo agh_edge_ignore, true, 8, "GEOM", "VIEW"])
+        findIf { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) >= 0
+};
 private _clear = true;
 {
     private _off = _s vectorMultiply _x;
     {
         private _a = (_lip vectorAdd _off) vectorAdd [0, 0, _x];
-        if (_clear && { ([_a vectorAdd (_u vectorMultiply -0.1), _a vectorAdd (_u vectorMultiply _d)] call agh_fnc_edgeRay) isNotEqualTo [] }) then { _clear = false };
+        if (_clear && { [_a vectorAdd (_u vectorMultiply -0.1), _a vectorAdd (_u vectorMultiply _d)] call _ray }) then { _clear = false };
     } forEach [0.15, _h / 2, _h];
     {
         private _a = (_lip vectorAdd _off) vectorAdd (_u vectorMultiply _x);
-        if (_clear && { ([_a vectorAdd [0, 0, 0.15], _a vectorAdd [0, 0, _h]] call agh_fnc_edgeRay) isNotEqualTo [] }) then { _clear = false };
+        if (_clear && { [_a vectorAdd [0, 0, 0.15], _a vectorAdd [0, 0, _h]] call _ray }) then { _clear = false };
     } forEach [0.1, _d];
 } forEach [-_w, 0, _w];
 

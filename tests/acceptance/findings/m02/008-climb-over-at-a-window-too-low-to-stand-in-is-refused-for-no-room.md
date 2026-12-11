@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-070-4-climb-in-at-a-window-too-low-to-stand]
 stories: [US-070, US-071]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-11T04:30:00+01:00
+    note: "In singleplayer the room check's rays met the drawn rope the climber hangs on. At a sill below the anchor the room's box starts 0.32 m out from the face, so the rope runs down through its front. The room check's rays now pass through any rope (docs/climbing.md, \"Climbing over and stepping off\"). The finding's check passed in sp-cba (r-20261211-025719-4, r-20261211-031956-15) and in sp-cba-ace (r-20261211-035830-22). Test backend/climb/CLB-15-the-held-rope-leaves-the-room-clear."
 verified: []
 ---
 

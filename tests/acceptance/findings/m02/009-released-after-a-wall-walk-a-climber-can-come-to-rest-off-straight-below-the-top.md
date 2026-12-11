@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-066-1-walk-the-wall-and-swing-back]
 stories: [US-066]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-11T04:30:00+01:00
+    note: "Not reproduced, and no code changed. In sp-cba the finding's check passed 3 of 3 releases each way (r-20261211-030358-7). Test backend/climb/US-066-released-comes-to-rest-below-the-top released 7 wall walks: 4 from 3.0 m right and 3 from 1.07 m left (r-20261211-030010-6, r-20261211-030358-7). It recorded every frame of each swing back. Each came to rest 0.031 m to 0.042 m from straight below the top, and no frame slowed the swing along the face by more than gravity and the damping can. The swing is deterministic at a steady frame rate. A rest 0.136 m off with gravity's pull of 0.25 m/s² there needs something that took the swing's speed, which these runs did not show. A per-frame trace of the climber's hands from the failing release would show which frame did."
 verified: []
 ---
 

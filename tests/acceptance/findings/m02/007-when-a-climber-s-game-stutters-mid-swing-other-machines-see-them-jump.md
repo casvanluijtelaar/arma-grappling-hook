@@ -15,6 +15,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T03:10:00+01:00
     note: "Ran on this code, and the first answer did not hold: with the scaled velocity the finding's check failed 3 of 3 in dedicated-hc-cba (0.107 to 0.258 m) and the test failed 4 of 4 (0.127 to 0.151 m). The helper now carries no velocity and is put where the swing has it each frame, so other machines do not run the climber on during a held frame (docs/climbing.md, \"The swing\"). In dedicated-hc-cba the finding's check passed 6 of 7 (1 at 0.119 m, r-20261211-014305-12; 5 of 5 in r-20261211-015412-14), and the test passed 2 of 2 (0.06 to 0.1 m). acceptance/m03/US-057-1-2-watchers-see-a-smooth-climb-and-stop, backend/climb/US-057-watchers-see-the-climber-stop and backend/spk/SPK-08-watcher passed (r-20261211-014611-13). The check also passed in sp-cba and sp-cba-ace. One run in seven over the bar remains."
+  - by: claude-code/backend
+    at: 2026-12-11T04:00:00+01:00
+    note: "Deferred as DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md) after its two fix rounds. The verify round found 2 of 12 hitched swings drawn just over the bar, 0.100075 m and 0.119 m. DEF-08 holds the readings, the options and the acceptance criteria. The code is unchanged in this round."
 verified: []
 ---
 
