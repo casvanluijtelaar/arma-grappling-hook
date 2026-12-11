@@ -17,8 +17,8 @@
 // the let go key's function, so the moment is a frame's): it lands on the floor inside, past the
 // plane, at the floor's height within 0.3 m, under the game's own fall (read, not dealt). On a
 // dedicated server the server and hc1 draw the swing in with no change of a frame's step over
-// 0.1 m, read at the drawn feet as the swing is: the let go puts the unit's origin where the
-// pose drew the body, a step of the origin of 0.55 m or more that nobody sees. Then the same, letting go once the drawn feet swing back out past 0.5 m outside the
+// 0.1 m (criterion 5), from when p1 hangs above the gap, read at the drawn feet as the swing
+// is: the let go puts the unit's origin where the pose drew the body. Then the same, letting go once the drawn feet swing back out past 0.5 m outside the
 // plane, moving out: it lands on the ground outside, out from the plane.
 
 private _acc = call skd_lib_acceptance_m02;
@@ -35,10 +35,13 @@ private _dedicated = ["server", { isDedicated }] call skd_fnc_on;
 private _unit = ["p1"] call skd_fnc_player;
 
 // p1 swings into the gap and lets go once _cond holds; returns [where it let go, where it landed].
+// The _watchers start watching p1 once it hangs above the gap, so what they see is the swing in
+// and the landing of criterion 5, not the get on at the top.
 private _swingIn = {
-    params ["_letGoWhen", "_g", "_top", "_FY"];
+    params ["_letGoWhen", "_g", "_top", "_FY", ["_watchers", []], ["_unit", objNull]];
     [[160, 135.6, _top], 180] call ((call skd_lib_acceptance_m02) get "getOnAt");
     [_g + 11.5 + 0.3] call ((call skd_lib_acceptance_m02) get "holdAt");
+    { [_x, { [_this select 0, true] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
     ["p1", { call ((call skd_lib_acceptance_m00) get "recStart"); call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
     private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_pushOff"] call skd_fnc_pressKey;
@@ -72,8 +75,7 @@ private _swingIn = {
 ["swinging in, let go lands inside", {
     params ["_swingIn", "_g", "_top", "_FY", "_dedicated", "_unit"];
     private _watchers = if (_dedicated) then { ["server", "hc1"] } else { [] };
-    { [_x, { [_this select 0, true] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
-    private _r = ["in", _g, _top, _FY] call _swingIn;
+    private _r = ["in", _g, _top, _FY, _watchers, _unit] call _swingIn;
     ["let go swinging in: [[drawn feet, their speed in, the unit's origin], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
     private _p = _r select 1;
     [(_p select 1) - _FY, ">", 0, "p1 lands inside the opening"] call skd_fnc_expect;
