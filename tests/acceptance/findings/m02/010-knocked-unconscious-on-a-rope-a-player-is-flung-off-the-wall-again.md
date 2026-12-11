@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/CLB-05-knocked-unconscious-falls-off]
 stories: [US-032, US-020]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-11T11:04:00+01:00
+    note: "A climber who went down was moved toward the face as one who lets go is, to 0.45 m off it, and the unconscious body around that point lay in the face, which the engine threw it out of. A climber who goes down is now left where they hang. Test backend/climb/CLB-05-unconscious-drops-at-the-foot also holds the first frame off the rope. The finding's check passes in sp-cba (r-20261211-095220-5, and 2 more passes in r-20261211-095535-6, whose third repeat was invalid, the frame rate at 7 a second), sp-cba-ace (r-20261211-095745-7) and dedicated-hc-cba (r-20261211-100035-9). The test passes in sp-cba (r-20261211-095220-5), sp-cba-ace (r-20261211-095856-8) and dedicated-hc-cba (r-20261211-100256-10). The let go tests US-070, CLB-15 and US-066 pass in sp-cba (r-20261211-095220-5)."
 verified: []
 ---
 
