@@ -172,6 +172,23 @@ _m set ["lineState", {
     [!isNull _a, _a getVariable ["agh_holder", objNull], _a getVariable ["agh_shooter", objNull], _a getVariable ["agh_length", -1], _a getVariable ["agh_bottomASL", []], _a getVariable ["agh_item", ""], _a getVariable ["agh_source", ""], _a getVariable ["agh_facing", -1], getPosASL _a]
 }];
 
+// (any) Whether this machine reads the line _a as the server's state _srv ("lineState"): the
+// same up, holder, shooter, item, source and facing, and the length and bottom within 0.01 m,
+// as a number read back on another machine can differ from the server's in its last digits.
+// Returns [what differs, as [name, here, server], ...]: [] when it reads the same.
+_m set ["sameLine", {
+    params ["_a", "_srv"];
+    private _p = [_a] call ((call skd_lib_acceptance_m04) get "lineState");
+    private _out = [];
+    {
+        _x params ["_i", "_name"];
+        if !((_p select _i) isEqualTo (_srv select _i)) then { _out pushBack [_name, _p select _i, _srv select _i] };
+    } forEach [[0, "up"], [1, "holder"], [2, "shooter"], [5, "item"], [6, "source"], [7, "facing"]];
+    if (abs ((_p select 3) - (_srv select 3)) >= 0.01) then { _out pushBack ["length", _p select 3, _srv select 3] };
+    if (((_p select 4) isEqualTo []) || { ((_p select 4) distance (_srv select 4)) >= 0.01 }) then { _out pushBack ["bottom", _p select 4, _srv select 4] };
+    _out
+}];
+
 // (server) Starts noting, each frame, each change of _unit's agh_gunState and of the count of
 // line anchors: acc_m04_gs [[tick, state], ...] and acc_m04_lines [[tick, count], ...].
 _m set ["gsWatch", {

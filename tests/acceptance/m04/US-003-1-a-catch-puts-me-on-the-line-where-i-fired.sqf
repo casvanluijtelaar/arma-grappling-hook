@@ -38,7 +38,7 @@ private _count = ["server", { missionNamespace getVariable ["agh_ropeCount", -1]
     private _len = (_s select 4) distance _topHang;
     [abs ((_s select 3) - _len), "<", 0.5, format ["the line's length is from its bottom to the top, %1 m", _len]] call skd_fnc_expect;
     [abs (((_s select 8) select 1) - _fy) < 0.5 && { abs (((_s select 8) select 2) - _top) < 0.5 }, "==", true, "the line anchor is on the lip"] call skd_fnc_expect;
-    ["p1", { (_this call ((call skd_lib_acceptance_m04) get "lineState")) select [0, 8] }, "==", _s select [0, 8], "p1 reads the line's state as the server has it", 5, [_line]] call skd_fnc_expectOn;
+    ["p1", { _this call ((call skd_lib_acceptance_m04) get "sameLine") }, "==", [], "p1 reads the line's state as the server has it (what differs, if anything)", 5, [_line, _s]] call skd_fnc_expectOn;
     ["server", { missionNamespace getVariable ["agh_ropeCount", -1] }, "==", _count, "the line is not counted as a rope", 3] call skd_fnc_expectOn;
 }, [_line, _shot, _dec, _unit, _top, _fy, _count]] call skd_fnc_step;
 
