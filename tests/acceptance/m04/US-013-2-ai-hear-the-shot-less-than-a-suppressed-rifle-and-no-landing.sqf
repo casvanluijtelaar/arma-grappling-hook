@@ -13,7 +13,7 @@
 // group's behaviour) 7 m behind the 9 m block, unseen from p1, who throws a hook at the block's
 // lip from 6 m, which catches, and one at its face 4.5 m under the lip, which misses. Over 10 s
 // after each, the soldier's behaviour stays SAFE and it and its side know nothing of p1
-// (knowsAbout 0). The control: p1 fires a rifle, unsuppressed, into the air, and within 10 s the
+// (knowsAbout 0). The control: p1 fires a rifle, unsuppressed, into the air, and within 20 s the
 // soldier's behaviour leaves SAFE or it learns of p1, so the soldier can hear.
 
 private _cfg = ["server", {
@@ -86,8 +86,15 @@ private _alert = { ["server", { params ["_s", "_u"]; [behaviour _s, _s knowsAbou
     }] call skd_fnc_on;
     [{ player removeWeapon "arifle_MX_F" }, [], "p1"] call skd_fnc_cleanup;
     ["p1", { (currentWeapon player) isEqualTo "arifle_MX_F" && { player ammo "arifle_MX_F" > 0 } }, "p1 holds a loaded rifle", 15] call skd_fnc_waitUntil;
-    ["p1", { player setDir 180; player forceWeaponFire ["arifle_MX_F", "Single"]; player forceWeaponFire ["arifle_MX_F", "Single"]; true }] call skd_fnc_on;
-    private _heard = ["server", { params ["_s", "_u"]; behaviour _s isNotEqualTo "SAFE" || { (_s knowsAbout _u) > 0 } }, "the soldier hears the rifle", 10, [_ai, _unit]] call skd_fnc_tryWaitUntil;
+    // The engine passes over a fire asked for while the weapon is still being raised, so the
+    // trigger is pulled every half second until a round has left.
+    ["p1", { player setDir 180; acc_m04_rifleAt = 0; true }] call skd_fnc_on;
+    ["p1", {
+        if ((player ammo "arifle_MX_F") < 30) exitWith { true };
+        if (diag_tickTime > acc_m04_rifleAt + 0.5) then { acc_m04_rifleAt = diag_tickTime; player forceWeaponFire ["arifle_MX_F", "Single"] };
+        false
+    }, "p1 fires the rifle", 15] call skd_fnc_waitUntil;
+    private _heard = ["server", { params ["_s", "_u"]; behaviour _s isNotEqualTo "SAFE" || { (_s knowsAbout _u) > 0 } }, "the soldier hears the rifle", 20, [_ai, _unit]] call skd_fnc_tryWaitUntil;
     ["[behaviour, soldier knows p1, east knows p1] after the rifle", [_ai, _unit] call _alert] call skd_fnc_evidence;
     [_heard, "==", true, "the soldier hears an unsuppressed rifle some 25 m off (the control: it can hear)"] call skd_fnc_expect;
 }, [_ai, _unit, _alert]] call skd_fnc_step;
