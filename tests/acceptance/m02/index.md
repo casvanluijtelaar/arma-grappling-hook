@@ -19,7 +19,8 @@
 * [US-067-3 Bound down the wall](US-067-3-bound-down-the-wall.sqf) - Slide or climb down held during a push off brings the player back onto the wall lower down.
 * [US-067-5 Let go mid-swing](US-067-5-let-go-mid-swing.sqf) - Letting go mid-swing leaves the rope with the velocity the player has.
 * [US-067-7 Push off and walk do nothing without a wall](US-067-7-push-off-and-walk-do-nothing-without-a-wall.sqf) - At the top, hanging free, while swinging away and while climbing over, push off and the move keys do nothing.
-* [US-070 Swing in through an opening](US-070-swing-in-through-an-opening.sqf) - A push off and a slide swing the player into a gap in the wall, let go lands inside or outside as the swing goes, and a low window is stepped into with climb over.
+* [US-070 Swing in through an opening](US-070-swing-in-through-an-opening.sqf) - A push off and a slide swing the player's drawn body into a gap in the wall, and let go lands inside or outside as the swing goes. Holds M02-006.
+* [US-070-4 Climb in at a window too low to stand](US-070-4-climb-in-at-a-window-too-low-to-stand.sqf) - At a window too low to stand in, climb over steps the player in crouched on the sill. Holds M02-008.
 * [US-071 Step off onto a ledge beside the rope](US-071-step-off-onto-a-ledge-beside-the-rope.sqf) - A ledge beside or below the rope offers climb over once the feet reach it and steps the player onto it crouched; under an overhang it is refused for no room.
 * [US-071-3 Another player gets on after a step off](US-071-3-another-player-gets-on-after-a-step-off.sqf) - After a step off the rope hangs free and a second player gets on it; a step off forged from their machine does nothing. Waits on DEF-07.
 * [US-072-1 Swing back into the wall](US-072-1-swing-back-into-the-wall.sqf) - Swinging back after a push off or a walk stops the player 0.3 m off the wall with no drawn part through it and no bounce. Holds M02-002.
