@@ -10,7 +10,7 @@ class CfgPatches {
         name = "Grappling hooks: climb";
         units[] = {"agh_climbHelper"};
         weapons[] = {};
-        requiredAddons[] = {"agh_common", "agh_rope"};
+        requiredAddons[] = {"agh_common", "agh_rope", "agh_anims"};
         AGH_PATCH_COMMON;
     };
 };
@@ -57,6 +57,10 @@ class CfgFunctions {
             AGH_CFGFUNC(keepOut,keepout);
             AGH_CFGFUNC(wallDist,walldist);
             AGH_CFGFUNC(keyHint,keyhint);
+            AGH_CFGFUNC(weaponKind,weaponkind);
+            AGH_CFGFUNC(weaponMove,weaponmove);
+            AGH_CFGFUNC(ropeTurn,ropeturn);
+            AGH_CFGFUNC(ropeFace,ropeface);
         };
     };
 };

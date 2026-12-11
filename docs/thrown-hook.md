@@ -12,9 +12,9 @@ A player throws a grappling hook as any throwable. The thrower's machine follows
 
 | Class | What it is |
 |---|---|
-| `agh_hook_short`, `agh_hook_long` | Magazines of the game's `Throw` weapon, children of the vanilla hand grenade, with masses 35 and 66 and the version of their rope in the config entry `agh_version` (`short`, `long`). Display names "Grappling hook (15 m)" and "Grappling hook (30 m)". A vanilla stand-in picture (the hand grenade's) and model, a coil of rope (`Rope_01_F`), which is what a missed hook shows on the ground, until M05. |
+| `agh_hook_short`, `agh_hook_long` | Magazines of the game's `Throw` weapon, children of the vanilla hand grenade, with masses 35 and 66 and the version of their rope in the config entry `agh_version` (`short`, `long`). Display names "Grappling hook (15 m)" and "Grappling hook (30 m)". The mod's own pictures, `data/ui/gear_hook_short_ca.paa` and `gear_hook_long_ca.paa`, and model, the grapnel with its rope coiled round the shank, `data/hook.p3d`, which is what a missed hook shows on the ground (`docs/assets.md`). |
 | `agh_muzzle_hook_short`, `agh_muzzle_hook_long` | The muzzles of `Throw` that throw them, so the game's own throwable selection picks them. |
-| `agh_ammo_hook` | The hook in flight: an impact projectile of the 40mm grenade family (`shotShell`) with no damage, no explosion, no air friction, armed from the hand (`fuseDistance` 0) and a life of 60 s. It shows the hand grenade's thrown model. |
+| `agh_ammo_hook` | The hook in flight: an impact projectile of the 40mm grenade family (`shotShell`) with no damage, no explosion, no air friction, armed from the hand (`fuseDistance` 0) and a life of 60 s. It shows the hook's model, `data/hook.p3d`. |
 | `agh_hook_holder` | A missed hook: a child of the game's falling ground holder `WeaponHolderSimulated`, made by the server. |
 | `agh_snd_catch`, `agh_snd_miss` | `CfgSounds` entries with vanilla files: a hand grenade dropping on metal for a catch, a hit on soft ground at a lower pitch for a miss, each heard to 50 m. |
 
@@ -63,4 +63,4 @@ The anchor's public state is the placed rope's, with `agh_source` `thrown` and `
 
 - Landings at rough rounded rock lips, whose top rounds over in rough steps or more than 1.2 m before the surface falls away, or whose face leans out below the lip, miss about half the time; ROPE-03 does not hold them to its bar, and the work on them is deferred (`plan/deferred/06-rough-rounded-rocks.md`). A few landings on the tower platforms miss: above a ledge, or under leaning plates. On the backend test's landings every kind of target meets the bar of ROPE-03, the rock cliff at its real lips; on the acceptance checks' throws, which count rough rock lips too, the tower platform and the rock cliff fall short of it (`docs/milestones/m01.md`, "The user's answer to SPK-03"). The finder is changed only by the options the user took on 2026-12-09.
 - ACE's advanced throw and "Pick up hook" are M10; Animated Grenade Throwing's throw is M11, and its throw without the admin's entry raises nothing the server sees, so its report has no throw to answer (`plan/deferred/04-a-throw-the-server-does-not-see.md`); the item switches and the rope limit are M08; the 40mm grapple round is M07.
-- The hook's own model and picture are M05.
+- The hook's model made in Blender and binarized, with a texture and lower LODs (DEF-10).

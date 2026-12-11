@@ -12,9 +12,9 @@ The grapple gun fires its own hook on a line. The shooter's machine follows the 
 
 | Class | What it is |
 |---|---|
-| `agh_gun` | The gun, a weapon of the handgun slot, a child of the vanilla P07 pistol whose model, picture, firing animation and recoil it takes until M05. One fire mode, `agh_single`, whose shot plays the sound set `agh_snd_gun`. It takes the magazine `agh_gun_hook` alone, never reloads by itself (`autoReload` 0), fits no muzzle device, and weighs 5 kg (mass 110). Display name "Grapple gun". |
+| `agh_gun` | The gun, a weapon of the handgun slot, a child of the vanilla P07 pistol whose hand pose, firing animation and recoil it takes, with the mod's own model, `data/gun.p3d`, and picture, `data/ui/gear_gun_ca.paa` (`docs/assets.md`). One fire mode, `agh_single`, whose shot plays the sound set `agh_snd_gun`. It takes the magazine `agh_gun_hook` alone, never reloads by itself (`autoReload` 0), fits no muzzle device, and weighs 5 kg (mass 110). Display name "Grapple gun". |
 | `agh_gun_hook` | The gun's one hook, a hidden magazine (scope 1, not in the arsenal) of one round, which stays in the gun when it is empty (`deleteIfEmpty` 0). |
-| `agh_ammo_gun` | The hook in flight: the thrown hook's kind of projectile, the 40mm grenade family with no damage, no explosion, no air friction, armed from the muzzle and a life of 10 s, fired at 80 m/s. `audibleFire` 1, `dangerRadiusHit` -1. |
+| `agh_ammo_gun` | The hook in flight: the thrown hook's kind of projectile, the 40mm grenade family with no damage, no explosion, no air friction, armed from the muzzle and a life of 10 s, fired at 80 m/s, showing the hook's model, `\z\agh\addons\items\data\hook.p3d`. `audibleFire` 1, `dangerRadiusHit` -1. |
 | `agh_line_anchor` | The line's anchor: an invisible object on the lip, made by the server, that carries the line's state. Never a rope: never listed for get on or retrieve and never counted against the rope limit (GUN-05). |
 | `agh_snd_gun` | The shot's sound set, a vanilla sample, heard to 50 m (SIG-01). |
 
@@ -78,5 +78,5 @@ The shot plays `agh_snd_gun`, whose shader carries 50 m, and the catch and the m
 
 ## Not built yet
 
-- The gun's own model and picture: M05.
+- The gun's model made in Blender and binarized, with a texture and lower LODs (DEF-10).
 - The admin's switch for the gun and the `DISABLED` state with its hint: M08.

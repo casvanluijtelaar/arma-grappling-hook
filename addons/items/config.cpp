@@ -3,7 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // The items. The thrown hook (THR-01) is a throwable of the game's Throw weapon; the placed hook (PLC-01) is a
-// CBA miscellaneous item. Both carry vanilla stand-in models and pictures until M05.
+// CBA miscellaneous item. Both have the mod's own hook model and pictures, which tools/make_assets.py makes
+// (docs/assets.md).
 #include "script_component.hpp"
 
 class CfgPatches {
@@ -24,7 +25,7 @@ class CfgAmmo {
     // on first contact (research/tests/hook-projectile); the thrower's machine deletes it there and reports
     // the contact (PR-01 step 4). No air friction, so its reach follows from its speed alone (THR-01).
     class agh_ammo_hook: G_40mm_HE {
-        model = "\A3\Weapons_f\ammo\Handgrenade_throw";
+        model = QPATHTOF(data\hook.p3d);
         hit = 0;
         indirectHit = 0;
         indirectHitRange = 0;
@@ -57,9 +58,9 @@ class CfgMagazines {
         displayName = CSTRING(hookShort);
         displayNameShort = CSTRING(hookShortShort);
         descriptionShort = CSTRING(hookDescription);
-        picture = "\A3\Weapons_F\Data\UI\gear_M67_CA.paa";
-        // A rope coil, the hook's rope coiled with it, which a missed hook shows on the ground (THR-03).
-        model = "\A3\Structures_F_Heli\Items\Tools\Rope_01_F.p3d";
+        picture = QPATHTOF(data\ui\gear_hook_short_ca.paa);
+        // The hook with its rope coiled round it, which a missed hook shows on the ground (THR-03).
+        model = QPATHTOF(data\hook.p3d);
         ammo = "agh_ammo_hook";
         initSpeed = 12.13;
         mass = 35;
@@ -69,6 +70,7 @@ class CfgMagazines {
     class agh_hook_long: agh_hook_short {
         displayName = CSTRING(hookLong);
         displayNameShort = CSTRING(hookLongShort);
+        picture = QPATHTOF(data\ui\gear_hook_long_ca.paa);
         mass = 66;
         agh_version = "long";
     };
@@ -97,8 +99,8 @@ class CfgWeapons {
         scopeCurator = 2;
         displayName = CSTRING(placedShort);
         descriptionShort = CSTRING(placedDescription);
-        picture = "\A3\Weapons_F\Items\data\UI\gear_Toolkit_CA.paa";
-        model = "\A3\Weapons_F\Items\Toolkit";
+        picture = QPATHTOF(data\ui\gear_placed_short_ca.paa);
+        model = QPATHTOF(data\hook.p3d);
         // The version of the rope it leaves, "short" or "long" (ITM-02).
         agh_version = "short";
         class ItemInfo: CBA_MiscItem_ItemInfo {
@@ -107,6 +109,7 @@ class CfgWeapons {
     };
     class agh_placed_long: agh_placed_short {
         displayName = CSTRING(placedLong);
+        picture = QPATHTOF(data\ui\gear_placed_long_ca.paa);
         agh_version = "long";
         class ItemInfo: CBA_MiscItem_ItemInfo {
             mass = 66;

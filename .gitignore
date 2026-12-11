@@ -6,3 +6,4 @@
 *.biprivatekey
 .shakedown/
 .worktrees/
+__pycache__/

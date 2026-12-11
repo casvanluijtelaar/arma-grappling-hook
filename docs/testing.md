@@ -158,6 +158,11 @@ A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `P
 | `backend/g7/CLB-14-climb-and-swing`, `backend/g7/US-005-descend-short-rope-and-shot` | `sp-cba` | The hand overs of M02's G7 (`docs/milestones/m02.md`). |
 | `backend/g7/US-019-refusal-hints`, `backend/g7/US-050-a-broken-ropes-hook`; `backend/g7/US-053-actions-after-respawn`, `backend/g7/US-029-crash-while-holding`; `backend/g7/US-057-watch-a-climber`; `backend/g7/US-057-watch-a-climber-after-joining-late` | `sp-cba`; `dedicated-hc-cba`; `dedicated-two-cba`; `dedicated-late-cba` | The hand overs of M03's G7 (`docs/milestones/m03.md`); the last two wait on another machine (DEF-07). |
 | `backend/g7/US-003-ride-the-grapple-gun` | `sp-cba` | The hand over of M04's G7 (`docs/milestones/m04.md`). |
+| `backend/climb/US-008-1-get-on-holding-the-weapon`, `-2-switch-turn-aim-fire-reload`, `-3-leave-holding-the-last-weapon` | `sp-*` | US-008: the weapon kept on getting on, up at rest and slung or holstered climbing; the switch through the mod's switch state, the turn and its stop side on to the face, the sights, a round fired and a reload; crouched after a climb over and standing after the ground or a let go, holding the weapon last held. |
+| `backend/climb/CLB-08-the-room-fits-the-crouch` | `sp-*` | The crouch a climb over ends in, with each weapon, measured against the room's settings. |
+| `backend/anims/PLAT-04-own-states` | `sp-*`, `dedicated-hc-cba` | Every rope state the mod's own, its file there, nothing of the game's leading in; each plays and every machine sees it; an AI soldier walks past a rope in the game's states. |
+| `backend/items/ITM-03-own-models-and-pictures` | `sp-*`, `dedicated-hc-cba` | Every item's model and picture the mod's own and there on every machine; the hook and the gun load at their size; a missed hook shows on every machine; the gun in hand. |
+| `backend/g7/US-008-weapons-on-the-rope`, `backend/g7/CLB-03-a-climber-seen-and-the-models` | `sp-cba` | The hand overs of M05's G7 (`docs/milestones/m05.md`). |
 
 ### The check that fails on purpose
 
@@ -180,6 +185,8 @@ shakedown run --setup sp-cba backend/g7/US-005-descend-short-rope-and-shot
 shakedown run --setup sp-cba backend/g7/US-019-refusal-hints
 shakedown run --setup sp-cba backend/g7/US-050-a-broken-ropes-hook
 shakedown run --setup sp-cba backend/g7/US-003-ride-the-grapple-gun
+shakedown run --setup sp-cba backend/g7/US-008-weapons-on-the-rope
+shakedown run --setup sp-cba backend/g7/CLB-03-a-climber-seen-and-the-models
 shakedown session stop
 ```
 
@@ -190,7 +197,7 @@ In singleplayer the user leaves the game's window with Esc, which pauses the gam
 | Gate | Command |
 |---|---|
 | G2 | `hemtt script check_names` (`docs/building.md`, "The name check") |
-| G3 and G4 | `shakedown run --setup <setup> --tag backend-rope --tag backend-climb --tag backend-throw`, once for each of `sp-cba` and `sp-cba-ace`, which are G3, and `dedicated-hc-cba` and `dedicated-hc-cba-ace`, which are G4; a check that does not name the run's setup ends `not run`. `--each-setup` would also start `dedicated-two-*` and `dedicated-late-*`, which this machine does not run |
+| G3 and G4 | `shakedown run --setup <setup> --tag backend-rope --tag backend-climb --tag backend-throw --tag backend-gun --tag backend-anims --tag backend-items`, once for each of `sp-cba` and `sp-cba-ace`, which are G3, and `dedicated-hc-cba` and `dedicated-hc-cba-ace`, which are G4; a check that does not name the run's setup ends `not run`. `--each-setup` would also start `dedicated-two-*` and `dedicated-late-*`, which this machine does not run |
 | G5 | `shakedown run --each-setup --tag G5`, which runs `backend/start/G5-start` in `dedicated-hc-cba` and `dedicated-hc-cba-ace`, the shape that starts every kind of machine; then, in a session of each, the two greps of the log rule below over `server`, `p1` and `hc1`, with no `--run`, which reads each machine's log from its game start |
 | G6 | the test developer's `shakedown run --setup <setup> --tag acceptance-<milestone>`, once for each of `sp-cba`, `sp-cba-ace`, `dedicated-hc-cba` and `dedicated-hc-cba-ace` |
 | G7 | `shakedown run --setup <setup> <id>` for each `G7` check, with the user at the machine |

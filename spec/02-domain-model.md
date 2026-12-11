@@ -168,7 +168,7 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 | ON_ROPE | Anything else: feet touch a surface, the body is kept out of a surface (CLB-14), server lag, another rope changes, a remote call is blocked | — | Unchanged (CLB-10, MP-05). |
 | ON_ROPE | The rope is removed by Zeus or broken by the engine | — | FALLING (MSN-02, ROPE-07). |
 
-Weapons (CLB-03, CLB-09): the player keeps the weapon held when getting on. On the rope they can switch between their primary weapon and their sidearm, aim and fire. The mod's own animation states let them turn, use the sights and reload as standing still does. Work starts on vanilla placeholder states, in which a held player can fire and aim up and down but not turn, use the sights or reload; the first version ships the mod's own states. On leaving the rope they hold the weapon they last held on it.
+Weapons (CLB-03, CLB-09): the player keeps the weapon held when getting on. On the rope they can switch between their primary weapon and their sidearm, aim and fire. The mod's own animation states let them turn, use the sights and reload as standing still does: holding still, swinging included, they hold the weapon up; climbing, sliding, walking the wall and pushing off, the rifle is slung or the sidearm holstered and stays the weapon in hand, because those moves take both hands on the rope. They turn about the rope in their hands, and not so far that their back comes into the face (CLB-14). A held player in a state of the game's own can fire and aim up and down but not turn, use the sights or reload (`research/05-engine-player-on-rope.md`), which is why the states are the mod's own. On leaving the rope they hold the weapon they last held on it.
 
 ## 5. The grapple gun
 

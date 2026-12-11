@@ -47,7 +47,7 @@ class CfgAmmo {
     // rifle shot, about 1.4 for 5.56 mm and 1.6 for 6.5 mm without ACE (research/08-engine-projectiles-and-sound.md,
     // section 5). Its landing alerts no AI.
     class agh_ammo_gun: G_40mm_HE {
-        model = "\A3\Weapons_f\ammo\Handgrenade_throw";
+        model = "\z\agh\addons\items\data\hook.p3d";
         hit = 0;
         indirectHit = 0;
         indirectHitRange = 0;
@@ -92,8 +92,9 @@ class CfgWeapons {
     class hgun_P07_F: Pistol_Base_F {
         class WeaponSlotsInfo;
     };
-    // The grapple gun (GUN-01): one weapon in the handgun slot, on the P07's model until M05. It takes its own
-    // hook alone, never reloads by itself, and clicks dry while its hook is out (ITM-04).
+    // The grapple gun (GUN-01): one weapon in the handgun slot, with the mod's own model and picture, which
+    // tools/make_assets.py makes (docs/assets.md), held in the P07's grip. It takes its own hook alone, never
+    // reloads by itself, and clicks dry while its hook is out (ITM-04).
     class agh_gun: hgun_P07_F {
         author = "arma-grappling-hook authors";
         scope = 2;
@@ -101,6 +102,8 @@ class CfgWeapons {
         baseWeapon = "agh_gun";
         displayName = CSTRING(gun);
         descriptionShort = CSTRING(gunDescription);
+        model = QPATHTOF(data\gun.p3d);
+        picture = QPATHTOF(data\ui\gear_gun_ca.paa);
         magazines[] = {"agh_gun_hook"};
         magazineWell[] = {};
         autoReload = 0;

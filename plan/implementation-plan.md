@@ -103,6 +103,7 @@ A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and 
 - **Run:** a script installs Blender and the add-on at versions looked up at that time, builds one hold pose on the game's man skeleton from a script, exports it to `.rtm` headless, and HEMTT binarizes it with Arma 3 Tools. A Shakedown check plays the state with `switchMove` in singleplayer and on a dedicated server. A step that needs a person, such as installing Arma 3 Tools through Steam, goes to the coordinator as numbered steps.
 - **Pass:** the state plays on every machine, no RPT logs a skeleton, bone or animation error, and rerunning the script makes the same file. The same chain makes and binarizes one model.
 - **Fallback:** first the ArmaRig and Armatoolbox route the research names (`research/05-engine-player-on-rope.md`). If neither runs by script, the mod's own states are defined in config over vanilla animation files: PLAT-04 holds, the look does not improve, and the gap goes to the user and into `deferred/`, since release 0.1.0 is to ship the mod's own animations.
+- **Result:** fallback taken, 2026-12-11. The machine that builds the mod has neither Blender, nor the Arma 3 Object Builder add-on, nor Arma 3 Tools, nor ArmaRig or Armatoolbox, and a round installs nothing by itself, so neither route could run. By the user's standing instruction of 2026-12-09 (`coordinator.md`) M05 takes the fallback that keeps the most of the promise: the mod's own states, `agh_rope_*` in `addons/anims`, with actions classes of their own, over the game's animation files, so PLAT-04 holds and the climber can turn, aim, fire and reload; and the models and pictures made by `tools/make_assets.py` with Python and HEMTT alone, unbinarized. The mod's own animation files are DEF-09 and the Blender models DEF-10, each naming what the user installs (`docs/milestones/m05.md`).
 
 ### SPK-06 The Linux dedicated server in WSL2, under Shakedown
 
@@ -144,7 +145,7 @@ A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and 
 
 | Stubbed | Stand-in | Until |
 |---|---|---|
-| The mod's animation states | Vanilla placeholder states; climb over as a scripted move ending in a vanilla crouch | M05 |
+| The mod's animation files | The mod's own states in `addons/anims` play the game's animation files; climb over is a scripted move ending in the game's crouch with the weapon in hand | DEF-09 |
 | Slide (`agh_fnc_setClimbInput` with `slide`) | Holds still, as `none` does | M02 |
 | The default key of push off (CLB-12) | Unbound; the player binds it in the addon controls | M02, as left in `milestones/m02.md`, "G7 results" |
 | Item models and pictures | Vanilla models and pictures | M05 for hooks and the gun, M07 for the round |

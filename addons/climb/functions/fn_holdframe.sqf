@@ -97,8 +97,15 @@ if (_menuSide isNotEqualTo []) then {
     };
 };
 
-private _feet = (_hands vectorAdd (_out vectorMultiply AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
-private _dir = [-(_out select 0), -(_out select 1), 0];
+// The player turns on the rope with the mouse, as they turn standing still, but for free look and an open
+// dialog (CLB-03, agh_fnc_ropeTurn).
+if (_unit isEqualTo player && { isNull findDisplay 602 } && { inputAction "lookAround" == 0 }) then {
+    private _yaw = ((inputAction "AimRight") - (inputAction "AimLeft")) * AGH_TURN_GAIN;
+    if (_yaw != 0) then { [_unit, _yaw] call agh_fnc_ropeTurn };
+};
+// The climber faces the way they turned and hangs behind their hands, the rope in front of them.
+private _dir = [_m] call agh_fnc_ropeFace;
+private _feet = (_hands vectorAdd (_dir vectorMultiply -AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
 
 // Reaching the ground ends the climb standing: the climber is put on the surface below their feet first,
 // in the same frame (US-009, CLB-07).
@@ -129,8 +136,9 @@ if (_state isEqualTo "SLIDING" && { _input isEqualTo "slide" } && { _len >= _len
 if (_state isNotEqualTo (_m get "state")) then {
     _m set ["state", _state];
     _unit setVariable ["agh_climbState", _state];
-    [_unit, _state] call agh_fnc_holdAnim;
 };
+// The animation state follows the climb state and the weapon in hand each frame (CLB-03, CLB-09).
+[_unit, _state, !(_m get "atRest")] call agh_fnc_holdAnim;
 
 // Stamina, without ACE advanced fatigue: climbing up, climbing down and walking the wall drain it as
 // sprinting does, a second of sprint each second; sliding and a push off's swing keep it; holding on, the

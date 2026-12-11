@@ -19,15 +19,15 @@ _unit setVariable ["agh_climbState", ["OFF", "CLIMBING_OVER"] select (_reason is
 // The unit leaves the helper where it hangs, its feet on the helper's origin, and the helper goes (C3).
 private _helper = _m getOrDefault ["helper", objNull];
 private _at = [getPosASL _unit, getPosASL _helper] select (!isNull _helper);
-// The climbing pose draws the body AGH_ROPE_HANDS_OUT in front of the unit's origin, at the hands' line. A
-// unit that leaves the rope by letting go or by the rope coming down is put where its body was drawn, as far
-// toward the face as leaves its origin AGH_LEAVE_ROOM off anything in the way but the held rope: one who lets
-// go with their body in an opening lands in it, and the body does not jump back off the face as the hold ends
-// (CLB-02, US-070, M02-006). A unit that goes down stays where it hangs: the unconscious or dead body the
-// engine takes lies around the origin, and an origin AGH_LEAVE_ROOM off the face puts that body in the face,
-// which the engine throws it out of (CLB-05, M02-010).
+// The climbing pose draws the body AGH_ROPE_HANDS_OUT in front of the unit's origin, the way the climber
+// faces, at the hands' line. A unit that leaves the rope by letting go or by the rope coming down is put where
+// its body was drawn, as far toward the hands' line as leaves its origin AGH_LEAVE_ROOM off anything in the
+// way but the held rope: one who lets go with their body in an opening lands in it, and the body does not
+// jump back off the face as the hold ends (CLB-02, US-070, M02-006). A unit that goes down stays where it
+// hangs: the unconscious or dead body the engine takes lies around the origin, and an origin AGH_LEAVE_ROOM
+// off the face puts that body in the face, which the engine throws it out of (CLB-05, M02-010).
 if (_reason in ["letGo", "removed"]) then {
-    private _in = (_m get "out") vectorMultiply -1;
+    private _in = [_m] call agh_fnc_ropeFace;
     private _shift = AGH_ROPE_HANDS_OUT;
     {
         private _p = _at vectorAdd [0, 0, _x];
@@ -48,11 +48,11 @@ _unit setPosASL _at;
 switch (_reason) do {
     case "letGo";
     case "removed": {
-        _unit switchMove [""];
+        [_unit] call agh_fnc_weaponMove;
         _unit setVelocity (_m get "vel");
     };
     case "ground": {
-        _unit switchMove [""];
+        [_unit] call agh_fnc_weaponMove;
         _unit setVelocity [0, 0, 0];
     };
 };

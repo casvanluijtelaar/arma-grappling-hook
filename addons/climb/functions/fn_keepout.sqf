@@ -23,11 +23,12 @@ if (_len < 0.0001) exitWith { [_step, _v] };
 private _unit = _m get "unit";
 private _dir = _sh vectorMultiply (1 / _len);
 // The body runs across the ground from its back, the unit's origin, to its front, the hands' line, where the
-// climbing pose draws the hands and the feet (AGH_ROPE_HANDS_OUT); each ray starts from the end of it the
-// ray points away from, so the drawn body, not only the unit's origin, keeps the keep-out (M02-002).
-private _out = _m get "out";
+// climbing pose draws the hands and the feet (AGH_ROPE_HANDS_OUT), the way the climber faces (agh_fnc_ropeFace);
+// each ray starts from the end of it the ray points away from, so the drawn body, not only the unit's origin,
+// keeps the keep-out (M02-002).
+private _face = [_m] call agh_fnc_ropeFace;
 private _front = _hands vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
-private _back = _front vectorAdd (_out vectorMultiply AGH_ROPE_HANDS_OUT);
+private _back = _front vectorAdd (_face vectorMultiply -AGH_ROPE_HANDS_OUT);
 private _reach = _len + AGH_KEEP_OUT;
 private _ignore = attachedTo _unit;
 // The rays beside the step, at 45 and 90 degrees to each side of it.
@@ -38,7 +39,7 @@ private _rays = [_dir, [(_dx - _dy) * 0.70711, (_dx + _dy) * 0.70711, 0], [(_dx 
     private _h = _x;
     {
         private _ray = _x;
-        private _fromFront = (_ray vectorDotProduct _out) < 0;
+        private _fromFront = (_ray vectorDotProduct _face) > 0;
         private _p = ([_back, _front] select _fromFront) vectorAdd [0, 0, _h];
         // The held rope hangs through the hands' line; a ray from the front starts AGH_ROPE_CLEAR along itself,
         // clear of it, and the gap is still measured from the front.

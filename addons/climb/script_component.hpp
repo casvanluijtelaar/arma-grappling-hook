@@ -33,3 +33,9 @@
 // How far a unit that leaves the rope stands its origin off anything toward the face (agh_fnc_holdEnd): the
 // 0.45 m the feet hung off a face in M02's in-game check, clear of its rims and sills (CLB-02).
 #define AGH_LEAVE_ROOM 0.45
+// A rope animation state the game has not reached this many seconds after the hold asked for it is put at once
+// (agh_fnc_holdAnim).
+#define AGH_ANIM_SETTLE 0.6
+// Degrees the climber turns on the rope for one unit of the game's mouse aim input, as a standing player turns
+// (agh_fnc_ropeTurn, CLB-03).
+#define AGH_TURN_GAIN 1.0
