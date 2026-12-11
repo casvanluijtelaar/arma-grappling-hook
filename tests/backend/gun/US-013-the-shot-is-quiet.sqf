@@ -13,8 +13,8 @@
 // fits no muzzle device; agh_ammo_gun's audibleFire is below the 6.5 mm round's under the vanilla suppressor,
 // as ACE has it where ACE is loaded; and the hook does no harm and makes AI take no cover where it lands. The
 // catch and miss sounds carry 50 m and are played by script (agh_fnc_playSound), which no AI hears. p1 fires
-// the gun at the open ground with an OPFOR rifleman 30 m behind it, facing away: the miss sound plays, and the
-// rifleman's knowledge of p1 stays below 1 and its behaviour SAFE for 5 s.
+// the gun at the open ground with an OPFOR rifleman 30 m behind it, facing away, a wall between them: the miss
+// sound plays, and the rifleman's knowledge of p1 stays below 1 and its behaviour SAFE for 5 s.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_gun;
@@ -67,6 +67,12 @@ private _p1 = ["p1"] call skd_fnc_player;
         _ai
     }, [_stood vectorAdd [0, -30, 0]]] call skd_fnc_on;
     [{ deleteVehicle (_this select 0) }, [_ai], "p1"] call skd_fnc_cleanup;
+    // A wall 3 m behind p1 hides it from the rifleman, so that what the rifleman knows of p1 is what it heard,
+    // as in research/tests/ai-hearing: in the open it sees p1 whatever it hears.
+    for "_i" from -2 to 2 do {
+        private _w = ["Land_Mil_WallBig_4m_F", [(_stood select 0) + _i * 4, (_stood select 1) - 3, _stood select 2], 0] call skd_fnc_create;
+        _w setPosASL [(_stood select 0) + _i * 4, (_stood select 1) - 3, getTerrainHeightASL [(_stood select 0) + _i * 4, (_stood select 1) - 3]];
+    };
     ["p1", { behaviour (_this select 0) isEqualTo "SAFE" && { ((_this select 0) knowsAbout (_this select 1)) < 1 } }, "the rifleman is SAFE and does not know of p1", 20, [_ai, _p1]] call skd_fnc_waitUntil;
     private _target = _stood vectorAdd [0, 20, 0];
     _target set [2, getTerrainHeightASL _target];

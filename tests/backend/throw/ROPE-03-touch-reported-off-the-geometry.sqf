@@ -91,10 +91,11 @@ private _objs = createHashMap;
     [_bad, "==", [], "each reported touch has an edge there (ROPE-03), [touch, reason]"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-// [label, class, kind, rel, out, yaws, angle]: the aim, relative to the target's position: for "top", the top
-// straight below rel; for "face", the face a level ray meets coming in along -out at rel's height. out is
-// horizontal, from the lip toward the thrower; the throw comes from 7 m out along out turned by each yaw,
-// arriving at angle degrees below level.
+// [label, class, kind, rel, out, yaws, angle, standoff]: the aim, relative to the target's position: for "top",
+// the top straight below rel; for "face", the face a level ray meets coming in along -out at rel's height. out
+// is horizontal, from the lip toward the thrower; the throw comes from standoff metres out, 7 when left out,
+// along out turned by each yaw, arriving at angle degrees below level. The spike's east lip is thrown at from
+// 9 m: from 7 m at 45 degrees the rising hook meets the spike's lower flank beside the thrower first.
 private _cases = [
     ["Patrol north ledge, face 0.3 m below", "Land_Cargo_Patrol_V1_F", "face", [0, 3.5, 4.965], [0, 1, 0], [0, -45, 45], 0],
     ["Patrol east post, 0.2 m below the roof", "Land_Cargo_Patrol_V1_F", "face", [4, 0, 6.46], [1, 0, 0], [0, -45, 45], 0],
@@ -103,12 +104,12 @@ private _cases = [
     ["monolith west lip, top", "Land_SharpRock_monolith", "top", [-6.12, 0, 0], [-1, 0, 0], [0], 45],
     ["monolith west lip, face 0.3 m below", "Land_SharpRock_monolith", "face", [-8, 0, 15.92], [-1, 0, 0], [0, 45], 0],
     ["monolith east lip, top", "Land_SharpRock_monolith", "top", [6.43, 4, 0], [1, 0, 0], [0, 45], 45],
-    ["Blunt rock spike east lip, top", "Land_BluntRock_spike", "top", [5.134, -2, 0], [1, 0, 0], [0, 45, -45], 45]
+    ["Blunt rock spike east lip, top", "Land_BluntRock_spike", "top", [5.134, -2, 0], [1, 0, 0], [0, 45, -45], 45, 9]
 ];
 
 private _results = [];
 {
-    _x params ["_label", "_cls", "_kind", "_rel", "_out", "_yaws", "_angle"];
+    _x params ["_label", "_cls", "_kind", "_rel", "_out", "_yaws", "_angle", ["_standoff", 7]];
     private _o = _objs get _cls;
     private _base = getPosASL _o;
     private _aim = [];
@@ -128,7 +129,7 @@ private _results = [];
         private _yaw = _x;
         private _w = [((_out select 0) * cos _yaw) - ((_out select 1) * sin _yaw), ((_out select 0) * sin _yaw) + ((_out select 1) * cos _yaw), 0];
         [format ["%1, %2 degrees off straight on, catches", _label, _yaw], {
-            private _st = _aim vectorAdd (_w vectorMultiply 7);
+            private _st = _aim vectorAdd (_w vectorMultiply _standoff);
             _st set [2, getTerrainHeightASL _st];
             [_st, ((-(_w select 0)) atan2 (-(_w select 1)) + 360) mod 360] call (bk_throw get "stand");
             ["p1", { params ["_u"]; _u removeMagazines "agh_hook_short"; _u addMagazine "agh_hook_short" }, [_p1]] call skd_fnc_on;

@@ -74,9 +74,12 @@ private _gone = {
 
 ["the gun fires again, taking nothing from the inventory", {
     private _mags = ["p1", { magazines (_this select 0) }, [_p1]] call skd_fnc_on;
+    call (bk_gun get "logStart");
     // Woken, p1 gets up before its gun fires again: the trigger is pulled up to ten times, a second apart.
     private _t = ["p1", { _this call (call skd_lib_backend_gun get "fire") }, [_p1, (getPosASL _p1) vectorAdd [0, 30, -15], 80, 10], 40] call skd_fnc_on;
     [(createHashMapFromArray _t) get "fired", "==", true, "p1 fires the gun"] call skd_fnc_expect;
-    ["server", { ((_this select 0) getVariable ["agh_gunState", ""]) isNotEqualTo "LOADED" }, "the shot takes the gun from LOADED", 5, [_p1]] call skd_fnc_waitUntil;
+    // A hook that lands near may be out, missed and back within a frame or two, before a poll sees it out, so
+    // the server's log since the shot is read: the gun leaves LOADED.
+    ["server", { (bk_gunLog findIf { (_x select 1) isNotEqualTo "LOADED" }) >= 0 }, "the shot takes the gun from LOADED", 5] call skd_fnc_waitUntil;
     ["p1", { magazines (_this select 0) }, "==", _mags, "p1's inventory is as it was", 5, [_p1]] call skd_fnc_expectOn;
 }] call skd_fnc_step;

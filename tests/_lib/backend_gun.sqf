@@ -46,7 +46,7 @@ bk_gun = createHashMapFromArray [
             _p addEventHandler ["HitPart", {
                 params ["_p", "_object", "", "_pos", "_velocity", "_normal"];
                 if ((bk_gunState get "report") isEqualTo []) then {
-                    bk_gunState set ["report", [(_p getVariable ["agh_throw", [0, 0, []]]) select 2, _pos, _normal, _object, _velocity]];
+                    bk_gunState set ["report", [(_p getVariable ["agh_throw", []]) param [2, []], _pos, _normal, _object, _velocity]];
                 };
             }];
             [{
@@ -76,7 +76,7 @@ bk_gun = createHashMapFromArray [
         private _out = createHashMapFromArray [["fired", false], ["tries", _n], ["origin", []], ["report", []], ["goneS", -1], ["last", []]];
         private _p = bk_gunState get "proj";
         if (isNull _p) exitWith { _out apply { [_x, _y] } };
-        private _origin = (_p getVariable ["agh_throw", [0, 0, []]]) select 2;
+        private _origin = (_p getVariable ["agh_throw", []]) param [2, []];
         private _t0 = diag_tickTime;
         private _last = getPosASL _p;
         waitUntil { if (!isNull _p) then { _last = getPosASL _p }; isNull _p || { diag_tickTime - _t0 > 10 } };
@@ -262,6 +262,8 @@ bk_gun = createHashMapFromArray [
                 if (!isNull player) then {
                     if (handgunWeapon player isEqualTo "agh_gun") then { player removeWeapon "agh_gun" };
                     player removeMagazines "agh_gun_hook";
+                    // A player woken from unconsciousness lies prone; the next test stands it up.
+                    if (alive player && { stance player isNotEqualTo "STAND" }) then { player switchMove "AmovPercMstpSrasWrflDnon" };
                 };
             }, [], _x] call skd_fnc_cleanup;
         } forEach _machines;
