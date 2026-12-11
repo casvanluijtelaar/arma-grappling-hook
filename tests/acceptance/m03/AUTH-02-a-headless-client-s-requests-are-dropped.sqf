@@ -30,11 +30,13 @@ private _p1 = ["p1"] call skd_fnc_player;
         { _s removeMagazines _x } forEach ["30Rnd_65x39_caseless_mag", "HandGrenade", "SmokeShell", "SmokeShellGreen"];
         _s addItem "agh_placed_short";
         acc_m03_hcUnit = _s;
-        _s
+        // A unit made a moment ago may not have reached the server yet, where it would arrive as
+        // a null object for good; its net id resolves once it has.
+        netId _s
     }, [_top]] call skd_fnc_on;
     ["hc1", { "agh_placed_short" in items acc_m03_hcUnit }, "==", true, "hc1's soldier carries the short placed hook", 5] call skd_fnc_expectOn;
     [{ if (!isNil "acc_m03_hcUnit") then { deleteVehicle acc_m03_hcUnit } }, [], "hc1"] call skd_fnc_cleanup;
-    ["server", { !isNull (_this select 0) }, "the server has hc1's soldier", 10, [_s]] call skd_fnc_waitUntil;
+    ["server", { !isNull objectFromNetId (_this select 0) }, "the server has hc1's soldier", 10, [_s]] call skd_fnc_waitUntil;
     private _n = ["server", { count (allMissionObjects "agh_anchor") }] call skd_fnc_on;
     private _before = [_anchor] call (_m3 get "srvState");
     ["hc1", { params ["_a"]; [acc_m03_hcUnit, _a] remoteExecCall ["agh_fnc_srvGetOn", 2]; [acc_m03_hcUnit, _a] remoteExecCall ["agh_fnc_srvRetrieve", 2]; true }, [_anchor]] call skd_fnc_on;

@@ -101,7 +101,9 @@ if (_dedicated) then {
             _s
         }] call skd_fnc_on;
         [{ deleteVehicle (_this select 0) }, [_s], "server"] call skd_fnc_cleanup;
-        ["p1", { !isNull (_this select 0) }, "p1's machine has the server's soldier", 10, [_s]] call skd_fnc_waitUntil;
+        // By net id: a unit made a moment ago that has not reached p1's machine would arrive there
+        // as a null object for good.
+        ["p1", { !isNull objectFromNetId (_this select 0) }, "p1's machine has the server's soldier", 10, [netId _s]] call skd_fnc_waitUntil;
         ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the rope is free", 10, [_anchor]] call skd_fnc_waitUntil;
         private _before = [_anchor] call (_m3 get "srvState");
         ["p1", {

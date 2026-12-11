@@ -52,8 +52,12 @@ _m set ["other", {
         _u setDir 0;
         _u setPosASL [_at select 0, _at select 1, getTerrainHeightASL _at];
         acc_m03_others = (missionNamespace getVariable ["acc_m03_others", []]) + [_u];
-        _u
+        // A unit made a moment ago may not have reached the lead machine yet, where it would
+        // arrive as a null object for good; its net id resolves once it has.
+        netId _u
     }, [[west, east, independent] find _side, (call skd_lib_acceptance_m03) get "FOOT"]] call skd_fnc_on;
+    ["server", { !isNull objectFromNetId (_this select 0) }, "the other soldier reaches the lead machine", 10, [_u]] call skd_fnc_waitUntil;
+    _u = objectFromNetId _u;
     [{
         {
             if !((_x getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF") then { [_x] call agh_fnc_letGo };

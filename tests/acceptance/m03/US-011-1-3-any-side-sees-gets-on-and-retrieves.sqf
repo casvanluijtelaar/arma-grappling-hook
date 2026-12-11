@@ -59,8 +59,12 @@ private _unit = [_who] call skd_fnc_player;
         private _s = _g createUnit ["I_soldier_F", [100, 120, 0], [], 0, "CAN_COLLIDE"];
         _s disableAI "MOVE"; _s disableAI "PATH";
         acc_m03_indep = _s;
-        _s
+        // By net id: a unit made a moment ago that has not reached the server would arrive there
+        // as a null object for good.
+        netId _s
     }] call skd_fnc_on;
+    ["server", { !isNull objectFromNetId (_this select 0) }, "the server has the independent soldier", 10, [_s]] call skd_fnc_waitUntil;
+    _s = objectFromNetId _s;
     [{ if (!isNil "acc_m03_indep") then { if ((acc_m03_indep getVariable ["agh_climbState", "OFF"]) isNotEqualTo "OFF") then { [acc_m03_indep] call agh_fnc_letGo }; deleteVehicle acc_m03_indep } }, [], _who] call skd_fnc_cleanup;
     private _b = _m3 get "BESIDE";
     [_who, [_b select 0, _b select 1, getTerrainHeightASL _b], 0] call skd_fnc_place;

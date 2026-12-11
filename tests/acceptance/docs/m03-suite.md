@@ -48,6 +48,8 @@ The hints' text, "Someone is on this rope." and "Too far from the rope." (FB-03)
 ## What the first runs settled
 
 - **Sides do not travel.** A side passed to or returned from `skd_fnc_on` arrives as a hash map, so `other` takes the side as an index into `[west, east, independent, civilian]` and checks compare sides as their `str`.
+- **A unit made on another machine travels by net id.** A unit one machine has just made can reach the machine a value is sent to after the value does, and then arrives there as a null object for good. The machine that makes it returns `netId`, and the receiver waits until `objectFromNetId` gives the unit (AUTH-02, US-011-1-3, US-034-1-2, `other`).
+- **`agh_holderChanged` is heard where a player is.** Section 6.6 raises it on every machine with a player, which a dedicated server is not, so US-036 records it on `p1`.
 - **A helper is called with its own arguments.** `call` hands the caller's `_this` on, so a helper that takes none is called as `[] call`.
 - **The stand-in holds.** A soldier made on `p1`'s machine hangs on the rope as its holder when that machine calls `agh_fnc_getOn` for it: US-019, US-026, US-034-1-2 and US-036-1 run with it.
 - **Spacing.** A unit standing within about 1 m of `p1` while `p1` gets on is shoved by `p1`'s unit, not by the mod: US-036-1 stands the two 1.4 m either side of the rope's foot, so "never moved" holds the mod and not the push.
