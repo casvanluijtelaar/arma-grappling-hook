@@ -7,7 +7,8 @@
 // client watch (a second player and a late joiner wait on DEF-07). p1 hangs on the 18 m face
 // with 6 m of rope above its hands, at rest. It holds move right (agh_moveRight) down: it walks
 // east, to its right as it faces the wall, MOVING_SIDEWAYS, at the sideways speed agh_speedSide
-// times (1 - load), never below agh_loadFloor: on average over the walk within 10 %, and over any
+// times (1 - load), never below agh_loadFloor: on average over the walk, in the swing's time (a frame over 0.05 s
+// counts as 0.05 s), within 10 %, and over any
 // 1 s no faster than that and half a frame of the wall-walk push, 4.9 m/s2, at the frame time p1
 // runs at (the push acts while slower than the sideways speed, so a frame's push carries past
 // it; tests/acceptance/docs/m02-suite.md); and comes to hold, still, where gravity's pull matches the push: 30 degrees off below
@@ -56,10 +57,20 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
             private _p = getPosASL player;
             private _side = ((_p select 0) - _ax);
             private _drop = _top - ((_p select 2) + 1.6);
-            // The speed along the face, from the walk's start to where it has covered 80 % of the way.
+            // The speed along the face, from the walk's start to where it has covered 80 % of the way,
+            // over the swing's own time: a frame longer than 0.05 s counts as 0.05 s
+            // (spec/04-functional-requirements.md, section 1, "The climber's swing"), so a stutter
+            // of p1's machine is not read as a slow walk. The frames over 0.05 s are evidence.
             private _x0 = ((_walk select 0) select 2) select 0;
             private _i80 = _walk findIf { abs ((((_x select 2) select 0)) - _x0) >= 0.8 * abs ((_p select 0) - _x0) };
-            private _vAvg = if (_i80 > 5) then { abs (((((_walk select _i80) select 2) select 0)) - _x0) / (((_walk select _i80) select 0) - ((_walk select 0) select 0)) } else { -1 };
+            private _swingT = 0;
+            private _long = [];
+            for "_k" from 1 to (_i80 max 0) do {
+                private _f = ((_walk select _k) select 0) - ((_walk select (_k - 1)) select 0);
+                _swingT = _swingT + (_f min 0.05);
+                if (_f > 0.05) then { _long pushBack _f };
+            };
+            private _vAvg = if (_i80 > 5) then { abs (((((_walk select _i80) select 2) select 0)) - _x0) / (_swingT max 0.001) } else { -1 };
             // And the fastest over 1 s.
             private _vMax = 0;
             for "_i" from 0 to (count _walk - 1) do {
@@ -67,11 +78,11 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
                 if (_j > 0) then { _vMax = _vMax max (abs ((((_walk select _j) select 2) select 0) - (((_walk select _i) select 2) select 0)) / (((_walk select _j) select 0) - ((_walk select _i) select 0))) };
             };
             private _dt = (((_walk select (count _walk - 1)) select 0) - ((_walk select 0) select 0)) / ((count _walk - 1) max 1);
-            [_side, _drop, (abs _side) atan2 _drop, _vAvg, _vMax, _dt, selectMax (_hold apply { (_x select 2) distance _p }), (_hold select { (_x select 1) isNotEqualTo "MOVING_SIDEWAYS" }) apply { _x select 1 }]
+            [_side, _drop, (abs _side) atan2 _drop, _vAvg, _vMax, _dt, selectMax (_hold apply { (_x select 2) distance _p }), (_hold select { (_x select 1) isNotEqualTo "MOVING_SIDEWAYS" }) apply { _x select 1 }, _long]
         }, [_t0, _t1, _ax, _top, _sign]] call skd_fnc_on;
         ["p1", "Grappling hooks", _key, "up"] call skd_fnc_pressKey;
-        _held params ["_side", "_drop", "_angle", "_vAvg", "_vMax", "_dt", "_moved", "_states"];
-        [format ["%1 held: [side from below the anchor, hands below the top, angle, speed along the face to 80 %%, fastest over 1 s, mean frame time, moved while held 5 s, states off MOVING_SIDEWAYS], the bound speed", _key], [_held, _v]] call skd_fnc_evidence;
+        _held params ["_side", "_drop", "_angle", "_vAvg", "_vMax", "_dt", "_moved", "_states", "_long"];
+        [format ["%1 held: [side from below the anchor, hands below the top, angle, speed along the face to 80 %% in the swing's time, fastest over 1 s, mean frame time, moved while held 5 s, states off MOVING_SIDEWAYS, frames over 0.05 s to 80 %%], the bound speed", _key], [_held, _v]] call skd_fnc_evidence;
         [_side * _sign, ">", 0, format ["%1 walks p1 to its %2 as it faces the wall", _key, ["left", "right"] select (_sign > 0)]] call skd_fnc_expect;
         [abs (_vAvg - _v), "<=", 0.1 * _v, format ["p1 walks at the sideways speed slowed by load, %1 m/s, on average", _v]] call skd_fnc_expect;
         [_vMax, "<=", _v + 0.5 * 4.9 * (_dt min 0.05), format ["p1 walks no faster than the sideways speed slowed by load, %1 m/s, and half a frame's push", _v]] call skd_fnc_expect;
