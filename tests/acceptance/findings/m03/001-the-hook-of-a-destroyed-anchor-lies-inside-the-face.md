@@ -39,3 +39,7 @@ A rope whose anchor is shot or blown up leaves its hook inside the wall it hung 
 ## The checks
 
 `acceptance/m03/ROPE-07-deleted-from-a-client-or-destroyed`, tagged `M03-001`, in `sp-*` and `dedicated-hc-*`; in `sp-cba` its round "the anchor is broken: destroyed" fails with "the missed hook lies out from the lip over the drop, at the foot of the face, not in the wall". Whether the game offers the hook in the inventory to a player at the foot is the user's in G7.
+
+## What the mod does at the verify of 2026-12-11
+
+On `main` at 90d000b, the code that answered M02-005 to M02-007, the hook goes into the face again in `sp-cba`. In `r-20261211-021834-1`, ROPE-07 ran three times in a row in a session that had just run `acceptance/m02/US-066-1-walk-the-wall-and-swing-back` three times, and its round "the anchor is broken: destroyed" failed each time: the missed hook at rest at [100.005, 125.091, 5.278], 0.341 m behind the face and 0.28 m above the ground, to the millimetre as in the runs that raised it, while the deletes on the server and on p1's machine left it at [100, 124.2, 5.00], +0.55 m. In `sp-cba-ace` the check passed once (`r-20261211-023857-5`). It did not show in G6's five runs nor for the backend, and it showed in every run of this session, so it comes with some `sp-cba` sessions and not others.

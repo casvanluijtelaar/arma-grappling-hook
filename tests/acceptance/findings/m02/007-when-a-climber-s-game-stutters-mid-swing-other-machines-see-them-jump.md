@@ -42,3 +42,15 @@ Every other player sees a climber whose game hitches snap a hand's width or more
 ## The checks
 
 `acceptance/m02/US-074-a-long-frame-does-not-fling-me`, tagged `M02-007`, in `sp-*` and `dedicated-hc-*`: on a dedicated server the server and hc1 draw the hitched swing with no change of a frame's step over 0.1 m. It fails with "server draws the hitched swing without a jump" or "hc1 draws the hitched swing without a jump".
+
+## What the mod does at the verify of 2026-12-11
+
+On `main` at 90d000b, with the helper carrying no velocity, the watchers in `dedicated-hc-cba` mostly hold the bar, and not every time. Over the five runs of the check that reached a verdict, the largest change of a frame's step on the server and on hc1, each running at 44 to 46 frames a second:
+
+| Run | server | hc1 |
+|---|---|---|
+| `r-20261211-024407-6`, repeat 1 | 0.082 m | **0.100 m** (0.100075), largest step 0.103 m |
+| `r-20261211-024407-6`, repeats 2 and 3 | 0.033 m, 0.033 m | 0.050 m, 0.068 m |
+| `r-20261211-024652-7`, repeats 1 and 3 | 0.037 m, 0.050 m | 0.058 m, 0.092 m |
+
+A repeat ended `invalid` with p1 under 10 frames a second, in which the server drew 0.114 m. On p1's own machine the long frame moved p1 0.075 to 0.088 m, within 0.05 s of its 1.9 to 2.3 m/s swing, and p1 stayed on the rope every time; in `sp-cba` (three runs) and `sp-cba-ace` (one) the check passed. The bar is the spec's (`spec/04-functional-requirements.md`, section 1, "A smooth climb as another machine draws it") and the watchers ran above the 35 frames a second the suite watches at, so a step of 0.103 m in one of hc1's frames, twice the swing's 0.05 m, is the mod's. With the backend's own runs, two of twelve hitched swings are drawn over the bar.

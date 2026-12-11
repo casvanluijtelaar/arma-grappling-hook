@@ -15,7 +15,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T03:10:00+01:00
     note: "Ran on this code, and the finding's check still fails in sp-cba and sp-cba-ace with \"p1 swings in and lets go\" not met (r-20261211-010717-5, r-20261211-012141-7, r-20261211-015809-15). The ray that finds room for the let go now passes through the held rope, which hangs through where the body is drawn. Test backend/climb/US-070-let-go-where-the-body-is-drawn passes in sp-cba, sp-cba-ace and dedicated-hc-cba: swinging out, a let go puts the climber about 0.4 m toward the face; at rest the game moves a unit put inside the rope back out to its side. The check waits for the unit's origin to be 0.3 m inside the plane. docs/climbing.md puts the origin 0.55 m behind the drawn body, and here the hands hang about 0.2 m below the upper block's underside, so the rope pivots at that edge and the origin cannot swing that far in. The drawn feet do reach about 0.44 m inside the plane, and a let go there puts the climber where the body was drawn. Whether a let go should be judged by the drawn body or by the origin is a question for the tester and the coordinator; no further code change was made."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-11T03:48:00+01:00
 ---
 
 # M02-006 A push off swings back short of an opening below the climber
@@ -45,3 +47,7 @@ A player who hangs above a doorway or a gap in a wall cannot swing into it, whic
 ## The checks
 
 `acceptance/m02/US-070-swing-in-through-an-opening`, tagged `M02-006`, in `sp-*` and `dedicated-hc-*`: p1 pushes off and slides in front of the gap and lets go once its feet are 0.3 m inside the plane, moving in. It fails with "p1 swings in and lets go" when the swing never takes it there.
+
+## The verify of 2026-12-11
+
+"My swing carries me into the opening" is read as the body the game draws, which the player and every other player see and a let go puts the climber at, not the unit's origin 0.55 m behind it (`tests/acceptance/docs/m02-suite.md`, "Readings the spec leaves open"); the check lets go once the drawn feet are 0.3 m inside the plane, moving in. On `main` at 90d000b, in `sp-cba` (`r-20261211-023551-4`, 3 of 3) and `sp-cba-ace` (`r-20261211-023857-5`), the swing brings the drawn feet 0.30 m into the gap with the origin 0.11 to 0.15 m outside, and the let go lands p1 on the gap's floor 0.54 to 0.55 m inside the plane, unhurt; let go swinging out, p1 falls outside to the ground. The window of criterion 4 is its own check, `acceptance/m02/US-070-4-climb-in-at-a-window-too-low-to-stand`, which fails as M02-008.
