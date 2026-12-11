@@ -39,28 +39,43 @@ private _unit = ["p1"] call skd_fnc_player;
     ([] call ((call skd_lib_acceptance_m03) get "other")) params ["_who", "_other"];
     [_who, { params ["_u"]; removeAllWeapons _u; true }, [_other]] call skd_fnc_on;
     ["server", { _this call ((call skd_lib_acceptance_m04) get "gsWatch") }, [_other]] call skd_fnc_on;
-    [_top, _fy] call (_m4 get "skyShot");
-    ["p1", { (player getVariable ["agh_gunState", ""]) in ["HOOK_OUT", "REELING"] }, "p1 reads the hook out", 5] call skd_fnc_waitUntil;
-    private _wh = ["p1", {
-        private _p = player modelToWorld [0, 1, 0];
-        private _wh = createVehicle ["GroundWeaponHolder", [_p select 0, _p select 1, 0], [], 0, "CAN_COLLIDE"];
-        player action ["DropWeapon", _wh, "agh_gun"];
-        netId _wh
-    }] call skd_fnc_on;
-    [{ { private _o = objectFromNetId _x; if (!isNull _o) then { deleteVehicle _o } } forEach _this }, [_wh], "server"] call skd_fnc_cleanup;
     // The engine may pass over a drop asked for while the unit's last action plays out, as a
-    // player's second click does; the drop is asked again each second until it is done.
-    private _dropped = ["p1", {
-        private _o = objectFromNetId (_this select 0);
-        private _done = !isNull _o && { "agh_gun" in weaponCargo _o } && { !("agh_gun" in weapons player) };
-        if (!_done && { diag_tickTime > (missionNamespace getVariable ["acc_m04_dropAt", 0]) + 1 }) then {
-            acc_m04_dropAt = diag_tickTime;
-            player action ["DropWeapon", _o, "agh_gun"];
+    // player's second click does, and the hook is out only some seconds: the drop is asked each
+    // second while the hook is out, and where the hook is back first, p1 fires again, up to three
+    // shots. Each ask is noted: [tick, gun state, animation].
+    private _wh = "";
+    private _dropped = false;
+    private _tries = [];
+    for "_i" from 1 to 3 do {
+        if (_dropped) exitWith {};
+        if (_i > 1) then { ["p1", _unit] call (_m4 get "loaded") };
+        [_top, _fy] call (_m4 get "skyShot");
+        ["p1", { (player getVariable ["agh_gunState", ""]) in ["HOOK_OUT", "REELING"] }, "p1 reads the hook out", 5] call skd_fnc_waitUntil;
+        if (_wh isEqualTo "") then {
+            _wh = ["p1", {
+                private _p = player modelToWorld [0, 1, 0];
+                netId (createVehicle ["GroundWeaponHolder", [_p select 0, _p select 1, 0], [], 0, "CAN_COLLIDE"])
+            }] call skd_fnc_on;
+            [{ { private _o = objectFromNetId _x; if (!isNull _o) then { deleteVehicle _o } } forEach _this }, [_wh], "server"] call skd_fnc_cleanup;
         };
-        _done
-    }, "p1 drops the gun into the holder", 10, [_wh]] call skd_fnc_tryWaitUntil;
+        ["p1", { acc_m04_dropAt = 0; acc_m04_drops = []; true }] call skd_fnc_on;
+        _dropped = ["p1", {
+            private _o = objectFromNetId (_this select 0);
+            private _done = !isNull _o && { "agh_gun" in weaponCargo _o } && { !("agh_gun" in weapons player) };
+            private _gs = player getVariable ["agh_gunState", ""];
+            if (!_done && { _gs in ["HOOK_OUT", "REELING"] } && { diag_tickTime > acc_m04_dropAt + 1 }) then {
+                acc_m04_dropAt = diag_tickTime;
+                acc_m04_drops pushBack [diag_tickTime, _gs, animationState player];
+                player action ["DropWeapon", _o, "agh_gun"];
+            };
+            _done || { _gs isEqualTo "LOADED" && { acc_m04_dropAt > 0 } }
+        }, "p1 drops the gun into the holder, or the hook is back first", 15, [_wh]] call skd_fnc_tryWaitUntil;
+        _dropped = ["p1", { private _o = objectFromNetId (_this select 0); !isNull _o && { "agh_gun" in weaponCargo _o } && { !("agh_gun" in weapons player) } }, [_wh]] call skd_fnc_on;
+        _tries pushBack (["p1", { acc_m04_drops }] call skd_fnc_on);
+    };
+    ["the drops asked, by shot: [tick, gun state, animation]", _tries] call skd_fnc_evidence;
     ["p1 after the drop: [weapons, the holder's weapons, gun state, animation]", ["p1", { [weapons player, weaponCargo objectFromNetId (_this select 0), player getVariable ["agh_gunState", ""], animationState player] }, [_wh]] call skd_fnc_on] call skd_fnc_evidence;
-    [_dropped, "==", true, "p1 drops the gun into the holder while its hook is out (the check's staging)"] call skd_fnc_expect;
+    [_dropped, "==", true, "p1 drops the gun into the holder while its hook is out, within three shots (the check's staging)"] call skd_fnc_expect;
     private _at = ["p1", { getPosASL objectFromNetId (_this select 0) }, [_wh]] call skd_fnc_on;
     if (_who isEqualTo "p1") then {
         ["p1", { params ["_u", "_at"]; _u setVelocity [0, 0, 0]; _u setPosASL (_at vectorAdd [0.8, 0, 0]); true }, [_other, _at]] call skd_fnc_on;
