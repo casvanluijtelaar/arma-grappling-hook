@@ -12,7 +12,7 @@
 // Then the landing, in the game: an east soldier made by the server stands at ease (SAFE, its
 // group's behaviour) 7 m behind the 9 m block, unseen from p1, who throws a hook at the block's
 // lip from 6 m, which catches, and one at its face 4.5 m under the lip, which misses. Over 10 s
-// after each, the soldier's behaviour stays SAFE and it and its side know nothing of p1
+// after each, the soldier's behaviour stays SAFE, it knows nothing of p1 and its side no more
 // (knowsAbout 0). The control: p1 fires a rifle, unsuppressed, into the air, and within 20 s the
 // soldier's behaviour leaves SAFE or it learns of p1, so the soldier can hear.
 
@@ -68,7 +68,9 @@ private _alert = { ["server", { params ["_s", "_u"]; [behaviour _s, _s knowsAbou
         [10, "server"] call ((call skd_lib_acceptance_m04) get "pass");
         private _after = [_ai, _unit] call _alert;
         ["[behaviour, soldier knows p1, east knows p1] before and 10 s after", [_before, _after]] call skd_fnc_evidence;
-        [_after, "==", ["SAFE", 0, 0], format ["the %1 leaves the soldier at ease, knowing nothing of p1", _label]] call skd_fnc_expect;
+        [_after select [0, 2], "==", ["SAFE", 0], format ["the %1 leaves the soldier at ease, knowing nothing of p1", _label]] call skd_fnc_expect;
+        // A side's knowledge outlives a session's reset, so the side is held to learn nothing new.
+        [_after select 2, "<=", _before select 2, format ["the %1 tells the soldier's side nothing new of p1", _label]] call skd_fnc_expect;
     }, [_label, _target, _below, _want, _ai, _unit, _alert, ["server", { (allMissionObjects "Land_VR_Block_04_F") select 0 }] call skd_fnc_on]] call skd_fnc_step;
 } forEach [
     ["catch", [100, _fy + 0.3, _top], (_top - getTerrainHeightASL [100, _fy - 6]), "catch"],
