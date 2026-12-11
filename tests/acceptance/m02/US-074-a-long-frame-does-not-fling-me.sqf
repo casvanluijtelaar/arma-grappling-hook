@@ -11,7 +11,7 @@
 //    wall and stays on the rope.
 // 2. A push off at the machine's own frame rate, then one with every frame held to at least
 //    0.05 s (20 frames a second): the second goes out as far as the first within 0.1 m and comes
-//    back within 0.2 s of it. The machines here run at 25 to 60 frames a second; 60 is the
+//    back within 0.2 s of it, each read from the frame p1 starts PUSHING_OFF. The machines here run at 25 to 60 frames a second; 60 is the
 //    user's to see in G7 where the machine reaches it.
 // 3. On a dedicated server the server and hc1 draw the hitched swing with no change of a frame's
 //    step over 0.1 m.
@@ -71,7 +71,23 @@ private _dedicated = ["server", { isDedicated }] call skd_fnc_on;
 
 ["the same push off at the machine's rate and at 20 frames a second", {
     private _acc = call skd_lib_acceptance_m02;
-    ([[], 6] call (_acc get "push")) params ["_t0", "_own"];
+    // Each push off is read from the frame p1 starts PUSHING_OFF, not from the check's press,
+    // whose way to p1's machine takes as long as the session's traffic makes it
+    // (tests/acceptance/docs/m02-suite.md, "Climbing and reading a swing"). Returns
+    // [s from the press to the push off, "swing" from the push off over 6 s].
+    private _fromPush = {
+        params ["_t"];
+        ["p1", {
+            params ["_t"];
+            private _rows = [_t] call ((call skd_lib_acceptance_m02) get "since");
+            private _i = _rows findIf { (_x select 1) isEqualTo "PUSHING_OFF" };
+            if (_i < 0) exitWith { [-1, [0, 0, 0, -1]] };
+            private _tp = (_rows select _i) select 0;
+            [_tp - _t, [_tp, _tp + 6] call ((call skd_lib_acceptance_m02) get "swing")]
+        }, [_t]] call skd_fnc_on
+    };
+    ([[], 6] call (_acc get "push")) params ["_t0"];
+    ([_t0] call _fromPush) params ["_late0", "_own"];
     private _fps0 = ["p1", { private _r = [_this select 0] call ((call skd_lib_acceptance_m02) get "since"); (count _r) / ((((_r select (count _r - 1)) select 0) - ((_r select 0) select 0)) max 0.001) }, [_t0]] call skd_fnc_on;
     ["p1", { call ((call skd_lib_acceptance_m02) get "still") }, "p1 comes to rest", 20] call skd_fnc_waitUntil;
     ["p1", {
@@ -83,9 +99,12 @@ private _dedicated = ["server", { isDedicated }] call skd_fnc_on;
         true
     }] call skd_fnc_on;
     [{ if (!isNil "acc_m02_capEh") then { removeMissionEventHandler ["EachFrame", acc_m02_capEh]; acc_m02_capEh = nil } }, [], "p1"] call skd_fnc_cleanup;
-    ([[], 6] call (_acc get "push")) params ["_t1", "_capped"];
+    ([[], 6] call (_acc get "push")) params ["_t1"];
+    ([_t1] call _fromPush) params ["_late1", "_capped"];
     private _fps1 = ["p1", { private _r = [_this select 0] call ((call skd_lib_acceptance_m02) get "since"); removeMissionEventHandler ["EachFrame", acc_m02_capEh]; acc_m02_capEh = nil; (count _r) / ((((_r select (count _r - 1)) select 0) - ((_r select 0) select 0)) max 0.001) }, [_t1]] call skd_fnc_on;
-    ["push off [.., farthest out, s to it, s back, ..] and frames a second: at the machine's rate; held to 20", [_own, _fps0, _capped, _fps1]] call skd_fnc_evidence;
+    ["s from the press to PUSHING_OFF: at the machine's rate; held to 20", [_late0, _late1]] call skd_fnc_evidence;
+    ["push off [.., farthest out, s to it, s back, ..] from its start, and frames a second: at the machine's rate; held to 20", [_own, _fps0, _capped, _fps1]] call skd_fnc_evidence;
+    [_late0 >= 0 && { _late1 >= 0 }, "==", true, "both push offs start"] call skd_fnc_expect;
     [_fps1, "<=", 21, "the second push off ran at 20 frames a second"] call skd_fnc_expect;
     [abs ((_capped select 1) - (_own select 1)), "<=", 0.1, "at 20 frames a second p1 goes out as far"] call skd_fnc_expect;
     [abs ((_capped select 3) - (_own select 3)), "<=", 0.2, "at 20 frames a second p1 comes back as soon"] call skd_fnc_expect;
