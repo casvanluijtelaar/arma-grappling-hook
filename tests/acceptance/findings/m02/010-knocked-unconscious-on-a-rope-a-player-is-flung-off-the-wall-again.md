@@ -36,7 +36,7 @@ About 8.8 m/s away from the face. Woken, it stands this far from below where it 
 | `r-20261211-071215-6` (G6) | 6.88 m, at [100.24, 117.02, 5.00] |
 | `r-20261211-073213-7`, repeats 1 to 3 | 6.52 m, 6.65 m, 6.93 m |
 
-Four of four.
+Four of four. In `sp-cba-ace`, knocked out with ACE's `ace_medical_fnc_setUnconscious`, p1 leaves the rope 0.15 to 0.18 s later and wakes 1.23 to 1.26 m out from below where it hung, at about [99.93, 122.65, 5.00], four of four (`r-20261211-074431-10`, the G6 run; `r-20261211-080141-11`, three repeats): nearer than without ACE, and still over the check's 1 m.
 
 ## What it costs the player
 

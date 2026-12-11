@@ -15,7 +15,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T04:30:00+01:00
     note: "Reproduced in an sp-cba session that had just run acceptance/m02/US-066-1-walk-the-wall-and-swing-back: the hook lay 0.341 m inside the face (r-20261211-025458-2). That check leaves p1 holding a rope at the same lip, so when ROPE-07's check runs next, an extra broken rope's hook lies at the foot. The destroyed anchor's hook fell onto it, and the engine threw the second holder off the first, into the face: dropping one hook onto another by hand did the same (rest at 0.03 m inside). Where a missed hook already lies below within 1.5 m across the ground, a new one is now laid on the ground instead, 1.5 m to either side along the face or 1.2 m further out, the first of those clear of every missed hook there by 1.5 m. Dropped from 12 m to 18 m, a holder landing 0.5 m to 1.2 m beside one lying on open ground was thrown aside by up to 1.4 m, and laying it 0.3 m beside one pushed both apart (docs/multiplayer.md, \"A broken rope\"; docs/thrown-hook.md). Test backend/rope/ROPE-07-a-second-broken-rope-s-hook-lies-beside-the-first. Run after US-066-1 in one kept sp-cba session, the finding's check passed 3 of 3 (r-20261211-035009-20, r-20261211-035351-21). In sp-cba-ace it passed after US-066-1 (r-20261211-035830-22)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-11T09:05:00+01:00
 ---
 
 # M03-001 The hook of a destroyed anchor lies inside the face
@@ -46,3 +48,7 @@ A rope whose anchor is shot or blown up leaves its hook inside the wall it hung 
 ## What the mod does at the verify of 2026-12-11
 
 On `main` at 90d000b, the code that answered M02-005 to M02-007, the hook goes into the face again in `sp-cba`. In `r-20261211-021834-1`, ROPE-07 ran three times in a row in a session that had just run `acceptance/m02/US-066-1-walk-the-wall-and-swing-back` three times, and its round "the anchor is broken: destroyed" failed each time: the missed hook at rest at [100.005, 125.091, 5.278], 0.341 m behind the face and 0.28 m above the ground, to the millimetre as in the runs that raised it, while the deletes on the server and on p1's machine left it at [100, 124.2, 5.00], +0.55 m. In `sp-cba-ace` the check passed once (`r-20261211-023857-5`). It did not show in G6's five runs nor for the backend, and it showed in every run of this session, so it comes with some `sp-cba` sessions and not others.
+
+## The verify of 2026-12-11, the third round
+
+On the mod of `main` at `cf14730`, in one kept `sp-cba` session (`s-20261211-064010`), `acceptance/m02/US-066-1-walk-the-wall-and-swing-back` and then `acceptance/m03/ROPE-07-deleted-from-a-client-or-destroyed`, three times in a row, in three runs: `r-20261211-064701-2` (ROPE-07 3 of 3), `r-20261211-065537-3` (3 of 3) and `r-20261211-070440-5` (2 passed and 1 `invalid`, p1 at 5.6 frames a second). Every round "the anchor is broken: destroyed" left the hook out over the drop at the foot of the face. In `sp-cba-ace`, US-066-1 then ROPE-07 passed (`r-20261211-074119-9`), and ROPE-07 passed in G6 of `sp-cba` (`r-20261211-073350-8`). Closed.

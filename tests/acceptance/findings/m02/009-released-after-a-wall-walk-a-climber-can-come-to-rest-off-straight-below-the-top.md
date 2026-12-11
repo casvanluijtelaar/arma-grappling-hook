@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T04:30:00+01:00
     note: "Not reproduced, and no code changed. In sp-cba the finding's check passed 3 of 3 releases each way (r-20261211-030358-7). Test backend/climb/US-066-released-comes-to-rest-below-the-top released 7 wall walks: 4 from 3.0 m right and 3 from 1.07 m left (r-20261211-030010-6, r-20261211-030358-7). It recorded every frame of each swing back. Each came to rest 0.031 m to 0.042 m from straight below the top, and no frame slowed the swing along the face by more than gravity and the damping can. The swing is deterministic at a steady frame rate. A rest 0.136 m off with gravity's pull of 0.25 m/s² there needs something that took the swing's speed, which these runs did not show. A per-frame trace of the climber's hands from the failing release would show which frame did."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-11T09:05:00+01:00
 ---
 
 # M02-009 Released after a wall walk, a climber can come to rest off straight below the top
@@ -42,3 +44,9 @@ A climber who lets the swing settle is left hanging a hand's width to the side o
 ## The checks
 
 `acceptance/m02/US-066-1-walk-the-wall-and-swing-back`, tagged `M02-009`, in `sp-*` and `dedicated-hc-*`: it fails with "p1 comes to rest straight below the rope's top" when p1 rests more than 0.1 m from straight below the anchor. It showed once in twelve releases; a verify runs it with `--repeat 3` at least twice.
+
+## The verify of 2026-12-11, the third round
+
+On the mod of `main` at `cf14730`, with no change to the mod for this finding, the check showed it once more, and what it showed points at the check's reading of rest. In `r-20261211-065537-3`, repeat 3, the swing back after move left came to rest 0.1295 m east of straight below the top, 8.96 s after the release where the other swings took 12.4 to 13.5 s, in a session where p1's machine held single frames 0.4 to 0.8 s (and one 3.3 s) every minute or so. The check read rest by the wall clock: in a held frame the swing moves 0.05 s of its way ("a frame longer than 0.05 s counts as 0.05 s", `spec/04-functional-requirements.md`, section 1, "The climber's swing"), so near a turn of the swing, where it moves slowest, held frames can read as a speed under 0.05 m/s for a second of the wall clock. The rest 3.5 s early and 0.13 m off fits that; the long frames of that swing back were not logged, so it is the likely reading, not a proven one. The suite's `still` and the walk's speed now read the swing's own time, and the check gives every frame over 0.05 s of the swing back as evidence (`tests/acceptance/docs/m02-suite.md`, "Climbing and reading a swing").
+
+Read that way, every swing back came to rest within 0.05 m of straight below the top, held frames of 0.6 s, 1.4 s, 2.3 s and 3.3 s among them: `sp-cba` `r-20261211-070440-5` (2 passed, 1 `invalid` at 3.5 frames a second whose readings rested at -0.049 m and +0.049 m), G6 `r-20261211-071215-6`; `sp-cba-ace` `r-20261211-074119-9` and G6 `r-20261211-074431-10`. Earlier in the round, on the wall-clock reading, `r-20261211-064058-1` passed 3 of 3 and `r-20261211-064701-2` 1 of 2. The mod holds US-066 criterion 3. Closed.

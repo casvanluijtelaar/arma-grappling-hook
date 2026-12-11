@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-11T04:30:00+01:00
     note: "In singleplayer the room check's rays met the drawn rope the climber hangs on. At a sill below the anchor the room's box starts 0.32 m out from the face, so the rope runs down through its front. The room check's rays now pass through any rope (docs/climbing.md, \"Climbing over and stepping off\"). The finding's check passed in sp-cba (r-20261211-025719-4, r-20261211-031956-15) and in sp-cba-ace (r-20261211-035830-22). Test backend/climb/CLB-15-the-held-rope-leaves-the-room-clear."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-11T09:05:00+01:00
 ---
 
 # M02-008 Climb over at a window too low to stand in is refused for no room
@@ -41,3 +43,7 @@ A player who climbs down to a window to get in through it is told there is no ro
 ## The checks
 
 `acceptance/m02/US-070-4-climb-in-at-a-window-too-low-to-stand`, tagged `M02-008`, in `sp-*` and `dedicated-hc-*`: it fails with "p1 is over", and its evidence holds p1's feet, climb state, whether climb over is still offered and every `agh_refused` raised on p1.
+
+## The verify of 2026-12-11, the third round
+
+On the mod of `main` at `cf14730`, `acceptance/m02/US-070-4-climb-in-at-a-window-too-low-to-stand` passed every time it reached a verdict: in `sp-cba` `--repeat 3` (`r-20261211-064058-1`), 2 passed and 1 `invalid` (p1 at 8.1 frames a second in the first seconds of the run), whose rerun passed 3 of 3 (`r-20261211-064701-2`); in G6 (`r-20261211-071215-6`); in `sp-cba-ace` once (`r-20261211-074119-9`) and in G6 (`r-20261211-074431-10`). p1 climbs over onto the sill, crouched. Closed.
