@@ -1,0 +1,78 @@
+M04 is finished, M05 is parked unrun on its branch, and the session has stopped. Everything is pushed to main (c6a4e60). No game, session or machine lock is left; only Shakedown's idle runner remains and exits on its own. Two new bugs turned up in the last round and are still open; they're the first job for the next session.
+
+## Where each milestone stands
+
+| Milestone | Built | Automated checks | What's left |
+|---|---|---|---|
+| M00 Place a rope | yes | all pass | your second in-game look |
+| M01 Throw a hook | yes | all pass in the four setups | your in-game look |
+| M02 Climb a rope | yes | all pass, except one check on the two dedicated-server setups | bugs M02-011 and M02-012, your in-game look |
+| M03 Share a rope | yes | all pass in the four setups | your in-game look, the other machine |
+| M04 Grapple gun | yes | all pass in the four setups, no bugs found | your in-game look, the other machine |
+| M05 Animations and models | written on the branch `backend/m05`, never run | not run | the full backend and tester rounds |
+
+The four setups are singleplayer and a dedicated server with a headless client, each with and without ACE. Checks that need a second player or a late joiner wait on the other machine (DEF-07).
+
+## What needs you
+
+### 1. The in-game looks (G7)
+
+Run each with `shakedown run --setup <setup> <check>` while you're at the machine.
+
+- **M00** (`sp-cba`): does a 30 m rope show from far off without popping in near 20 m? While on the rope, does "Let go of the rope" work from the scroll menu?
+- **M01** (`sp-cba`), `backend/g7/US-001-throw-at-edges-and-misses`: catches at edges, misses that show and sound different, and the throw reach of 15 m and 8 m, which you tune.
+- **M02** (`sp-cba`):
+  - `backend/g7/CLB-14-climb-and-swing`: the swing, walking the wall, pushing off, stepping off, climbing over, tiring. You also pick the push-off key here; it has no key until you do.
+  - `backend/g7/US-005-descend-short-rope-and-shot`.
+- **M03:**
+  - `backend/g7/US-019-refusal-hints` (`sp-cba`): do the refusal hints read well?
+  - `backend/g7/US-050-a-broken-ropes-hook` (`sp-cba`).
+  - `backend/g7/US-053-actions-after-respawn` (`dedicated-hc-cba`).
+  - `backend/g7/US-029-crash-while-holding` (`dedicated-hc-cba`): you end the holding game in Task Manager, because a check can't crash a client (DEF-05).
+- **M04** (`sp-cba`), `backend/g7/US-003-ride-the-grapple-gun`: the shot sound and its level, the dry click, the line's look, hanging at the anchor. The motor speed and reel-in time use the spec's defaults until you tune them.
+
+The steps for each look are in `docs/milestones/m0N.md`, section "G7". Each milestone stays open until you've done its look.
+
+### 2. Installs M05 needs (DEF-09 and DEF-10)
+
+This machine has no Blender and no Arma 3 Tools. Until you install them, M05 plays Arma's own ladder and weapon animations, and its hook and gun models are simple ones made by a script. With a weapon raised, letting go can show a jump of up to 0.55 m. To make the mod's own animations and textured models, install:
+- Blender 4.2 LTS
+- the Arma 3 Object Builder add-on v2.5.1
+- Arma 3 Tools from Steam, opened once to accept its licence
+
+### 3. The other machine (DEF-07)
+
+Everything that needs two players or a late joiner waits for a machine that can carry those setups. For example:
+- two players grabbing a rope in the same frame;
+- other players seeing a climber move smoothly;
+- a player joining late and seeing every rope and grapple line.
+
+The full list is in `plan/deferred/07-multi-player-setups-on-another-machine.md`.
+
+### 4. Decisions I made under your standing instruction
+
+Overrule any of these:
+- **M02-006:** swinging into an opening is judged by the body the game draws and where the player lands, not by the unit's position 0.55 m behind it.
+- **M02-007:** a stalled frame drawing up to 0.12 m of jump for other players, against a 0.1 m limit, is deferred as DEF-08 after its two fix rounds.
+- **The rope's top:** the swing's top is 0.31 m from the wall, 1 cm past the 0.3 m the climber keeps off it.
+- **Server checks:** a height a player's machine reports outside the rope is rejected and logged, not clamped.
+- **Smooth climbing:** the limits for "smooth" are written into the spec at 0.1 m.
+- **Grapple gun timing:** the motor speed may be off by 10 %, the reel-in time by 0.5 s, and "heard to about 50 m" means a sound range of 40 to 60 m.
+- **M05:** the fallback is the mod's own climbing states playing the game's animation files, with script-made, unbinarized models.
+
+## What the next session does
+
+1. **Fix M02-011 and M02-012**, which only show on the dedicated server:
+   - **M02-011:** when a climber lets go into an opening, other players see their feet jump about 0.6 m inward in one frame, then a 0.2 s pause before the fall.
+   - **M02-012:** with ACE, other players see a sliding climber move in uneven steps during a swing, 0.11 to 0.24 m per frame against 0.1 m. This may share its cause with DEF-08, which the next session judges first.
+2. **Run M05** from the parked branch: its new tests, every older test with the new climbing states, and all the automated checks. It also measures the room a climb-over needs and writes those values into the spec. Then merge it.
+3. **M05 tester round:** the acceptance checks, its full check pass, and fixing what it finds.
+4. Then M06 onward.
+
+## How this night's work changed the way rounds run
+
+These rules are in CLAUDE.md and coordinator.md:
+- **A lock on the game.** A round has to take a lock before it copies its build into the game or starts a session. Two rounds copied over each other's build before this.
+- **One round waits for the game at a time, and I hand it on.** When three rounds overlapped, two of them gave up after 2 hours with nothing run.
+- **No shell owns a run.** Claude Code kills a shell that waits on a run when memory runs low on the dedicated setups. Rounds now start runs through Shakedown's own tool, or launch them detached against a session started normally. No run was lost after that.
+- **Shakedown's own tool uses main.** It runs the checks and the build in the main checkout, so checks are merged before they run and the main checkout is rebuilt first.
