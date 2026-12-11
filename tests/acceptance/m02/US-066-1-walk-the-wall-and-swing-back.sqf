@@ -97,9 +97,9 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
             params ["_t2", "_ax"];
             private _rows = [_t2] call ((call skd_lib_acceptance_m02) get "since");
             private _past = (_rows apply { ((_x select 2) select 0) - _ax });
-            [diag_tickTime - _t2 - 1, ((getPosASL player) select 0) - _ax, selectMin _past, selectMax _past]
+            [diag_tickTime - _t2 - 1, ((getPosASL player) select 0) - _ax, selectMin _past, selectMax _past, (acc_m02_longs select { (_x select 0) >= _t2 }) apply { [(_x select 0) - _t2, _x select 1] }]
         }, [_t2, _ax]] call skd_fnc_on;
-        [format ["released after %1: [s until at rest, side at rest, least and most side on the way]", _key], _rest] call skd_fnc_evidence;
+        [format ["released after %1: [s until at rest, side at rest, least and most side on the way, frames over 0.05 s as [s after the release, its time]]", _key], _rest] call skd_fnc_evidence;
         [_rest select 0, "<=", 15, "released, p1 comes to rest within 15 s"] call skd_fnc_expect;
         [abs (_rest select 1), "<", 0.1, "p1 comes to rest straight below the rope's top"] call skd_fnc_expect;
         [((_rest select 2) * _sign) < 0 || { ((_rest select 3) * _sign) < 0 }, "==", true, "p1 swings back past the top a little"] call skd_fnc_expect;

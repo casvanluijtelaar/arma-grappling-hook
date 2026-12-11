@@ -17,10 +17,16 @@ _m set ["out", { 124.75 - (_this select 1) }];
 
 // (p1) Starts logging p1 each frame, in acc_m02_log, at most 20000 rows: [tick, climb state,
 // position ASL (the unit's feet), stamina, frame, on rope (agh_onRope not null)]. Also keeps
-// acc_m02_moved, the tick p1 last moved faster than 0.05 m/s, so "still" can tell rest.
+// acc_m02_moved, the tick p1 last moved faster than 0.05 m/s, and acc_m02_restT, the swing's
+// time since then, so "still" can tell rest. Both read time as the swing does: a frame longer
+// than 0.05 s counts as 0.05 s (spec/04-functional-requirements.md, section 1, "The climber's
+// swing"), so a stutter of p1's machine is neither read as rest nor as a slow move. Every frame
+// longer than 0.05 s goes into acc_m02_longs as [tick at its end, its time], for evidence.
 _m set ["log", {
     acc_m02_log = [];
+    acc_m02_longs = [];
     acc_m02_moved = diag_tickTime;
+    acc_m02_restT = 0;
     if (!isNil "acc_m02_logEh") then { removeMissionEventHandler ["EachFrame", acc_m02_logEh] };
     acc_m02_logEh = addMissionEventHandler ["EachFrame", {
         private _p = getPosASL player;
@@ -28,7 +34,16 @@ _m set ["log", {
         if (count acc_m02_log > 0) then {
             private _l = acc_m02_log select (count acc_m02_log - 1);
             private _dt = _t - (_l select 0);
-            if (_dt > 0 && { ((_p distance (_l select 2)) / _dt) > 0.05 }) then { acc_m02_moved = _t };
+            if (_dt > 0) then {
+                private _f = _dt min 0.05;
+                if (_dt > 0.05) then { acc_m02_longs pushBack [_t, _dt] };
+                if (((_p distance (_l select 2)) / _f) > 0.05) then {
+                    acc_m02_moved = _t;
+                    acc_m02_restT = 0;
+                } else {
+                    acc_m02_restT = acc_m02_restT + _f;
+                };
+            };
         };
         if (count acc_m02_log < 20000) then {
             acc_m02_log pushBack [_t, player getVariable ["agh_climbState", "OFF"], _p, getStamina player, diag_frameNo, !isNull (player getVariable ["agh_onRope", objNull])];
@@ -54,8 +69,9 @@ _m set ["rested", {
     getStamina player
 }];
 
-// (p1) Whether p1 has been at rest for 1 s: its speed under 0.05 m/s (CLB-14). Needs "log".
-_m set ["still", { diag_tickTime - acc_m02_moved > 1 }];
+// (p1) Whether p1 has been at rest for 1 s of the swing's time: its speed under 0.05 m/s (CLB-14).
+// Needs "log".
+_m set ["still", { acc_m02_restT > 1 }];
 
 // (p1) The rows of the log from tick _t0 on.
 _m set ["since", {
