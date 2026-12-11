@@ -7,8 +7,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// US-028 1, 2 and 4, ITM-04 (docs/grapple-gun.md, "One hook"). p1 fires at lip A with the hook slowed to 4 m/s,
-// so it is out for 3 s: while it flies the trigger launches nothing and the gun holds no round, and a spare of
+// US-028 1, 2 and 4, ITM-04 (docs/grapple-gun.md, "One hook"). p1 fires at lip A from 28 m with the hook slowed to
+// 9.5 m/s, so it is out for over 3 s: while it flies the trigger launches nothing and the gun holds no round, and a spare of
 // the gun's magazine put in p1's inventory goes within 1 s, and a reload leaves the gun empty. On the line, the
 // trigger launches nothing, and the inventory does not open. p1 lets go: while the line reels in the trigger
 // launches nothing. p1 then gets on again, lets go, and drops the gun while its hook reels in; a soldier the
@@ -28,11 +28,12 @@ private _tryFire = { ["p1", { _this call (call skd_lib_backend_gun get "tryFire"
 private _line = objNull;
 ["while the hook flies, the gun launches nothing and loads no other magazine", {
     call (bk_gun get "armP1");
-    ["p1", _scene] call (bk_gun get "stand");
+    // 28 m back, so that the slow hook's arc stays within the gun's range of the muzzle.
+    ["p1", _scene, 28] call (bk_gun get "stand");
     private _d0 = count (["server", "agh_decided"] call skd_fnc_events);
     ["p1", {
         params ["_u", "_target"];
-        [_u, _target, 4] spawn (call skd_lib_backend_gun get "fire");
+        [_u, _target, 9.5] spawn (call skd_lib_backend_gun get "fire");
         true
     }, [_p1, [_scene] call (bk_gun get "faceTarget")]] call skd_fnc_on;
     ["server", { ((_this select 0) getVariable ["agh_gunState", ""]) isEqualTo "HOOK_OUT" }, "the server has the hook out", 5, [_p1]] call skd_fnc_waitUntil;
@@ -43,6 +44,7 @@ private _line = objNull;
     ["p1", { reload (_this select 0); true }, [_p1]] call skd_fnc_on;
     ["p1", { (_this select 0) ammo "agh_gun" }, "==", 0, "a reload leaves the gun empty", 3, [_p1]] call skd_fnc_expectOn;
     private _dec = ["server", "agh_decided", 8, _d0] call skd_fnc_waitEvent;
+    ["the slow hook's decision", _dec] call skd_fnc_evidence;
     [_dec select 2, "==", "catch", "the slow hook catches"] call skd_fnc_expect;
     _line = (allMissionObjects "agh_line_anchor") param [0, objNull];
     ["p1", { ((_this select 0) getVariable ["agh_climbState", "OFF"]) isEqualTo "HOLDING" }, "p1 is on the line", 10, [_p1]] call skd_fnc_waitUntil;

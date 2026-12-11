@@ -123,9 +123,18 @@ bk_gun = createHashMapFromArray [
     ["armP1", {
         params [["_m", "p1"]];
         private _u = [_m] call skd_fnc_player;
+        // A gun taken away and given back within the server's half-second look is the same gun to it, and a
+        // new gun would stay empty: the gun goes first, until the server sees it gone.
+        [_m, { if (handgunWeapon (_this select 0) isNotEqualTo "") then { (_this select 0) removeWeapon handgunWeapon (_this select 0) }; true }, [_u]] call skd_fnc_on;
+        ["server", { !((_this select 0) in agh_gun_carrying) }, format ["the server sees %1 without the gun", _m], 5, [_u]] call skd_fnc_waitUntil;
         [_m, { [_this select 0] call (call skd_lib_backend_gun get "arm") }, [_u]] call skd_fnc_on;
         ["server", { ((_this select 0) getVariable ["agh_gunState", ""]) isEqualTo "LOADED" }, format ["the server has %1's gun LOADED", _m], 10, [_u]] call skd_fnc_waitUntil;
-        [_m, { ([_this select 0] call (call skd_lib_backend_gun get "ammo")) == 1 }, format ["%1's gun holds its hook", _m], 10, [_u]] call skd_fnc_waitUntil;
+        private _ok = [_m, { ([_this select 0] call (call skd_lib_backend_gun get "ammo")) == 1 }, format ["%1's gun holds its hook", _m], 10, [_u]] call skd_fnc_tryWaitUntil;
+        if (!_ok) then {
+            ["the server's gun state, reels and carriers", ["server", { [(_this select 0) getVariable ["agh_gunState", ""], agh_gun_reels, agh_gun_carrying] }, [_u]] call skd_fnc_on] call skd_fnc_evidence;
+            [_m, { [handgunWeapon (_this select 0), handgunMagazine (_this select 0), (_this select 0) ammo "agh_gun"] }, [_u]] call skd_fnc_on;
+        };
+        [_ok, "==", true, format ["%1's gun holds its hook", _m]] call skd_fnc_expect;
         _u
     }],
 

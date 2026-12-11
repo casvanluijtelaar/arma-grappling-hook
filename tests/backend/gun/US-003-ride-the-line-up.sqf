@@ -29,6 +29,7 @@ private _players = call (bk_rope get "players");
 
 private _line = objNull;
 private _stood = [];
+private _stamina = 0;
 ["p1 fires at the face below lip A: the hook catches and p1 is ON_LINE where it fired from", {
     ["p1", { player setStamina 30; true }] call skd_fnc_on;
     private _u = call (bk_gun get "armP1");
@@ -39,6 +40,7 @@ private _stood = [];
     [count _lines, "==", 1, "one line is up"] call skd_fnc_expect;
     _line = _lines select 0;
     ["p1", { ((_this select 0) getVariable ["agh_climbState", "OFF"]) isEqualTo "HOLDING" }, "p1 is on the line, HOLDING", 10, [_p1]] call skd_fnc_waitUntil;
+    _stamina = ["p1", { getStamina (_this select 0) }, [_p1]] call skd_fnc_on;
     private _snd = ((["server", "agh_soundPlayed"] call skd_fnc_events) select [_s0]) apply { _x get "args" };
     [_snd apply { _x select 0 }, "==", ["agh_snd_catch"], "one sound, the catch sound"] call skd_fnc_expect;
     [((_snd select 0) select 1) distance (getPosASL _line), "<", 0.5, "the catch sound plays at the line's anchor"] call skd_fnc_expect;
@@ -47,7 +49,7 @@ private _stood = [];
     [agh_ropeCount, "==", 0, "the line is not counted as a rope"] call skd_fnc_expect;
     private _at = ["p1", { getPosASL (_this select 0) }, [_p1]] call skd_fnc_on;
     [_at distance _stood, "<", 0.5, "p1 hangs where it fired from"] call skd_fnc_expect;
-    private _hint = ["p1", { if (isNil "agh_climb_keyHint") then { [] } else { (agh_climb_keyHint select 0) splitString "\n" } }] call skd_fnc_on;
+    private _hint = ["p1", { if (isNil "agh_climb_keyHint") then { [] } else { [agh_climb_keyHint select 0, "\n"] call CBA_fnc_split } }] call skd_fnc_on;
     ["the key hint", _hint] call skd_fnc_evidence;
     [count _hint, "==", 5, "the key hint names the line's five keys: climb up, climb down, slide, let go and climb over"] call skd_fnc_expect;
     ["p1", { !((_this select 0) in agh_rope_list) }, "==", true, "the line is never listed for the rope actions", 5, [_line]] call skd_fnc_expectOn;
@@ -65,7 +67,7 @@ private _speed = 0;
     private _a = ["p1", { getPosASL (_this select 0) }, [_p1]] call skd_fnc_on;
     private _moved = ["p1", { ((getPosASL (_this select 0)) distance (_this select 1)) > 0.05 }, "p1 moves", 1.5, [_p1, _a]] call skd_fnc_tryWaitUntil;
     [_moved, "==", false, "released, p1 holds still"] call skd_fnc_expect;
-    ["p1", { getStamina (_this select 0) }, "~=", [30, 0.5], "p1's stamina is as it was", 5, [_p1]] call skd_fnc_expectOn;
+    ["p1", { getStamina (_this select 0) }, "~=", [_stamina, 0.5], "p1's stamina is as it was when it got on", 5, [_p1]] call skd_fnc_expectOn;
     [_line, _players] call (bk_gun get "expectDrawn");
 }] call skd_fnc_step;
 
@@ -82,7 +84,7 @@ private _speed = 0;
     private _r = ["p1", { _this call (call skd_lib_backend_gun get "rideFor") }, [_p1, 3], 20] call skd_fnc_on;
     _r params ["_l0", "_l1", "_s"];
     [(_l0 - _l1) / _s, "~=", [_speed, agh_speedMotor * 0.1], "loaded, p1 moves as fast as unloaded"] call skd_fnc_expect;
-    ["p1", { getStamina (_this select 0) }, "~=", [30, 0.5], "p1's stamina is still as it was", 5, [_p1]] call skd_fnc_expectOn;
+    ["p1", { getStamina (_this select 0) }, "~=", [_stamina, 0.5], "p1's stamina is still as it was when it got on", 5, [_p1]] call skd_fnc_expectOn;
     ["p1", { removeBackpack (_this select 0); true }, [_p1]] call skd_fnc_on;
 }] call skd_fnc_step;
 
