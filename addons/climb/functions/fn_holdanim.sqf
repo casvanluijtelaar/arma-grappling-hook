@@ -14,13 +14,23 @@
 
 params ["_unit", "_state", ["_swinging", false]];
 
-private _line = !isNil "agh_climb_hold" && { agh_climb_hold getOrDefault ["line", false] };
+private _held = !isNil "agh_climb_hold";
+private _line = _held && { agh_climb_hold getOrDefault ["line", false] };
 private _kind = [_unit] call agh_fnc_weaponKind;
 private _rfl = _kind isEqualTo "rfl";
+// Climbing up or down, the state of the pace nearest the climb's: a loop of the climb is AGH_ANIM_LOOP of rope,
+// and the paces go up by a factor of the square root of two (CLB-01, docs/animations.md).
+private _paced = {
+    params ["_move"];
+    private _rate = abs ([0, agh_climb_hold getOrDefault ["lenRate", 0]] select _held);
+    private _i = 0 max (round (6 + 2 * (log ((_rate / AGH_ANIM_LOOP) max 0.01) / log 2))) min 9;
+    format ["agh_rope_%1%2_%3", _move, ["", "_rfl"] select _rfl, AGH_ANIM_PACES select _i]
+};
 private _want = switch (true) do {
-    case (_line): { ["agh_rope_line", "agh_rope_up", "agh_rope_down"] select ((["MOTOR_UP", "MOTOR_DOWN"] find _state) + 1) };
-    case (_state isEqualTo "CLIMBING_UP"): { ["agh_rope_up", "agh_rope_up_rfl"] select _rfl };
-    case (_state isEqualTo "CLIMBING_DOWN"): { ["agh_rope_down", "agh_rope_down_rfl"] select _rfl };
+    // On the grapple gun's line the motor carries the rider, still or moving (GUN-02).
+    case (_line): { "agh_rope_line" };
+    case (_state isEqualTo "CLIMBING_UP"): { ["up"] call _paced };
+    case (_state isEqualTo "CLIMBING_DOWN"): { ["down"] call _paced };
     case (_state isEqualTo "SLIDING"): { ["agh_rope_slide", "agh_rope_slide_rfl"] select _rfl };
     case (_state isEqualTo "MOVING_SIDEWAYS"): { ["agh_rope_side", "agh_rope_side_rfl"] select _rfl };
     case (_state isEqualTo "PUSHING_OFF"): { ["agh_rope_push", "agh_rope_push_rfl"] select _rfl };

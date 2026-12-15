@@ -11,3 +11,5 @@ git_hash = 0
 
 [files]
 include = ["LICENSE"]
+# The Blender sources of the models and animations stay out of the PBOs (docs/building.md).
+exclude = ["*.blend"]

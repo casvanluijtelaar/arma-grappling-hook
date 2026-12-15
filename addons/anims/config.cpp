@@ -5,9 +5,10 @@
 // The mod's own animation states (CLB-03, PLAT-04, docs/animations.md). Every state is a new state of the
 // mod's own, agh_rope_*, with an actions class of its own: no state or actions class the game or AI use is
 // changed, and no vanilla state connects to these, so only the mod's script enters them (switchMove,
-// playMoveNow), and the game's own moves cannot walk a climber out of them. They play the game's own
-// animation files, which SPK-05's fallback takes until the mod's own files are made (DEF-09,
-// plan/deferred/09-the-mod-s-own-animation-files.md).
+// playMoveNow), and the game's own moves cannot walk a climber out of them. Each plays an animation of the
+// mod's own, data\*.rtm, which tools/make_anims.py makes from the Blender source source\agh_anims.blend.
+// A state takes the game's settings of the move it is closest to, weapon and sights among them, and is never a
+// ladder state (onLadder = 0), so the scroll menu works on the rope (CTL-02).
 #include "script_component.hpp"
 
 class CfgPatches {
@@ -56,22 +57,58 @@ class CfgMovesBasic {
             PrimaryWeapon = "agh_rope_rfl";
             handGunOn = "agh_rope_pst";
         };
-        // Riding the grapple gun's line, which takes no weapon (GUN-02).
+        // Riding the grapple gun's line, which takes no weapon (GUN-02), and the moves with no weapon up.
+        AGH_ACTIONS(agh_rope_swing_actions,LadderCivilActions,"agh_rope_swing");
         AGH_ACTIONS(agh_rope_line_actions,LadderCivilActions,"agh_rope_line");
-        AGH_ACTIONS(agh_rope_up_actions,LadderCivilActions,"agh_rope_up");
-        AGH_ACTIONS(agh_rope_down_actions,LadderCivilActions,"agh_rope_down");
         AGH_ACTIONS(agh_rope_slide_actions,LadderCivilActions,"agh_rope_slide");
         AGH_ACTIONS(agh_rope_side_actions,LadderCivilActions,"agh_rope_side");
         AGH_ACTIONS(agh_rope_push_actions,LadderCivilActions,"agh_rope_push");
-        AGH_ACTIONS(agh_rope_swing_actions,LadderCivilActions,"agh_rope_swing");
         AGH_ACTIONS(agh_rope_over_actions,LadderCivilActions,"agh_rope_over");
+        AGH_ACTIONS(agh_rope_up_013_actions,LadderCivilActions,"agh_rope_up_013");
+        AGH_ACTIONS(agh_rope_up_018_actions,LadderCivilActions,"agh_rope_up_018");
+        AGH_ACTIONS(agh_rope_up_025_actions,LadderCivilActions,"agh_rope_up_025");
+        AGH_ACTIONS(agh_rope_up_035_actions,LadderCivilActions,"agh_rope_up_035");
+        AGH_ACTIONS(agh_rope_up_050_actions,LadderCivilActions,"agh_rope_up_050");
+        AGH_ACTIONS(agh_rope_up_071_actions,LadderCivilActions,"agh_rope_up_071");
+        AGH_ACTIONS(agh_rope_up_100_actions,LadderCivilActions,"agh_rope_up_100");
+        AGH_ACTIONS(agh_rope_up_141_actions,LadderCivilActions,"agh_rope_up_141");
+        AGH_ACTIONS(agh_rope_up_200_actions,LadderCivilActions,"agh_rope_up_200");
+        AGH_ACTIONS(agh_rope_up_283_actions,LadderCivilActions,"agh_rope_up_283");
+        AGH_ACTIONS(agh_rope_down_013_actions,LadderCivilActions,"agh_rope_down_013");
+        AGH_ACTIONS(agh_rope_down_018_actions,LadderCivilActions,"agh_rope_down_018");
+        AGH_ACTIONS(agh_rope_down_025_actions,LadderCivilActions,"agh_rope_down_025");
+        AGH_ACTIONS(agh_rope_down_035_actions,LadderCivilActions,"agh_rope_down_035");
+        AGH_ACTIONS(agh_rope_down_050_actions,LadderCivilActions,"agh_rope_down_050");
+        AGH_ACTIONS(agh_rope_down_071_actions,LadderCivilActions,"agh_rope_down_071");
+        AGH_ACTIONS(agh_rope_down_100_actions,LadderCivilActions,"agh_rope_down_100");
+        AGH_ACTIONS(agh_rope_down_141_actions,LadderCivilActions,"agh_rope_down_141");
+        AGH_ACTIONS(agh_rope_down_200_actions,LadderCivilActions,"agh_rope_down_200");
+        AGH_ACTIONS(agh_rope_down_283_actions,LadderCivilActions,"agh_rope_down_283");
         // Moving with the rifle in hand: slung while both hands are on the rope.
-        AGH_ACTIONS(agh_rope_up_rfl_actions,LadderRifleActions,"agh_rope_up_rfl");
-        AGH_ACTIONS(agh_rope_down_rfl_actions,LadderRifleActions,"agh_rope_down_rfl");
         AGH_ACTIONS(agh_rope_slide_rfl_actions,LadderRifleActions,"agh_rope_slide_rfl");
         AGH_ACTIONS(agh_rope_side_rfl_actions,LadderRifleActions,"agh_rope_side_rfl");
         AGH_ACTIONS(agh_rope_push_rfl_actions,LadderRifleActions,"agh_rope_push_rfl");
         AGH_ACTIONS(agh_rope_over_rfl_actions,LadderRifleActions,"agh_rope_over_rfl");
+        AGH_ACTIONS(agh_rope_up_rfl_013_actions,LadderRifleActions,"agh_rope_up_rfl_013");
+        AGH_ACTIONS(agh_rope_up_rfl_018_actions,LadderRifleActions,"agh_rope_up_rfl_018");
+        AGH_ACTIONS(agh_rope_up_rfl_025_actions,LadderRifleActions,"agh_rope_up_rfl_025");
+        AGH_ACTIONS(agh_rope_up_rfl_035_actions,LadderRifleActions,"agh_rope_up_rfl_035");
+        AGH_ACTIONS(agh_rope_up_rfl_050_actions,LadderRifleActions,"agh_rope_up_rfl_050");
+        AGH_ACTIONS(agh_rope_up_rfl_071_actions,LadderRifleActions,"agh_rope_up_rfl_071");
+        AGH_ACTIONS(agh_rope_up_rfl_100_actions,LadderRifleActions,"agh_rope_up_rfl_100");
+        AGH_ACTIONS(agh_rope_up_rfl_141_actions,LadderRifleActions,"agh_rope_up_rfl_141");
+        AGH_ACTIONS(agh_rope_up_rfl_200_actions,LadderRifleActions,"agh_rope_up_rfl_200");
+        AGH_ACTIONS(agh_rope_up_rfl_283_actions,LadderRifleActions,"agh_rope_up_rfl_283");
+        AGH_ACTIONS(agh_rope_down_rfl_013_actions,LadderRifleActions,"agh_rope_down_rfl_013");
+        AGH_ACTIONS(agh_rope_down_rfl_018_actions,LadderRifleActions,"agh_rope_down_rfl_018");
+        AGH_ACTIONS(agh_rope_down_rfl_025_actions,LadderRifleActions,"agh_rope_down_rfl_025");
+        AGH_ACTIONS(agh_rope_down_rfl_035_actions,LadderRifleActions,"agh_rope_down_rfl_035");
+        AGH_ACTIONS(agh_rope_down_rfl_050_actions,LadderRifleActions,"agh_rope_down_rfl_050");
+        AGH_ACTIONS(agh_rope_down_rfl_071_actions,LadderRifleActions,"agh_rope_down_rfl_071");
+        AGH_ACTIONS(agh_rope_down_rfl_100_actions,LadderRifleActions,"agh_rope_down_rfl_100");
+        AGH_ACTIONS(agh_rope_down_rfl_141_actions,LadderRifleActions,"agh_rope_down_rfl_141");
+        AGH_ACTIONS(agh_rope_down_rfl_200_actions,LadderRifleActions,"agh_rope_down_rfl_200");
+        AGH_ACTIONS(agh_rope_down_rfl_283_actions,LadderRifleActions,"agh_rope_down_rfl_283");
         // Holding still with the rifle or the sidearm up: the game's own fire, sights, reload gestures and
         // weapon switch, which goes through the mod's own switch states (CLB-03).
         class agh_rope_rfl_actions: RifleStandActions {
@@ -90,14 +127,64 @@ class CfgMovesBasic {
 // Every rope state but the weapon switches, which the climber's script may blend between (playMoveNow).
 #define AGH_ROPE_LINKS \
     "Unconscious", 0.02, \
-    "agh_rope_hold", 0.1, "agh_rope_up", 0.1, "agh_rope_down", 0.1, "agh_rope_slide", 0.1, "agh_rope_side", 0.1, \
-    "agh_rope_push", 0.1, "agh_rope_swing", 0.1, "agh_rope_over", 0.1, "agh_rope_line", 0.1, \
-    "agh_rope_up_rfl", 0.1, "agh_rope_down_rfl", 0.1, "agh_rope_slide_rfl", 0.1, "agh_rope_side_rfl", 0.1, \
-    "agh_rope_push_rfl", 0.1, "agh_rope_over_rfl", 0.1
+    "agh_rope_hold", 0.1, \
+    "agh_rope_swing", 0.1, \
+    "agh_rope_line", 0.1, \
+    "agh_rope_slide", 0.1, \
+    "agh_rope_side", 0.1, \
+    "agh_rope_push", 0.1, \
+    "agh_rope_over", 0.1, \
+    "agh_rope_slide_rfl", 0.1, \
+    "agh_rope_side_rfl", 0.1, \
+    "agh_rope_push_rfl", 0.1, \
+    "agh_rope_over_rfl", 0.1, \
+    "agh_rope_up_013", 0.1, \
+    "agh_rope_up_018", 0.1, \
+    "agh_rope_up_025", 0.1, \
+    "agh_rope_up_035", 0.1, \
+    "agh_rope_up_050", 0.1, \
+    "agh_rope_up_071", 0.1, \
+    "agh_rope_up_100", 0.1, \
+    "agh_rope_up_141", 0.1, \
+    "agh_rope_up_200", 0.1, \
+    "agh_rope_up_283", 0.1, \
+    "agh_rope_up_rfl_013", 0.1, \
+    "agh_rope_up_rfl_018", 0.1, \
+    "agh_rope_up_rfl_025", 0.1, \
+    "agh_rope_up_rfl_035", 0.1, \
+    "agh_rope_up_rfl_050", 0.1, \
+    "agh_rope_up_rfl_071", 0.1, \
+    "agh_rope_up_rfl_100", 0.1, \
+    "agh_rope_up_rfl_141", 0.1, \
+    "agh_rope_up_rfl_200", 0.1, \
+    "agh_rope_up_rfl_283", 0.1, \
+    "agh_rope_down_013", 0.1, \
+    "agh_rope_down_018", 0.1, \
+    "agh_rope_down_025", 0.1, \
+    "agh_rope_down_035", 0.1, \
+    "agh_rope_down_050", 0.1, \
+    "agh_rope_down_071", 0.1, \
+    "agh_rope_down_100", 0.1, \
+    "agh_rope_down_141", 0.1, \
+    "agh_rope_down_200", 0.1, \
+    "agh_rope_down_283", 0.1, \
+    "agh_rope_down_rfl_013", 0.1, \
+    "agh_rope_down_rfl_018", 0.1, \
+    "agh_rope_down_rfl_025", 0.1, \
+    "agh_rope_down_rfl_035", 0.1, \
+    "agh_rope_down_rfl_050", 0.1, \
+    "agh_rope_down_rfl_071", 0.1, \
+    "agh_rope_down_rfl_100", 0.1, \
+    "agh_rope_down_rfl_141", 0.1, \
+    "agh_rope_down_rfl_200", 0.1, \
+    "agh_rope_down_rfl_283", 0.1
 
-// A rope state: no idle variants, which are vanilla states, and links only to the mod's own states.
-#define AGH_ROPE_STATE(acts) \
+// A rope state: no idle variants, which are vanilla states, links only to the mod's own states, an animation of
+// the mod's own, and not a ladder state.
+#define AGH_ROPE_STATE(acts,anim) \
     actions = acts; \
+    file = QPATHTOF(data\anim.rtm); \
+    onLadder = 0; \
     variantsPlayer[] = {}; \
     variantsAI[] = {""}; \
     equivalentTo = ""; \
@@ -122,129 +209,357 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         class AmovPercMstpSrasWpstDnon_AmovPercMstpSrasWrflDnon;
         class AmovPercMstpSrasWpstDnon_AmovPercMstpSrasWrflDnon_end;
 
-        // HOLDING, AT_TOP and AT_END with no weapon up: hanging on with both hands.
+        // HOLDING, AT_TOP and AT_END with no weapon up: hanging on with both hands, the feet locked on the rope.
         class agh_rope_hold: LadderCivilStatic {
-            AGH_ROPE_STATE("agh_rope_hold_actions");
+            AGH_ROPE_STATE("agh_rope_hold_actions",agh_rope_hold);
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
-        // HOLDING and AT_TOP on the grapple gun's line, which takes no weapon (GUN-02).
+        // HOLDING while swinging free of the face, the legs loose.
+        class agh_rope_swing: LadderCivilStatic {
+            AGH_ROPE_STATE("agh_rope_swing_actions",agh_rope_swing);
+            speed = 0.5;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        // On the grapple gun's line, still or carried by its motor, which takes no weapon (GUN-02).
         class agh_rope_line: LadderCivilStatic {
-            AGH_ROPE_STATE("agh_rope_line_actions");
+            AGH_ROPE_STATE("agh_rope_line_actions",agh_rope_line);
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS};
         };
-        // CLIMBING_UP and CLIMBING_DOWN, and MOTOR_UP and MOTOR_DOWN on the line.
-        class agh_rope_up: LadderCivilUpLoop {
-            AGH_ROPE_STATE("agh_rope_up_actions");
-            ConnectTo[] = {};
-            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
-        };
-        class agh_rope_down: LadderCivilDownLoop {
-            AGH_ROPE_STATE("agh_rope_down_actions");
-            ConnectTo[] = {};
-            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
-        };
-        // SLIDING: the grip held still while the rope runs through it.
+        // SLIDING: the grip loose while the rope runs through it.
         class agh_rope_slide: LadderCivilStatic {
-            AGH_ROPE_STATE("agh_rope_slide_actions");
+            AGH_ROPE_STATE("agh_rope_slide_actions",agh_rope_slide);
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
-        // MOVING_SIDEWAYS: walking the wall, hand over hand at a slower step.
+        // MOVING_SIDEWAYS: walking the wall, a step a foot each 0.6 s.
         class agh_rope_side: LadderCivilUpLoop {
-            AGH_ROPE_STATE("agh_rope_side_actions");
-            speed = 0.7;
+            AGH_ROPE_STATE("agh_rope_side_actions",agh_rope_side);
+            speed = 0.833;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
-        // PUSHING_OFF.
+        // PUSHING_OFF: the legs straight out at the face.
         class agh_rope_push: LadderCivilStatic {
-            AGH_ROPE_STATE("agh_rope_push_actions");
-            ConnectTo[] = {};
-            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
-        };
-        // HOLDING while swinging free of the face, with no weapon up.
-        class agh_rope_swing: LadderCivilStatic {
-            AGH_ROPE_STATE("agh_rope_swing_actions");
+            AGH_ROPE_STATE("agh_rope_push_actions",agh_rope_push);
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         // CLIMBING_OVER: up over the lip into a crouch, as long as the mod's move over the lip, 1.2 s; it holds
-        // its last frame until the move puts the climber in the crouch (agh_fnc_climbOverMove).
+        // its last frame until the move puts the climber in the game's crouch (agh_fnc_climbOverMove).
         class agh_rope_over: LadderCivilTopOff {
-            AGH_ROPE_STATE("agh_rope_over_actions");
+            AGH_ROPE_STATE("agh_rope_over_actions",agh_rope_over);
             speed = 0.833;
-            onLadder = 0;
+            looped = 0;
             ConnectTo[] = {};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
+        // CLIMBING_UP and CLIMBING_DOWN, hand over hand, at the pace of the climb: one loop is two pulls of
+        // 0.3 m, and the state of the pace nearest the climb's speed plays (agh_fnc_holdAnim), so the hands and
+        // feet keep up with the rope. The name gives the loops a second, in hundredths.
+        class agh_rope_up_013: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_013_actions",agh_rope_up);
+            speed = 0.125;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_018: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_018_actions",agh_rope_up);
+            speed = 0.1768;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_025: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_025_actions",agh_rope_up);
+            speed = 0.25;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_035: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_035_actions",agh_rope_up);
+            speed = 0.3536;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_050: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_050_actions",agh_rope_up);
+            speed = 0.5;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_071: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_071_actions",agh_rope_up);
+            speed = 0.7071;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_100: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_100_actions",agh_rope_up);
+            speed = 1.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_141: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_141_actions",agh_rope_up);
+            speed = 1.4142;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_200: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_200_actions",agh_rope_up);
+            speed = 2.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_up_283: LadderCivilUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_283_actions",agh_rope_up);
+            speed = 2.8284;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_013: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_013_actions",agh_rope_down);
+            speed = 0.125;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_018: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_018_actions",agh_rope_down);
+            speed = 0.1768;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_025: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_025_actions",agh_rope_down);
+            speed = 0.25;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_035: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_035_actions",agh_rope_down);
+            speed = 0.3536;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_050: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_050_actions",agh_rope_down);
+            speed = 0.5;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_071: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_071_actions",agh_rope_down);
+            speed = 0.7071;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_100: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_100_actions",agh_rope_down);
+            speed = 1.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_141: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_141_actions",agh_rope_down);
+            speed = 1.4142;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_200: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_200_actions",agh_rope_down);
+            speed = 2.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
+        class agh_rope_down_283: LadderCivilDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_283_actions",agh_rope_down);
+            speed = 2.8284;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
+        };
 
-        class agh_rope_up_rfl: LadderRifleUpLoop {
-            AGH_ROPE_STATE("agh_rope_up_rfl_actions");
-            ConnectTo[] = {};
-            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
-        };
-        class agh_rope_down_rfl: LadderRifleDownLoop {
-            AGH_ROPE_STATE("agh_rope_down_rfl_actions");
-            ConnectTo[] = {};
-            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
-        };
+        // The same moves with the rifle in hand, slung across the back.
         class agh_rope_slide_rfl: LadderRifleStatic {
-            AGH_ROPE_STATE("agh_rope_slide_rfl_actions");
+            AGH_ROPE_STATE("agh_rope_slide_rfl_actions",agh_rope_slide_rfl);
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_side_rfl: LadderRifleUpLoop {
-            AGH_ROPE_STATE("agh_rope_side_rfl_actions");
-            speed = 0.7;
+            AGH_ROPE_STATE("agh_rope_side_rfl_actions",agh_rope_side_rfl);
+            speed = 0.833;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_push_rfl: LadderRifleStatic {
-            AGH_ROPE_STATE("agh_rope_push_rfl_actions");
+            AGH_ROPE_STATE("agh_rope_push_rfl_actions",agh_rope_push_rfl);
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_over_rfl: LadderRifleTopOff {
-            AGH_ROPE_STATE("agh_rope_over_rfl_actions");
+            AGH_ROPE_STATE("agh_rope_over_rfl_actions",agh_rope_over_rfl);
             speed = 0.833;
-            onLadder = 0;
+            looped = 0;
             ConnectTo[] = {};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
+        class agh_rope_up_rfl_013: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_013_actions",agh_rope_up_rfl);
+            speed = 0.125;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_018: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_018_actions",agh_rope_up_rfl);
+            speed = 0.1768;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_025: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_025_actions",agh_rope_up_rfl);
+            speed = 0.25;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_035: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_035_actions",agh_rope_up_rfl);
+            speed = 0.3536;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_050: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_050_actions",agh_rope_up_rfl);
+            speed = 0.5;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_071: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_071_actions",agh_rope_up_rfl);
+            speed = 0.7071;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_100: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_100_actions",agh_rope_up_rfl);
+            speed = 1.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_141: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_141_actions",agh_rope_up_rfl);
+            speed = 1.4142;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_200: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_200_actions",agh_rope_up_rfl);
+            speed = 2.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_up_rfl_283: LadderRifleUpLoop {
+            AGH_ROPE_STATE("agh_rope_up_rfl_283_actions",agh_rope_up_rfl);
+            speed = 2.8284;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_013: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_013_actions",agh_rope_down_rfl);
+            speed = 0.125;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_018: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_018_actions",agh_rope_down_rfl);
+            speed = 0.1768;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_025: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_025_actions",agh_rope_down_rfl);
+            speed = 0.25;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_035: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_035_actions",agh_rope_down_rfl);
+            speed = 0.3536;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_050: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_050_actions",agh_rope_down_rfl);
+            speed = 0.5;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_071: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_071_actions",agh_rope_down_rfl);
+            speed = 0.7071;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_100: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_100_actions",agh_rope_down_rfl);
+            speed = 1.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_141: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_141_actions",agh_rope_down_rfl);
+            speed = 1.4142;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_200: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_200_actions",agh_rope_down_rfl);
+            speed = 2.0;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
+        class agh_rope_down_rfl_283: LadderRifleDownLoop {
+            AGH_ROPE_STATE("agh_rope_down_rfl_283_actions",agh_rope_down_rfl);
+            speed = 2.8284;
+            ConnectTo[] = {};
+            InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
+        };
 
-        // Holding still, swinging included, with the rifle up: aim, sights, fire and reload as standing
-        // still allows (CLB-03). The climber's machine turns the climber on the rope (agh_fnc_ropeTurn).
+        // Holding still, swinging included, with the rifle up: the feet locked on the rope, the rifle at the
+        // shoulder; aim, sights, fire and reload as standing still allows (CLB-03). The climber's machine turns
+        // the climber on the rope (agh_fnc_ropeTurn).
         class agh_rope_rfl: AmovPercMstpSrasWrflDnon {
-            AGH_ROPE_STATE("agh_rope_rfl_actions");
+            AGH_ROPE_STATE("agh_rope_rfl_actions",agh_rope_rfl);
             ConnectTo[] = {"agh_rope_rfl_pst", 0.02};
             InterpolateTo[] = {AGH_ROPE_LINKS};
         };
-        // The same with the sidearm.
+        // The same with the sidearm in the right hand, the left hand on the rope.
         class agh_rope_pst: AmovPercMstpSrasWpstDnon {
-            AGH_ROPE_STATE("agh_rope_pst_actions");
+            AGH_ROPE_STATE("agh_rope_pst_actions",agh_rope_pst);
+            leftHandIKBeg = 0;
+            leftHandIKEnd = 0;
+            leftHandIKCurve[] = {0};
             ConnectTo[] = {"agh_rope_pst_rfl", 0.02};
             InterpolateTo[] = {AGH_ROPE_LINKS};
         };
-        // The switches between them, the game's own switch moves (CLB-03).
+        // The switches between them, in the game's two parts of each (CLB-03).
         class agh_rope_rfl_pst: AmovPercMstpSrasWrflDnon_AmovPercMstpSrasWpstDnon {
-            AGH_ROPE_STATE("agh_rope_pst_actions");
+            AGH_ROPE_STATE("agh_rope_pst_actions",agh_rope_rfl_pst);
             ConnectTo[] = {"agh_rope_rfl_pst_end", 0.005};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
         class agh_rope_rfl_pst_end: AmovPercMstpSrasWrflDnon_AmovPercMstpSrasWpstDnon_end {
-            AGH_ROPE_STATE("agh_rope_pst_actions");
+            AGH_ROPE_STATE("agh_rope_pst_actions",agh_rope_rfl_pst_end);
             ConnectTo[] = {"agh_rope_pst", 0.02};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
         class agh_rope_pst_rfl: AmovPercMstpSrasWpstDnon_AmovPercMstpSrasWrflDnon {
-            AGH_ROPE_STATE("agh_rope_rfl_actions");
+            AGH_ROPE_STATE("agh_rope_rfl_actions",agh_rope_pst_rfl);
             ConnectTo[] = {"agh_rope_pst_rfl_end", 0.02};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
         class agh_rope_pst_rfl_end: AmovPercMstpSrasWpstDnon_AmovPercMstpSrasWrflDnon_end {
-            AGH_ROPE_STATE("agh_rope_rfl_actions");
+            AGH_ROPE_STATE("agh_rope_rfl_actions",agh_rope_pst_rfl_end);
             ConnectTo[] = {"agh_rope_rfl", 0.02};
             InterpolateTo[] = {"Unconscious", 0.02};
         };

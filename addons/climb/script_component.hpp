@@ -36,6 +36,11 @@
 // A rope animation state the game has not reached this many seconds after the hold asked for it is put at once
 // (agh_fnc_holdAnim).
 #define AGH_ANIM_SETTLE 0.6
+// One loop of the climbing animation, two pulls of the hands, takes this much rope; the climbing states play
+// it at these paces, in hundredths of a loop a second, each the last times the square root of two
+// (addons/anims, agh_fnc_holdAnim).
+#define AGH_ANIM_LOOP 0.6
+#define AGH_ANIM_PACES ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"]
 // Degrees the climber turns on the rope for one unit of the game's mouse aim input, as a standing player turns
 // (agh_fnc_ropeTurn, CLB-03).
 #define AGH_TURN_GAIN 1.0
