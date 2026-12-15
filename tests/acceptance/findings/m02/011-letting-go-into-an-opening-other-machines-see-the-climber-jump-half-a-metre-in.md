@@ -12,7 +12,10 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-15T20:30:00+01:00
     note: "Deferred to DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md), which holds the readings, the fixes tried and the acceptance criteria. On the mod of main the half-metre jump does not show: the server and hc1 draw the let go with the step-off pose, and the check fails only now and then, 1 of 3 in dedicated-hc-cba (0.104 m, r-20261215-191328-34). What is left is the frames right after the detach, which other machines draw standing still and then catch up, as they do with the late or bunched updates of DEF-08. A fall carried on the helper and a let go by velocity were tried and did not hold the bar. The code is unchanged."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-15T21:35:00+01:00
+    note: "Closed as deferred to DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md), not as held: US-070 criterion 5 is still broken. On the mod of main at 9f8bf42 the half-metre jump in does not show: across the valid runs no frame's step on the server or hc1 is over 0.21 m. The check still fails on DEF-08's ground, 6 of 6 valid runs over the bar: dedicated-hc-cba, r-20261215-201152-2 (--repeat 3), the server 0.102, 0.112 and 0.116 m, hc1 0.100, 0.094 and 0.098 m, and r-20261215-201111-1, 1 valid of 3, the server 0.151 m; dedicated-hc-cba-ace, r-20261215-201521-4 (--repeat 3), the server 0.109, 0.201 and 0.102 m, and r-20261215-201441-3, 2 valid of 3, the server 0.112 m and hc1 0.189 m. The coordinator took the deferral (coordinator.md, 2026-12-15), so the check is split as spec/07-tech-stack.md, section 6.7, 'The filter', says: acceptance/m02/US-070-swing-in-through-an-opening holds criterion 5 alone, tagged DEF-08, M02-011 and M02-012 and not acceptance-m02, for DEF-08's acceptance criterion 2 (after the split it failed once in each dedicated setup, the server 0.108 m, r-20261215-201723-6 and r-20261215-202215-9); criteria 1 to 3 are acceptance/m02/US-070-1-3-swing-in-and-let-go, in G6, which passed in sp-cba, sp-cba-ace, dedicated-hc-cba and dedicated-hc-cba-ace (r-20261215-202545-11, r-20261215-203255-14, r-20261215-202215-9, r-20261215-201723-6)."
 ---
 
 # M02-011 Letting go into an opening, other machines see the climber jump half a metre in

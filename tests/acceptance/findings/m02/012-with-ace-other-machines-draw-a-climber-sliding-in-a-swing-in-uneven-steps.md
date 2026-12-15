@@ -12,7 +12,10 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-15T20:30:00+01:00
     note: "Deferred to DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md), which holds the readings, the options and the acceptance criteria. The uneven steps are the late or bunched updates of DEF-08: in dedicated-hc-cba a slide in a swing is drawn 0.106 to 0.167 m over in 4 of 5 slides. The helper carrying the swing's velocity holds the slide (3 of 3 within) but puts acceptance/m02/US-074-a-long-frame-does-not-fling-me over the bar in 3 of 4; half the velocity holds the held frame and fails the slide in 2 of 4. dedicated-hc-cba-ace was not run in this round. The code is unchanged."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-15T21:35:00+01:00
+    note: "Closed as deferred to DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md), not as held: US-070 criterion 5 is still broken in both dedicated setups. On the mod of main at 9f8bf42, dedicated-hc-cba-ace, where the finding showed: r-20261215-201521-4 (--repeat 3) failed 3 of 3, the server 0.109, 0.201 and 0.102 m, hc1 0.094, 0.094 and 0.095 m, and r-20261215-201441-3 failed both valid runs of 3, the server 0.112 m and hc1 0.189 m. dedicated-hc-cba: r-20261215-201152-2 failed 3 of 3, the server 0.102 to 0.116 m. The coordinator took the deferral (coordinator.md, 2026-12-15), so acceptance/m02/US-070-swing-in-through-an-opening holds criterion 5 alone, tagged DEF-08, M02-011 and M02-012 and not acceptance-m02, and `--tag DEF-08` runs it for DEF-08's acceptance criterion 2 (spec/07-tech-stack.md, section 6.7, 'The filter'); criteria 1 to 3 are acceptance/m02/US-070-1-3-swing-in-and-let-go, in G6, which passed in all four setups here."
 ---
 
 # M02-012 With ACE, other machines draw a climber sliding in a swing in uneven steps

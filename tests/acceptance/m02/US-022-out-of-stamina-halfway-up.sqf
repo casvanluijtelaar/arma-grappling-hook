@@ -12,7 +12,9 @@
 // Rested, p1 climbs up 4 s and walks the wall 4 s: each drains about a second of stamina a second
 // (getStamina, within 25 %); a push off drains about one second (0.6 to 1.5 s of stamina).
 // On a rope the climber's machine keeps the stamina itself, so the check runs p1 out of breath
-// the way a player does: from near the bottom it holds climb up until climbing up stops. Then
+// the way a player does: from near the bottom it holds climb up until climbing up stops, climbing
+// down 2 m each time it nears the top, so it runs out below the top (CLB-04 lets stamina recover
+// at the top, and at the default 0.6 m/s of section 1 a rested climber reaches it first). Then
 // p1 holds on (HOLDING, on the rope), its machine raises agh_refused [p1, "noStamina"], the
 // reason whose hint is "Too tired to climb." (FB-03; the text is the user's in G7), and with the
 // key held 2 s more it does not climb. Climbing down still works and keeps p1 out of breath;
@@ -55,17 +57,36 @@ private _hold = {
     ["p1", { call ((call skd_lib_acceptance_m02) get "still") }, "p1 comes to rest", 20] call skd_fnc_waitUntil;
 }, [_top, _hold]] call skd_fnc_step;
 
-// p1 holds climb up until its machine refuses it with noStamina; returns the stamina then.
+// p1 holds climb up until its machine refuses it with noStamina, and ends with the key held. At
+// the default 0.6 m/s a rested climber reaches the top of the 18 m face before running out, and
+// the top lets stamina recover (CLB-04), so whenever p1's feet come within 4 m of the top, _top
+// ASL, it lets climb up go, holds climb down for 2 m, which drains stamina as climbing up does,
+// and holds climb up again: out of breath on the rope below the top, as a player who climbs up
+// and down it is.
 private _outOfBreath = {
+    params ["_top"];
     ["p1", { acc_m02_refused = []; true }] call skd_fnc_on;
-    ["p1", "Grappling hooks", "agh_climbUp", "down"] call skd_fnc_pressKey;
-    ["p1", { (acc_m02_refused findIf { ((_x select 1) select 1) isEqualTo "noStamina" }) >= 0 }, "climbing up runs p1 out of stamina and its machine raises agh_refused noStamina", 90] call skd_fnc_waitUntil;
+    private _out = false;
+    for "_i" from 1 to 20 do {
+        if (_out) exitWith {};
+        ["p1", "Grappling hooks", "agh_climbUp", "down"] call skd_fnc_pressKey;
+        ["p1", { (acc_m02_refused findIf { ((_x select 1) select 1) isEqualTo "noStamina" }) >= 0 || { ((getPosASL player) select 2) >= (_this select 0) - 4 } }, "p1 climbs up until it runs out of stamina or nears the top", 60, [_top]] call skd_fnc_waitUntil;
+        _out = ["p1", { (acc_m02_refused findIf { ((_x select 1) select 1) isEqualTo "noStamina" }) >= 0 }] call skd_fnc_on;
+        if (!_out) then {
+            ["p1", "Grappling hooks", "agh_climbUp", "up"] call skd_fnc_pressKey;
+            private _z = ["p1", { (getPosASL player) select 2 }] call skd_fnc_on;
+            ["p1", "Grappling hooks", "agh_climbDown", "down"] call skd_fnc_pressKey;
+            ["p1", { ((getPosASL player) select 2) <= (_this select 0) - 2 }, "p1 climbs down 2 m", 10, [_z]] call skd_fnc_waitUntil;
+            ["p1", "Grappling hooks", "agh_climbDown", "up"] call skd_fnc_pressKey;
+        };
+    };
+    [_out, "==", true, "climbing up and down runs p1 out of stamina and its machine raises agh_refused noStamina"] call skd_fnc_expect;
 };
 
 ["out of stamina, climbing up stops and p1 holds on", {
-    params ["_outOfBreath"];
+    params ["_outOfBreath", "_top"];
     [getTerrainHeightASL [100, 122] + 1, "slide"] call ((call skd_lib_acceptance_m02) get "holdAt");
-    call _outOfBreath;
+    [_top] call _outOfBreath;
     ["p1", { call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
     private _t = ["p1", { diag_tickTime }] call skd_fnc_on;
     ["p1", { diag_tickTime > (_this select 0) + 2 }, "2 s more with the key held", 8, [_t]] call skd_fnc_waitUntil;
@@ -80,7 +101,7 @@ private _outOfBreath = {
     [_r select 1, "<", 0.05, "p1 does not climb up out of stamina"] call skd_fnc_expect;
     [_r select 4, "==", 0, "p1 stays on the rope"] call skd_fnc_expect;
     [((_r select 2) select 0) select 0, "==", ["p1"] call skd_fnc_player, "the refusal names p1"] call skd_fnc_expect;
-}, [_outOfBreath]] call skd_fnc_step;
+}, [_outOfBreath, _top]] call skd_fnc_step;
 
 private _down = {
     private _z = ["p1", { (getPosASL player) select 2 }] call skd_fnc_on;
@@ -142,12 +163,12 @@ private _down = {
 }] call skd_fnc_step;
 
 ["out of stamina, let go still works", {
-    params ["_outOfBreath"];
-    call _outOfBreath;
+    params ["_outOfBreath", "_top"];
+    [_top] call _outOfBreath;
     ["p1", "Grappling hooks", "agh_climbUp", "up"] call skd_fnc_pressKey;
     ["p1", { call ((call skd_lib_acceptance_m00) get "recStart") }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_letGo"] call skd_fnc_pressKey;
     ["p1", { [player getVariable ["agh_climbState", "OFF"], isNull (player getVariable ["agh_onRope", objNull])] }, "==", ["OFF", true], "p1 lets go out of stamina", 2] call skd_fnc_expectOn;
     ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 15] call skd_fnc_waitUntil;
     ["p1", { call ((call skd_lib_acceptance_m00) get "recStop") }] call skd_fnc_on;
-}, [_outOfBreath]] call skd_fnc_step;
+}, [_outOfBreath, _top]] call skd_fnc_step;

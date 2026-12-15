@@ -410,4 +410,61 @@ _m set ["make", {
     _o
 }];
 
+// (body) The opening of US-070: at [160, 140] a VR block on the ground and another 2.5 m above
+// it, their south faces one plane, y = 134.75, so a gap 2.5 m high and 10.5 m wide runs into the
+// wall between them, its floor the lower block's top, 9 m above the ground. The long hook is
+// placed on the upper block's lip. Returns [ground ASL, top ASL, face plane y].
+_m set ["opening", {
+    private _acc = call skd_lib_acceptance_m02;
+    private _g = getTerrainHeightASL [160, 130];
+    ["Land_VR_Block_04_F", [160, 140, _g]] call (_acc get "make");
+    ["Land_VR_Block_04_F", [160, 140, _g + 11.5]] call (_acc get "make");
+    call ((call skd_lib_acceptance_m00) get "cleanup");
+    [[160, 133.9, _g]] call (_acc get "cleanupAt");
+    private _top = _g + 20.5;
+    [[160, 135.6, _top], 180, "agh_placed_long", "Place hook (30 m)"] call (_acc get "putUpAt");
+    [_g, _top, 134.75]
+}];
+
+// (body) In the opening's scene, p1 gets on at the top, hangs with its feet 0.3 m above the gap,
+// pushes off and 0.3 s later slides until its feet are 0.7 m above the gap's floor, and lets go
+// once _letGoWhen holds of its drawn feet: "in", 0.3 m inside the face plane and moving in;
+// "out", 0.5 m outside it and moving out. The _watchers start watching _unit once p1 hangs above
+// the gap, so what they see is the swing and the landing, not the get on at the top. Returns
+// [[drawn feet, their speed in, the unit's origin] at the let go, where p1 landed, the fall's hits].
+_m set ["swingIn", {
+    params ["_letGoWhen", "_g", "_top", "_FY", ["_watchers", []], ["_unit", objNull]];
+    [[160, 135.6, _top], 180] call ((call skd_lib_acceptance_m02) get "getOnAt");
+    [_g + 11.5 + 0.3] call ((call skd_lib_acceptance_m02) get "holdAt");
+    { [_x, { [_this select 0, true] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "recStart"); call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
+    private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
+    ["p1", "Grappling hooks", "agh_pushOff"] call skd_fnc_pressKey;
+    ["p1", { diag_tickTime > (_this select 0) + 0.3 }, "0.3 s pass", 5, [_t0]] call skd_fnc_waitUntil;
+    ["p1", {
+        params ["_z", "_letGoWhen", "_FY"];
+        [_z, "slide"] call ((call skd_lib_acceptance_m02) get "feetTo");
+        // Where the game draws p1's feet, the middle of the two: the body the player and every
+        // other player see swing, which a let go puts the climber at (docs/climbing.md).
+        acc_m02_drawnFeet = { ((player modelToWorldVisualWorld (player selectionPosition "leftfoot")) vectorAdd (player modelToWorldVisualWorld (player selectionPosition "rightfoot"))) vectorMultiply 0.5 };
+        acc_m02_lg = [_letGoWhen, _FY, call acc_m02_drawnFeet, []];
+        acc_m02_lgEh = addMissionEventHandler ["EachFrame", {
+            acc_m02_lg params ["_when", "_FY", "_last"];
+            private _p = call acc_m02_drawnFeet;
+            private _in = (_p select 1) - _FY;
+            private _dy = (_p select 1) - (_last select 1);
+            acc_m02_lg set [2, _p];
+            if (isNil "acc_m02_goEh" && { (_when isEqualTo "in" && { _in >= 0.3 && { _dy > 0 } }) || { _when isEqualTo "out" && { _in <= -0.5 && { _dy < 0 } } } }) then {
+                acc_m02_lg set [3, [_p, _dy / (diag_deltaTime max 0.001), getPosASL player]];
+                [player] call agh_fnc_letGo;
+                removeMissionEventHandler ["EachFrame", _thisEventHandler];
+            };
+        }];
+        true
+    }, [_g + 9 + 0.7, _letGoWhen, _FY]] call skd_fnc_on;
+    ["p1", { (acc_m02_lg select 3) isNotEqualTo [] }, format ["p1 swings %1 and lets go", _letGoWhen], 12] call skd_fnc_waitUntil;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 15] call skd_fnc_waitUntil;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "recStop"); [acc_m02_lg select 3, getPosASL player, call ((call skd_lib_acceptance_m00) get "hits")] }] call skd_fnc_on
+}];
+
 _m
