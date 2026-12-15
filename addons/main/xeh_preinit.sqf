@@ -27,7 +27,7 @@ private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categ
 [
     "agh_speedUp", "SLIDER",
     [localize "STR_agh_main_speedUp", localize "STR_agh_main_speedUpTip"],
-    _climb, [0.05, 2, 0.3, 2], 1
+    _climb, [0.05, 2, 0.6, 2], 1
 ] call CBA_fnc_addSetting;
 
 [

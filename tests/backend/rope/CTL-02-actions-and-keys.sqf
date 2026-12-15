@@ -10,7 +10,7 @@
 // The actions of C6 and CTL-02 and the keys of CTL-01 (spec/07-tech-stack.md, 6.3), on every machine with
 // a player; none on the headless client. The keys' defaults: climb up, climb down, move left and move right
 // on the player's own move keys, slide on move back with sprint, let go on Ctrl+X, climb over on Ctrl+C, push
-// off unbound until the user picks its key (plan/implementation-plan.md, section 5).
+// off on the player's own jump key, the game's GetOver (CLB-12).
 
 call skd_lib_backend_rope;
 private _players = call (bk_rope get "players");
@@ -49,7 +49,7 @@ private _players = call (bk_rope get "players");
         private _want = [
             [["MoveForward", 17] call _key, _none], [["MoveBack", 31] call _key, _none], [["MoveBack", 31] call _key, [true, false, false]],
             [45, [false, true, false]], [46, [false, true, false]], [["TurnLeft", 30] call _key, _none], [["TurnRight", 32] call _key, _none],
-            [-1, _none]
+            [["GetOver", 47] call _key, _none]
         ];
         private _wrong = [];
         {
@@ -65,6 +65,11 @@ private _players = call (bk_rope get "players");
         private _bind = ["Grappling hooks", "agh_letGo"] call CBA_fnc_getKeybind;
         [[findDisplay 46, 45, false, true, false] call (_bind select 3), player getVariable ["agh_climbState", ""]]
     }, "==", [false, "OFF"], "let go off a rope returns false and the climb state is OFF"] call skd_fnc_expectEach;
+    [_players, {
+        private _bind = ["Grappling hooks", "agh_pushOff"] call CBA_fnc_getKeybind;
+        private _k = (_bind select 5) select 0;
+        [[findDisplay 46, _k, false, false, false] call (_bind select 3), [findDisplay 46, _k, false, false, false] call (_bind select 4)]
+    }, "==", [false, false], "push off on the jump key, off a rope, returns false on press and release: the game steps over with it"] call skd_fnc_expectEach;
 }] call skd_fnc_step;
 
 if ((call skd_fnc_setup) get "mode" == "dedicated") then {

@@ -101,12 +101,13 @@ private _onRope = { !isNil "agh_climb_hold" && { (agh_climb_hold get "unit") isE
     [["TurnRight", 32] call _key, [false, false, false]], false
 ] call CBA_fnc_addKeybind;
 
-// Push off has no default until the user picks one in M02's in-game check (plan/implementation-plan.md,
-// section 5); the player binds it in the addon controls.
+// Push off defaults to the player's own jump key, the game's action GetOver, "Step over" (V by default), the
+// user's choice in M02's in-game check (CLB-12). On a rope the press is the mod's and returns true, so the game
+// does not step over or vault with it; off a rope it returns false and passes through to the game.
 [
     "Grappling hooks", "agh_pushOff",
     [localize "STR_agh_climb_keyPushOff", localize "STR_agh_climb_keyPushOffTip"],
     compile format ["if !(call %1) exitWith { false }; [player] call agh_fnc_pushOff; true", _onRope],
-    {},
-    [-1, [false, false, false]], false
+    compile format ["call %1", _onRope],
+    [["GetOver", 47] call _key, [false, false, false]], false
 ] call CBA_fnc_addKeybind;

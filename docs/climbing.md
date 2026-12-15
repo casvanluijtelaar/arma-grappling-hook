@@ -20,7 +20,7 @@ Every key is a CBA keybind under **Grappling hooks** in the game's addon control
 | Let go of the rope | Ctrl+X | "Let go of the rope" | Drops you at once, with the velocity you have. |
 | Climb over | Ctrl+C | "Climb over", at the top or with a top in reach | Climbs over at the top, or steps off onto a balcony, ledge, sill or roof within reach of your feet. |
 | Move left along the wall, Move right along the wall | your strafe keys, held: the game's "Turn left" and "Turn right", A and D unless you rebound them | "Move left along the wall", "Move right along the wall": 1 m or until gravity holds you | Walks the wall that way. |
-| Push off the wall | none in this build; bind it yourself | "Push off the wall" | Pushes you off the wall; with a strafe key held, at 45° to that side. |
+| Push off the wall | your jump key, the game's "Step over" (V unless you rebound it); on a rope it pushes off and does not step over or vault | "Push off the wall" | Pushes you off the wall; with a strafe key held, at 45° to that side. |
 
 On getting on, a hint shows for 5 seconds with the keys you have bound to each of them (FB-04). How to select and throw a hook with the game is in `docs/thrown-hook.md`, "The items": the hooks are throwables, chosen with the game's throwable selection and thrown with its throw.
 
@@ -65,11 +65,10 @@ Every machine draws the held rope through the hands it sees, `agh_fnc_ropeHands`
 | `agh_fnc_climbOver [unit]` | the climber's machine | PR-08, CLB-15 |
 | `agh_refused [unit, reason]` | the climber's machine | `noStamina` from the climber's machine; `noRoom` from the server |
 
-The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_loadFloor`, `agh_roomHeight`, `agh_roomDepth` and `agh_roomWidth`, with the defaults of `spec/04-functional-requirements.md`, section 1, but for `agh_speedUp`, whose default in this build is 0.3 m/s.
+The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_loadFloor`, `agh_roomHeight`, `agh_roomDepth` and `agh_roomWidth`, with the defaults of `spec/04-functional-requirements.md`, section 1.
 
 ## Not built yet
 
-- The default climb-up speed of 0.6 m/s, and push off on the player's own jump key (CLB-12), are left for M02 (`plan/milestones/m02.md`, "G7 results").
 - The mod's own animation states replace the vanilla placeholders (`LadderCivilUpLoop`, `LadderCivilDownLoop`, `LadderCivilStatic`) and the scripted climb over in M05.
 - The rope below the hands hangs straight down and does not swing; the rope that swings is M14.
 - How the swing looks from a second player's machine and a late joiner's is checked on another machine (DEF-07).

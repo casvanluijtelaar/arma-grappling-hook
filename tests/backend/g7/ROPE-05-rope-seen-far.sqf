@@ -39,6 +39,8 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     "A 30 m rope hangs down the south face of the green container stack straight ahead, 150 m away.",
     "Walk toward the stack. The rope shows as a thin line down the face from as far as you can see the stack, faint far off.",
     "It never pops into view near 20 m: it is there before you get that close.",
+    "Far off it is drawn with fewer, longer pieces, which may show it up to about twice as thick as near. Judge whether it reads as a rope and not a bar.",
+    "Watch it at about 120 m, 60 m, 30 m and 15 m, where it changes to shorter pieces: a step you see there, a flicker or a gap, is worth naming.",
     "Hold the right mouse button to zoom: the rope shows farther away too.",
     "The rope lies coiled on the ground at the foot of the face."
 ]] call skd_fnc_handOver;

@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-070-swing-in-through-an-opening]
 stories: [US-070]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-15T20:30:00+01:00
+    note: "Deferred to DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md), which holds the readings, the fixes tried and the acceptance criteria. On the mod of main the half-metre jump does not show: the server and hc1 draw the let go with the step-off pose, and the check fails only now and then, 1 of 3 in dedicated-hc-cba (0.104 m, r-20261215-191328-34). What is left is the frames right after the detach, which other machines draw standing still and then catch up, as they do with the late or bunched updates of DEF-08. A fall carried on the helper and a let go by velocity were tried and did not hold the bar. The code is unchanged."
 verified: []
 ---
 

@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-070-swing-in-through-an-opening]
 stories: [US-070]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-15T20:30:00+01:00
+    note: "Deferred to DEF-08 (plan/deferred/08-a-held-frame-just-over-the-jump-bar.md), which holds the readings, the options and the acceptance criteria. The uneven steps are the late or bunched updates of DEF-08: in dedicated-hc-cba a slide in a swing is drawn 0.106 to 0.167 m over in 4 of 5 slides. The helper carrying the swing's velocity holds the slide (3 of 3 within) but puts acceptance/m02/US-074-a-long-frame-does-not-fling-me over the bar in 3 of 4; half the velocity holds the held frame and fails the slide in 2 of 4. dedicated-hc-cba-ace was not run in this round. The code is unchanged."
 verified: []
 ---
 

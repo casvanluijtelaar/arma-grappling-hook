@@ -35,4 +35,6 @@ if (hasInterface) then {
     [{
         if (!isNull player) then { [player] call agh_fnc_addActions };
     }, 1] call CBA_fnc_addPerFrameHandler;
+    // Each rope is drawn with segments as large as its distance from the camera needs to show (ROPE-05).
+    [{ call agh_fnc_ropeStride }, 0.25] call CBA_fnc_addPerFrameHandler;
 };

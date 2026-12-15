@@ -30,6 +30,12 @@
 // origin, one from each point of the rope to the next.
 #define AGH_ROPE_MODEL "\A3\Data_F\proxies\Rope\rope.p3d"
 #define AGH_ROPE_SEG 0.3
+// Far off, a machine draws the rope with fewer, larger segments, so it shows as far as the wall it hangs on
+// (ROPE-05, agh_fnc_ropeStride): the game stops drawing an object by how small it shows, which for a segment
+// as it is happens about 20 m away, a feature or not. A segment spans AGH_ROPE_NEAR times its stride of
+// points away from the camera, a power of two up to AGH_ROPE_STRIDE_MAX, scaled to span them.
+#define AGH_ROPE_NEAR 15
+#define AGH_ROPE_STRIDE_MAX 64
 // A held rope is drawn through the holder's hands: this far in front of the holder's feet, the unit's
 // origin, and this far above them. The climbing pose (laddercivilstatic) draws the hands, and the feet,
 // 0.48 m to 0.51 m in front of the origin; the front of the climber's body is taken this far in front of
