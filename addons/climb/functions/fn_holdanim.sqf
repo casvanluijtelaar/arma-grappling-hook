@@ -54,12 +54,15 @@ if (_asked isNotEqualTo _want) then {
     if ((_now select [0, 9]) isEqualTo "agh_rope_" && { _state isNotEqualTo "CLIMBING_OVER" }) then {
         _unit playMoveNow _want;
     } else {
+        // A state put at once is reached at once, and sent now: the climb over is put once and not looked at again.
         _unit switchMove [_want];
+        [_unit, _want] call agh_fnc_animSend;
     };
 } else {
     if (time - _at > AGH_ANIM_SETTLE) then {
         _unit setVariable ["agh_anim_want", [_want, time]];
         _unit switchMove [_want];
+        [_unit, _want] call agh_fnc_animSend;
     };
 };
 _want

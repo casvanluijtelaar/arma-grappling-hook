@@ -190,7 +190,7 @@ Server functions, the only ones a client may remote-execute, each whitelisted fo
 | `agh_fnc_srvZeusPlace` | `[unit, positionASL, direction]` |
 | `agh_fnc_srvZeusRemove` | `[unit, anchor]` |
 
-Server-to-client functions are whitelisted for clients alone: `agh_fnc_clAnswer`, `agh_fnc_clRelease`, `agh_fnc_clGunLoad`, `agh_fnc_clRopeAppeared`, which is the one join-in-progress entry per rope, tied to its anchor, and `agh_fnc_clAnim`, which shows a climber in a state on the other machines, with one join-in-progress entry per climber, tied to the unit, while it is in a rope state.
+Server-to-client functions are whitelisted for clients alone: `agh_fnc_clAnswer`, `agh_fnc_clRelease`, `agh_fnc_clGunLoad`, `agh_fnc_clRopeAppeared`, which is the one join-in-progress entry per rope, tied to its anchor, and `agh_fnc_clAnim`, which shows a climber in a state on the other machines, with one join-in-progress entry per climber, tied to the unit, for its last rope state while the server has it holding a rope or a line, removed when the server frees the hold however it ends. No machine puts a unit that is dead or down in a rope state.
 
 ### 6.6 Events
 

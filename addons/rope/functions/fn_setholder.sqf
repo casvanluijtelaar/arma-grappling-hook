@@ -4,7 +4,8 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [anchor, unit] call agh_fnc_setHolder, on the server: writes the holder of a rope or a grapple gun's line
 // (objNull frees it; a freed line reels in, agh_fnc_lineFreed) and the
-// unit's agh_onRope, and raises agh_holderChanged on every machine with a player. While the rope is held,
+// unit's agh_onRope, clears the rope state kept for later joiners of a holder who leaves (agh_fnc_srvAnim),
+// and raises agh_holderChanged on every machine with a player. While the rope is held,
 // the server checks the holder twice a second and frees the rope once the holder is gone, dead or down
 // (PR-09 step 4, C7).
 #include "..\script_component.hpp"
@@ -14,6 +15,8 @@ params ["_anchor", "_unit"];
 private _old = _anchor getVariable ["agh_holder", objNull];
 if (!isNull _old && {(_old getVariable ["agh_onRope", objNull]) isEqualTo _anchor}) then {
     _old setVariable ["agh_onRope", objNull, true];
+    // The hold is over, by the leave move or not: the rope state kept for later joiners goes (agh_fnc_srvAnim).
+    remoteExecCall ["", netId _old];
 };
 _anchor setVariable ["agh_holder", _unit, true];
 if (!isNull _unit) then { _unit setVariable ["agh_onRope", _anchor, true] };
