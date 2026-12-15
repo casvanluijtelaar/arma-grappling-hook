@@ -78,5 +78,4 @@ The shot plays `agh_snd_gun`, whose shader carries 50 m, and the catch and the m
 
 ## Not built yet
 
-- The gun's model made in Blender and binarized, with a texture and lower LODs (DEF-10).
 - The admin's switch for the gun and the `DISABLED` state with its hint: M08.

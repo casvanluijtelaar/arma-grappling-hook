@@ -1,5 +1,5 @@
 // @check US-008 The user climbs a rope with a rifle and a pistol, switches between them, turns, aims, fires, reloads and climbs over, and judges every rope state from the climber's seat
-// @tags backend backend-m05 G7 US-008 CLB-03 CLB-08 CLB-09 PLAT-04
+// @tags backend backend-m05 G7 US-008 CLB-01 CLB-03 CLB-08 CLB-09 CTL-02 PLAT-04
 // @setups sp-cba
 // @timeout 120
 
@@ -41,6 +41,8 @@ private _p1 = ["p1"] call skd_fnc_player;
 ["p1", [
     "A long rope hangs down the stack of containers in front of you. You hold an MX and carry a P07. Two targets stand 30 m behind you.",
     "1. Get on the rope. You still hold the MX: at rest it is up, climbing it is slung. Climb up and down, slide, walk the wall left and right, push off and swing: each move has its own pose and none snaps into the next.",
+    "1a. Climb up at the default speed: the hands and feet keep up with the rope, a fast climb that looks as fast as it moves. Then drop the backpack and climb again, and pick it up: the climb's pace follows its speed.",
+    "1b. On the rope, in each move and holding still, open the scroll menu: it opens, and offers the rope's actions, Let go of the rope among them. Choose Let go of the rope near the ground once.",
     "2. Hold still and switch to the P07 and back with your weapon keys: the switch plays and you stay on the rope.",
     "3. Turn with the mouse: you turn round the rope in your hands. Against the wall you stop side on to it; swung out after a push off you turn all the way round. Turn to the targets.",
     "4. Aim down the sights with the MX and with the P07, fire at the targets and reload each. Firing and reloading work as standing still; you stay on the rope.",

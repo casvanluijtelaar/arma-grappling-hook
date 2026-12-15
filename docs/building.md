@@ -10,10 +10,18 @@ The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the
 
 ```
 hemtt check
-hemtt build --no-bin
+hemtt build
 ```
 
-`hemtt check` lints the config and the SQF of every addon. `hemtt build --no-bin` packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The build does not binarize: binarizing needs Arma 3 Tools, which is not installed (section 4 of the tech stack), so the models go into the PBOs unbinarized. The models and pictures are made by `python tools/make_assets.py` and committed; the build does not run it (`docs/assets.md`). Gate G1 runs both commands and fails on any warning, a `WARN` line of HEMTT's own log included.
+`hemtt check` lints the config and the SQF of every addon. `hemtt build` binarizes the models (`.p3d`) and animations (`.rtm`) with Arma 3 Tools, which HEMTT finds by its registry key, and packs the addons into `.hemttout/build/addons/agh_<addon>.pbo`, with `LICENSE` beside them; `.hemttout/build` is the mod folder to load with `-mod=`. The Blender sources, `*.blend`, stay out of the PBOs (`.hemtt/project.toml`, `exclude`). The models, pictures and animations are made in Blender by the scripts of `tools/` and committed; the build does not run them (`docs/assets.md`, `docs/animations.md`). Gate G1 runs both commands and fails on any warning, a `WARN` line of HEMTT's own log included; on a machine without Arma 3 Tools the build warns that it cannot binarize, and fails G1.
+
+## Installing Arma 3 Tools and Blender
+
+A person installs these, since Steam's licence and Blender's add-on are accepted and enabled by hand (`spec/07-tech-stack.md`, section 2):
+
+1. Arma 3 Tools from Steam's Tools library, app 233800; start it once and accept its licence, which writes the registry key `HKCU\Software\Bohemia Interactive\Arma 3 Tools` HEMTT and the scripts read.
+2. Blender 4.2 LTS from blender.org, into `C:\Program Files\Blender Foundation\Blender 4.2`.
+3. The Arma 3 Object Builder add-on v2.5.1 from its GitHub release, installed in Blender's preferences as an extension and enabled, so it is `bl_ext.user_default.Arma3ObjectBuilder`.
 
 ## Installing HEMTT
 
@@ -39,7 +47,7 @@ The winget package `BrettMayson.HEMTT` installs HEMTT's launcher (`hemtt/launche
 | `addons/gun` | `agh_gun` | The grapple gun `agh_gun`, its magazine and ammunition, its model and picture in `data/`, and its line (`docs/grapple-gun.md`). |
 | `addons/rope` | `agh_rope` | The anchor `agh_anchor`, the rope state, the missed hook `agh_hook_holder`, the server's landing, place, get-on and retrieve handlers, the join entry, the drawing of the rope on every machine with a player, and the interaction-menu actions. |
 | `addons/climb` | `agh_climb` | Holding and moving the player on a rope, let go, the keys, and the server's height and leave handlers. |
-| `addons/anims` | `agh_anims` | The mod's own animation states on a rope, `agh_rope_*`, and their actions classes (`docs/animations.md`). |
+| `addons/anims` | `agh_anims` | The mod's own animation states on a rope, `agh_rope_*`, their actions classes and their animations, `data/*.rtm`, binarized (`docs/animations.md`). |
 | `addons/throw` | `agh_throw` | Finding a thrown hook through CBA's fired handler, its throw speed, and the report of its first contact to the server. |
 
 The version is in `addons/main/script_version.hpp`; HEMTT reads it from there. Each addon has its `$PBOPREFIX$`, `z\agh\addons\<addon>`, and includes the CBA headers vendored in `include/x/cba/` at v3.20.0, with their license file. Every source file carries the GPL-2.0-or-later notice, and `LICENSE` at the root holds the GPL-2.0 text.

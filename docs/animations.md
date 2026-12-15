@@ -1,42 +1,71 @@
 ---
 type: Documentation
 title: The animation states
-description: "Which animation states of the mod's own a climber on a rope is in, what each plays, how the game's moves are kept out of them and the climber's weapon keys let in, how the climber's machine picks one each frame, and how they are made and rebuilt."
+description: "Which animation states of the mod's own a climber on a rope is in, what each plays, how the game's moves are kept out of them and the climber's weapon keys let in, how the climber's machine picks one each frame and paces the climb, and how the animations are made from their Blender source and rebuilt."
 ---
 
 # The animation states
 
-`addons/anims` adds the states a climber on a rope or a line is in (CLB-03, CLB-09, PLAT-04). How the climber's machine picks one is in `docs/climbing.md`, "Weapons on the rope".
+`addons/anims` adds the states a climber on a rope or a line is in (CLB-01, CLB-03, CLB-09, PLAT-04). How the climber's machine picks one is in `docs/climbing.md`, "Weapons on the rope".
 
 ## The states
 
-Each is a new state of `CfgMovesMaleSdr`, named `agh_rope_*`, with an actions class of its own of the same name and `_actions`. Each plays a file of the game's own until the mod's own files are made (DEF-09, `plan/deferred/09-the-mod-s-own-animation-files.md`):
+Each is a new state of `CfgMovesMaleSdr`, named `agh_rope_*`, with an actions class of its own of the same name and `_actions`, and plays an animation of the mod's own, `addons/anims/data/<animation>.rtm`, binarized by the build:
 
-| State | Climber | Plays the game's |
+| State | Climber | Animation |
 |---|---|---|
-| `agh_rope_hold` | holding, at the top or the end, no weapon up | `LadderCivilStatic` |
-| `agh_rope_swing` | the same, swinging | `LadderCivilStatic` |
-| `agh_rope_line` | on the grapple gun's line, still | `LadderCivilStatic` |
-| `agh_rope_up`, `agh_rope_down` | climbing, and riding the line | `LadderCivilUpLoop`, `LadderCivilDownLoop` |
-| `agh_rope_slide`, `agh_rope_push` | sliding, pushing off | `LadderCivilStatic` |
-| `agh_rope_side` | walking the wall | `LadderCivilUpLoop` at 0.7 of its speed |
-| `agh_rope_over` | climbing over, 1.2 s | `LadderCivilTopOff`, played over 1.2 s |
-| `agh_rope_up_rfl` and the other `_rfl` of the moves above | the same, the rifle slung | the `LadderRifle*` file of the same move |
-| `agh_rope_rfl` | holding still with the rifle up | `AmovPercMstpSrasWrflDnon`, standing, rifle raised |
-| `agh_rope_pst` | holding still with the sidearm up | `AmovPercMstpSrasWpstDnon`, standing, pistol raised |
-| `agh_rope_rfl_pst`, `agh_rope_rfl_pst_end`, `agh_rope_pst_rfl`, `agh_rope_pst_rfl_end` | switching between rifle and sidearm | the game's standing switch moves between them |
+| `agh_rope_hold` | holding, at the top or the end, no weapon up | both hands on the rope, the right above the left, the feet locked on it |
+| `agh_rope_swing` | the same, swinging | both hands on the rope, the legs loose under the body, swaying; a 2 s loop |
+| `agh_rope_line` | on the grapple gun's line, still or carried by its motor | both hands close together over the head, the legs hanging |
+| `agh_rope_up_<pace>`, `agh_rope_down_<pace>` | climbing up, climbing down | hand over hand, each hand pulling 0.3 m while the other reaches past it, the feet clamping and pushing, then coming up under the body; one loop is 0.6 m of rope (`agh_rope_up`, `agh_rope_down`, the up loop played backwards) |
+| `agh_rope_slide` | sliding | both hands loose round the rope, the feet clamped, leaning back |
+| `agh_rope_side` | walking the wall | leaning back on the rope, the feet on the face, a step a foot each 0.6 s |
+| `agh_rope_push` | pushing off | the legs straight out at the face, the body back on the rope |
+| `agh_rope_over` | climbing over, 1.2 s | the hands onto the top, the body up past them and over the lip, the feet up the face, into a crouch |
+| `agh_rope_up_rfl_<pace>` and the other `_rfl` of the moves above | the same, the rifle in hand | the same, the rifle slung across the back |
+| `agh_rope_rfl` | holding still with the rifle up | the upper body of the game's standing aim with the rifle, hanging off to the right of the rope with the rope at the left shoulder, the feet locked on it |
+| `agh_rope_pst` | holding still with the sidearm up | the sidearm in the right hand, the left hand on the rope, the rifle slung |
+| `agh_rope_rfl_pst`, `agh_rope_rfl_pst_end`, `agh_rope_pst_rfl`, `agh_rope_pst_rfl_end` | switching between rifle and sidearm | the rifle to the back and the right hand to the holster, then the sidearm up; and back |
+
+A state takes the game's settings of the move it is closest to, weapon and sights among them, and none is a ladder state (`onLadder = 0`), so the game's scroll menu opens on the rope in every state the climber can act in and offers the mod's actions, "Let go of the rope" among them (CTL-02).
+
+## The pace of the climb
+
+The climbing states come in ten paces, `013` to `283`, the loops a second in hundredths, each the last times the square root of two: 0.125, 0.18, 0.25, 0.35, 0.5, 0.71, 1, 1.41, 2 and 2.83 loops a second. Climbing, `agh_fnc_holdAnim` takes the speed the rope runs through the climber's hands, the hold's `lenRate`, and plays the pace nearest it, so the hands and feet keep up with the rope (CLB-01): at the default climb-up speed of 0.6 m/s, unloaded, a loop a second, `agh_rope_up_100`, a fast climb; tuned slower, or slowed by load (CLB-04), a slower pace. No pace is more than a fifth off the climb's speed. `backend/anims/CLB-01-the-climb-plays-at-its-pace` holds it at four speeds.
 
 ## Kept to the mod
 
 - **Nothing of the game's leads in.** No state of the game's names a rope state in its `ConnectTo` or `InterpolateTo`, no actions class of the game's names one, and the rope states have no idle variants and nothing in `connectFrom`, `interpolateFrom` or `interpolateWith`. No class of the game's is changed. So AI and the game never enter them; only the climber's machine does, with `switchMove` and `playMoveNow` (PLAT-04).
 - **The game's moves do not walk a climber out.** In each actions class every movement, stance, turn, ladder and weapon-on-or-off action asks for the state itself, and the adjusting, getting over, gear, map, put down and throw actions are empty. The movement keys are the mod's own on a rope (`docs/climbing.md`).
-- **The weapon keys do work.** `agh_rope_rfl` and `agh_rope_pst` take the actions of the game's standing rifle and pistol states for fire, sights (`enableOptics`) and the reload gestures, and the primary-weapon and handgun actions go through the mod's switch states. In `agh_rope_hold` the same two actions take the weapon up. A state of the game's own does not let a climber held by `attachTo` turn, use the sights or reload (`research/05-engine-player-on-rope.md`); the mod turns the climber itself (`agh_fnc_ropeTurn`).
+- **The weapon keys do work.** `agh_rope_rfl` and `agh_rope_pst` take the actions of the game's standing rifle and pistol states for fire, sights (`enableOptics`) and the reload gestures, and the primary-weapon and handgun actions go through the mod's switch states. In `agh_rope_hold` the same two actions take the weapon up. `agh_rope_pst` turns off the left hand's hold on the weapon, which is on the rope. A state of the game's own does not let a climber held by `attachTo` turn, use the sights or reload (`research/05-engine-player-on-rope.md`); the mod turns the climber itself (`agh_fnc_ropeTurn`).
 - **The way out is the game's own.** A climber who goes down leaves for the game's `Unconscious`, and the rope states blend into each other (0.1). Leaving the rope, the climber's machine puts the unit in the game's standing or crouching state of the weapon in hand (`agh_fnc_weaponMove`).
 
 ## How the climber's machine plays them
 
-Each frame of a hold `agh_fnc_holdAnim` works out the state from the climb state, the weapon in hand (`agh_fnc_weaponKind`) and whether the climber swings, and keeps it in the unit's local variable `agh_anim_want`. From one rope state to another it blends with `playMoveNow`; into the first state and the climb over it puts the state at once with `switchMove`, and it puts any state the game has not reached within 0.6 s (`AGH_ANIM_SETTLE`) the same way. A weapon switch under way is let run. Both commands run where the unit is local, and every machine sees the state.
+Each frame of a hold `agh_fnc_holdAnim` works out the state from the climb state, the weapon in hand (`agh_fnc_weaponKind`), the climb's pace and whether the climber swings, and keeps it in the unit's local variable `agh_anim_want`. From one rope state to another it blends with `playMoveNow`; into the first state and the climb over it puts the state at once with `switchMove`, and it puts any state the game has not reached within 0.6 s (`AGH_ANIM_SETTLE`) the same way. A weapon switch under way is let run. Both commands run where the unit is local, and every machine sees the state.
+
+## The skeleton
+
+The animations move the game's man skeleton, `OFP2_ManSkeleton`, which `addons/anims/data/model.cfg` names for the binarize. The rig they are keyed on is the man of Arma 3 Tools, `FBXToRTM\Skeleton\Male\Male.p3d`, which the Arma 3 Object Builder add-on reads into a Blender armature: it is the game's man in its bind pose, the pose an animation that moves no bone leaves, its joints within 3 cm of the game's. The poses are written for a man standing on the model's origin, the soles there and the pelvis 1 m above, the way the game stands him, with the rope 0.55 m in front (`AGH_ROPE_HANDS_OUT`) and a face the climber walks 0.85 m in front.
+
+The weapon-up poses take their pelvis, spine, neck, head and the rifle's hands from the game's own standing aim with the rifle and the sidearm, measured in the game with `selectionPosition` and `selectionVectorDirAndUp` on `B_Soldier_F` with an MX and a P07 (`tools/anim_game.py`), so the weapon sits in the hands and the sights line up as standing; the slung rifle sits on the back as on the game's ladder.
 
 ## Made and rebuilt
 
-There is nothing to rebuild while the states play the game's files: `addons/anims/config.cpp` is the whole of them, and `hemtt build --no-bin` packs it as any config (`docs/building.md`). The mod's own `.rtm` files, their Blender sources and the script in `tools/` that rebuilds them wait on Blender, the Arma 3 Object Builder add-on and Arma 3 Tools on the machine (DEF-09).
+`tools/make_anims.py`, run headless by Blender (`spec/07-tech-stack.md`, section 2), makes every animation:
+
+```
+"C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_anims.py
+```
+
+1. It checks Blender 4.2 and the Arma 3 Object Builder add-on v2.5.1, and stops on another version.
+2. It reads the man of Arma 3 Tools into a rig, keys each animation of `tools/anim_poses.py` on it, one action a frame at 30 frames a second, and saves the rig and the actions as the Blender source, `addons/anims/source/agh_anims.blend`.
+3. It writes `addons/anims/data/model.cfg` and exports each action with the add-on into `addons/anims/data/<action>.rtm`; an action of one pose is a static pose.
+
+`hemtt build` then binarizes each `.rtm` with Arma 3 Tools; the `.blend` stays out of the PBO. Every run makes the same `.rtm` files byte for byte; Blender writes the `.blend` with other bytes each time though its content is the same, so a commit takes it only when the poses changed.
+
+- `-- --from-blend` keys nothing and exports the actions of the `.blend` as they are, after a person has changed them in Blender; it makes the same `.rtm` files as the run that saved the `.blend`.
+- `-- <action> ...` exports only those actions.
+- `-- --preview <folder>` also renders each pose on the man's own body, with the rope and the face, from four sides into the folder.
+
+A pose is a set of targets solved on the rig: the pelvis moved and turned, the spine, neck and head turned, each hand put at a point with its fingers and palm along given directions and its grip from open to closed round the rope, each foot put at a point with its toes along a direction, the knees and elbows toward a pole (`tools/anim_poses.py`, its docstring). The climb up is one loop of 31 frames, its last the first again, so the game plays it round without a jump.

@@ -48,8 +48,9 @@ The library folder `tests/_lib/` holds the helpers of both roles, `backend_<name
 
 The game loads the build `.hemttout\build` and, through file patching, reads the loose files below `z\agh\addons` in the game folder first. `tests\backend\rebuild.cmd <game folder>` serves both:
 
-- When no `arma3_x64.exe` or `arma3server_x64.exe` runs, as at a game restart, it runs `hemtt build --no-bin`.
+- When no `arma3_x64.exe` or `arma3server_x64.exe` runs, as at a game restart, it runs `hemtt build`, which binarizes the models and animations (`docs/building.md`).
 - Then it mirrors `addons\` into `<game>\z\agh\addons` with `robocopy /MIR`, which copies only the files whose size or time changed and removes what `addons\` no longer holds. It writes nothing the game holds, since a reload runs it once the game has let go of the changed files.
+- It leaves the models (`*.p3d`), the animations (`*.rtm`), their `model.cfg` and the Blender sources (`source\`, `*.blend`) out of the copy, and deletes any that lies in it, so the game plays the binarized files of the build, as a release ships them, and not the unbinarized ones of `addons\`. A changed model or animation reaches the game at its next restart, when the rebuild builds it.
 
 `shakedown reload` runs it and writes its output to `rebuild-agh.log` in the session folder. A turn runs it by hand before its first `session start`, so the loose copy is its own worktree's:
 
@@ -159,8 +160,9 @@ A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `P
 | `backend/g7/US-019-refusal-hints`, `backend/g7/US-050-a-broken-ropes-hook`; `backend/g7/US-053-actions-after-respawn`, `backend/g7/US-029-crash-while-holding`; `backend/g7/US-057-watch-a-climber`; `backend/g7/US-057-watch-a-climber-after-joining-late` | `sp-cba`; `dedicated-hc-cba`; `dedicated-two-cba`; `dedicated-late-cba` | The hand overs of M03's G7 (`docs/milestones/m03.md`); the last two wait on another machine (DEF-07). |
 | `backend/g7/US-003-ride-the-grapple-gun` | `sp-cba` | The hand over of M04's G7 (`docs/milestones/m04.md`). |
 | `backend/climb/US-008-1-get-on-holding-the-weapon`, `-2-switch-turn-aim-fire-reload`, `-3-leave-holding-the-last-weapon` | `sp-*` | US-008: the weapon kept on getting on, up at rest and slung or holstered climbing; the switch through the mod's switch state, the turn and its stop side on to the face, the sights, a round fired and a reload; crouched after a climb over and standing after the ground or a let go, holding the weapon last held. |
-| `backend/climb/CLB-08-the-room-fits-the-crouch` | `sp-*` | The crouch a climb over ends in, with each weapon, measured against the room's settings. |
-| `backend/anims/PLAT-04-own-states` | `sp-*`, `dedicated-hc-cba` | Every rope state the mod's own, its file there, nothing of the game's leading in; each plays and every machine sees it; an AI soldier walks past a rope in the game's states. |
+| `backend/climb/CLB-08-the-room-fits-the-crouch` | `sp-*` | The crouch a climb over ends in, with each weapon and none, measured by its hit and fire geometry against the room's settings: its top within the height, its reach behind its feet within the 0.35 of the depth the end point lies from the lip, its reach ahead within the rest, and its width within the room's. |
+| `backend/anims/PLAT-04-own-states` | `sp-*`, `dedicated-hc-cba` | Every rope state the mod's own, each pace of the climbs among them, its file there, nothing of the game's leading in; each plays and every machine sees it; an AI soldier walks past a rope in the game's states. |
+| `backend/anims/CLB-01-the-climb-plays-at-its-pace` | `sp-*` | Carrying nothing, `p1` climbs up and down at 0.15, 0.3, 0.6 and 1.2 m/s: each in a climbing state of that way whose loops a second times 0.6 m lie within a quarter of the speed the rope runs through the hands; at the default 0.6 m/s up, `agh_rope_up_100`. |
 | `backend/items/ITM-03-own-models-and-pictures` | `sp-*`, `dedicated-hc-cba` | Every item's model and picture the mod's own and there on every machine; the hook and the gun load at their size; a missed hook shows on every machine; the gun in hand. |
 | `backend/g7/US-008-weapons-on-the-rope`, `backend/g7/CLB-03-a-climber-seen-and-the-models` | `sp-cba` | The hand overs of M05's G7 (`docs/milestones/m05.md`). |
 
