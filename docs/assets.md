@@ -17,7 +17,7 @@ The thrown and placed hooks, the hooks in flight, the missed hook and the grappl
 | `addons/items/data/hook_co.paa`, `addons/gun/data/gun_co.paa` | The texture both models share, 256 × 256: dark worn steel, a sand braided rope, a black grip and safety orange, each a quarter of it | the visual LODs |
 | `addons/items/data/ui/gear_hook_short_ca.paa`, `gear_hook_long_ca.paa` | The grapnel and its coil from above and in front, the long one with a third coil | the thrown hooks |
 | `addons/items/data/ui/gear_placed_short_ca.paa`, `gear_placed_long_ca.paa` | The grapnel side on from below, as it hangs | the placed hooks |
-| `addons/gun/data/ui/gear_gun_ca.paa` | The gun side on | `agh_gun` |
+| `addons/gun/data/ui/gear_gun_x_ca.paa` | The gun side on | `agh_gun`, and its magazine `agh_gun_hook` |
 
 Each model has two visual LODs, resolution 1 and a coarser 2, textured; a shadow volume, closed, its edges all hard; a geometry LOD, one box with the item's mass, 1.6 kg for the hook and 5 kg for the gun, the hook's 0.08 m across at its centre, about the game's hand grenade's, so a thrown hook touches a surface where its centre meets it, as the edge finder reads a touch (ROPE-03); and for the gun the memory LOD. Round parts shade smooth and edges sharper than 40° stay hard. The pictures are 256 × 256 pixels with an alpha channel, rendered from the textured model on a clear ground.
 

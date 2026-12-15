@@ -386,7 +386,7 @@ def make(name, from_blend, tmp):
         pictures = [("gear_hook_short_ca", (0.55, -0.9, 0.45), 0.62), ("gear_hook_long_ca", (0.55, -0.9, 0.45), 0.62),
                     ("gear_placed_short_ca", (0.9, -0.6, -0.2), 0.62), ("gear_placed_long_ca", (0.9, -0.6, -0.2), 0.62)]
     else:
-        pictures = [("gear_gun_ca", (1.0, 0.05, 0.08), 0.5)]
+        pictures = [("gear_gun_x_ca", (1.0, 0.05, 0.08), 0.5)]
     for pic, view, scale in pictures:
         png_pic = os.path.join(tmp, pic + ".png")
         extra = []

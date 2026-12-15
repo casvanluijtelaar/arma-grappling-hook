@@ -78,6 +78,8 @@ class CfgMagazines {
         scopeCurator = 0;
         displayName = CSTRING(hook);
         displayNameShort = CSTRING(hookShort);
+        // The weapon info shows a magazine's picture: the gun's own, as the hook is never an item of its own.
+        picture = QPATHTOF(data\ui\gear_gun_x_ca.paa);
         ammo = "agh_ammo_gun";
         count = 1;
         deleteIfEmpty = 0;
@@ -103,7 +105,8 @@ class CfgWeapons {
         displayName = CSTRING(gun);
         descriptionShort = CSTRING(gunDescription);
         model = QPATHTOF(data\gun.p3d);
-        picture = QPATHTOF(data\ui\gear_gun_ca.paa);
+        // Named as the game names a weapon's picture, ending in _x_ca, which the game's weapon info looks for.
+        picture = QPATHTOF(data\ui\gear_gun_x_ca.paa);
         magazines[] = {"agh_gun_hook"};
         magazineWell[] = {};
         autoReload = 0;
