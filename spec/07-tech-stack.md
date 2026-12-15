@@ -184,12 +184,13 @@ Server functions, the only ones a client may remote-execute, each whitelisted fo
 | `agh_fnc_srvHeight` | `[unit, heightOnRope]` |
 | `agh_fnc_srvLeave` | `[unit, "letGo" \| "ground" \| "down"]` |
 | `agh_fnc_srvClimbOver` | `[unit]` |
+| `agh_fnc_srvAnim` | `[unit, move]`, a rope state of the mod's or a game state a climber leaves the rope in |
 | `agh_fnc_srvRetrieve` | `[unit, anchor]` |
 | `agh_fnc_srvPlace` | `[unit, itemClass]` |
 | `agh_fnc_srvZeusPlace` | `[unit, positionASL, direction]` |
 | `agh_fnc_srvZeusRemove` | `[unit, anchor]` |
 
-Server-to-client functions are whitelisted for clients alone: `agh_fnc_clAnswer`, `agh_fnc_clRelease`, `agh_fnc_clGunLoad`, and `agh_fnc_clRopeAppeared`, which is the one join-in-progress entry per rope, tied to its anchor.
+Server-to-client functions are whitelisted for clients alone: `agh_fnc_clAnswer`, `agh_fnc_clRelease`, `agh_fnc_clGunLoad`, `agh_fnc_clRopeAppeared`, which is the one join-in-progress entry per rope, tied to its anchor, and `agh_fnc_clAnim`, which shows a climber in a state on the other machines, with one join-in-progress entry per climber, tied to the unit, while it is in a rope state.
 
 ### 6.6 Events
 

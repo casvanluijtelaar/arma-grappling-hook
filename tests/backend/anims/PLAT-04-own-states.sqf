@@ -64,9 +64,20 @@ private _states = bk_weapons get "states";
     private _p1 = ["p1"] call skd_fnc_player;
     {
         private _state = _x;
-        ["p1", { (_this select 0) switchMove [_this select 1]; true }, [_p1, _state]] call skd_fnc_on;
+        // With the rifle in hand the hold takes it up, as its actions say (docs/animations.md): p1 is then in
+        // agh_rope_rfl, and its machine sends the state it is in, as agh_fnc_holdAnim does each frame.
+        private _in = ["p1", {
+            params ["_u", "_state"];
+            _u switchMove [_state];
+            private _ok = [_state, "agh_rope_rfl"] select (_state isEqualTo "agh_rope_hold" && { currentWeapon _u isNotEqualTo "" } && { currentWeapon _u isEqualTo primaryWeapon _u });
+            private _t = diag_tickTime;
+            waitUntil { animationState _u isEqualTo _ok || { diag_tickTime - _t > 5 } };
+            [_u, animationState _u] call agh_fnc_animSend;
+            animationState _u
+        }, [_p1, _state], 10] call skd_fnc_on;
+        [_in select [0, 9], "==", "agh_rope_", format ["p1 is in a rope state after %1", _state]] call skd_fnc_expect;
         {
-            [_x, { animationState (_this select 0) isEqualTo (_this select 1) }, format ["%1 sees p1 in %2", _x, _state], 10, [_p1, _state]] call skd_fnc_waitUntil;
+            [_x, { animationState (_this select 0) isEqualTo (_this select 1) }, format ["%1 sees p1 in %2", _x, _in], 10, [_p1, _in]] call skd_fnc_waitUntil;
         } forEach (call skd_fnc_machines);
     } forEach (_states select { !(_x in ["agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end", "agh_rope_over", "agh_rope_over_rfl"]) });
     ["p1", { [_this select 0] call (call skd_lib_backend_weapons get "restand"); true }, [_p1]] call skd_fnc_on;

@@ -9,7 +9,8 @@
 // rope, both hands are on it, the rifle slung and the sidearm holstered, and it is still the weapon in hand
 // (CLB-09). On the grapple gun's line the rider takes no weapon up (GUN-02). A change of state blends from a
 // rope state (playMoveNow); the first state, and a state the game has not reached within AGH_ANIM_SETTLE,
-// is put at once (switchMove). The state shows on every machine (both commands run where the unit is local).
+// is put at once (switchMove). Each rope state the unit reaches is sent to every other machine
+// (agh_fnc_animSend), as the game shows a remote unit only in states its own moves lead to.
 #include "..\script_component.hpp"
 
 params ["_unit", "_state", ["_swinging", false]];
@@ -42,6 +43,7 @@ private _want = switch (true) do {
 };
 
 private _now = animationState _unit;
+if ((_now select [0, 9]) isEqualTo "agh_rope_") then { [_unit, _now] call agh_fnc_animSend };
 if (_now isEqualTo _want) exitWith { _unit setVariable ["agh_anim_want", [_want, time]]; _want };
 // The game's own weapon switch on the rope runs through the mod's switch states (CLB-03); it is let run.
 if (_now in ["agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end"] && { _want in ["agh_rope_rfl", "agh_rope_pst"] }) exitWith { _want };

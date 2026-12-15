@@ -59,6 +59,10 @@ class CfgFunctions {
             AGH_CFGFUNC(keyHint,keyhint);
             AGH_CFGFUNC(weaponKind,weaponkind);
             AGH_CFGFUNC(weaponMove,weaponmove);
+            AGH_CFGFUNC(animOk,animok);
+            AGH_CFGFUNC(animSend,animsend);
+            AGH_CFGFUNC(srvAnim,srvanim);
+            AGH_CFGFUNC(clAnim,clanim);
             AGH_CFGFUNC(ropeTurn,ropeturn);
             AGH_CFGFUNC(ropeFace,ropeface);
         };

@@ -1,5 +1,5 @@
 // @check US-034 A client's forged and malformed requests, for the rope it holds and for units of the server and the headless client, change nothing and raise no script error
-// @tags backend backend-m03 backend-rope US-034 AUTH-01 AUTH-02 AUTH-03 AUTH-09 RET-02
+// @tags backend backend-m03 backend-rope US-034 AUTH-01 AUTH-02 AUTH-03 AUTH-07 AUTH-09 RET-02
 // @setups dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 120
 
@@ -11,7 +11,8 @@
 // rope A and gets on from the top. A soldier is made on the server and one on the headless client, each
 // local there. From p1's machine, a modified client's requests reach the server: retrieve of the rope p1
 // holds, which the rules refuse with taken; get on, retrieve, place, leave and height for the two
-// soldiers, which are not local to p1's machine; and requests with too few, too many or wrong arguments,
+// soldiers, which are not local to p1's machine, and a rope state for them through the server and straight to
+// the other machines; and requests with too few, too many or wrong arguments,
 // and none at all. For 5 s nothing changes: p1 still holds the rope, the count is 1, neither soldier is on
 // a rope, no other rope is up; p1 and the headless client read the rope as the server; no machine raises a
 // script error (Shakedown fails the check on one). The round reads the server's AGH|refused lines with
@@ -64,6 +65,11 @@ private _hcU = objectFromNetId _hcId;
         [player, "fly"] remoteExecCall ["agh_fnc_srvLeave", 2];
         [player, "3"] remoteExecCall ["agh_fnc_srvHeight", 2];
         [player, [1, 2]] remoteExecCall ["agh_fnc_srvClimbOver", 2];
+        // A rope state for units of other machines, a state the mod does not show, and one straight to the
+        // other machines, past the server (AUTH-07).
+        { [_x, "agh_rope_hold"] remoteExecCall ["agh_fnc_srvAnim", 2]; [_x, "agh_rope_hold"] remoteExecCall ["agh_fnc_clAnim", 0] } forEach [_srvU, _hcU];
+        [player, "AinvPknlMstpSnonWnonDnon_medic0"] remoteExecCall ["agh_fnc_srvAnim", 2];
+        [player, 5] remoteExecCall ["agh_fnc_srvAnim", 2];
         true
     }, [_a, _srvU, _hcU]] call skd_fnc_on;
 }] call skd_fnc_step;
@@ -74,8 +80,9 @@ private _hcU = objectFromNetId _hcId;
         isNull _a || { ((_a getVariable ["agh_holder", objNull]) isNotEqualTo _p1) } || { agh_ropeCount != 1 }
             || { count (allMissionObjects "agh_anchor") != 1 }
             || { !isNull (_srvU getVariable ["agh_onRope", objNull]) } || { !isNull (_hcU getVariable ["agh_onRope", objNull]) }
+            || { ((animationState _srvU) select [0, 9]) isEqualTo "agh_rope_" } || { ((animationState _hcU) select [0, 9]) isEqualTo "agh_rope_" }
     }, "a request changed the rope", 5, [_a, _p1, _srvU, _hcU]] call skd_fnc_tryWaitUntil;
-    [_changed, "==", false, "the rope stays up with p1 on it, counted once, and no soldier is on it"] call skd_fnc_expect;
+    [_changed, "==", false, "the rope stays up with p1 on it, counted once, and no soldier is on it or in a rope state"] call skd_fnc_expect;
     ["p1", { (player getVariable ["agh_climbState", "OFF"]) isEqualTo "AT_TOP" }, "p1 still hangs at the top", 5] call skd_fnc_waitUntil;
     [_a, ["p1", "hc1"]] call (bk_rope get "expectAgree");
     [_a, ["p1"], true] call (bk_rope get "expectDrawn");
