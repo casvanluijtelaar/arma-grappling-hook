@@ -19,7 +19,7 @@ The thrown and placed hooks, the hooks in flight, the missed hook and the grappl
 | `addons/items/data/ui/gear_placed_short_ca.paa`, `gear_placed_long_ca.paa` | The grapnel side on from below, as it hangs | the placed hooks |
 | `addons/gun/data/ui/gear_gun_ca.paa` | The gun side on | `agh_gun` |
 
-Each model has two visual LODs, resolution 1 and a coarser 2, textured; a shadow volume, closed, its edges all hard; a geometry LOD, one box with the item's mass, 1.6 kg for the hook and 5 kg for the gun; and for the gun the memory LOD. Round parts shade smooth and edges sharper than 40° stay hard. The pictures are 256 × 256 pixels with an alpha channel, rendered from the textured model on a clear ground.
+Each model has two visual LODs, resolution 1 and a coarser 2, textured; a shadow volume, closed, its edges all hard; a geometry LOD, one box with the item's mass, 1.6 kg for the hook and 5 kg for the gun, the hook's 0.08 m across at its centre, about the game's hand grenade's, so a thrown hook touches a surface where its centre meets it, as the edge finder reads a touch (ROPE-03); and for the gun the memory LOD. Round parts shade smooth and edges sharper than 40° stay hard. The pictures are 256 × 256 pixels with an alpha channel, rendered from the textured model on a clear ground.
 
 ## The Blender sources
 

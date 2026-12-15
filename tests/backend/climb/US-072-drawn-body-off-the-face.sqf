@@ -10,8 +10,9 @@
 // US-072 1 and CLB-14, finding M02-002. p1 gets on the long rope A from the foot of the stack's face and
 // climbs to 6 m of rope above the hands. Each frame, p1's machine reads where the game draws p1's hands,
 // feet, head, pelvis and chest (selectionPosition through modelToWorldVisualWorld) and how far each is out
-// of the face, by a ray across the ground toward the face at that part's height. At rest for 2 s, through
-// a push off and its swing back, and through 2 s of walking the wall to the right and the swing back, no
+// of the face, by a ray across the ground toward the face at that part's height that passes through the
+// drawn rope the feet hold. At rest for 2 s, through a push off and its swing back, and through 2 s of
+// walking the wall to the right and the swing back, no
 // part comes closer to the face than 0.25 m, the keep-out of 0.3 m less what the pose's sway takes: the
 // keep-out holds the drawn body, not only the unit's position.
 
@@ -48,7 +49,7 @@ private _watch = {
             {
                 private _p = _u modelToWorldVisualWorld (_u selectionPosition _x);
                 private _far = _p vectorAdd (_out vectorMultiply 3);
-                private _hit = lineIntersectsSurfaces [_far, _p vectorAdd (_out vectorMultiply -1), _u, objNull, true, 1, "GEOM", "VIEW"];
+                private _hit = (lineIntersectsSurfaces [_far, _p vectorAdd (_out vectorMultiply -1), _u, objNull, true, 5, "GEOM", "VIEW"]) select { ((getModelInfo (_x select 2)) select 0) != "rope.p3d" };
                 private _d = if (_hit isEqualTo []) then { 1 } else { (_p vectorDiff ((_hit select 0) select 0)) vectorDotProduct _out };
                 bk_bodyMin set [_x, (bk_bodyMin getOrDefault [_x, 1]) min _d];
             } forEach ["lefthand", "righthand", "leftfoot", "rightfoot", "head", "pelvis", "spine3"];

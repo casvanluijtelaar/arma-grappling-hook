@@ -7,7 +7,8 @@
 A point is (right, forward, up) in metres from the unit's origin, its feet, the way the climber faces. The
 rope runs up through (0, ROPE_F, *): the climber's machine hangs a climber with the rope AGH_ROPE_HANDS_OUT in
 front of the origin (addons/main/script_macros.hpp), so every pose on the rope holds it there. A face the
-climber walks or pushes off is FACE_F ahead, the keep-out of 0.3 m beyond the rope (CLB-14).
+climber walks or pushes off is the keep-out of 0.3 m beyond the rope (CLB-14), so no part a pose draws from
+the feet to the hands reaches further forward than the rope.
 
 A pose is a dict that tools/make_anims.py solves: "root" moves and turns the pelvis; "spine" to "spine3",
 "neck" and "head" turn by (pitch forward, roll right, yaw right) in degrees; "larm" and "rarm" put the wrist
@@ -22,10 +23,12 @@ frame ("mix", a, b, k) mixes the poses a and b by k.
 import math
 
 ROPE_F = 0.55
-FACE_F = 0.85
 # One loop of the climb up or down: two pulls of PULL each, one a hand.
 PULL = 0.3
 LOOP = 2 * PULL
+# How far the drawn foot reaches in front of the ankle a pose puts: a foot on the rope keeps its ankle that
+# much behind the rope so the toes, not the heel, are at the hands' line (CLB-14).
+FOOT_TOE = 0.15
 
 
 def lerp(a, b, k):
@@ -64,7 +67,7 @@ def grip(side, u, out=0.0, back=0.0, g=1.0):
 def foot_lock(side, u, up=0.0):
     """A foot on the rope, locked against the other's instep: right below, left on top of it."""
     s = 1 if side == "r" else -1
-    return {"foot": (s * 0.06, ROPE_F - 0.06 - up * 0.1, u + (0.07 if side == "l" else 0.0)),
+    return {"foot": (s * 0.06, ROPE_F - FOOT_TOE - 0.06 - up * 0.1, u + (0.07 if side == "l" else 0.0)),
             "pole": (s * 0.25, 1, 0.1), "toes": (-s * 0.35, 1, -0.25 + up * 0.4)}
 
 
@@ -83,8 +86,8 @@ def swing(k):
     p = body(pelvis=(0, 0.36, -0.06), spine=(2, 0, 0))
     sway = 0.04 * math.sin(2 * math.pi * k)
     p.update(rarm=grip("r", 1.88), larm=grip("l", 1.68),
-             rleg={"foot": (0.12, 0.42 + sway, 0.08), "pole": (0.2, 1, 0), "toes": (0.1, 1, -0.6)},
-             lleg={"foot": (-0.10, 0.40 - sway, 0.10), "pole": (-0.2, 1, 0), "toes": (-0.1, 1, -0.6)})
+             rleg={"foot": (0.12, 0.30 + sway, 0.08), "pole": (0.2, 1, 0), "toes": (0.1, 1, -0.6)},
+             lleg={"foot": (-0.10, 0.28 - sway, 0.10), "pole": (-0.2, 1, 0), "toes": (-0.1, 1, -0.6)})
     return p
 
 
@@ -92,8 +95,8 @@ def line():
     """On the grapple gun's line: both hands on it close together over the head, the legs hanging free."""
     p = body(pelvis=(0, 0.36, -0.06), spine=(2, 0, 0))
     p.update(rarm=grip("r", 1.86), larm=grip("l", 1.75),
-             rleg={"foot": (0.13, 0.40, 0.05), "pole": (0.2, 1, 0), "toes": (0.15, 1, -0.6)},
-             lleg={"foot": (-0.13, 0.38, 0.07), "pole": (-0.2, 1, 0), "toes": (-0.15, 1, -0.6)})
+             rleg={"foot": (0.13, 0.30, 0.05), "pole": (0.2, 1, 0), "toes": (0.15, 1, -0.6)},
+             lleg={"foot": (-0.13, 0.28, 0.07), "pole": (-0.2, 1, 0), "toes": (-0.15, 1, -0.6)})
     return p
 
 
@@ -132,7 +135,8 @@ def slide():
 
 
 def wall(t):
-    """Walking the wall: leaning back on the rope, the feet on the face, stepping one foot then the other."""
+    """Walking the wall: leaning back on the rope, the feet out at the hands' line toward the face, stepping one
+    foot then the other; the keep-out (CLB-14) holds the drawn feet 0.3 m off the face."""
     p = body(pelvis=(0, 0.24, -0.20), spine=(-4, 0, 0), head=(-8, 0, 0))
     p["root"]["turn"] = (-8, 0, 0)
 
@@ -140,7 +144,7 @@ def wall(t):
         s = 1 if side == "r" else -1
         ph %= 1.0
         lift = math.sin(math.pi * ph / 0.5) if ph < 0.5 else 0.0
-        return {"foot": (s * 0.17, FACE_F - 0.09 - 0.12 * lift, 0.62 + 0.08 * lift), "pole": (s * 0.3, 0.3, 1),
+        return {"foot": (s * 0.17, ROPE_F - 0.16 - 0.12 * lift, 0.62 + 0.08 * lift), "pole": (s * 0.3, 0.3, 1),
                 "toes": (0, 0.3, 1)}
 
     p.update(rarm=grip("r", 1.64), larm=grip("l", 1.42), rleg=step("r", t), lleg=step("l", t + 0.5))
@@ -148,12 +152,12 @@ def wall(t):
 
 
 def push():
-    """Pushing off: the legs straight out at the face, the body back on the rope."""
+    """Pushing off: the legs out toward the face as far as the hands' line, the body back on the rope."""
     p = body(pelvis=(0, 0.25, -0.16), spine=(-4, 0, 0), head=(-6, 0, 0))
     p["root"]["turn"] = (-6, 0, 0)
     p.update(rarm=grip("r", 1.70), larm=grip("l", 1.48),
-             rleg={"foot": (0.15, FACE_F - 0.08, 0.38), "pole": (0.3, 0.4, 1), "toes": (0, 0.4, 1)},
-             lleg={"foot": (-0.15, FACE_F - 0.08, 0.42), "pole": (-0.3, 0.4, 1), "toes": (0, 0.4, 1)})
+             rleg={"foot": (0.15, ROPE_F - 0.08, 0.38), "pole": (0.3, 0.4, 1), "toes": (0, 0.4, 1)},
+             lleg={"foot": (-0.15, ROPE_F - 0.08, 0.42), "pole": (-0.3, 0.4, 1), "toes": (0, 0.4, 1)})
     return p
 
 
@@ -212,7 +216,7 @@ def loop(fn, frames):
 
 # With a weapon up the climber hangs off to the right of the rope, the rope at the left shoulder, so the rifle
 # and the sidearm point clear of it; the legs keep the rope locked between the feet.
-WEAPON_SHIFT = (0.30, 0.10, 0.04)
+WEAPON_SHIFT = (0.30, -0.20, 0.04)
 
 
 def rfl():

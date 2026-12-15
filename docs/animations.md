@@ -19,8 +19,8 @@ Each is a new state of `CfgMovesMaleSdr`, named `agh_rope_*`, with an actions cl
 | `agh_rope_line` | on the grapple gun's line, still or carried by its motor | both hands close together over the head, the legs hanging |
 | `agh_rope_up_<pace>`, `agh_rope_down_<pace>` | climbing up, climbing down | hand over hand, each hand pulling 0.3 m while the other reaches past it, the feet clamping and pushing, then coming up under the body; one loop is 0.6 m of rope (`agh_rope_up`, `agh_rope_down`, the up loop played backwards) |
 | `agh_rope_slide` | sliding | both hands loose round the rope, the feet clamped, leaning back |
-| `agh_rope_side` | walking the wall | leaning back on the rope, the feet on the face, a step a foot each 0.6 s |
-| `agh_rope_push` | pushing off | the legs straight out at the face, the body back on the rope |
+| `agh_rope_side` | walking the wall | leaning back on the rope, the feet out toward the face, a step a foot each 0.6 s |
+| `agh_rope_push` | pushing off | the legs out toward the face, the body back on the rope |
 | `agh_rope_over` | climbing over, 1.2 s | the hands onto the top, the body up past them and over the lip, the feet up the face, into a crouch |
 | `agh_rope_up_rfl_<pace>` and the other `_rfl` of the moves above | the same, the rifle in hand | the same, the rifle slung across the back |
 | `agh_rope_rfl` | holding still with the rifle up | the upper body of the game's standing aim with the rifle, hanging off to the right of the rope with the rope at the left shoulder, the feet locked on it |
@@ -48,7 +48,7 @@ Each frame of a hold `agh_fnc_holdAnim` works out the state from the climb state
 
 The animations move the game's man skeleton, `OFP2_ManSkeleton`, which `addons/anims/data/model.cfg` names for the binarize. The rig they are keyed on is the man of Arma 3 Tools, `FBXToRTM\Skeleton\Male\Male.p3d`, which the Arma 3 Object Builder add-on reads into a Blender armature: it is the game's man in its bind pose, the pose an animation that moves no bone leaves, its joints within 3 cm of the game's. The poses are written for a man standing on the model's origin, the soles there and the pelvis 1 m above, the way the game stands him, with the rope 0.55 m in front (`AGH_ROPE_HANDS_OUT`) and a face the climber walks 0.85 m in front.
 
-The weapon-up poses take their pelvis, spine, neck, head and the rifle's hands from the game's own standing aim with the rifle and the sidearm, measured in the game with `selectionPosition` and `selectionVectorDirAndUp` on `B_Soldier_F` with an MX and a P07 (`tools/anim_game.py`), so the weapon sits in the hands and the sights line up as standing; the slung rifle sits on the back as on the game's ladder.
+The weapon-up poses take their pelvis, spine, neck, head and the rifle's hands from the game's own standing aim with the rifle and the sidearm, measured in the game with `selectionPosition` and `selectionVectorDirAndUp` on `B_Soldier_F` with an MX and a P07 (`tools/anim_game.py`), so the weapon sits in the hands and the sights line up as standing, the body moved 0.2 m back and 0.3 m right so the hands on the weapon are on the hands' line; the slung rifle sits on the back as on the game's ladder.
 
 ## Made and rebuilt
 

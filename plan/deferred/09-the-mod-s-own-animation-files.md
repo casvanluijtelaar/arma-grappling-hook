@@ -20,7 +20,7 @@ Every `agh_rope_*` state plays an animation of the mod's own, `addons/anims/data
 
 ## The gap
 
-None left of this deferral's. With a weapon up the body is drawn 0.1 m in front of the unit's origin, not on the hands' line 0.33 m in front where the climbing pose draws it: drawn there, the hands on the rifle would reach 0.24 m into a face the climber hangs against facing it, which the keep-out of CLB-14 holds 0.3 m off the hands' line. So a let go with a weapon up moves the drawn body 0.23 m toward the face, against the 0.55 m the game's standing pose moved it; how watchers see a let go is DEF-08's.
+None left of this deferral's. With a weapon up the body is drawn 0.2 m behind the unit's origin, not on the hands' line 0.33 m in front where the climbing pose draws it: drawn there, the hands on the rifle would reach 0.24 m into a face the climber hangs against facing it, which the keep-out of CLB-14 holds 0.3 m off the hands' line. So a let go with a weapon up moves the drawn body 0.53 m toward the face, about the 0.55 m the game's standing pose moved it; how watchers see a let go is DEF-08's.
 
 ## Options
 
@@ -36,6 +36,6 @@ Option 1, done in M05.
 
 1. `addons/anims` holds one `.rtm` of the mod's own for each rope state and its Blender source, and one run of a script in `tools/` rebuilds every `.rtm` from its source to the same file. Met: 21 animations, the same bytes from the poses and from the `.blend`.
 2. Each `agh_rope_*` state's `file` is the mod's own; `backend/anims/PLAT-04-own-states` passes, and no machine's log names a skeleton, bone or animation error. Met (`docs/milestones/m05.md`).
-3. Holding still with the sidearm up, one hand is on the rope; with a weapon up the body is drawn on the hands' line. The first met; the second to within 0.23 m, as "The gap" says.
+3. Holding still with the sidearm up, one hand is on the rope; with a weapon up the body is drawn on the hands' line. The first met; the second to within 0.53 m, as "The gap" says.
 4. Every backend check of M00 to M05 and the acceptance suite of M05 pass with the new files. The backend checks: `docs/milestones/m05.md`; the acceptance suite is the test developer's G6.
 5. The user signs off M05's G7 with them.

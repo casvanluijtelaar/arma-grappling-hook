@@ -190,9 +190,12 @@ def hook_objects(tex):
         d = Vector((math.cos(a), math.sin(a), 0))
         s.tube(Vector((0, 0, -0.21)), d * 0.11 + Vector((0, 0, -0.08)), 0.012, 0.01, 4, R_STEEL)
     objs.append(lod(s.to_object("hook_shadow", triangles=True), SHADOW, 0))
-    # The geometry: one box round the coil and the prongs, with the hook's mass, kept where it is modelled.
+    # The geometry: a box 0.08 m across at the origin, about the game's hand grenade's, with the hook's mass,
+    # kept where it is modelled. A thrown hook meets a surface by its geometry, and the edge finder reads the
+    # touch as where the hook's centre came to the surface (ROPE-03): a box round the whole hook reports a
+    # touch up to 0.2 m short of it.
     s = Shape()
-    s.box((-0.1, -0.1, -0.21), (0.1, 0.1, 0.2), R_STEEL)
+    s.box((-0.04, -0.04, -0.04), (0.04, 0.04, 0.04), R_STEEL)
     g = s.to_object("hook_geometry", triangles=True)
     objs.append(lod(g, GEOMETRY, 0, props=(("autocenter", "0"),)))
     set_mass(g, 1.6)
@@ -236,7 +239,7 @@ def gun_objects(tex):
     s = Shape()
     groups = {}
     for name, p in (("usti hlavne", (0, 0.35, 0.005)), ("konec hlavne", (0, 0.16, 0.005)),
-                    ("eye", (0, -0.2, 0.039)), ("nabojnicestart", (0, 0.05, 0.02)),
+                    ("eye", (0, -0.065, 0.045)), ("nabojnicestart", (0, 0.05, 0.02)),
                     ("nabojniceend", (0.05, 0.05, 0.03))):
         s.point(name, p, groups)
     objs.append(lod(s.to_object("gun_memory", groups), MEMORY, 0))
