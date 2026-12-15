@@ -41,7 +41,7 @@ rem robocopy copies only the files whose size or time differ, and removes from t
 rem longer holds. Its exit codes below 8 are success.
 robocopy "%ROOT%\addons" "%DEST%" /MIR /R:2 /W:1 /NP /NJH /NJS /NDL
 if errorlevel 8 (
-    echo rebuild: robocopy failed to mirror addons into %DEST%.
+    echo rebuild: robocopy failed to mirror addons into "%DEST%".
     exit /b 1
 )
 exit /b 0

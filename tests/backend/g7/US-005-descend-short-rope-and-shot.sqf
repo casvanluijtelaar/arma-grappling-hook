@@ -23,9 +23,9 @@ private _p1 = ["p1"] call skd_fnc_player;
     ["p1", _scene get "onTopA", 180] call skd_fnc_place;
     ["p1", {
         params ["_u"];
-        [_u, ["agh_placed_short"]] call (call skd_lib_backend_rope get "give");
         removeBackpack _u;
         _u addBackpack "B_Carryall_khk";
+        [_u, ["agh_placed_short"]] call (call skd_lib_backend_rope get "give");
         for "_i" from 1 to 30 do { _u addItemToBackpack "30Rnd_65x39_caseless_mag" };
         true
     }, [_p1]] call skd_fnc_on;

@@ -22,5 +22,5 @@ As a player, I want to push off the wall while I am on a rope and swing out and 
 5. Letting go mid-swing leaves the rope with the velocity I have, so I jump off the wall, and the game's own fall damage applies.
 6. Each push off costs the stamina of one second of climbing up; at zero stamina it is refused with the "out of stamina" hint.
 7. With no wall within reach of my feet, while I am still swinging away from the wall, at the top, while climbing over, or on my grapple gun's line, push off does nothing.
-8. Push off is a key I can rebind, its default none of Shift+V, Alt+V, V or Shift+X, and it is also in the scroll menu; the key hint names it when I get on a rope.
+8. Push off is a key I can rebind, its default my own jump key, the game's "Step over", and on a rope pressing it does not step over or vault; it is also in the scroll menu; the key hint names it when I get on a rope.
 9. Another player, on a dedicated server and after joining in progress, sees me swing out and back smoothly, on the path I take, without jumps, and sees the rope run from the lip to my hands as I see it.

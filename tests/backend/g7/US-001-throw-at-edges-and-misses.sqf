@@ -41,7 +41,7 @@ _tree setPosATL [_x0 + 20, _y0 - 25, 0];
     private _n = ["p1", {
         params ["_u"];
         removeBackpack _u;
-        _u addBackpack "B_AssaultPack_rgr";
+        _u addBackpack "B_Bergen_mcamo_F";
         for "_i" from 1 to 4 do { _u addMagazine "agh_hook_short"; _u addMagazine "agh_hook_long" };
         { _x in ["agh_hook_short", "agh_hook_long"] } count magazines _u
     }, [_p1]] call skd_fnc_on;

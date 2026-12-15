@@ -146,7 +146,7 @@ A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and 
 |---|---|---|
 | The mod's animation states | Vanilla placeholder states; climb over as a scripted move ending in a vanilla crouch | M05 |
 | Slide (`agh_fnc_setClimbInput` with `slide`) | Holds still, as `none` does | M02 |
-| The default key of push off (CLB-12) | Unbound; the user binds it in the addon controls for M02's in-game check and picks the default there | M02's in-game check |
+| The default key of push off (CLB-12) | Unbound; the player binds it in the addon controls | M02, as left in `milestones/m02.md`, "G7 results" |
 | Item models and pictures | Vanilla models and pictures | M05 for hooks and the gun, M07 for the round |
 | The item switches (CFG-02) | Every item on | M08 |
 | The rope limit (CFG-03) | No limit; the rope count is kept from M00 | M08 |

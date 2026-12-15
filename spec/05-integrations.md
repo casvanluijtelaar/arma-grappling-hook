@@ -73,7 +73,7 @@ Enhanced Movement Rework lets players walk on and climb over objects. It blackli
 
 - The mod's ropes and anchor objects are never surfaces it walks or climbs on: the drawn rope is local simple objects of the game's own rope segment model, which a check with that mod loaded proves it leaves alone, and the anchor has no geometry to stand on.
 - A player held on a rope stays on it whatever that mod does with their feet (CLB-10).
-- The mod's default keys avoid Shift+V and Alt+V, which Enhanced Movement Rework takes, and V and Shift+X, which a vault mod widely run beside it takes.
+- The mod's default keys avoid Shift+V and Alt+V, which Enhanced Movement Rework takes, and V and Shift+X, which a vault mod widely run beside it takes, but for push off, whose default is the player's own jump key, V in the game's default preset (CLB-12). It acts only on a rope, where the press pushes off and does not vault.
 
 Where a conflict cannot be met, the documentation names it.
 

@@ -181,6 +181,8 @@ shakedown run --setup sp-cba backend/g7/US-003-ride-the-grapple-gun
 shakedown session stop
 ```
 
+In singleplayer the user leaves the game's window with Esc, which pauses the game: its mission time stops, Shakedown flags the machine, and every later run in that session ends `invalid`, a `shakedown reset` included. So each look in `sp-*` gets a fresh session, and the user stays out of the window until the check has handed over. A dedicated setup does not pause.
+
 ## The gates
 
 | Gate | Command |
