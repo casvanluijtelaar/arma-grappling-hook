@@ -3,8 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // The items. The thrown hook (THR-01) is a throwable of the game's Throw weapon; the placed hook (PLC-01) is a
-// CBA miscellaneous item. Both have the mod's own hook model and pictures, which tools/make_assets.py makes
-// (docs/assets.md).
+// CBA miscellaneous item. Both have the mod's own hook model and pictures, which tools/make_models.py makes
+// from their Blender source (docs/assets.md).
 #include "script_component.hpp"
 
 class CfgPatches {

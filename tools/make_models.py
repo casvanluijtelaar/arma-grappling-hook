@@ -28,6 +28,8 @@ import a3_blender as a3  # noqa: E402
 # LOD types of the add-on (utilities/data.py, class LOD).
 VISUAL, SHADOW, GEOMETRY, MEMORY = 0, 4, 6, 9
 TEX = 256
+# Faces that meet at more than this angle meet at a hard edge.
+SHARP = math.radians(40)
 
 # The texture's regions, in UV space: (u0, v0, u1, v1).
 R_STEEL = (0.0, 0.0, 0.5, 0.5)
@@ -111,6 +113,14 @@ class Shape:
         faces = [f for f in self.bm.faces if len(f.verts) > (3 if triangles else 4)]
         if faces:
             bmesh.ops.triangulate(self.bm, faces=faces, quad_method="BEAUTY", ngon_method="BEAUTY")
+        # Round parts shade smooth and every edge sharper than SHARP stays a hard edge. The faces are smooth so
+        # that the add-on writes the hard edges in the mesh's own order: of a mesh shaded flat it writes them
+        # from a set, in another order on every run, and the model would differ from build to build.
+        for f in self.bm.faces:
+            f.smooth = True
+        # A shadow's edges are all hard, as the game's shadow volumes need.
+        for e in self.bm.edges:
+            e.smooth = not triangles and e.is_manifold and e.calc_face_angle(math.pi) < SHARP
         self.bm.verts.index_update()
         self.bm.to_mesh(me)
         obj = bpy.data.objects.new(name, me)
@@ -190,7 +200,7 @@ def hook_objects(tex):
 
 
 # --- The gun ---------------------------------------------------------------------------------------------------
-# Built as tools/make_assets.py had it, in the add-on's axes: x right, y along the barrel, z up.
+# In the add-on's axes: x right, y along the barrel, z up; the grip at the P07's.
 
 def gun_shape(s, sides):
     s.box((-0.016, -0.07, -0.115), (0.016, -0.035, -0.02), R_GRIP)

@@ -9,8 +9,9 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // US-008 1, CLB-09 (docs/climbing.md, "Weapons on the rope"). On the stack of containers p1 places the long rope
 // and gets on from the foot with the MX in hand: holding at rest it is in the mod's rifle state, agh_rope_rfl,
-// the MX in hand; climbing up it is in agh_rope_up_rfl, the MX still the weapon in hand. It lets go and lands
-// holding the MX. The same with the P07: agh_rope_pst at rest, agh_rope_up climbing, the P07 in hand throughout.
+// the MX in hand; climbing up it is in a pace of agh_rope_up_rfl, the MX still the weapon in hand. It lets go and
+// lands holding the MX. The same with the P07: agh_rope_pst at rest, a pace of agh_rope_up climbing, the P07 in
+// hand throughout.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_weapons;
@@ -36,7 +37,10 @@ private _run = {
     private _rest = [_u, ["agh_rope_rfl", "agh_rope_pst"], 5] call (_k get "waitAnim");
     private _wRest = currentWeapon _u;
     [_u, "up"] call agh_fnc_setClimbInput;
-    private _climbed = [_u, ["agh_rope_up", "agh_rope_up_rfl"], 5] call (_k get "waitAnim");
+    private _paced = flatten (["agh_rope_up", "agh_rope_up_rfl"] apply { private _m = _x; (_k get "paces") apply { _m + "_" + _x } });
+    private _climbed = [_u, _paced, 5] call (_k get "waitAnim");
+    // The move without its pace, which agh_fnc_holdAnim picks from the climb's speed.
+    if (_climbed in _paced) then { _climbed = _climbed select [0, count _climbed - 4] };
     private _wClimb = currentWeapon _u;
     [_u, "none"] call agh_fnc_setClimbInput;
     [_u] call agh_fnc_letGo;

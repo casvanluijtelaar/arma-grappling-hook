@@ -54,17 +54,18 @@ private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categ
     _climb, [0, 1, 0.3, 2], 1
 ] call CBA_fnc_addSetting;
 
-// The room a climb over needs above a lip (CLB-08, CLB-15).
+// The room a climb over needs above a lip (CLB-08, CLB-15), sized to the game's crouch a climb over ends in
+// (spec/04-functional-requirements.md, section 1).
 [
     "agh_roomHeight", "SLIDER",
     [localize "STR_agh_main_roomHeight", localize "STR_agh_main_roomHeightTip"],
-    _climb, [0.5, 2, 1.0, 2], 1
+    _climb, [0.5, 2, 1.25, 2], 1
 ] call CBA_fnc_addSetting;
 
 [
     "agh_roomDepth", "SLIDER",
     [localize "STR_agh_main_roomDepth", localize "STR_agh_main_roomDepthTip"],
-    _climb, [0.3, 2, 0.8, 2], 1
+    _climb, [0.3, 2, 1.3, 2], 1
 ] call CBA_fnc_addSetting;
 
 [

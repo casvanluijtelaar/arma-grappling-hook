@@ -1,7 +1,7 @@
 // @check PLAT-04 The mod's animation states are its own, each plays, no state of the game's leads into them, and an AI soldier beside a rope moves as usual
 // @tags backend backend-m05 backend-anims PLAT-04 CLB-03
 // @setups sp-cba sp-cba-ace dedicated-hc-cba
-// @timeout 180
+// @timeout 300
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
@@ -21,37 +21,40 @@ private _states = bk_weapons get "states";
 ["each state is the mod's own, with its file there, and nothing of the game's leads into it", {
     private _r = ["p1", {
         params ["_states"];
-        private _moves = configFile >> "CfgMovesMaleSdr" >> "States";
-        private _bad = [];
-        {
-            private _c = _moves >> _x;
-            if !(isClass _c) then { _bad pushBack [_x, "no state"]; continue };
-            private _acts = getText (_c >> "actions");
-            if ((_acts select [0, 9]) isNotEqualTo "agh_rope_") then { _bad pushBack [_x, _acts] };
-            private _file = getText (_c >> "file");
-            if !(fileExists _file) then { _bad pushBack [_x, _file] };
-        } forEach _states;
-        private _into = [];
-        for "_i" from 0 to (count _moves - 1) do {
-            private _c = _moves select _i;
-            if (isClass _c && { ((configName _c) select [0, 4]) isNotEqualTo "agh_" }) then {
-                {
-                    if ((_x isEqualType "") && { (toLowerANSI _x select [0, 4]) isEqualTo "agh_" }) exitWith { _into pushBack configName _c };
-                } forEach ((getArray (_c >> "ConnectTo")) + (getArray (_c >> "InterpolateTo")));
+        private _out = [];
+        // Each class's links and texts are read as one string, which keeps the read of the whole of the game's
+        // moves, scheduled so that the frame rate holds, well under the ceiling.
+        call {
+            private _moves = configFile >> "CfgMovesMaleSdr" >> "States";
+            private _bad = [];
+            {
+                private _c = _moves >> _x;
+                if !(isClass _c) then { _bad pushBack [_x, "no state"]; continue };
+                private _acts = getText (_c >> "actions");
+                if ((_acts select [0, 9]) isNotEqualTo "agh_rope_") then { _bad pushBack [_x, _acts] };
+                private _file = getText (_c >> "file");
+                if !(fileExists _file) then { _bad pushBack [_x, _file] };
+            } forEach _states;
+            private _into = [];
+            for "_i" from 0 to (count _moves - 1) do {
+                private _c = _moves select _i;
+                if (isClass _c && { ((configName _c) select [0, 4]) isNotEqualTo "agh_" }) then {
+                    private _links = toLowerANSI str ((getArray (_c >> "ConnectTo")) + (getArray (_c >> "InterpolateTo")));
+                    if ((_links find """agh_") >= 0) then { _into pushBack configName _c };
+                };
             };
-        };
-        private _acts = configFile >> "CfgMovesBasic" >> "Actions";
-        for "_i" from 0 to (count _acts - 1) do {
-            private _c = _acts select _i;
-            if (isClass _c && { ((configName _c) select [0, 4]) isNotEqualTo "agh_" }) then {
-                {
-                    private _v = _c >> _x;
-                    if (isText _v && { ((toLowerANSI getText _v) select [0, 4]) isEqualTo "agh_" }) exitWith { _into pushBack configName _c };
-                } forEach (configProperties [_c, "isText _x", true] apply { configName _x });
+            private _acts = configFile >> "CfgMovesBasic" >> "Actions";
+            for "_i" from 0 to (count _acts - 1) do {
+                private _c = _acts select _i;
+                if (isClass _c && { ((configName _c) select [0, 4]) isNotEqualTo "agh_" }) then {
+                    private _texts = toLowerANSI str (configProperties [_c, "isText _x", true] apply { getText _x });
+                    if ((_texts find """agh_") >= 0) then { _into pushBack configName _c };
+                };
             };
+            _out = [_bad, _into];
         };
-        [_bad, _into]
-    }, [_states], 60] call skd_fnc_on;
+        _out
+    }, [_states], 120] call skd_fnc_on;
     ["states with a fault, the game's states and actions that lead into them", _r] call skd_fnc_evidence;
     [_r select 0, "==", [], "every state is the mod's own, with its actions and file"] call skd_fnc_expect;
     [_r select 1, "==", [], "no state or actions class of the game's leads into a rope state"] call skd_fnc_expect;

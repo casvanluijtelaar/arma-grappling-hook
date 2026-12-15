@@ -110,9 +110,14 @@ private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get 
         private _back = [_u, _rfl] call (_k get "take");
         private _anim = [_u, ["agh_rope_rfl"], 10] call (_k get "waitAnim");
         private _b2 = _u ammo _rfl;
-        _u forceWeaponFire [_rfl, currentWeaponMode _u];
+        // The trigger is pulled again each half second, as a player does while the switch's end lets the
+        // rifle settle at the shoulder, until a round goes or the ceiling.
         _t = diag_tickTime;
-        waitUntil { (_u ammo _rfl) < _b2 || { diag_tickTime - _t > 5 } };
+        private _pull = -1;
+        waitUntil {
+            if (diag_tickTime - _pull > 0.5) then { _pull = diag_tickTime; _u forceWeaponFire [_rfl, currentWeaponMode _u] };
+            (_u ammo _rfl) < _b2 || { diag_tickTime - _t > 5 }
+        };
         [_sights, _fired, _reloaded, _back, _anim, _b2 - (_u ammo _rfl), _u getVariable ["agh_climbState", ""], !isNull (_u getVariable ["agh_onRope", objNull])]
     }, [_p1, _kit select 0, _kit select 1], 60] call skd_fnc_on;
     ["sights, P07 rounds fired, P07 rounds after reload, MX back in hand, state, MX rounds fired, climb state, on the rope", _r] call skd_fnc_evidence;

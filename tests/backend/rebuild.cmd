@@ -7,8 +7,10 @@ rem
 rem The rebuild of the mod agh (spec/07-tech-stack.md, section 6.7). Its one argument is the game folder.
 rem It copies the changed loose files of addons\ to the same paths below z\agh\addons in the game folder,
 rem which the game reads through file patching, and writes no file the game holds. When no game process
-rem runs, as at a game restart, it first runs `hemtt build --no-bin`. Run by hand before a turn's first
-rem `shakedown session start`, it mirrors the worktree's addons\ into the game folder.
+rem runs, as at a game restart, it first runs `hemtt build`, which binarizes the models and animations.
+rem Run by hand before a turn's first `shakedown session start`, it mirrors the worktree's addons\ into the
+rem game folder. The models, the animations and their sources are left out of the copy, and taken out of
+rem it where one lies there, so the game plays the binarized files of the build, as a release ships them.
 setlocal
 set "GAME=%~1"
 if "%GAME%"=="" (
@@ -28,10 +30,10 @@ echo rebuild: a game process runs: %RUNNING%
 
 if "%RUNNING%"=="0" (
     pushd "%ROOT%"
-    hemtt build --no-bin
+    hemtt build
     if errorlevel 1 (
         popd
-        echo rebuild: hemtt build --no-bin failed.
+        echo rebuild: hemtt build failed.
         exit /b 1
     )
     popd
@@ -39,9 +41,12 @@ if "%RUNNING%"=="0" (
 
 rem robocopy copies only the files whose size or time differ, and removes from the copy what addons\ no
 rem longer holds. Its exit codes below 8 are success.
-robocopy "%ROOT%\addons" "%DEST%" /MIR /R:2 /W:1 /NP /NJH /NJS /NDL
+robocopy "%ROOT%\addons" "%DEST%" /MIR /XF *.p3d *.rtm *.blend model.cfg /XD source /R:2 /W:1 /NP /NJH /NJS /NDL
 if errorlevel 8 (
     echo rebuild: robocopy failed to mirror addons into "%DEST%".
     exit /b 1
+)
+if exist "%DEST%" (
+    for /R "%DEST%" %%F in (*.p3d *.rtm *.blend model*.cfg) do del /F /Q "%%F"
 )
 exit /b 0

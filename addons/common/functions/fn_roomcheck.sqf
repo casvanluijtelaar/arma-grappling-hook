@@ -8,9 +8,10 @@
 // the top in degrees. Rays across the box at three heights and three places across it, and up through it at
 // its front and back, on the geometry LOD with the view geometry where a model has none (ROPE-03); they skip
 // ignore, the climber, and any rope, such as the one the climber hangs on, which runs down through the room's
-// front at a sill beside or below its anchor (CLB-15, M02-008). Returns [clear, endASL], endASL being where a climber over the lip ends: half the room
-// depth back from the lip, on the surface there, down to the catch height and 0.2 m below the lip, so that a
-// floor behind a parapet is found.
+// front at a sill beside or below its anchor (CLB-15, M02-008). Returns [clear, endASL], endASL being where a climber over the lip ends: AGH_OVER_END of
+// the room depth back from the lip, on the surface there, down to the catch height and 0.2 m below the lip, so
+// that a floor behind a parapet is found. The game's crouch reaches about half as far behind its feet as in
+// front of them, its hands and weapon ahead, so the room holds it from its back at the lip to its hands.
 #include "..\script_component.hpp"
 
 params ["_lip", "_inward", ["_ignore", objNull]];
@@ -39,7 +40,7 @@ private _clear = true;
     } forEach [0.1, _d];
 } forEach [-_w, 0, _w];
 
-private _end = _lip vectorAdd (_u vectorMultiply (_d / 2));
+private _end = _lip vectorAdd (_u vectorMultiply (_d * AGH_OVER_END));
 private _hit = [_end vectorAdd [0, 0, _h], _end vectorAdd [0, 0, -(agh_edgeCatchHeight + 0.2)]] call agh_fnc_edgeRay;
 if (_hit isNotEqualTo []) then { _end = _hit select 0 };
 agh_edge_ignore = objNull;

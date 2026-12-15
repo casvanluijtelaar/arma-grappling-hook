@@ -49,13 +49,26 @@ bk_weapons = createHashMapFromArray [
         animationState _u
     }],
 
-    // The mod's own animation states (addons/anims).
+    // The mod's own animation states (addons/anims, docs/animations.md): the climbs in each of their paces.
+    ["paces", ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"]],
+    ["climbs", ["agh_rope_up", "agh_rope_down", "agh_rope_up_rfl", "agh_rope_down_rfl"]],
     ["states", [
-        "agh_rope_hold", "agh_rope_line", "agh_rope_up", "agh_rope_down", "agh_rope_slide", "agh_rope_side",
-        "agh_rope_push", "agh_rope_swing", "agh_rope_over", "agh_rope_up_rfl", "agh_rope_down_rfl",
+        "agh_rope_hold", "agh_rope_line", "agh_rope_slide", "agh_rope_side",
+        "agh_rope_push", "agh_rope_swing", "agh_rope_over",
         "agh_rope_slide_rfl", "agh_rope_side_rfl", "agh_rope_push_rfl", "agh_rope_over_rfl", "agh_rope_rfl",
         "agh_rope_pst", "agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end"
-    ]],
+    ] + flatten (["agh_rope_up", "agh_rope_down", "agh_rope_up_rfl", "agh_rope_down_rfl"] apply {
+        private _move = _x;
+        ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"] apply { _move + "_" + _x }
+    })],
+
+    // [unit, move] call climbing, where the unit is local: whether the unit is in a pace of the climbing move,
+    // such as agh_rope_up_rfl.
+    ["climbing", {
+        params ["_u", "_move"];
+        private _s = animationState _u;
+        ((_s select [0, count _move + 1]) isEqualTo (_move + "_")) && { (_s select [count _move + 1]) in ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"] }
+    }],
 
     // [unit] call restand, where the unit is local: back on its feet with the weapon in hand, off any rope
     // state, for the next step.

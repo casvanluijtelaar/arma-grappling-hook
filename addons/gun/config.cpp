@@ -93,7 +93,7 @@ class CfgWeapons {
         class WeaponSlotsInfo;
     };
     // The grapple gun (GUN-01): one weapon in the handgun slot, with the mod's own model and picture, which
-    // tools/make_assets.py makes (docs/assets.md), held in the P07's grip. It takes its own hook alone, never
+    // tools/make_models.py makes from its Blender source (docs/assets.md), held in the P07's grip. It takes its own hook alone, never
     // reloads by itself, and clicks dry while its hook is out (ITM-04).
     class agh_gun: hgun_P07_F {
         author = "arma-grappling-hook authors";

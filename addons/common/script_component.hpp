@@ -9,3 +9,7 @@
 // the view geometry where a model has none (ROPE-03), or []. The walk casts it on every step, where a function call
 // costs as much as the ray, so it is written out there (PERF-06). FROM and TO are variables.
 #define EDGE_RAY(FROM,TO) ((lineIntersectsSurfaces [FROM, TO, agh_edge_ignore, attachedTo agh_edge_ignore, true, 1, "GEOM", "VIEW"]) param [0, []])
+// Where a climb over ends, as a share of the room depth back from the lip (agh_fnc_roomCheck, CLB-08): the
+// game's crouch reaches 0.4 m behind its feet and 0.8 m ahead with a weapon up, so at the default depth
+// of 1.3 m its back clears the lip and its hands stay within the room.
+#define AGH_OVER_END 0.35
