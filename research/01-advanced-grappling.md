@@ -1,7 +1,7 @@
 ---
 type: Research
 title: The predecessor, Advanced Grappling
-description: "What Advanced Grappling (Workshop item 3123207499) offered, what its author said, every player report on it, why and when it was removed, which Steam rules could have applied, and how its climber swings on the rope, as a reference for ideas and never for code."
+description: "What Advanced Grappling (Workshop item 3123207499) offered, what its author said, every player report on it, why and when it was removed, which Steam rules could have applied, how its climber swings on the rope, as a reference for ideas, and how its climber aims, fires, switches weapons, looks around and uses the scroll menu, which the mod follows."
 status: stable
 generated: { by: "claude-code/research", at: 2026-11-04T05:24:56-08:00 }
 sources:
@@ -25,6 +25,9 @@ sources:
   - { id: wiki-spw, resource: "https://web.archive.org/web/20250420073247/https://community.bistudio.com/wiki/setPosWorld (oldid 319694)", read: 2026-11-04 }
   - { id: wiki-es, resource: "https://web.archive.org/web/20250420193709/https://community.bistudio.com/wiki/enableSimulation (oldid 353139)", read: 2026-11-04 }
   - { id: user-1104, resource: "human:casvanluijtelaar, the user's words of 2026-11-04, relayed by the coordinator", read: 2026-11-04 }
+  - { id: user-1216, resource: "human:casvanluijtelaar, the user's words at M05's in-game check of 2026-12-16 (plan/milestones/m05.md, G7 results), relayed by the coordinator", read: 2026-12-16 }
+  - { id: aur-anims, resource: "https://github.com/sethduda/AdvancedUrbanRappelling/blob/b58e701ed90bacf9289a71bd8be4e769faf3c2f1/addons/AUR_AdvancedUrbanRappelling/cfgAnimations.hpp and config.cpp (commit b58e701, MIT)", read: 2026-12-16 }
+  - { id: ag-rappel, resource: "https://github.com/casvanluijtelaar/Advanced-Grappling/blob/54fcf86819f7220c3f55dd362ff3f648a6295767/addons/grappling/functions/fnc_rappel.sqf (commit 54fcf86)", read: 2026-12-16 }
   - { id: r03, resource: "research/03-player-complaints.md", read: 2026-11-04 }
   - { id: r04, resource: "research/04-engine-ropes.md", read: 2026-11-04 }
   - { id: r05, resource: "research/05-engine-player-on-rope.md", read: 2026-11-04 }
@@ -221,7 +224,7 @@ What the new mod must avoid to stay listed (inference): ship only assets it made
 
 The user wants the climber on the rope to behave as in this mod: "imagine hanging off a rope, with its point fixed at the top, we need to have tension between the top and the player hanging on it, and then slack from the player to the bottom, the player can move around, but gravity is going to want to keep it centered under the top." The user also decides that "the old repo's code is trash, we should not reuse it, but it can serve as reference for ideation", and names what the model allows: "swinging through a window, reaching a balcony to the side mid climb, ..."[^user-1104] (2026-11-04).
 
-So this section reads the code as a description of a behaviour and its ideas. **Nothing of it is reused, by the user's decision**[^user-1104]: no line, no structure, no value taken as a default. Where it fails or is poorly built, that is written down where it teaches something. Every script that puts a player on the rope, moves them, or draws the rope was read at the latest commit, `54fcf86`, which is the commit section 1 read[^ag-code]. The motion is not the mod's own: `fnc_rappel.sqf` is Advanced Urban Rappelling's `AUR_Rappel`, changed in a few places, and its animation, actions and helpers are AUR's functions, so AUR was read beside it[^ag-code][^aur-code]. Line numbers below are of `addons/grappling/functions/fnc_rappel.sqf` unless another file is named.
+So this section reads the code as a description of a behaviour and its ideas. **Nothing of its motion is reused, by the user's decision**[^user-1104]: no line, no structure, no value taken as a default. How the climber aims, fires, switches weapons, looks around and uses the scroll menu is the exception, by the user's decision of 2026-12-16[^user-1216]: section 8.10. Where it fails or is poorly built, that is written down where it teaches something. Every script that puts a player on the rope, moves them, or draws the rope was read at the latest commit, `54fcf86`, which is the commit section 1 read[^ag-code]. The motion is not the mod's own: `fnc_rappel.sqf` is Advanced Urban Rappelling's `AUR_Rappel`, changed in a few places, and its animation, actions and helpers are AUR's functions, so AUR was read beside it[^ag-code][^aur-code]. Line numbers below are of `addons/grappling/functions/fnc_rappel.sqf` unless another file is named.
 
 ### 8.1 What runs where
 
@@ -325,7 +328,21 @@ For locality, every case is the same: the swing runs on the climber's own machin
 ### 8.9 License and reuse
 
 - The repository holds the GNU GPL v2 text in `LICENSE` and names no license in its files[^repo]. Its author is the user, as the coordinator's brief of 2026-11-04 states; open question 1 below reached the same from the repository's owner[^repo-meta]. `fnc_rappel.sqf` is Advanced Urban Rappelling's `AUR_Rappel`, which is MIT, "Copyright (c) 2016 Seth Duda"; the copy carries no MIT notice[^ag-code][^aur-code]. The hanging states are AUR's, made by Mcruppert[^aur-readme], and live in AUR, which the predecessor required[^repo].
-- The law would allow it: MIT code may go into the mod's GPL code with its notice kept[^r12], and the user may reuse their own code (inference). The rules say no: the mod is built new apart from the CBA and ACE3 macros, and other mods' code is read, not copied[^r12]. The user's decision of 2026-11-04 says the same of this code[^user-1104]. So none of it is copied, and the mod's code says in its own words what this section describes (inference from[^r12]).
+- The law would allow it: MIT code may go into the mod's GPL code with its notice kept[^r12], and the user may reuse their own code (inference). The rules say no: the mod is built new apart from the CBA and ACE3 macros, and other mods' code is read, not copied[^r12]. The user's decision of 2026-11-04 says the same of this code[^user-1104]. So none of its motion is copied, and the mod's code says in its own words what this section describes (inference from[^r12]).
+- For how a player aims, fires, switches weapons, looks around and uses the scroll menu on a rope, the user lifts that rule on 2026-12-16: the mod bases its own on Advanced Urban Rappelling's, and may take its code (section 8.10)[^user-1216]. Code taken from it keeps its MIT notice, "Copyright (c) 2016 Seth Duda", in the file that holds it, as `research/12-rules-and-licenses.md`, section 1, allows MIT code in the mod's GPL code[^r12]. AUR's animations are Mcruppert's and are not part of that: the mod keeps its own states, which the user found good enough[^user-1216].
+
+### 8.10 How the climber uses their weapons, looks around and uses the scroll menu
+
+At M05's in-game check of 2026-12-16 the user, on a rope, could not use the scroll menu, switch weapons or look up and down, and turning round put their body into the containers. Their decision: "I think the existing grappling hook mode does a perfect job with the gun interactions, so we can base our solution in that"[^user-1216]. The predecessor's climber is Advanced Urban Rappelling's (section 8), so this reads both at the commits section 8 names.
+
+- **The player is attached to nothing.** Each step puts the player with `setPosWorld` and sets their velocity to zero; the rappel device the ropes hang from is a separate hidden object, which the player is not attached to, turned each step the way the player faces (`fnc_rappel.sqf` 216–221)[^ag-rappel][^aur-code]. AUR's own loop does the same[^aur-code].
+- **The player turns themselves.** The loop never sets the player's facing after the start; the wall walk and the push off act along the player's own `vectorDir`, which the game turns with the mouse (`fnc_rappel.sqf` 62; AUR's loop)[^ag-rappel][^aur-code].
+- **The states are the game's standing weapon states.** AUR's hanging states inherit, through states of its own, the game's standing rifle state `AmovPercMstpSrasWrflDnon` and standing pistol state `AmovPercMstpSrasWpstDnon`, keeping their aiming, sights, fire and reload; its weapon-switch states inherit the game's prone switch states between rifle and pistol, with its own animation files[^aur-anims].
+- **The actions keep the weapon keys and nothing else.** Its actions class inherits the game's `RifleStandActions` and empties every movement, stance, turn, ladder, adjust, gear, get over and weapon-on-or-off action, so the movement keys do nothing to the state; `PrimaryWeapon` and `HandGunOn` lead to its rifle and pistol states, which the game's own weapon keys take through its switch states, and the reload gesture is the game's[^aur-anims].
+- **A state the game leaves for is taken back.** An `AnimChanged` handler puts the player back in AUR's aiming state of the weapon in hand whenever the game moves them to any state that is not AUR's[^aur-code].
+- **The scroll menu is the player's own.** "Climb To Top" and "Detach Rappel Device" are `addAction` actions on the player, which the player chooses from the scroll menu while rappelling[^aur-code].
+
+What it teaches, with section 8.2 and `research/05-engine-player-on-rope.md`: a player attached to an object does not turn, aim the weapon, use the sights or reload by their own mouse and keys, and their scroll menu does not open[^r05]; AUR's player, attached to nothing and in states of the game's standing weapon states, does all of them, which is what the user calls "a perfect job"[^user-1216] (inference). A position with no velocity is still what a watcher sees jump (section 8.2)[^r05]; the mod moves its climber itself with `setVelocityTransformation` and the swing's velocity instead (`spec/07-tech-stack.md`, C3).
 
 ## What this means for the spec
 
@@ -396,9 +413,12 @@ For locality, every case is the same: the swing runs on the climber's own machin
 [^wiki-spw]: https://web.archive.org/web/20250420073247/https://community.bistudio.com/wiki/setPosWorld (oldid 319694)
 [^wiki-es]: https://web.archive.org/web/20250420193709/https://community.bistudio.com/wiki/enableSimulation (oldid 353139)
 [^user-1104]: human:casvanluijtelaar, 2026-11-04, relayed by the coordinator
+[^user-1216]: human:casvanluijtelaar, 2026-12-16, at M05's in-game check (plan/milestones/m05.md, G7 results), relayed by the coordinator
+[^aur-anims]: https://github.com/sethduda/AdvancedUrbanRappelling/blob/b58e701ed90bacf9289a71bd8be4e769faf3c2f1/addons/AUR_AdvancedUrbanRappelling/cfgAnimations.hpp (`CfgMovesBasic` actions and `CfgMovesMaleSdr` states)
+[^ag-rappel]: https://github.com/casvanluijtelaar/Advanced-Grappling/blob/54fcf86819f7220c3f55dd362ff3f648a6295767/addons/grappling/functions/fnc_rappel.sqf
 [^r03]: research/03-player-complaints.md, F6 and F7
 [^r04]: research/04-engine-ropes.md, sections 2 and 5
-[^r05]: research/05-engine-player-on-rope.md, sections 1 and 8
+[^r05]: research/05-engine-player-on-rope.md, sections 1, 2 and 8
 [^r06]: research/06-engine-multiplayer.md, sections 2 and 5
 [^r07]: research/07-engine-edge-detection.md
 [^r12]: research/12-rules-and-licenses.md, "Other licenses with GPL-2.0" and "Licenses on the reference material the research reads"

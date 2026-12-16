@@ -108,7 +108,7 @@ What that means on the Workshop (inference):
 | CC BY-SA 4.0 | No: its Adapter's License "must be a Creative Commons license with the same License Elements ... or a BY-SA Compatible License"[^ccbysa] (inference). | As a separate, unmodified work (inference). |
 | CC BY-NC-SA 4.0, APL, APL-SA, APL-ND | No. NonCommercial and ArmaOnly are "further restrictions" under GPL §6[^cbalic][^aplsa][^apl][^aplnd] (inference). | Only as a separate work under its own license, as ACE3 does with APL models in `\addons\apl`[^aceapl][^acelic]. APL-ND material may not be shared in adapted form at all[^aplnd]. |
 
-The mod is built new[^user], so the table applies only to any exception a later change proposes. ACE3's practice shows the pattern: GPL code, plus separately licensed asset folders, each with its own LICENSE file[^acelic].
+The mod is built new[^user], so the table applies only to an exception. One is the user's decision of 2026-12-16: for how a player aims, fires, switches weapons, looks around and uses the scroll menu on a rope, the mod follows Advanced Urban Rappelling, whose code is MIT, and may take it, with its notice kept in the file that holds it (`research/01-advanced-grappling.md`, sections 8.9 and 8.10). ACE3's practice shows the pattern: GPL code, plus separately licensed asset folders, each with its own LICENSE file[^acelic].
 
 ## 2. Bohemia's terms for Arma 3 mods
 
