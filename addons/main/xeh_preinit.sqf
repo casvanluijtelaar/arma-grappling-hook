@@ -54,6 +54,13 @@ private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categ
     _climb, [0, 1, 0.3, 2], 1
 ] call CBA_fnc_addSetting;
 
+// How fast climbing drains stamina, as a multiple of sprinting's rate; 0 turns the drain and the block off (CLB-04).
+[
+    "agh_staminaDrain", "SLIDER",
+    [localize "STR_agh_main_staminaDrain", localize "STR_agh_main_staminaDrainTip"],
+    _climb, [0, 4, 1, 2], 1
+] call CBA_fnc_addSetting;
+
 // The room a climb over needs above a lip (CLB-08, CLB-15), sized to the game's crouch a climb over ends in
 // (spec/04-functional-requirements.md, section 1).
 [

@@ -44,7 +44,7 @@ A climber who lets go or whose rope comes down is put where the climbing pose dr
 
 ## Stamina and load
 
-Without ACE advanced fatigue, the climber's machine keeps the unit's stamina itself (CLB-04): climbing up, climbing down and walking the wall drain one second of stamina each second, as sprinting does; each push off drains one second; sliding and a push off's swing keep it; holding on, the top and the end let the engine recover it as standing still does. At zero, climbing up, walking the wall and push off stop, and the "out of stamina" hint shows with `agh_refused [unit, "noStamina"]`; they stay blocked until stamina is back to 10 s of sprint (`AGH_STAMINA_RESUME`). Holding on, swinging, climbing down, sliding and letting go still work. Hand climbing and walking the wall run at their speed times (1 − load), the game's `load`, never below `agh_loadFloor`. With ACE advanced fatigue on, the mod leaves stamina alone (DEF-02).
+Without ACE advanced fatigue, the climber's machine keeps the unit's stamina itself (CLB-04): climbing up, climbing down and walking the wall drain `agh_staminaDrain` seconds of stamina each second, at its default of 1 one second, as sprinting does; each push off drains `agh_staminaDrain` seconds; sliding and a push off's swing keep it; holding on, the top and the end let the engine recover it as standing still does. At zero, climbing up and walking the wall stop and their input is cleared, and the "out of stamina" hint shows with `agh_refused [unit, "noStamina"]`; a climb up, a walk or a push off is refused only while stamina is zero, and works again as soon as the engine has given any back, so the player presses the key again once their stamina bar is no longer empty. With `agh_staminaDrain` at 0 nothing drains and nothing is blocked. Holding on, swinging, climbing down, sliding and letting go still work. Hand climbing and walking the wall run at their speed times (1 − load), the game's `load`, never below `agh_loadFloor`. With ACE advanced fatigue on, the mod leaves stamina alone (DEF-02).
 
 ## Climbing over and stepping off
 
@@ -82,7 +82,7 @@ Every machine draws the held rope through the hands it sees, `agh_fnc_ropeHands`
 | `agh_fnc_weaponKind [unit]` | any machine | `rfl`, `pst`, `lnr` or `non`, the weapon in hand |
 | `agh_fnc_weaponMove [unit, crouch]` | the unit's machine | Puts the unit in the game's standing or crouching state of the weapon in hand; returns the state (CLB-09) |
 
-The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_loadFloor`, `agh_roomHeight`, `agh_roomDepth` and `agh_roomWidth`, with the defaults of `spec/04-functional-requirements.md`, section 1.
+The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_loadFloor`, `agh_staminaDrain`, `agh_roomHeight`, `agh_roomDepth` and `agh_roomWidth`, with the defaults of `spec/04-functional-requirements.md`, section 1.
 
 ## Not built yet
 

@@ -133,6 +133,12 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_main_speedUpTip">
             <English>How fast a player climbs up a rope by hand.</English>
         </Key>
+        <Key ID="STR_agh_main_staminaDrain">
+            <English>Climbing stamina drain</English>
+        </Key>
+        <Key ID="STR_agh_main_staminaDrainTip">
+            <English>How fast climbing, walking the wall and push off drain stamina, as a multiple of sprinting's rate. 0 turns the drain and the out of stamina block off. Without ACE advanced fatigue only.</English>
+        </Key>
         <Key ID="STR_agh_main_throwReachHorizontal">
             <English>Thrown hook reach, horizontal (m)</English>
         </Key>

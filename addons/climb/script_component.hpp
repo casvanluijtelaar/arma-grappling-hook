@@ -23,9 +23,6 @@
 #define AGH_REST_TIME 1
 // The climber's machine looks for a top to step off onto at most this often (CLB-15), in seconds.
 #define AGH_LOOK_EVERY 0.5
-// After running out, climbing up, walking the wall and push off stay blocked until stamina is back to this
-// many seconds of sprint (CLB-04).
-#define AGH_STAMINA_RESUME 10
 // The heights above the feet at which the keep-out looks for surfaces: the feet, the hips and the hands.
 #define AGH_BODY_HEIGHTS [0.15, 0.9, 1.6]
 // The one body height whose keep-out also casts the rays beside the step (agh_fnc_keepOut).

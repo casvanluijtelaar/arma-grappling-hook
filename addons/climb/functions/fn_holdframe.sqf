@@ -18,14 +18,17 @@ if (isNull _anchor || {_anchor getVariable ["agh_rope_removed", false]}) exitWit
 
 private _frame = diag_deltaTime;
 private _now = time;
-private _fatigue = !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]);
+private _drain = agh_staminaDrain max 0;
+private _fatigue = _drain > 0 && { !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) };
 private _load = ((1 - load _unit) max agh_loadFloor) min 1;
 private _len = _m get "len";
 private _lenTop = _m get "lenTop";
 private _lenMax = _m get "lenMax";
 private _out = _m get "out";
 
-// Stamina (CLB-04): out at zero, and blocked until it is back to AGH_STAMINA_RESUME.
+// Stamina (CLB-04): blocked only while it is zero, and free again as soon as any has come back. Running out
+// ends the climb up and the walk along the wall, so the climber holds on and the engine recovers stamina; a
+// new climb up or walk works once any has come back.
 private _stamina = _m get "stamina";
 if (_fatigue) then {
     if (_stamina <= 0 && { !(_m get "tired") }) then {
@@ -34,8 +37,11 @@ if (_fatigue) then {
             ["agh_refused", [_unit, "noStamina"]] call CBA_fnc_localEvent;
             if (_unit isEqualTo player) then { ["noStamina"] call agh_fnc_hint };
         };
+        if ((_m get "input") isEqualTo "up") then { _m set ["input", "none"]; _m set ["menuLen", -1] };
+        _m set ["side", "none"];
+        _m set ["menuSide", []];
     };
-    if ((_m get "tired") && { _stamina >= AGH_STAMINA_RESUME }) then { _m set ["tired", false] };
+    if ((_m get "tired") && { _stamina > 0 }) then { _m set ["tired", false] };
 } else {
     _m set ["tired", false];
 };
@@ -146,11 +152,11 @@ if (_state isNotEqualTo (_m get "state")) then {
 [_unit, _state, !(_m get "atRest")] call agh_fnc_holdAnim;
 
 // Stamina, without ACE advanced fatigue: climbing up, climbing down and walking the wall drain it as
-// sprinting does, a second of sprint each second; sliding and a push off's swing keep it; holding on, the
-// top and the end let the engine recover it as standing still does (CLB-04).
+// sprinting does, a second of sprint each second, times the stamina drain setting; sliding and a push off's
+// swing keep it; holding on, the top and the end let the engine recover it as standing still does (CLB-04).
 if (_fatigue) then {
     if (_state in ["CLIMBING_UP", "CLIMBING_DOWN", "MOVING_SIDEWAYS"] || { _sideOn }) then {
-        _stamina = (_stamina - _frame) max 0;
+        _stamina = (_stamina - _frame * _drain) max 0;
     } else {
         if (_state in ["HOLDING", "AT_TOP", "AT_END"]) then { _stamina = _stamina max (getStamina _unit) };
     };

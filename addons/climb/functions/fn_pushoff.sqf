@@ -35,5 +35,5 @@ _m set ["pushing", true];
 _m set ["pushAt", time];
 _m set ["menuSide", []];
 if !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) then {
-    _m set ["stamina", ((_m get "stamina") - 1) max 0];
+    _m set ["stamina", ((_m get "stamina") - (agh_staminaDrain max 0)) max 0];
 };

@@ -43,7 +43,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     [_r select 0, "~=", [2, 0.3], "2 s of climbing up drain 2 s of stamina"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["with 3 s of stamina left, climbing up stops at zero with noStamina; walking and pushing off are refused; climbing down works", {
+["with 3 s of stamina left, climbing up stops at zero with noStamina and ends; while it is zero climbing up, walking and pushing off are refused; climbing down works; once any is back climbing up works", {
     private _r = ["p1", {
         params ["_u"];
         private _s = call skd_lib_backend_swing;
@@ -53,34 +53,43 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         [_u, "up"] call agh_fnc_setClimbInput;
         private _t = diag_tickTime;
         waitUntil { (agh_climb_hold get "tired") || { diag_tickTime - _t > 15 } };
+        private _input = agh_climb_hold get "input";
         [1] call (_s get "waitGame");
         private _lenA = agh_climb_hold get "len";
         [1] call (_s get "waitGame");
         private _stopped = abs ((agh_climb_hold get "len") - _lenA) < 0.01;
-        [_u, "none"] call agh_fnc_setClimbInput;
-        [_u, "up"] call agh_fnc_setClimbInput;
-        private _upAgain = agh_climb_hold get "input";
-        [_u, "left"] call agh_fnc_setSideInput;
-        [1] call (_s get "waitGame");
-        private _walkState = _u getVariable ["agh_climbState", ""];
-        [_u, "none"] call agh_fnc_setSideInput;
-        private _v0 = agh_climb_hold get "vel";
-        [_u] call agh_fnc_pushOff;
-        private _pushed = agh_climb_hold get "pushing";
+        // At zero, in one go so the engine recovers none in between: each move up or along is refused.
+        private _zero = [];
+        isNil {
+            agh_climb_hold set ["stamina", 0];
+            agh_climb_hold set ["tired", true];
+            [_u, "up"] call agh_fnc_setClimbInput;
+            _zero pushBack (agh_climb_hold get "input");
+            [_u, "left"] call agh_fnc_setSideInput;
+            [_u, "none"] call agh_fnc_setSideInput;
+            [_u] call agh_fnc_pushOff;
+            _zero pushBack (agh_climb_hold get "pushing");
+        };
         private _lenB = agh_climb_hold get "len";
         [_u, "down"] call agh_fnc_setClimbInput;
         [1] call (_s get "waitGame");
         [_u, "none"] call agh_fnc_setClimbInput;
-        [agh_climb_hold get "tired", (_len0 - _lenA) call (_s get "r"), _stopped, _upAgain, _walkState, _pushed, ((agh_climb_hold get "len") - _lenB) call (_s get "r"), ((1 - load _u) max agh_loadFloor) min 1]
+        private _down = ((agh_climb_hold get "len") - _lenB) call (_s get "r");
+        [0.5] call (_s get "waitGame");
+        private _back = [getStamina _u, agh_climb_hold get "tired"];
+        [_u, "up"] call agh_fnc_setClimbInput;
+        private _upAgain = agh_climb_hold get "input";
+        [_u, "none"] call agh_fnc_setClimbInput;
+        [_input, (_len0 - _lenA) call (_s get "r"), _stopped, _zero, _down, ((1 - load _u) max agh_loadFloor) min 1, _back, _upAgain]
     }, [_p1], 60] call skd_fnc_on;
-    ["tired, climbed, stopped, input after a new climb up, state walking, pushed, metres down, load factor", _r] call skd_fnc_evidence;
-    [_r select 0, "==", true, "p1 is out of stamina"] call skd_fnc_expect;
-    [_r select 1, "~=", [3 * agh_speedUp * (_r select 7), 0.3], "p1 climbed 3 s at agh_speedUp slowed by the load p1 carries"] call skd_fnc_expect;
+    ["input on running out, climbed, stopped, [climb up's input, pushed] at zero, metres down, load factor, [stamina, tired] after 0.5 s holding, climb up's input then", _r] call skd_fnc_evidence;
+    [_r select 0, "==", "none", "running out ends the climb up"] call skd_fnc_expect;
+    [_r select 1, "~=", [3 * agh_speedUp * (_r select 5), 0.3], "p1 climbed 3 s at agh_speedUp slowed by the load p1 carries"] call skd_fnc_expect;
     [_r select 2, "==", true, "climbing up stopped"] call skd_fnc_expect;
-    [_r select 3, "==", "none", "a new climb up is refused"] call skd_fnc_expect;
-    [_r select 4, "==", "HOLDING", "walking the wall does nothing"] call skd_fnc_expect;
-    [_r select 5, "==", false, "push off is refused"] call skd_fnc_expect;
-    [_r select 6, "~=", [agh_speedDown * (_r select 7), 0.2], "climbing down still works, at agh_speedDown slowed by the load"] call skd_fnc_expect;
+    [_r select 3, "==", ["none", false], "at zero a new climb up and a push off are refused"] call skd_fnc_expect;
+    [_r select 4, "~=", [agh_speedDown * (_r select 5), 0.2], "climbing down still works, at agh_speedDown slowed by the load"] call skd_fnc_expect;
+    [((_r select 6) select 0) > 0 && { !((_r select 6) select 1) }, "==", true, "holding on, stamina comes back and p1 is no longer out of it"] call skd_fnc_expect;
+    [_r select 7, "==", "up", "climbing up works again as soon as any stamina is back"] call skd_fnc_expect;
     private _reasons = (["p1", "agh_refused"] call skd_fnc_events) apply { (_x get "args") select 1 };
     [{ _x isEqualTo "noStamina" } count _reasons, ">=", 4, "each refusal is noStamina, the hint of FB-03"] call skd_fnc_expect;
 }] call skd_fnc_step;
