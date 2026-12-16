@@ -1,5 +1,5 @@
 // @check US-008-2 On the rope p1 switches between rifle and sidearm, turns, looks through the sights, fires where it faces and reloads as standing still allows, and stays on the rope
-// @tags acceptance acceptance-m05 US-008 CLB-03 CLB-14
+// @tags acceptance acceptance-m05 US-008 CLB-03 CLB-14 M05-001
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //

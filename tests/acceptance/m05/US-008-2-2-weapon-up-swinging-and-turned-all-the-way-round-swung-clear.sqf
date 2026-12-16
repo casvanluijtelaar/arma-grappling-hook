@@ -1,5 +1,5 @@
 // @check US-008-2 Swinging back after a wall walk p1 holds its rifle up and fires it, and hanging clear of any face it turns all the way round and fires behind it
-// @tags acceptance acceptance-m05 US-008 CLB-03 CLB-14
+// @tags acceptance acceptance-m05 US-008 CLB-03 CLB-14 M05-001
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //
