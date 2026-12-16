@@ -38,8 +38,6 @@ RIG = "agh_man"
 # move from the bind pose, which the .rtm holds, takes the lift in (key_pose).
 CAL_UP = 1.0
 CAL_YAW = 0.0
-# Where the sidearm hangs holstered, from the pelvis of the game's standing pose: right, forward, up (CLB-09).
-HOLSTER = (0.20, 0.02, -0.15)
 
 
 # --- The rig ---------------------------------------------------------------------------------------------------
@@ -259,25 +257,15 @@ def game_arm(rest, c, side, meas, shift):
 
 
 def weapon(rest, c, s, game):
-    """The weapon bone: in the hands as the game's measured pose has it ("game"), slung across the back as
-    on the game's ladder ("slung"), or, in every other pose, holstered at the right hip with the pelvis: the
-    game draws the sidearm or launcher in hand at the weapon bone in these states too, and a bone left where
-    the bind pose has it puts the weapon some 0.8 m behind the climber (CLB-09)."""
-    given = s.get("weapon")
-    if given == "game":
+    """The weapon bone: in the hands as the game's measured pose has it ("game"), or, in every other pose,
+    slung across the back as on the game's ladder. The game draws the rifle at the weapon bone whenever it is
+    not in hand, the sidearm or nothing in hand included, so a bone left where the bind pose has it would put
+    the rifle some 0.8 m off the climber (CLB-09); the sidearm is drawn in its holster in these states."""
+    if s.get("weapon") == "game":
         return game_c(rest, getattr(anim_game, game["pose"]), "weapon", game["shift"])
-    if given == "slung":
-        lad = anim_game.LADDER_RIFLE
-        rel = game_c(rest, lad, "spine3", (0, 0, 0)).inverted() @ game_c(rest, lad, "weapon", (0, 0, 0))
-        return c["spine3"] @ rel
-    # The sidearm as the game's standing pose holds it, turned barrel down about the grip of the right hand
-    # and put at the holster on the right hip, kept with the pelvis.
-    pis = anim_game.PISTOL
-    grip = rest.v(pis["righthand"][0])
-    hip = rest.v(pis["pelvis"][0]) + rest.v(HOLSTER)
-    held = game_c(rest, pis, "weapon", (0, 0, 0))
-    holstered = Matrix.Translation(hip) @ rot(rest.right, -90) @ Matrix.Translation(-grip) @ held
-    return c["pelvis"] @ game_c(rest, pis, "pelvis", (0, 0, 0)).inverted() @ holstered
+    lad = anim_game.LADDER_RIFLE
+    rel = game_c(rest, lad, "spine3", (0, 0, 0)).inverted() @ game_c(rest, lad, "weapon", (0, 0, 0))
+    return c["spine3"] @ rel
 
 
 def blend(rest, a, b, k):

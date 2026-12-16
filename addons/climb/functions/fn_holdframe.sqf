@@ -154,11 +154,16 @@ if (_state isNotEqualTo (_m get "state")) then {
 // Stamina, without ACE advanced fatigue: climbing up, climbing down and walking the wall drain it as
 // sprinting does, a second of sprint each second, times the stamina drain setting; sliding and a push off's
 // swing keep it; holding on, the top and the end let the engine recover it as standing still does (CLB-04).
-if (_fatigue) then {
-    if (_state in ["CLIMBING_UP", "CLIMBING_DOWN", "MOVING_SIDEWAYS"] || { _sideOn }) then {
-        _stamina = (_stamina - _frame * _drain) max 0;
+// With the drain setting at 0 the engine takes no stamina either.
+if !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) then {
+    if (_fatigue) then {
+        if (_state in ["CLIMBING_UP", "CLIMBING_DOWN", "MOVING_SIDEWAYS"] || { _sideOn }) then {
+            _stamina = (_stamina - _frame * _drain) max 0;
+        } else {
+            if (_state in ["HOLDING", "AT_TOP", "AT_END"]) then { _stamina = _stamina max (getStamina _unit) };
+        };
     } else {
-        if (_state in ["HOLDING", "AT_TOP", "AT_END"]) then { _stamina = _stamina max (getStamina _unit) };
+        _stamina = _stamina max (getStamina _unit);
     };
     _unit setStamina _stamina;
     _m set ["stamina", _stamina];
