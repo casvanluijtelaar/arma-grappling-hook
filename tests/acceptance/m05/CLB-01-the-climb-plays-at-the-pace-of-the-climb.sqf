@@ -10,8 +10,9 @@
 // config (loops a second), and the climb's speed from p1's feet over the steady part of a 1.5 m
 // climb, and holds the rope the state's hands pass, 0.6 m a loop, to within a fifth of it:
 //
-// 1. the rifle in hand, climbing up at the default 0.6 m/s (M05's exit criterion: a fast climb);
-// 2. the rifle in hand, climbing down at the default;
+// 1. the rifle in hand, unloaded but for the weapons, climbing up at the default 0.6 m/s (M05's
+//    exit criterion: a fast climb);
+// 2. the same, climbing down at the default;
 // 3. the pistol in hand, climbing up with agh_speedUp tuned to 0.25 m/s;
 // 4. the pistol in hand, climbing up at the default with a load of 0.5 (CLB-04).
 
@@ -69,6 +70,11 @@ private _pace = {
     } forEach _played;
 };
 
+// The soldier's own kit loads him 0.38; cases 1 and 2 climb with the backpack and the vest off,
+// as near unloaded as the weapons let, so the default climb-up is the fast climb of M05's exit
+// criterion.
+private _l0 = ["p1", { removeBackpack player; removeVest player; load player }] call skd_fnc_on;
+["the load with the backpack and the vest off", _l0] call skd_fnc_evidence;
 ["rfl"] call (_acc get "takeOff");
 call (_m0 get "getOnBelow");
 [1] call (_m0 get "climbTo");
