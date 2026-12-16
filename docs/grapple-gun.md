@@ -41,7 +41,7 @@ On the line the shooter's own machine moves them, attached to nothing, as on a r
 
 - Climb up moves them up the line, climb down and slide move them down it, each at the motor speed, `agh_speedMotor`, 1.0 m/s by default, whatever they carry (GUN-07); with no key they hold still. The scroll menu's climb up and climb down move them 1 m.
 - `agh_climbState` is `HOLDING`, `MOTOR_UP`, `MOTOR_DOWN`, or `AT_TOP` at the top, where they hang until they climb over, go down or let go.
-- Their stamina stays what it was when they got on, neither drained nor recovered, since the line's animation state carries the game's `stamina` value 0 (GUN-07, `docs/climbing.md`, "Stamina and load"); with ACE's advanced fatigue on, ACE keeps it (DEF-02).
+- Their stamina stays what it was when they got on, neither drained nor recovered, since the line's animation state carries the game's `stamina` value 0 (GUN-07, `docs/climbing.md`, "Stamina and load"); a rider who takes up load on the line is left the less stamina the game gives that load, as on the ground; with ACE's advanced fatigue on, ACE keeps it (DEF-02).
 - Walking the wall, push off and stepping off beside the line do nothing (CLB-11, CLB-12). Climb over works only at the top: the server checks it has the rider within 1.5 m of where they hang at the top and runs the room check above the lip (CLB-08, AUTH-06). The rider reports no height on the line: the server reads where it has them.
 
 ## Getting off

@@ -13,7 +13,7 @@
 // (US-003 1, FB-04). The line's anchor carries its state, p1 holds it, and every machine with a player draws it
 // from the hook to p1's hands as the server's line (MP-01). Climb up moves p1 at the motor speed, and released
 // it holds still (US-003 2); its stamina stays as it was; loaded to more than 70 % it moves as fast (US-003 3,
-// GUN-07). At the anchor it hangs AT_TOP (US-003 4), climbs over onto the top, and the line reels in within its
+// GUN-07), and the ride takes none of the stamina the game leaves a soldier with that load. At the anchor it hangs AT_TOP (US-003 4), climbs over onto the top, and the line reels in within its
 // length out divided by the reel-in speed, leaving nothing (US-004 1); the gun fires again, taking nothing from
 // the inventory (US-004 3, US-028 3).
 
@@ -84,7 +84,8 @@ private _speed = 0;
     private _r = ["p1", { _this call (call skd_lib_backend_gun get "rideFor") }, [_p1, 3], 20] call skd_fnc_on;
     _r params ["_l0", "_l1", "_s"];
     [(_l0 - _l1) / _s, "~=", [_speed, agh_speedMotor * 0.1], "loaded, p1 moves as fast as unloaded"] call skd_fnc_expect;
-    ["p1", { getStamina (_this select 0) }, "~=", [_stamina, 0.5], "p1's stamina is still as it was when it got on", 5, [_p1]] call skd_fnc_expectOn;
+    // The game gives a soldier 60 s of stamina less the share of it their load takes, so loading p1 caps it there.
+    ["p1", { getStamina (_this select 0) }, "~=", [_stamina min (60 * (1 - _load)), 0.5], "the ride takes none of the stamina the load leaves p1", 5, [_p1]] call skd_fnc_expectOn;
     ["p1", { removeBackpack (_this select 0); true }, [_p1]] call skd_fnc_on;
 }] call skd_fnc_step;
 
