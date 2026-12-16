@@ -40,6 +40,45 @@ private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get 
     [_r, "==", "agh_rope_rfl", "p1 hangs with the MX up"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
+["holding still with no input, over the sights and not and firing, p1 does not turn on the rope", {
+    private _r = ["p1", {
+        params ["_u"];
+        private _s = call skd_lib_backend_swing;
+        private _t0 = agh_climb_hold getOrDefault ["turn", 0];
+        private _far = 0;
+        private _t = time;
+        waitUntil {
+            _far = _far max abs ((agh_climb_hold getOrDefault ["turn", 0]) - _t0);
+            time - _t > 3
+        };
+        _u switchCamera "GUNNER";
+        private _farSights = 0;
+        _t = time;
+        waitUntil {
+            _farSights = _farSights max abs ((agh_climb_hold getOrDefault ["turn", 0]) - _t0);
+            time - _t > 3
+        };
+        // Three shots of the MX, whose kick the game turns the unit by.
+        private _w = currentWeapon _u;
+        private _mode = (getArray (configFile >> "CfgWeapons" >> _w >> "modes")) select 0;
+        private _a0 = _u ammo _w;
+        for "_i" from 1 to 3 do {
+            _u forceWeaponFire [_w, _mode];
+            [0.4] call (_s get "waitGame");
+        };
+        [1] call (_s get "waitGame");
+        private _fired = _a0 - (_u ammo _w);
+        private _afterShots = abs ((agh_climb_hold getOrDefault ["turn", 0]) - _t0);
+        _u switchCamera "INTERNAL";
+        [_t0 call (_s get "r3"), _far call (_s get "r3"), _farSights call (_s get "r3"), _fired, _afterShots call (_s get "r3"), animationState _u]
+    }, [_p1], 30] call skd_fnc_on;
+    ["turn at the start, greatest change over 3 s, and over 3 s in the sights, rounds fired, change after the shots, state", _r] call skd_fnc_evidence;
+    [_r select 1, "<", 0.01, "the turn about the rope stays where it is"] call skd_fnc_expect;
+    [_r select 2, "<", 0.01, "in the sights too"] call skd_fnc_expect;
+    [_r select 3, "==", 3, "p1 fired three rounds"] call skd_fnc_expect;
+    [_r select 4, "<", 0.01, "the shots' kick does not turn p1 on the rope"] call skd_fnc_expect;
+}] call skd_fnc_step;
+
 ["p1 switches to the P07 through the mod's switch state", {
     private _r = ["p1", {
         params ["_u", "_w"];
@@ -60,6 +99,12 @@ private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get 
     [({ _x in ["agh_rope_rfl_pst", "agh_rope_rfl_pst_end"] } count _seen) > 0, "==", true, "the mod's switch state played"] call skd_fnc_expect;
     [({ (_x select [0, 9]) isNotEqualTo "agh_rope_" } count _seen), "==", 0, "p1 never left the mod's states"] call skd_fnc_expect;
     [_state, "in", ["HOLDING", "AT_END"], "p1 still holds on"] call skd_fnc_expect;
+}] call skd_fnc_step;
+
+["the switch leaves p1 facing the face, turned by nothing", {
+    private _r = ["p1", { [(agh_climb_hold getOrDefault ["turn", 0]) call ((call skd_lib_backend_swing) get "r3")] }, [], 30] call skd_fnc_on;
+    ["turn after the switch", _r] call skd_fnc_evidence;
+    [abs (_r select 0), "<", 0.01, "a weapon switch turns p1 by nothing"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["p1 turns 45 degrees on the rope, the rope through its hands in front of it; turning on, it stops side on to the face", {
@@ -136,9 +181,14 @@ private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get 
         waitUntil { (_u ammo _pst) < _before || { diag_tickTime - _t > 5 } };
         private _fired = _before - (_u ammo _pst);
         _u setAmmo [_pst, 0];
-        reload _u;
+        // The reload is ordered again each second, as a player presses the key again when the game has not
+        // started it, until the P07 has rounds or the ceiling.
         _t = diag_tickTime;
-        waitUntil { (_u ammo _pst) > 0 || { diag_tickTime - _t > 10 } };
+        private _order = -1;
+        waitUntil {
+            if (diag_tickTime - _order > 1) then { _order = diag_tickTime; reload _u };
+            (_u ammo _pst) > 0 || { diag_tickTime - _t > 10 }
+        };
         private _reloaded = _u ammo _pst;
         private _back = [_u, _rfl] call (_k get "take");
         private _anim = [_u, ["agh_rope_rfl"], 10] call (_k get "waitAnim");

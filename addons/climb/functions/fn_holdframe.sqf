@@ -107,9 +107,16 @@ if (_menuSide isNotEqualTo []) then {
 // dialog (CLB-03, agh_fnc_ropeTurn). With a weapon up the game turns the unit itself, as Advanced Urban
 // Rappelling leaves its player to (research/01-advanced-grappling.md, section 8.10): that turn, since the
 // direction this machine last set, is taken as the climber's turn about the rope. In the moving states, where
-// the game does not turn the unit, the mouse's aim input is.
+// the game does not turn the unit, the mouse's aim input is. A shot's kick turns the unit too; within
+// AGH_KICK_TIME of a shot, and with no aim input, that turn is not taken, so a climber who fires holding still
+// keeps facing where they faced (CLB-03).
 private _set = _m getOrDefault ["dirSet", -1];
 private _gameTurn = [0, (((getDir _unit) - _set + 540) mod 360) - 180] select (_set >= 0);
+private _ammo = _unit ammo currentWeapon _unit;
+if (_ammo < (_m getOrDefault ["ammo", _ammo]) && { currentWeapon _unit isEqualTo (_m getOrDefault ["ammoOf", ""]) }) then { _m set ["shotAt", _now] };
+_m set ["ammo", _ammo];
+_m set ["ammoOf", currentWeapon _unit];
+if (_now - (_m getOrDefault ["shotAt", -1e9]) < AGH_KICK_TIME && { (inputAction "AimRight") + (inputAction "AimLeft") == 0 }) then { _gameTurn = 0 };
 if (_unit isEqualTo player && { isNull findDisplay 602 } && { inputAction "lookAround" == 0 }) then {
     private _yaw = [((inputAction "AimRight") - (inputAction "AimLeft")) * AGH_TURN_GAIN, _gameTurn] select (abs _gameTurn > 0.01);
     if (_yaw != 0) then { [_unit, _yaw] call agh_fnc_ropeTurn };

@@ -41,6 +41,8 @@
 // Degrees the climber turns on the rope for one unit of the game's mouse aim input, as a standing player turns
 // (agh_fnc_ropeTurn, CLB-03).
 #define AGH_TURN_GAIN 1.0
+// How long after a shot the game's turn of the unit is taken as the shot's kick, not the player's turn, in seconds (CLB-03).
+#define AGH_KICK_TIME 0.5
 // The game's own states a climber leaves the rope in (agh_fnc_weaponMove), which the mod shows on other
 // machines with its rope states (agh_fnc_animOk).
 #define AGH_LEAVE_MOVES ["amovpercmstpsraswrfldnon", "amovpercmstpsraswpstdnon", "amovpercmstpsraswlnrdnon", "amovpercmstpsnonwnondnon", "amovpknlmstpsraswrfldnon", "amovpknlmstpsraswpstdnon", "amovpknlmstpsraswlnrdnon", "amovpknlmstpsnonwnondnon"]
