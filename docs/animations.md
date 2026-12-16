@@ -27,7 +27,7 @@ Each is a new state of `CfgMovesMaleSdr`, named `agh_rope_*`, with an actions cl
 | `agh_rope_pst` | holding still with the sidearm up | the sidearm in the right hand, the left hand on the rope, the rifle slung |
 | `agh_rope_rfl_pst`, `agh_rope_rfl_pst_end`, `agh_rope_pst_rfl`, `agh_rope_pst_rfl_end` | switching between rifle and sidearm | the rifle to the back and the right hand to the holster, then the sidearm up; and back |
 
-A state takes the game's settings of the move it is closest to, weapon and sights among them, and none is a ladder state (`onLadder = 0`), which with a climber who hangs from nothing lets the game's scroll menu open on the rope in every state the climber can act in and offers the mod's actions, "Let go of the rope" among them (CTL-02).
+A state takes the game's settings of the move it is closest to, weapon and sights among them, and none is a ladder state (`onLadder = 0`), which with a climber who hangs from nothing lets the game's scroll menu open on the rope in every state the climber can act in and offers the mod's actions, "Let go of the rope" among them (CTL-02). In every state the head follows the player's look (`head = "headDefault"`), so they look up and down and round them with the mouse climbing and sliding as well as holding still (CLB-03).
 
 ## The pace of the climb
 

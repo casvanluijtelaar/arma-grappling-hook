@@ -180,11 +180,14 @@ class CfgMovesBasic {
     "agh_rope_down_rfl_283", 0.1
 
 // A rope state: no idle variants, which are vanilla states, links only to the mod's own states, an animation of
-// the mod's own, and not a ladder state.
+// the mod's own, and not a ladder state. In every one the head follows the player's look, up and down and to the
+// sides, climbing and sliding included, as Advanced Urban Rappelling's rappelling player looks round in states of
+// the game's standing ones (CLB-03, research/01-advanced-grappling.md, section 8.10).
 #define AGH_ROPE_STATE(acts,anim) \
     actions = acts; \
     file = QPATHTOF(data\anim.rtm); \
     onLadder = 0; \
+    head = "headDefault"; \
     variantsPlayer[] = {}; \
     variantsAI[] = {""}; \
     equivalentTo = ""; \
