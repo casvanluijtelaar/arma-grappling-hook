@@ -78,7 +78,7 @@ Every machine draws the held rope through the hands it sees, `agh_fnc_ropeHands`
 | `agh_fnc_pushOff [unit]` | the climber's machine | CLB-12 |
 | `agh_fnc_climbOver [unit]` | the climber's machine | PR-08, CLB-15 |
 | `agh_refused [unit, reason]` | the climber's machine | `noStamina` from the climber's machine; `noRoom` from the server |
-| `agh_fnc_ropeTurn [unit, degrees]` | the climber's machine | Turns the climber about the rope in their hands, if the keep-out allows; returns the turn, -180 to 180 degrees from facing the face (CLB-03, CLB-14) |
+| `agh_fnc_ropeTurn [unit, degrees]` | the climber's machine | Turns the climber about the rope in their hands by `degrees`, the turn to make as a mouse turn gives it, positive to the climber's right (clockwise seen from above); a turn the keep-out does not allow is not taken, in whole. Returns where the climber ends: the turn, -180 to 180 degrees from facing the face, 0 facing it. `degrees` 0 turns nothing and returns the turn as it is. Off the rope, or on the grapple gun's line, it turns nothing and returns 0 (CLB-03, CLB-14) |
 | `agh_fnc_weaponKind [unit]` | any machine | `rfl`, `pst`, `lnr` or `non`, the weapon in hand |
 | `agh_fnc_weaponMove [unit, crouch]` | the unit's machine | Puts the unit in the game's standing or crouching state of the weapon in hand; returns the state (CLB-09) |
 

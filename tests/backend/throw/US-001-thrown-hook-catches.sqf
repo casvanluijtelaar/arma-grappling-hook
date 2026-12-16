@@ -27,9 +27,24 @@ private _ground = _s get "ground";
 private _topZ = _s get "topZ";
 private _southY = _s get "southY";
 private _wall = ["Land_CncWall4_F", [1008, 1036, getTerrainHeightASL [1008, 1036]], 0] call skd_fnc_create;
-_wall enableSimulationGlobal false;
 private _wallTop = [[1008, 1035.65], _ground + 10] call (bk_throw get "topAt");
 [(_wallTop param [2, 0]) - _ground, ">", 2, "the wall's top stands more than 2 m above the ground"] call skd_fnc_expect;
+// p1 throws, so p1 must have the wall where the server has it, its top in the geometry and in the fire
+// geometry a hook in flight hits, before the wall step throws at it; the stack's own wait does not cover it.
+// The wall's simulation goes off only once p1 has it: early in a fresh dedicated session a wall made and
+// turned off at once stayed on p1 for 50 s where it was made, by the map's origin, and a hook thrown then
+// passed where the wall's top is on the server and landed behind it, a miss for noEdge. With the simulation on,
+// p1 took up to 11 s for it at the first check of a fresh session, and 0.1 s after; hence a ceiling of 60 s.
+// On p1, per LOD, the first surface straight down at the wall's top within 1 m of it, or -1.
+private _p1Wall = "params ['_xy', '_z']; ['GEOM', 'FIRE'] apply { private _ix = lineIntersectsSurfaces [[_xy select 0, _xy select 1, _z + 1], [_xy select 0, _xy select 1, _z - 1], objNull, objNull, true, 1, _x, 'NONE']; if (_ix isEqualTo []) then { -1 } else { ((_ix select 0) select 0) select 2 } }";
+private _wallT0 = diag_tickTime;
+["p1 sees the wall's top in GEOM and FIRE as the wall is made", ["p1", { (_this select [1]) call compile (_this select 0) }, [_p1Wall, [1008, 1035.65], _wallTop select 2]] call skd_fnc_on] call skd_fnc_evidence;
+["p1", {
+    params ["_code", "_xy", "_z"];
+    (([_xy, _z] call compile _code) findIf { abs (_x - _z) > 0.1 }) < 0
+}, "p1 has the wall's top where the server has it, in the geometry and the fire geometry", 60, [_p1Wall, [1008, 1035.65], _wallTop select 2]] call skd_fnc_waitUntil;
+["seconds until p1 has the wall", diag_tickTime - _wallT0] call skd_fnc_evidence;
+_wall enableSimulationGlobal false;
 
 // [name, item, stand, target, angle, lip] call _catch: p1 stands there facing north and throws; the rope
 // must hang from within 0.5 m of the lip.

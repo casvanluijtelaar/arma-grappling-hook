@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m05/US-008-2-switch-turn-aim-fire-and-reload-on-the-rope, acceptance/m05/US-008-2-2-weapon-up-swinging-and-turned-all-the-way-round-swung-clear]
 stories: [US-008]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-16T02:15:00Z
+    note: "docs/climbing.md, \"State, functions and events\", says agh_fnc_ropeTurn turns by its degrees, the turn to make as a mouse turn gives it, positive to the climber's right (clockwise seen from above); that a turn the keep-out does not allow is not taken in whole; that it returns where the climber ends, -180 to 180 degrees from facing the face, 0 facing it; that 0 turns nothing; and that off the rope or on the grapple gun's line it turns nothing and returns 0. The mod is unchanged. The checks named passed 3 of 3 in sp-cba (r-20261216-015835-15) and once in sp-cba-ace (r-20261216-020543-16), dedicated-hc-cba (r-20261216-020848-17) and dedicated-hc-cba-ace (r-20261216-021141-18)."
 verified: []
 ---
 
