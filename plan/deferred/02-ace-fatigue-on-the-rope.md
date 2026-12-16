@@ -12,12 +12,12 @@ generated: { by: "claude-code/writer", at: 2026-11-01T12:30:00+01:00 }
 
 ## Summary
 
-CLB-04 says climbing drains stamina as sprinting does, and holding still recovers it. Under ACE advanced fatigue, climbing costs nothing in the first version. Making it drain ACE's reserves is a later ACE compatibility feature.
+CLB-04 says climbing drains stamina at half the rate sprinting does, and holding still recovers it; without ACE the game does it, through the `stamina` value of the mod's animation states. Under ACE advanced fatigue, climbing costs nothing in the first version. Making it drain ACE's reserves is a later ACE compatibility feature.
 
 ## Current behaviour
 
-- With ACE fatigue on, ACE switches off vanilla stamina on the player and simulates its own reserves once a second.
-- ACE counts work only while the player touches the ground or is underwater. A player on a rope is off the ground, so ACE treats a climb as rest, and the player recovers.
+- With ACE fatigue on, ACE switches off vanilla stamina on the player and simulates its own reserves once a second, so the rope states' `stamina` values do nothing.
+- ACE does not read a state's `stamina` value. It takes a duty factor from the animation state's name, 1 for every `agh_rope_*` state, and counts work only while the player moves faster than 0.1 m/s touching the ground or under water (ACE3 3.21.4, `fnc_mainLoop`, `fnc_getAnimDuty`). A player on a rope touches neither, so ACE treats a climb as rest, and the player recovers (`backend/climb/CLB-04-with-ace-fatigue-the-mod-adds-nothing`).
 - GUN-07 is not affected: the grapple gun's motor drains nothing anyway.
 
 The research is in `research/09-cba-and-ace.md`, section 9.
@@ -38,7 +38,7 @@ Option 3 first. Fall back to option 1 behind an ACE compatibility addon pinned t
 
 ## Acceptance criteria
 
-- With ACE advanced fatigue on, climbing drains the player's ACE reserves at a rate comparable to sprinting, and holding still on the rope recovers them as standing still does.
+- With ACE advanced fatigue on, climbing drains the player's ACE reserves at a rate comparable to half of sprinting, and holding still on the rope recovers them as standing still does.
 - A player out of ACE stamina cannot climb further, but can hold on, climb down or let go (CLB-04).
 - Moving on the grapple gun's line drains nothing (GUN-07).
 - A server without ACE starts and runs without errors (CMP-01).
