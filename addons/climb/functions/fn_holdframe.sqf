@@ -6,7 +6,7 @@
 // rope is gone; turns the keys into the rate the rope above the hands changes at and the wall-walk push,
 // with stamina and load (CLB-01, CLB-04, CLB-11); runs one step of the swing (agh_fnc_swingStep, CLB-14);
 // sets the climb state; turns the climber on the rope as the player turns (CLB-03); puts the unit itself below its
-// hands with the swing's velocity (C3, agh_fnc_holdMove); keeps the server told of the length of rope above the hands; and, while a face is within
+// hands, moving with the swing (C3, agh_fnc_holdMove); keeps the server told of the length of rope above the hands; and, while a face is within
 // the wall reach, looks for a top to step off onto at most twice a second (CLB-15).
 #include "..\script_component.hpp"
 
@@ -178,7 +178,7 @@ if !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) then 
     _m set ["stamina", getStamina _unit];
 };
 
-// The unit is put where the swing has it each frame, moving with the swing's velocity (C3, agh_fnc_holdMove).
+// The unit is put where the swing has it each frame, moving with the swing (C3, agh_fnc_holdMove).
 _m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];
 
 // At rest once slower than AGH_REST_SPEED for AGH_REST_TIME (CLB-14).

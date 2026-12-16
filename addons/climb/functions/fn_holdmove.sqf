@@ -13,5 +13,9 @@
 #include "..\script_component.hpp"
 
 params ["_unit", "_feet", "_dir", "_vel"];
-_unit setVelocityTransformation [_feet, _feet, _vel, _vel, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+// Other machines draw the unit on by the velocity it carries until the next update; a share of the swing's
+// velocity, AGH_DRAW_VEL, keeps them smooth along the swing and keeps them from drawing it far on ahead through
+// a frame the climber's game holds (MP-06, US-074, SPK-08).
+private _v = _vel vectorMultiply AGH_DRAW_VEL;
+_unit setVelocityTransformation [_feet, _feet, _v, _v, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
 ((_dir select 0) atan2 (_dir select 1) + 360) mod 360
