@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-16T02:15:00Z
     note: "docs/climbing.md, \"State, functions and events\", says agh_fnc_ropeTurn turns by its degrees, the turn to make as a mouse turn gives it, positive to the climber's right (clockwise seen from above); that a turn the keep-out does not allow is not taken in whole; that it returns where the climber ends, -180 to 180 degrees from facing the face, 0 facing it; that 0 turns nothing; and that off the rope or on the grapple gun's line it turns nothing and returns 0. The mod is unchanged. The checks named passed 3 of 3 in sp-cba (r-20261216-015835-15) and once in sp-cba-ace (r-20261216-020543-16), dedicated-hc-cba (r-20261216-020848-17) and dedicated-hc-cba-ace (r-20261216-021141-18)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-16T02:31:00Z
 ---
 
 # M05-001 docs/climbing.md does not say whether agh_fnc_ropeTurn turns by or to its degrees
@@ -28,3 +30,5 @@ The return value is defined, "from facing the face"; the argument is not. It rea
 **What it costs.** Nothing in game: the player turns with the mouse. It costs whoever drives the mod from the contract, a check, another mod or a mission, a guess at what the call does, and a reading the docs do not back: a check written to the other reading fails against a mod that is right.
 
 **What would close it.** `docs/climbing.md` says the argument is the turn to make, in degrees, positive to the climber's right, as a mouse turn gives it, and the return value where the climber ends. The checks named hold the mod to it.
+
+**Verified.** `docs/climbing.md`, "State, functions and events", says `degrees` is the turn to make, positive to the climber's right, and the return where the climber ends, -180 to 180 from facing the face; a turn the keep-out refuses is not taken in whole. That agrees with CLB-03 and CLB-14 and with what the mod does. `shakedown run --tag M05-001`: 3 of 3 for each check in `sp-cba` (`r-20261216-021949-1`), once in `dedicated-hc-cba-ace` (`r-20261216-022557-2`).
