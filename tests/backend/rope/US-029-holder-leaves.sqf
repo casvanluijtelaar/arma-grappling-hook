@@ -10,7 +10,7 @@
 // US-029 1, US-031 1 and 2, MP-02, MP-03 and the leave half of PLAT-09 (docs/multiplayer.md,
 // "Disconnect"), and US-046 3 for a player who joins while a rope is up. p1 places the long rope A, gets
 // on from the top, and leaves the game with skd_fnc_leave while holding it. The server frees the rope at
-// once, the climber's helper goes, and the rope stays up, unchanged, as the server and the headless client
+// once, and the rope stays up, unchanged, as the server and the headless client
 // read it. p1 joins again: its new unit lists the rope once, reads its state as the server and draws it,
 // and from the foot of the face gets on, lets go and retrieves it with the scroll menu's actions. A crash
 // is the user's to check in G7 (DEF-05, backend/g7/US-029-crash-while-holding).
@@ -25,15 +25,14 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
 ["p1 gets on from the top", {
     ["p1", { _this call agh_fnc_getOn; true }, [_p1, _a]] call skd_fnc_on;
     ["p1", { ((_this select 0) getVariable ["agh_climbState", "OFF"]) isEqualTo "AT_TOP" }, "p1 is AT_TOP", 10, [_p1]] call skd_fnc_waitUntil;
-    ["server", { ((_this select 0) getVariable ["agh_holder", objNull]) isEqualTo (_this select 1) && { count (allMissionObjects "agh_climbHelper") == 1 } },
-        "p1 holds the rope on the server, hung from its helper", 10, [_a, _p1]] call skd_fnc_waitUntil;
+    ["server", { ((_this select 0) getVariable ["agh_holder", objNull]) isEqualTo (_this select 1) },
+        "p1 holds the rope on the server", 10, [_a, _p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 private _want = [];
 ["p1 leaves while holding the rope: the server frees it at once and the rope stays", {
     ["p1"] call skd_fnc_leave;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 3, [_a]] call skd_fnc_waitUntil;
-    ["server", { count (allMissionObjects "agh_climbHelper") == 0 }, "the climber's helper goes", 10] call skd_fnc_waitUntil;
     private _left = ["server", { isNull (_this select 0) || { agh_ropeCount != 1 } || { !isNull ((_this select 0) getVariable ["agh_holder", objNull]) } },
         "the rope changed", 5, [_a]] call skd_fnc_tryWaitUntil;
     [_left, "==", false, "the rope stays up and free for 5 s"] call skd_fnc_expect;

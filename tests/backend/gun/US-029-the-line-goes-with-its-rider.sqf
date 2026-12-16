@@ -25,14 +25,14 @@ private _line = objNull;
 ["p1 is on its line, 2 m up", {
     _line = (["p1", _scene] call (bk_gun get "onLine")) select 0;
     ["p1", { _this call (call skd_lib_backend_gun get "rideFor") }, [_p1, 2], 20] call skd_fnc_on;
-    ["server", { count (allMissionObjects "agh_climbHelper") == 1 }, "p1 hangs from its helper", 10] call skd_fnc_waitUntil;
+    ["server", { ((_this select 0) getVariable ["agh_holder", objNull]) isEqualTo (_this select 1) }, "the server has p1 on its line", 10, [_line, _p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["p1 leaves: the line goes at once, and nothing of it is left", {
     ["p1"] call skd_fnc_leave;
     ["server", { isNull (_this select 0) || { (_this select 0) getVariable ["agh_rope_removed", false] } }, "the server takes the line down", 3, [_line]] call skd_fnc_waitUntil;
-    ["server", { isNull (_this select 0) && { agh_gun_reels isEqualTo [] } && { count (allMissionObjects "agh_climbHelper") == 0 } },
-        "the line's anchor, every reel and the helper are gone", 10, [_line]] call skd_fnc_waitUntil;
+    ["server", { isNull (_this select 0) && { agh_gun_reels isEqualTo [] } },
+        "the line's anchor and every reel are gone", 10, [_line]] call skd_fnc_waitUntil;
     ["hc1", { isNull (_this select 0) }, "the headless client has the line gone", 10, [_line]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 

@@ -7,7 +7,7 @@
 // hands (HOLDING) or at the top (AT_TOP), at rest straight below the rope's top. The climber swings about
 // the rope's top, AGH_SWING_OUT out over the drop from the anchor on the lip. The hands hang from AGH_TOP_DROP
 // minus AGH_ROPE_HANDS_UP below the top down to where the feet reach the rope's bottom. One EachFrame
-// handler on this machine runs the swing and moves the unit (C3, PERF-02). Shows the key hint (FB-04).
+// handler on this machine runs the swing and moves the unit itself (C3, PERF-02). Shows the key hint (FB-04).
 #include "..\script_component.hpp"
 
 params ["_unit", "_anchor", "_fromTop"];
@@ -36,17 +36,8 @@ agh_climb_hold = createHashMapFromArray [
     ["over", false]
 ];
 _unit setDir (_facing + 180);
-// The unit hangs from a helper this machine makes and the swing moves (C3): every other machine draws a
-// physics object it gets with its velocity smoothly, and the unit attached to it with it (MP-06, SPK-08).
-// The unit's feet sit on the helper's origin; the server hides the helper.
-private _helper = createVehicle ["agh_climbHelper", ASLToAGL (getPosASL _unit), [], 0, "CAN_COLLIDE"];
-_helper allowDamage false;
-_helper setDir (_facing + 180);
-_helper setPosASL (getPosASL _unit);
-_unit attachTo [_helper, [0, 0, 0]];
-_unit attachTo [_helper, (_helper vectorWorldToModel ((getPosASL _unit) vectorDiff (getPosASL _helper))) vectorMultiply -1];
-agh_climb_hold set ["helper", _helper];
-[_unit, _helper] remoteExecCall ["agh_fnc_srvHideHelper", 2];
+// The swing moves the unit itself each frame, attached to nothing, so the player's own mouse and keys aim,
+// turn, switch weapons and open the scroll menu on the rope (C3, agh_fnc_holdMove).
 agh_climb_eh = addMissionEventHandler ["EachFrame", { call agh_fnc_holdFrame }];
 call agh_fnc_holdFrame;
 [_unit] call agh_fnc_keyHint;

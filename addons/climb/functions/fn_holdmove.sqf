@@ -1,0 +1,17 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
+// terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
+// NO WARRANTY; see the LICENSE file at the root of the repository.
+// [unit, feetASL, dir, velocity] call agh_fnc_holdMove, on the climber's machine, each frame of a hold on a rope
+// or a line (C3): puts the unit itself with its feet at feetASL, facing dir across the ground, upright, moving
+// with velocity, with setVelocityTransformation. The unit hangs from nothing: a player attached to an object
+// does not turn, aim the weapon, use the sights or reload by their own mouse and keys, and their scroll menu does
+// not open (research/05-engine-player-on-rope.md, research/tests/weapons-on-rope), and Advanced Urban
+// Rappelling, the way the user names for a player's weapons on a rope, moves its rappelling player itself each
+// frame and attaches them to nothing (research/01-advanced-grappling.md, section 8.10; CLB-03, CTL-02).
+// Returns the direction set, in degrees.
+#include "..\script_component.hpp"
+
+params ["_unit", "_feet", "_dir", "_vel"];
+_unit setVelocityTransformation [_feet, _feet, _vel, _vel, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+((_dir select 0) atan2 (_dir select 1) + 360) mod 360

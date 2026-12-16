@@ -7,17 +7,8 @@
 // keys climb up, climb down, slide, let go and climb over (CTL-01), move left and move right (CLB-11) and
 // push off (CLB-12) are registered. A key acts only while the player is on a rope; otherwise it passes
 // through to the game. A respawned unit comes with the variables of the unit that
-// died, its climb state among them, so the state is set and not only defaulted. On the server: a climber's
-// helper (C3) goes when the climber's player leaves the game mid-climb.
+// died, its climb state among them, so the state is set and not only defaulted.
 #include "script_component.hpp"
-
-if (isServer) then {
-    addMissionEventHandler ["HandleDisconnect", {
-        params ["_unit"];
-        { if ((_x getVariable ["agh_climber", objNull]) isEqualTo _unit) then { deleteVehicle _x } } forEach (allMissionObjects "agh_climbHelper");
-        false
-    }];
-};
 
 if (!hasInterface) exitWith {};
 

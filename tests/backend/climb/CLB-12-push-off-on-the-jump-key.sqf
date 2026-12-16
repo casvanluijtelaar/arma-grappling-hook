@@ -34,17 +34,17 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         private _down = [findDisplay 46, _k, false, false, false] call (_bind select 3);
         private _v1 = (agh_climb_hold get "vel") vectorDotProduct _out;
         private _up = [findDisplay 46, _k, false, false, false] call (_bind select 4);
-        [_k, _gameKey, _down, _up, _v0, _v1, agh_climb_hold get "pushing", isNull attachedTo _u]
+        [_k, _gameKey, _down, _up, _v0, _v1, agh_climb_hold get "pushing", (_u getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF"]
     }, [_p1, _a], 60] call skd_fnc_on;
-    ["[key, the game's GetOver key, press returns, release returns, speed out before, after, pushing, detached]", _r] call skd_fnc_evidence;
+    ["[key, the game's GetOver key, press returns, release returns, speed out before, after, pushing, off the rope]", _r] call skd_fnc_evidence;
     [count _r, "==", 8, "p1 got on and pressed the key"] call skd_fnc_expect;
-    _r params ["_k", "_gameKey", "_down", "_up", "_v0", "_v1", "_pushing", "_detached"];
+    _r params ["_k", "_gameKey", "_down", "_up", "_v0", "_v1", "_pushing", "_off"];
     [_k, "==", _gameKey, "push off is bound to the player's own jump key"] call skd_fnc_expect;
     [_down, "==", true, "the press on a rope is the mod's"] call skd_fnc_expect;
     [_up, "==", true, "the release on a rope is the mod's"] call skd_fnc_expect;
     [_v1 - _v0, "~=", [3, 0.05], "the press adds the push-off speed straight out from the face"] call skd_fnc_expect;
     [_pushing, "==", true, "p1 is pushing off"] call skd_fnc_expect;
-    [_detached, "==", false, "p1 is still on the rope"] call skd_fnc_expect;
+    [_off, "==", false, "p1 is still on the rope"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["p1", { [player] call agh_fnc_letGo; true }] call skd_fnc_on;

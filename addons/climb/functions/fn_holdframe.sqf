@@ -5,8 +5,8 @@
 // One frame of the hold (PR-07), on the climber's machine: releases a unit that is down (CLB-05) or whose
 // rope is gone; turns the keys into the rate the rope above the hands changes at and the wall-walk push,
 // with stamina and load (CLB-01, CLB-04, CLB-11); runs one step of the swing (agh_fnc_swingStep, CLB-14);
-// sets the climb state; puts the unit below its hands, moving the helper it hangs from with setVelocityTransformation and the swing's
-// velocity (C3); keeps the server told of the length of rope above the hands; and, while a face is within
+// sets the climb state; turns the climber on the rope as the player turns (CLB-03); puts the unit itself below its
+// hands with the swing's velocity (C3, agh_fnc_holdMove); keeps the server told of the length of rope above the hands; and, while a face is within
 // the wall reach, looks for a top to step off onto at most twice a second (CLB-15).
 #include "..\script_component.hpp"
 
@@ -98,9 +98,14 @@ if (_menuSide isNotEqualTo []) then {
 };
 
 // The player turns on the rope with the mouse, as they turn standing still, but for free look and an open
-// dialog (CLB-03, agh_fnc_ropeTurn).
+// dialog (CLB-03, agh_fnc_ropeTurn). With a weapon up the game turns the unit itself, as Advanced Urban
+// Rappelling leaves its player to (research/01-advanced-grappling.md, section 8.10): that turn, since the
+// direction this machine last set, is taken as the climber's turn about the rope. In the moving states, where
+// the game does not turn the unit, the mouse's aim input is.
+private _set = _m getOrDefault ["dirSet", -1];
+private _gameTurn = [0, (((getDir _unit) - _set + 540) mod 360) - 180] select (_set >= 0);
 if (_unit isEqualTo player && { isNull findDisplay 602 } && { inputAction "lookAround" == 0 }) then {
-    private _yaw = ((inputAction "AimRight") - (inputAction "AimLeft")) * AGH_TURN_GAIN;
+    private _yaw = [((inputAction "AimRight") - (inputAction "AimLeft")) * AGH_TURN_GAIN, _gameTurn] select (abs _gameTurn > 0.01);
     if (_yaw != 0) then { [_unit, _yaw] call agh_fnc_ropeTurn };
 };
 // The climber faces the way they turned and hangs behind their hands, the rope in front of them.
@@ -110,9 +115,9 @@ private _feet = (_hands vectorAdd (_dir vectorMultiply -AGH_ROPE_HANDS_OUT)) vec
 // Reaching the ground ends the climb standing: the climber is put on the surface below their feet first,
 // in the same frame (US-009, CLB-07).
 if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slide"] }) exitWith {
-    private _hit = lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, attachedTo _unit, true, 1, "GEOM", "VIEW"];
+    private _hit = lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, objNull, true, 1, "GEOM", "VIEW"];
     if (_hit isNotEqualTo []) then { _feet = (_hit select 0) select 0 };
-    (_m get "helper") setVelocityTransformation [_feet, _feet, [0, 0, 0], [0, 0, 0], _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+    [_unit, _feet, _dir, [0, 0, 0]] call agh_fnc_holdMove;
     [_unit, "ground"] call agh_fnc_holdEnd;
 };
 
@@ -155,13 +160,8 @@ if (_fatigue) then {
     _m set ["stamina", getStamina _unit];
 };
 
-// The helper is moved to where the swing has it each frame and carries no velocity, so every other machine
-// draws it where the climber's machine last put it and never runs it on by a velocity (MP-06). A frame the
-// climber's game holds sends nothing, and a velocity would have other machines draw the climber on ahead and
-// pull them back once the swing, which moves only AGH_MAX_STEP's worth in that frame (US-074), is heard of
-// again (M02-007).
-private _vHelper = [0, 0, 0];
-(_m get "helper") setVelocityTransformation [_feet, _feet, _vHelper, _vHelper, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
+// The unit is put where the swing has it each frame, moving with the swing's velocity (C3, agh_fnc_holdMove).
+_m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];
 
 // At rest once slower than AGH_REST_SPEED for AGH_REST_TIME (CLB-14).
 if (vectorMagnitude _vel < AGH_REST_SPEED) then {

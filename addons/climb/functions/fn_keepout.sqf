@@ -30,7 +30,7 @@ private _face = [_m] call agh_fnc_ropeFace;
 private _front = _hands vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
 private _back = _front vectorAdd (_face vectorMultiply -AGH_ROPE_HANDS_OUT);
 private _reach = _len + AGH_KEEP_OUT;
-private _ignore = attachedTo _unit;
+private _ignore = objNull;
 // The rays beside the step, at 45 and 90 degrees to each side of it.
 private _dx = _dir select 0;
 private _dy = _dir select 1;

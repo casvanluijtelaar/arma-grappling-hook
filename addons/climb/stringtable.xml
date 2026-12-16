@@ -31,9 +31,6 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_climb_actionSlide">
             <English>Slide down the rope</English>
         </Key>
-        <Key ID="STR_agh_climb_climbHelper">
-            <English>Climber's hold</English>
-        </Key>
         <Key ID="STR_agh_climb_hintUnbound">
             <English>not bound</English>
         </Key>

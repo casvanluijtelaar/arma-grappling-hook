@@ -19,9 +19,8 @@ _unit setVariable ["agh_climbState", ["OFF", "CLIMBING_OVER"] select (_reason is
 // The next rope state this unit reaches is sent again, whatever it last sent: a hold that ends going down sends
 // no leave state, and the server has dropped the one it kept (agh_fnc_animSend, agh_fnc_setHolder).
 _unit setVariable ["agh_anim_sent", nil];
-// The unit leaves the helper where it hangs, its feet on the helper's origin, and the helper goes (C3).
-private _helper = _m getOrDefault ["helper", objNull];
-private _at = [getPosASL _unit, getPosASL _helper] select (!isNull _helper);
+// The unit leaves the rope where it hangs (C3).
+private _at = getPosASL _unit;
 // The climbing pose draws the body AGH_ROPE_HANDS_OUT in front of the unit's origin, the way the climber
 // faces, at the hands' line. A unit that leaves the rope by letting go or by the rope coming down is put where
 // its body was drawn, as far toward the hands' line as leaves its origin AGH_LEAVE_ROOM off anything in the
@@ -40,12 +39,10 @@ if (_reason in ["letGo", "removed"]) then {
             if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith {
                 _shift = _shift min ((_pos distance _p) - AGH_LEAVE_ROOM);
             };
-        } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_in vectorMultiply (AGH_ROPE_HANDS_OUT + AGH_LEAVE_ROOM)), _unit, _helper, true, 4, "GEOM", "VIEW"]);
+        } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_in vectorMultiply (AGH_ROPE_HANDS_OUT + AGH_LEAVE_ROOM)), _unit, objNull, true, 4, "GEOM", "VIEW"]);
     } forEach AGH_BODY_HEIGHTS;
     if (_shift > 0) then { _at = _at vectorAdd (_in vectorMultiply _shift) };
 };
-detach _unit;
-deleteVehicle _helper;
 _unit setPosASL _at;
 
 switch (_reason) do {

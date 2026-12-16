@@ -15,7 +15,7 @@ private _out = _m get "out";
 private _feet = (_m get "hands") vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
 private _to = _out vectorMultiply -AGH_WALL_REACH;
 private _best = -1;
-private _ignore = attachedTo _unit;
+private _ignore = objNull;
 // The held rope hangs through the hands' line: the rays start AGH_ROPE_CLEAR toward the face, clear of it.
 private _clear = _out vectorMultiply -AGH_ROPE_CLEAR;
 {

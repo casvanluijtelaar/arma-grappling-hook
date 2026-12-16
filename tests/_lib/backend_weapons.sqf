@@ -70,6 +70,38 @@ bk_weapons = createHashMapFromArray [
         ((_s select [0, count _move + 1]) isEqualTo (_move + "_")) && { (_s select [count _move + 1]) in ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"] }
     }],
 
+    // [unit] call bodyRoom, where the unit is local and on a rope: the least distance, up to 1 m, from the
+    // climber's drawn body to a surface across the ground, the climber and the rope aside. The body is the
+    // keep-out's (CLB-14): from the unit's origin forward to the hands' line, 0.55 m the way it faces, at the
+    // feet, the hips and the hands; from its origin and its middle eight rays go out, and one runs along it. A
+    // surface the body is in reads 0.
+    ["bodyRoom", {
+        params ["_u"];
+        private _o = getPosASL _u;
+        private _d = vectorDir _u;
+        private _f = vectorNormalized [_d select 0, _d select 1, 0];
+        private _least = 1;
+        {
+            private _back = _o vectorAdd [0, 0, _x];
+            private _front = _back vectorAdd (_f vectorMultiply 0.5);
+            {
+                _x params ["_pos", "", "_obj"];
+                if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith { _least = 0 };
+            } forEach (lineIntersectsSurfaces [_front, _back, _u, objNull, true, 2, "GEOM", "VIEW"]);
+            {
+                private _p = _x;
+                for "_a" from 0 to 315 step 45 do {
+                    private _r = [sin _a, cos _a, 0];
+                    {
+                        _x params ["_pos", "", "_obj"];
+                        if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith { _least = _least min (_pos distance _p) };
+                    } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_r vectorMultiply 1), _u, objNull, true, 2, "GEOM", "VIEW"]);
+                };
+            } forEach [_back, _back vectorAdd (_f vectorMultiply 0.25)];
+        } forEach [0.15, 0.9, 1.6];
+        _least
+    }],
+
     // [unit] call restand, where the unit is local: back on its feet with the weapon in hand, off any rope
     // state, for the next step.
     ["restand", {
