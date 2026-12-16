@@ -42,7 +42,6 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         params ["_u"];
         private _s = call skd_lib_backend_swing;
         _u setStamina 60;
-        agh_climb_hold set ["stamina", 60];
         private _right = agh_climb_hold get "out";
         _right = [-(_right select 1), _right select 0, 0];
         [_u, "right"] call agh_fnc_setSideInput;

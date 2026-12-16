@@ -4,9 +4,9 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit] call agh_fnc_pushOff: pushes off the face (PR-07, CLB-12). With a face within the wall reach, not
 // moving away from it, and in any state but AT_TOP and CLIMBING_OVER, it adds AGH_PUSH_OFF to the swing's
-// velocity, straight out from the face, or at 45 degrees toward the side whose key is held, and drains a
-// second of climbing up's stamina. Out of stamina it is refused with the "out of stamina" hint. Otherwise
-// it does nothing. Called where the unit is local, while it is on a rope.
+// velocity, straight out from the face, or at 45 degrees toward the side whose key is held; the push off's
+// own state drains stamina as climbing up does until the climber is back on the face (CLB-04, addons/anims).
+// Out of stamina it is refused with the "out of stamina" hint. Otherwise it does nothing. Called where the unit is local, while it is on a rope.
 #include "..\script_component.hpp"
 
 params [["_unit", objNull, [objNull]]];
@@ -34,6 +34,3 @@ _m set ["vel", (_m get "vel") vectorAdd (_push vectorMultiply AGH_PUSH_OFF)];
 _m set ["pushing", true];
 _m set ["pushAt", time];
 _m set ["menuSide", []];
-if !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) then {
-    _m set ["stamina", ((_m get "stamina") - (agh_staminaDrain max 0)) max 0];
-};

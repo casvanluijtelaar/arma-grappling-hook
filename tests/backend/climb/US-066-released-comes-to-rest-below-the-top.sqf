@@ -38,7 +38,6 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         private _r = ["p1", {
             params ["_u", "_way"];
             _u setStamina 60;
-            agh_climb_hold set ["stamina", 60];
             private _out = agh_climb_hold get "out";
             private _across = [-(_out select 1), _out select 0, 0];
             private _top = agh_climb_hold get "top";

@@ -17,4 +17,4 @@ As a player, I want to be able to hold on when I run out of stamina, so that I c
 
 1. Given I run out of stamina on a rope, then climbing up stops and I see "Too tired to climb."
 2. I can still hold on, climb down, slide or let go.
-3. While I hold still my stamina recovers, and I can climb up again once I could sprint again.
+3. While I hold still my stamina recovers, and I can climb up again as soon as any stamina has come back.

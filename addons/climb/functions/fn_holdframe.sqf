@@ -18,20 +18,21 @@ if (isNull _anchor || {_anchor getVariable ["agh_rope_removed", false]}) exitWit
 
 private _frame = diag_deltaTime;
 private _now = time;
-private _drain = agh_staminaDrain max 0;
-private _fatigue = _drain > 0 && { !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) };
+private _fatigue = isStaminaEnabled _unit && { !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) };
 private _load = ((1 - load _unit) max agh_loadFloor) min 1;
 private _len = _m get "len";
 private _lenTop = _m get "lenTop";
 private _lenMax = _m get "lenMax";
 private _out = _m get "out";
 
-// Stamina (CLB-04): blocked only while it is zero, and free again as soon as any has come back. Running out
-// ends the climb up and the walk along the wall, so the climber holds on and the engine recovers stamina; a
-// new climb up or walk works once any has come back.
-private _stamina = _m get "stamina";
-if (_fatigue) then {
-    if (_stamina <= 0 && { !(_m get "tired") }) then {
+// Stamina (CLB-04) is the game's own: the stamina value of each rope state drains or recovers it, as on the
+// ground (addons/anims). The mod only blocks, which the game does not do for its states: while stamina is
+// zero, climbing up, walking the wall and push off are refused, and free again as soon as any has come back.
+// Running out ends the climb up and the walk along the wall, so the climber holds on and recovers. Without
+// the game's stamina, ACE advanced fatigue's or a mission's enableStamina false, nothing is blocked (DEF-02).
+private _stamina = getStamina _unit;
+if (_fatigue && { _stamina <= 0 }) then {
+    if !(_m get "tired") then {
         _m set ["tired", true];
         if ((_m get "input") isEqualTo "up" || { (_m get "side") isNotEqualTo "none" }) then {
             ["agh_refused", [_unit, "noStamina"]] call CBA_fnc_localEvent;
@@ -41,7 +42,6 @@ if (_fatigue) then {
         _m set ["side", "none"];
         _m set ["menuSide", []];
     };
-    if ((_m get "tired") && { _stamina > 0 }) then { _m set ["tired", false] };
 } else {
     _m set ["tired", false];
 };
@@ -157,26 +157,6 @@ if (_state isNotEqualTo (_m get "state")) then {
 };
 // The animation state follows the climb state and the weapon in hand each frame (CLB-03, CLB-09).
 [_unit, _state, !(_m get "atRest")] call agh_fnc_holdAnim;
-
-// Stamina, without ACE advanced fatigue: climbing up, climbing down and walking the wall drain it as
-// sprinting does, a second of sprint each second, times the stamina drain setting; sliding and a push off's
-// swing keep it; holding on, the top and the end let the engine recover it as standing still does (CLB-04).
-// With the drain setting at 0 the engine takes no stamina either.
-if !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) then {
-    if (_fatigue) then {
-        if (_state in ["CLIMBING_UP", "CLIMBING_DOWN", "MOVING_SIDEWAYS"] || { _sideOn }) then {
-            _stamina = (_stamina - _frame * _drain) max 0;
-        } else {
-            if (_state in ["HOLDING", "AT_TOP", "AT_END"]) then { _stamina = _stamina max (getStamina _unit) };
-        };
-    } else {
-        _stamina = _stamina max (getStamina _unit);
-    };
-    _unit setStamina _stamina;
-    _m set ["stamina", _stamina];
-} else {
-    _m set ["stamina", getStamina _unit];
-};
 
 // The unit is put where the swing has it each frame, moving with the swing (C3, agh_fnc_holdMove).
 _m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];

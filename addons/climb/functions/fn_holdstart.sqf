@@ -31,7 +31,7 @@ agh_climb_hold = createHashMapFromArray [
     ["input", "none"], ["side", "none"], ["sideDir", [0, 0, 0]], ["sideMax", 0],
     ["pushing", false], ["pushAt", -1], ["menuSide", []], ["menuSlide", false],
     ["state", ""], ["sentLen", -1e9], ["sentAt", -1], ["sentState", ""],
-    ["stamina", getStamina _unit], ["tired", false],
+    ["tired", false],
     ["wall", -1], ["lookAt", -1], ["stepTop", false], ["slowSince", -1], ["atRest", false],
     ["over", false]
 ];

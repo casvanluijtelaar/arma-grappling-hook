@@ -1,4 +1,4 @@
-// @check CLB-04 Climbing drains stamina as sprinting, out of it climbing up and walking the wall stop, holding recovers, load slows the climb, a hit leaves the climber on and going down releases them
+// @check CLB-04 Climbing drains stamina at half the sprint rate, out of it climbing up and walking the wall stop, holding recovers, load slows the climb, a hit leaves the climber on and going down releases them
 // @tags backend backend-m02 backend-climb CLB-04 CLB-05 CLB-11 CLB-12 ROPE-06 US-020 US-022 US-032 FB-03
 // @setups sp-cba
 // @timeout 300
@@ -7,8 +7,9 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// Without ACE, whose advanced fatigue takes stamina from the mod (DEF-02), on the long rope down the stack of
-// seven containers (docs/testing.md): climbing up drains a second of stamina each second; with 3 s left
+// Without ACE, whose advanced fatigue takes the game's stamina off (DEF-02), on the long rope down the stack of
+// seven containers (docs/testing.md): climbing up drains half a second of stamina each second, the game's
+// own drain of the climb state (addons/anims); with 3 s of climbing left
 // climbing up stops at zero with the "out of stamina" refusal and a new climb up, a walk of the wall and a
 // push off are refused, while climbing down still works; holding on recovers it, and once it is back climbing
 // up works again. A load of half a soldier's most halves the climb-up speed, and agh_loadFloor bounds it. A
@@ -23,7 +24,7 @@ private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 ["p1", "agh_refused"] call skd_fnc_record;
 
-["p1 gets on from below and climbs up 2 s: stamina drains a second each second", {
+["p1 gets on from below and climbs up 2 s: stamina drains half a second each second", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _r = ["p1", {
         params ["_u", "_a"];
@@ -31,7 +32,6 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         if !([_u, _a] call (_s get "getOn")) exitWith { [-1] };
         [_u, 10] call (_s get "toLen");
         _u setStamina 30;
-        agh_climb_hold set ["stamina", 30];
         [1] call (_s get "waitGame");
         private _s0 = getStamina _u;
         [_u, "up"] call agh_fnc_setClimbInput;
@@ -40,15 +40,14 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         [(_s0 - getStamina _u) call (_s get "r")]
     }, [_p1, _a], 120] call skd_fnc_on;
     ["stamina used by 2 s of climbing up", _r] call skd_fnc_evidence;
-    [_r select 0, "~=", [2, 0.3], "2 s of climbing up drain 2 s of stamina"] call skd_fnc_expect;
+    [_r select 0, "~=", [1, 0.2], "2 s of climbing up drain 1 s of sprint's stamina"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["with 3 s of stamina left, climbing up stops at zero with noStamina and ends; while it is zero climbing up, walking and pushing off are refused; climbing down works; once any is back climbing up works", {
+["with 3 s of climbing's stamina left, climbing up stops at zero with noStamina and ends; while it is zero climbing up, walking and pushing off are refused; climbing down works; once any is back climbing up works", {
     private _r = ["p1", {
         params ["_u"];
         private _s = call skd_lib_backend_swing;
-        _u setStamina 3;
-        agh_climb_hold set ["stamina", 3];
+        _u setStamina 1.5;
         private _len0 = agh_climb_hold get "len";
         [_u, "up"] call agh_fnc_setClimbInput;
         private _t = diag_tickTime;
@@ -61,7 +60,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         // At zero, in one go so the engine recovers none in between: each move up or along is refused.
         private _zero = [];
         isNil {
-            agh_climb_hold set ["stamina", 0];
+            _u setStamina 0;
             agh_climb_hold set ["tired", true];
             [_u, "up"] call agh_fnc_setClimbInput;
             _zero pushBack (agh_climb_hold get "input");
@@ -118,7 +117,6 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         params ["_u"];
         private _s = call skd_lib_backend_swing;
         _u setStamina 60;
-        agh_climb_hold set ["stamina", 60];
         private _speed = {
             private _l0 = agh_climb_hold get "len";
             [_this, "up"] call agh_fnc_setClimbInput;

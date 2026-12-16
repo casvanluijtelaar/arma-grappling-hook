@@ -44,7 +44,19 @@ A climber who lets go or whose rope comes down is put where the climbing pose dr
 
 ## Stamina and load
 
-Without ACE advanced fatigue, the climber's machine keeps the unit's stamina itself (CLB-04): climbing up, climbing down and walking the wall drain `agh_staminaDrain` seconds of stamina each second, at its default of 1 one second, as sprinting does; each push off drains `agh_staminaDrain` seconds; sliding and a push off's swing keep it; holding on, the top and the end let the engine recover it as standing still does. At zero, climbing up and walking the wall stop and their input is cleared, and the "out of stamina" hint shows with `agh_refused [unit, "noStamina"]`; a climb up, a walk or a push off is refused only while stamina is zero, and works again as soon as the engine has given any back, so the player presses the key again once their stamina bar is no longer empty. With `agh_staminaDrain` at 0 nothing drains and nothing is blocked. Holding on, swinging, climbing down, sliding and letting go still work. Hand climbing and walking the wall run at their speed times (1 − load), the game's `load`, never below `agh_loadFloor`. With ACE advanced fatigue on, the mod leaves stamina alone (DEF-02).
+Stamina on the rope is the game's own (CLB-04). The mod sets no stamina: each of its animation states carries a `stamina` value in config, as the game's sprint, stand and ladder states do, and the game drains or recovers the climber's stamina by the value of the state the climber is in, applying load as it does on the ground (`addons/anims/config.cpp`, `docs/animations.md`):
+
+| States | Climb states | `stamina` | What the game does with it |
+|---|---|---|---|
+| `agh_rope_up_*`, `agh_rope_down_*`, `agh_rope_side`, `agh_rope_push`, and their `_rfl` | `CLIMBING_UP`, `CLIMBING_DOWN`, `MOVING_SIDEWAYS`, `PUSHING_OFF` | −0.5 | Drains half a second of stamina each second, half the game's sprint (−1) |
+| `agh_rope_hold`, `agh_rope_swing`, `agh_rope_rfl`, `agh_rope_pst` and the weapon switches | `HOLDING`, `AT_TOP`, `AT_END` | 1 | Recovers it as standing still does |
+| `agh_rope_slide`, `agh_rope_over`, their `_rfl`, and `agh_rope_line` | `SLIDING`, `CLIMBING_OVER`, the grapple gun's line | 0 | Keeps it |
+
+`backend/climb/CLB-04-the-rope-states-drain-at-half-the-sprint` measures each: −0.50 a second climbing up, climbing down and walking the wall, +1.02 holding on, 0 sliding, and 0.47 a second over a 2.1 s push off. The game gives a soldier a pool of 60 s of sprint less the share their load takes of it, so a rested climber with no load climbs for about two minutes, and less with load. The game recovers stamina as soon as it reaches zero, with no wait before it starts.
+
+What the mod adds is the block, which the game does not do for its states. Where the game's stamina is on for the unit (`isStaminaEnabled`) and ACE advanced fatigue is off, the climber's machine reads `getStamina` each frame: at zero, climbing up and walking the wall stop and their input is cleared, and the "out of stamina" hint shows with `agh_refused [unit, "noStamina"]`; a climb up, a walk or a push off is refused only while stamina is zero, and works again as soon as the game has given any back, so the player presses the key again once their stamina bar is no longer empty. A soldier loaded to `load` 1 or more has no stamina from the game and cannot climb up. Holding on, swinging, climbing down, sliding and letting go still work. Hand climbing and walking the wall run at their speed times (1 − load), the game's `load`, never below `agh_loadFloor`. On the grapple gun's line the climber's machine also holds stamina where it was when the rider got on (GUN-07).
+
+With ACE advanced fatigue on, ACE turns the game's stamina off for the player (`enableStamina false`), so the states' `stamina` values do nothing, `getStamina` stays where it was and the mod blocks nothing (DEF-02). ACE's own model does not read a state's `stamina` value: it takes a duty factor from the animation state's name, which is 1 for every `agh_rope_*` state, and it counts work only while the player moves faster than 0.1 m/s touching the ground or under water; a climber on the rope touches neither, so ACE counts them at rest, and its reserves recover while they climb as while they hold on (ACE3 3.21.4, `ace_advanced_fatigue`'s `fnc_mainLoop` and `fnc_getAnimDuty`; `backend/climb/CLB-04-with-ace-fatigue-the-mod-adds-nothing`).
 
 ## Climbing over and stepping off
 
@@ -83,7 +95,7 @@ Every machine draws the held rope through the hands it sees, `agh_fnc_ropeHands`
 | `agh_fnc_weaponKind [unit]` | any machine | `rfl`, `pst`, `lnr` or `non`, the weapon in hand |
 | `agh_fnc_weaponMove [unit, crouch]` | the unit's machine | Puts the unit in the game's standing or crouching state of the weapon in hand; returns the state (CLB-09) |
 
-The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_loadFloor`, `agh_staminaDrain`, `agh_roomHeight`, `agh_roomDepth` and `agh_roomWidth`, with the defaults of `spec/04-functional-requirements.md`, section 1.
+The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSide`, `agh_loadFloor`, `agh_roomHeight`, `agh_roomDepth` and `agh_roomWidth`, with the defaults of `spec/04-functional-requirements.md`, section 1.
 
 ## Not built yet
 

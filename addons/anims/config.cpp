@@ -179,6 +179,16 @@ class CfgMovesBasic {
     "agh_rope_down_rfl_200", 0.1, \
     "agh_rope_down_rfl_283", 0.1
 
+// Stamina on the rope is the game's own, through each state's stamina value, as on the ground and on a ladder
+// (CLB-04, research/05-engine-player-on-rope.md, section 6): a negative value drains, a positive one recovers,
+// 0 keeps it. Climbing up and down, walking the wall and a push off drain at half the rate of the game's sprint
+// (AmovPercMevaSrasWrflDf, -1), the user's decision of 2026-12-16; holding on, still or swinging, with or
+// without a weapon up, recovers as standing still does (1); sliding, the climb over and the grapple gun's line
+// keep it (GUN-07). The game applies its load to these as it does to every state.
+#define AGH_STAMINA_CLIMB -0.5
+#define AGH_STAMINA_REST 1
+#define AGH_STAMINA_KEEP 0
+
 // A rope state: no idle variants, which are vanilla states, links only to the mod's own states, an animation of
 // the mod's own, and not a ladder state. In every one the head follows the player's look, up and down and to the
 // sides, climbing and sliding included, as Advanced Urban Rappelling's rappelling player looks round in states of
@@ -215,12 +225,14 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // HOLDING, AT_TOP and AT_END with no weapon up: hanging on with both hands, the feet locked on the rope.
         class agh_rope_hold: LadderCivilStatic {
             AGH_ROPE_STATE("agh_rope_hold_actions",agh_rope_hold);
+            stamina = AGH_STAMINA_REST;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         // HOLDING while swinging free of the face, the legs loose.
         class agh_rope_swing: LadderCivilStatic {
             AGH_ROPE_STATE("agh_rope_swing_actions",agh_rope_swing);
+            stamina = AGH_STAMINA_REST;
             speed = 0.5;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
@@ -228,18 +240,21 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // On the grapple gun's line, still or carried by its motor, which takes no weapon (GUN-02).
         class agh_rope_line: LadderCivilStatic {
             AGH_ROPE_STATE("agh_rope_line_actions",agh_rope_line);
+            stamina = AGH_STAMINA_KEEP;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS};
         };
         // SLIDING: the grip loose while the rope runs through it.
         class agh_rope_slide: LadderCivilStatic {
             AGH_ROPE_STATE("agh_rope_slide_actions",agh_rope_slide);
+            stamina = AGH_STAMINA_KEEP;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         // MOVING_SIDEWAYS: walking the wall, a step a foot each 0.6 s.
         class agh_rope_side: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_side_actions",agh_rope_side);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.833;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
@@ -247,6 +262,7 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // PUSHING_OFF: the legs straight out at the face.
         class agh_rope_push: LadderCivilStatic {
             AGH_ROPE_STATE("agh_rope_push_actions",agh_rope_push);
+            stamina = AGH_STAMINA_CLIMB;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
@@ -254,6 +270,7 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // its last frame until the move puts the climber in the game's crouch (agh_fnc_climbOverMove).
         class agh_rope_over: LadderCivilTopOff {
             AGH_ROPE_STATE("agh_rope_over_actions",agh_rope_over);
+            stamina = AGH_STAMINA_KEEP;
             speed = 0.833;
             looped = 0;
             ConnectTo[] = {};
@@ -264,120 +281,140 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // feet keep up with the rope. The name gives the loops a second, in hundredths.
         class agh_rope_up_013: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_013_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.125;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_018: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_018_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.1768;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_025: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_025_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.25;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_035: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_035_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.3536;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_050: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_050_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.5;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_071: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_071_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.7071;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_100: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_100_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_141: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_141_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.4142;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_200: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_200_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_up_283: LadderCivilUpLoop {
             AGH_ROPE_STATE("agh_rope_up_283_actions",agh_rope_up);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.8284;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_013: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_013_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.125;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_018: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_018_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.1768;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_025: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_025_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.25;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_035: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_035_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.3536;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_050: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_050_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.5;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_071: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_071_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.7071;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_100: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_100_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_141: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_141_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.4142;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_200: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_200_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
         };
         class agh_rope_down_283: LadderCivilDownLoop {
             AGH_ROPE_STATE("agh_rope_down_283_actions",agh_rope_down);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.8284;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1, "agh_rope_pst", 0.1};
@@ -386,22 +423,26 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // The same moves with the rifle in hand, slung across the back.
         class agh_rope_slide_rfl: LadderRifleStatic {
             AGH_ROPE_STATE("agh_rope_slide_rfl_actions",agh_rope_slide_rfl);
+            stamina = AGH_STAMINA_KEEP;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_side_rfl: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_side_rfl_actions",agh_rope_side_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.833;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_push_rfl: LadderRifleStatic {
             AGH_ROPE_STATE("agh_rope_push_rfl_actions",agh_rope_push_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_over_rfl: LadderRifleTopOff {
             AGH_ROPE_STATE("agh_rope_over_rfl_actions",agh_rope_over_rfl);
+            stamina = AGH_STAMINA_KEEP;
             speed = 0.833;
             looped = 0;
             ConnectTo[] = {};
@@ -409,120 +450,140 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         };
         class agh_rope_up_rfl_013: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_013_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.125;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_018: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_018_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.1768;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_025: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_025_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.25;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_035: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_035_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.3536;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_050: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_050_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.5;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_071: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_071_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.7071;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_100: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_100_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_141: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_141_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.4142;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_200: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_200_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_up_rfl_283: LadderRifleUpLoop {
             AGH_ROPE_STATE("agh_rope_up_rfl_283_actions",agh_rope_up_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.8284;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_013: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_013_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.125;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_018: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_018_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.1768;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_025: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_025_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.25;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_035: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_035_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.3536;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_050: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_050_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.5;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_071: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_071_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 0.7071;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_100: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_100_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_141: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_141_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 1.4142;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_200: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_200_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.0;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
         };
         class agh_rope_down_rfl_283: LadderRifleDownLoop {
             AGH_ROPE_STATE("agh_rope_down_rfl_283_actions",agh_rope_down_rfl);
+            stamina = AGH_STAMINA_CLIMB;
             speed = 2.8284;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_ROPE_LINKS, "agh_rope_rfl", 0.1};
@@ -533,12 +594,14 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // the climber on the rope (agh_fnc_ropeTurn).
         class agh_rope_rfl: AmovPercMstpSrasWrflDnon {
             AGH_ROPE_STATE("agh_rope_rfl_actions",agh_rope_rfl);
+            stamina = AGH_STAMINA_REST;
             ConnectTo[] = {"agh_rope_rfl_pst", 0.02};
             InterpolateTo[] = {AGH_ROPE_LINKS};
         };
         // The same with the sidearm in the right hand, the left hand on the rope.
         class agh_rope_pst: AmovPercMstpSrasWpstDnon {
             AGH_ROPE_STATE("agh_rope_pst_actions",agh_rope_pst);
+            stamina = AGH_STAMINA_REST;
             leftHandIKBeg = 0;
             leftHandIKEnd = 0;
             leftHandIKCurve[] = {0};
@@ -548,21 +611,25 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         // The switches between them, in the game's two parts of each (CLB-03).
         class agh_rope_rfl_pst: AmovPercMstpSrasWrflDnon_AmovPercMstpSrasWpstDnon {
             AGH_ROPE_STATE("agh_rope_pst_actions",agh_rope_rfl_pst);
+            stamina = AGH_STAMINA_REST;
             ConnectTo[] = {"agh_rope_rfl_pst_end", 0.005};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
         class agh_rope_rfl_pst_end: AmovPercMstpSrasWrflDnon_AmovPercMstpSrasWpstDnon_end {
             AGH_ROPE_STATE("agh_rope_pst_actions",agh_rope_rfl_pst_end);
+            stamina = AGH_STAMINA_REST;
             ConnectTo[] = {"agh_rope_pst", 0.02};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
         class agh_rope_pst_rfl: AmovPercMstpSrasWpstDnon_AmovPercMstpSrasWrflDnon {
             AGH_ROPE_STATE("agh_rope_rfl_actions",agh_rope_pst_rfl);
+            stamina = AGH_STAMINA_REST;
             ConnectTo[] = {"agh_rope_pst_rfl_end", 0.02};
             InterpolateTo[] = {"Unconscious", 0.02};
         };
         class agh_rope_pst_rfl_end: AmovPercMstpSrasWpstDnon_AmovPercMstpSrasWrflDnon_end {
             AGH_ROPE_STATE("agh_rope_rfl_actions",agh_rope_pst_rfl_end);
+            stamina = AGH_STAMINA_REST;
             ConnectTo[] = {"agh_rope_rfl", 0.02};
             InterpolateTo[] = {"Unconscious", 0.02};
         };

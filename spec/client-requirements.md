@@ -88,7 +88,7 @@ The players of Advanced Grappling reported these failures. Each one is a require
 - **CLB-01** A player on a rope can climb up, stop, climb down, or slide down fast, at any point.
 - **CLB-02** A player can let go at any height, and takes normal fall damage.
 - **CLB-03** A player on a rope can use their primary weapon or their sidearm.
-- **CLB-04** Climbing drains stamina as sprinting does. Holding still on the rope recovers stamina as standing still does. A heavier load makes the climb slower. A player out of stamina cannot climb further, but can hold on, climb down or let go. With ACE advanced fatigue on, climbing costs no ACE reserve (see Later versions).
+- **CLB-04** Climbing drains stamina as sprinting does, at half its rate, through the game's own stamina (the user's decision of 2026-12-16). Holding still on the rope recovers stamina as standing still does. A heavier load makes the climb slower. A player out of stamina cannot climb further, but can hold on, climb down or let go. With ACE advanced fatigue on, climbing costs no ACE reserve (see Later versions).
 - **CLB-05** A player who is hit and stays conscious and able to move stays on the rope. A player who falls unconscious or dies falls off at once, as a whole body, and wakes up free on the ground.
 - **CLB-06** At the top, the player hangs at the anchor and chooses when to climb over. Until then they can wait there or go back down.
 - **CLB-07** A player who reaches the bottom end of a rope that does not reach the ground stops there. They can climb back up or let go.
