@@ -6,7 +6,8 @@
 // moving away from it, and in any state but AT_TOP and CLIMBING_OVER, it adds AGH_PUSH_OFF to the swing's
 // velocity, straight out from the face, or at 45 degrees toward the side whose key is held; the push off's
 // own state drains stamina as climbing up does until the climber is back on the face (CLB-04, addons/anims).
-// Out of stamina it is refused with the "out of stamina" hint. Otherwise it does nothing. Called where the unit is local, while it is on a rope.
+// Out of stamina it is refused with the "out of stamina" hint. Otherwise it does nothing. Called
+// where the unit is local, while it is on a rope.
 #include "..\script_component.hpp"
 
 params [["_unit", objNull, [objNull]]];

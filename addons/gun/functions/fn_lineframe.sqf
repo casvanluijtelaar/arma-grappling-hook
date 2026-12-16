@@ -6,9 +6,10 @@
 // is down (CLB-05) or whose line is gone; climb up moves it up the line, climb down and slide down it, each at
 // the motor speed whatever it carries, and with no key it holds still; the scroll menu's climb up and climb
 // down move 1 m (CTL-02). At the top it hangs in AT_TOP until it climbs over, goes down or lets go; reaching
-// where it fired from going down ends the ride standing there. Its stamina stays as it was when it got on
-// (without ACE advanced fatigue). Sets the climb state: HOLDING, MOTOR_UP, MOTOR_DOWN or AT_TOP. Moves the
-// unit itself with the line's velocity (C3, agh_fnc_holdMove).
+// where it fired from going down ends the ride standing there. The line costs no stamina and gives none back:
+// its animation state, agh_rope_line, carries the game's stamina value 0 (addons/anims). Sets the climb state:
+// HOLDING, MOTOR_UP, MOTOR_DOWN or AT_TOP. Moves the unit itself with the line's velocity (C3,
+// agh_fnc_holdMove).
 #include "..\script_component.hpp"
 
 private _m = agh_climb_hold;
@@ -66,8 +67,5 @@ if (_state isNotEqualTo (_m get "state")) then {
     _unit setVariable ["agh_climbState", _state];
     [_unit, _state] call agh_fnc_holdAnim;
 };
-
-// The line costs no stamina and gives none back (GUN-07); ACE's advanced fatigue is its own (DEF-02).
-if !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) then { _unit setStamina (_m get "stamina") };
 
 [_unit, _feet, _dir, _vel] call agh_fnc_holdMove;
