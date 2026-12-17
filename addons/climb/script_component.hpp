@@ -9,12 +9,16 @@
 // The climber's swing (CLB-14) and the values of spec/04-functional-requirements.md, section 1.
 #define AGH_GRAVITY 9.81
 #define AGH_DAMPING 0.6
-// A keep-out ray from the front of the body starts this far along itself, clear of the held rope that
-// hangs through the hands' line (agh_fnc_keepOut).
+// A ray from the line the climber hangs on starts this far along itself, clear of the held rope that hangs
+// there (agh_fnc_keepOut, agh_fnc_wallDist).
 #define AGH_ROPE_CLEAR 0.05
 // A frame longer than this counts as this long (US-074).
 #define AGH_MAX_STEP 0.05
 #define AGH_KEEP_OUT 0.3
+// How far the climber's body reaches from the hip it hangs by, to every side: the keep-out is measured from here, so
+// a climber at rest against a face has room for every turn (CLB-03, CLB-14). With the feet on the wall the legs
+// span the keep-out as well.
+#define AGH_BODY_REACH 0.4
 #define AGH_WALL_REACH 1.0
 #define AGH_WALL_PUSH 4.9
 #define AGH_PUSH_OFF 3.0
@@ -23,21 +27,37 @@
 #define AGH_REST_TIME 1
 // The climber's machine looks for a top to step off onto at most this often (CLB-15), in seconds.
 #define AGH_LOOK_EVERY 0.5
-// The heights above the feet at which the keep-out looks for surfaces: the feet, the hips and the hands.
+// The heights above the unit's origin, AGH_HIP_UP below the hip, at which the keep-out looks for surfaces: where
+// the legs hang free, the seat and the head.
 #define AGH_BODY_HEIGHTS [0.15, 0.9, 1.6]
 // The one body height whose keep-out also casts the rays beside the step (agh_fnc_keepOut).
 #define AGH_SIDE_RAYS_AT 0.9
-// How far a unit that leaves the rope stands its origin off anything toward the face (agh_fnc_holdEnd): the
-// 0.45 m the feet hung off a face in M02's in-game check, clear of its rims and sills (CLB-02).
+// How far a unit that leaves the grapple gun's line stands its origin off anything toward the face
+// (agh_fnc_holdEnd), clear of its rims and sills (CLB-02).
 #define AGH_LEAVE_ROOM 0.45
 // A rope animation state the game has not reached this many seconds after the hold asked for it is put at once
 // (agh_fnc_holdAnim).
 #define AGH_ANIM_SETTLE 0.6
-// One loop of the climbing animation, two pulls of the hands, takes this much rope; the climbing states play
-// it at these paces, in hundredths of a loop a second, each the last times the square root of two
-// (addons/anims, agh_fnc_holdAnim).
+// One loop of the walk up or down the wall, two steps, takes AGH_ANIM_LOOP of rope, and one loop of the walk along it
+// AGH_ANIM_SIDE_LOOP of wall; the walking states play at these paces, in hundredths of a loop a second, each the
+// last times the square root of two, the walk along the wall at the third to the ninth (addons/anims,
+// agh_fnc_holdAnim).
 #define AGH_ANIM_LOOP 0.6
+#define AGH_ANIM_SIDE_LOOP 0.4
 #define AGH_ANIM_PACES ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"]
+// The climber walks the wall, their feet on it, while the face is this near the hip, they face it within this many
+// degrees and, holding on, they swing along it no faster than this, each [to start, to stop], and otherwise hangs
+// with their legs free (agh_fnc_wallPose).
+#define AGH_FEET_NEAR [0.9, 1.05]
+#define AGH_FEET_TURN [35, 45]
+#define AGH_FEET_SLIP [0.2, 0.4]
+// The soles of the poses on the wall are this far in front of the hip, and those of the push off's this far; the
+// outer edge of the left boot is this far to the left of the hip and of the right one this far to the right
+// (tools/anim_poses.py, agh_fnc_wallPose).
+#define AGH_SOLES_OUT 0.71
+#define AGH_SOLES_OUT_PUSH 0.8
+#define AGH_SOLES_LEFT 0.06
+#define AGH_SOLES_RIGHT 0.38
 // Degrees the climber turns on the rope for one unit of the game's mouse aim input, as a standing player turns
 // (agh_fnc_ropeTurn, CLB-03).
 #define AGH_TURN_GAIN 1.0

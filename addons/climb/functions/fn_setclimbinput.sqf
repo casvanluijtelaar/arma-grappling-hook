@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, "up" | "down" | "slide" | "none"] call agh_fnc_setClimbInput: sets how the length of rope above the
-// held unit's hands changes each frame (PR-07, CLB-01): up shortens it at agh_speedUp, down lengthens it at
+// held unit's hip changes each frame (PR-07, CLB-01): up shortens it at agh_speedUp, down lengthens it at
 // agh_speedDown, both slowed by load (CLB-04), slide lengthens it at agh_speedSlide, none keeps it. Climbing
 // up out of stamina is refused with the "out of stamina" hint (CLB-04). Any input ends a slide or a climb
 // the scroll menu started. Called where the unit is local, while it is on a rope.

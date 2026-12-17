@@ -3,8 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, heightOnRope] remoteExecCall ["agh_fnc_srvHeight", 2]: the holder's machine tells the server how high
-// on the rope the holder is: the height of their hands above the lowest point the hands reach, which gives
-// the length of rope above the hands (PR-07 step 5). The server keeps it for its holder (agh_fnc_ropeSetHeight).
+// on the rope the holder is: the height of their hip above the lowest point the hip reaches, which gives
+// the length of rope above the hip (PR-07 step 5). The server keeps it for its holder (agh_fnc_ropeSetHeight).
 // A height outside the rope, below its lowest point or above its top by more than 0.05 m, or not a finite
 // number, is a value no client of the mod sends: the server checks it before using it and drops it, logged
 // once (AUTH-03), rather than clamping it to the rope.

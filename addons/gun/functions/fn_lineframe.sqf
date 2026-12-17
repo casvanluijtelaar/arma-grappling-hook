@@ -42,10 +42,10 @@ private _hands = (_m get "top") vectorAdd ((_m get "along") vectorMultiply _lenN
 private _vel = (_m get "along") vectorMultiply ((_lenNew - _len) / _dt);
 _m set ["len", _lenNew];
 _m set ["lenRate", _rate];
-_m set ["hands", _hands];
+_m set ["hang", _hands];
 _m set ["vel", _vel];
 
-private _feet = (_hands vectorAdd (_out vectorMultiply AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
+private _feet = (_hands vectorAdd (_out vectorMultiply AGH_LINE_HANDS_OUT)) vectorAdd [0, 0, -AGH_LINE_HANDS_UP];
 private _dir = [-(_out select 0), -(_out select 1), 0];
 
 // Back where they fired from, going down: the ride ends standing on what is below the feet (GUN-03).

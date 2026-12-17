@@ -9,7 +9,7 @@
 
 agh_rope_list = [];
 agh_rope_cache = [-1, objNull, objNull, objNull];
-// The ropes this machine draws, by the anchor's netId: [anchor, objects, hands drawn through]; and the
+// The ropes this machine draws, by the anchor's netId: [anchor, objects, hip drawn through]; and the
 // EachFrame handler that keeps the held ones drawn, or -1.
 agh_rope_drawn = createHashMap;
 // How many drawn objects the engine refused as a feature (agh_fnc_ropeObject).

@@ -30,16 +30,20 @@
 // origin, one from each point of the rope to the next, at its own size at every distance (ROPE-05).
 #define AGH_ROPE_MODEL "\A3\Data_F\proxies\Rope\rope.p3d"
 #define AGH_ROPE_SEG 0.3
-// A held rope is drawn through the holder's hands: this far in front of the holder's feet, the unit's
-// origin, and this far above them. The climbing pose (laddercivilstatic) draws the hands, and the feet,
-// 0.48 m to 0.51 m in front of the origin; the front of the climber's body is taken this far in front of
-// it, with a margin for the pose's sway (CLB-14, US-072).
-#define AGH_ROPE_HANDS_OUT 0.55
-#define AGH_ROPE_HANDS_UP 1.6
-// The climber swings about this point, this far out over the drop from the anchor on the lip (CLB-14): 1 cm
-// beyond the keep-out of 0.3 m, so that hanging below a face flush with the lip the front of the climber's
-// body, the hands' line, rests 0.3 m off it as US-072 promises, at the top, on getting on and after a push off
-// alike, and a push off comes back to rest against the keep-out with no swing back out. The keep-out does not
-// push a body out of the distance it is already in, so a rest point nearer the face would leave the body
-// there. A rider of the grapple gun's line hangs at the anchor below the same point (GUN-02).
-#define AGH_SWING_OUT 0.31
+// A climber hangs from the rope by the hip, as from a harness: the rope is tied to them straight above the unit's
+// origin, its feet when it stands, this far up. Every pose of the mod's on a rope puts the left hip there
+// (tools/anim_poses.py, HIP_UP), so a turn of the unit is a turn round the rope and the drawn rope meets the hip
+// whichever way the climber faces (ROPE-01, CLB-03, CLB-14).
+#define AGH_HIP_UP 1.0
+// A rider of the grapple gun's line hangs from the gun in both hands: the line is drawn to this far in front of the
+// rider's feet, the unit's origin, and this far above them (GUN-02).
+#define AGH_LINE_HANDS_OUT 0.55
+#define AGH_LINE_HANDS_UP 1.6
+// The climber swings about this point, this far out over the drop from the anchor on the lip (CLB-14): 1 cm beyond
+// the reach of the climber's body from the hip, 0.4 m, and the keep-out of 0.3 m together. So below a face flush
+// with the lip the hip rests 0.71 m off it with the feet on the wall, at the top, on getting on and after a push
+// off alike, and a push off comes back to rest against the keep-out with no swing back out. The keep-out does not
+// push a body out of the distance it is already in, so a rest point nearer the face would leave the body there.
+#define AGH_HANG_OUT 0.71
+// The grapple gun's line hangs its rider's hands at the top this far out from the lip (GUN-02).
+#define AGH_LINE_TOP_OUT 0.31

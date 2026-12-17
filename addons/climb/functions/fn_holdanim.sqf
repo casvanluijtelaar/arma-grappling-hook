@@ -2,51 +2,74 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [unit, climbState, swinging] call agh_fnc_holdAnim, where the unit is local, each frame of a hold and on
-// each change of climb state: plays the mod's own animation state (addons/anims, docs/animations.md) of the
-// climb state and the weapon in hand, and returns its name. Holding still, swinging included, with the rifle
-// or the sidearm in hand, the climber has it up and uses it as standing still allows (CLB-03); moving on the
-// rope, both hands are on it, the rifle slung and the sidearm holstered, and it is still the weapon in hand
-// (CLB-09). On the grapple gun's line the rider takes no weapon up (GUN-02). A change of state blends from a
-// rope state (playMoveNow); the first state, and a state the game has not reached within AGH_ANIM_SETTLE,
-// is put at once (switchMove). Each rope state the unit reaches is sent to every other machine
-// (agh_fnc_animSend), as the game shows a remote unit only in states its own moves lead to.
+// [unit, climbState] call agh_fnc_holdAnim, where the unit is local, each frame of a hold and on each change of
+// climb state: plays the mod's own animation state (addons/anims, docs/animations.md) of the climb state and the
+// weapon in hand, and returns its name. The climber hangs by the hip with both hands free of the rope, so the rifle
+// or the sidearm stays up in their hands and works as standing still allows, holding on and moving alike (CLB-03,
+// CLB-09). With their feet on the wall (agh_fnc_wallPose) they walk it, up, down and to the sides, at the pace they
+// move at (CLB-01); otherwise they hang with their legs free. On the grapple gun's line the rider takes no weapon
+// up (GUN-02). A change of state blends from a rope state (playMoveNow); the first state, and a state the game has
+// not reached within AGH_ANIM_SETTLE, is put at once (switchMove). Each rope state the unit reaches is sent to
+// every other machine (agh_fnc_animSend), as the game shows a remote unit only in states its own moves lead to.
 #include "..\script_component.hpp"
 
-params ["_unit", "_state", ["_swinging", false]];
+params ["_unit", "_state"];
 
-private _held = !isNil "agh_climb_hold";
-private _line = _held && { agh_climb_hold getOrDefault ["line", false] };
-private _kind = [_unit] call agh_fnc_weaponKind;
-private _rfl = _kind isEqualTo "rfl";
-// Climbing up or down, the state of the pace nearest the climb's: a loop of the climb is AGH_ANIM_LOOP of rope,
-// and the paces go up by a factor of the square root of two (CLB-01, docs/animations.md).
-private _paced = {
-    params ["_move"];
-    private _rate = abs ([0, agh_climb_hold getOrDefault ["lenRate", 0]] select _held);
-    private _i = 0 max (round (6 + 2 * (log ((_rate / AGH_ANIM_LOOP) max 0.01) / log 2))) min 9;
-    format ["agh_rope_%1%2_%3", _move, ["", "_rfl"] select _rfl, AGH_ANIM_PACES select _i]
+private _m = missionNamespace getVariable ["agh_climb_hold", createHashMap];
+private _tail = switch ([_unit] call agh_fnc_weaponKind) do {
+    case "rfl": { "_rfl" };
+    case "pst": { "_pst" };
+    default { "" };
+};
+private _still = "agh_rope" + (["_hold", _tail] select (_tail isNotEqualTo ""));
+// A walk on the wall at the pace nearest the climber's: a loop of it is so much rope or wall, and the paces go up by
+// a factor of the square root of two. The pace that plays is kept until another is clearly nearer.
+private _walk = {
+    params ["_move", "_speed", "_loop", ["_from", 0], ["_to", 9]];
+    private _at = 6 + 2 * (log ((_speed / _loop) max 0.01) / log 2);
+    private _i = _m getOrDefault ["pace", -1];
+    if (_i < 0 || { abs (_at - _i) > 0.65 }) then { _i = round _at };
+    _i = _from max _i min _to;
+    _m set ["pace", _i];
+    format ["agh_rope_%1%2_%3", _move, _tail, AGH_ANIM_PACES select _i]
 };
 private _want = switch (true) do {
     // On the grapple gun's line the motor carries the rider, still or moving (GUN-02).
-    case (_line): { "agh_rope_line" };
-    case (_state isEqualTo "CLIMBING_UP"): { ["up"] call _paced };
-    case (_state isEqualTo "CLIMBING_DOWN"): { ["down"] call _paced };
-    case (_state isEqualTo "SLIDING"): { ["agh_rope_slide", "agh_rope_slide_rfl"] select _rfl };
-    case (_state isEqualTo "MOVING_SIDEWAYS"): { ["agh_rope_side", "agh_rope_side_rfl"] select _rfl };
-    case (_state isEqualTo "PUSHING_OFF"): { ["agh_rope_push", "agh_rope_push_rfl"] select _rfl };
-    case (_state isEqualTo "CLIMBING_OVER"): { ["agh_rope_over", "agh_rope_over_rfl"] select _rfl };
-    case (_rfl): { "agh_rope_rfl" };
-    case (_kind isEqualTo "pst"): { "agh_rope_pst" };
-    case (_swinging): { "agh_rope_swing" };
-    default { "agh_rope_hold" };
+    case (_m getOrDefault ["line", false]): { "agh_rope_line" };
+    case (_state isEqualTo "CLIMBING_OVER"): { ["agh_rope_over", "agh_rope_over_rfl"] select (_tail isEqualTo "_rfl") };
+    case (_state isEqualTo "PUSHING_OFF"): { "agh_rope_push" + _tail };
+    case !(_m getOrDefault ["onWall", true]): {
+        "agh_rope_swing" + (switch (_state) do {
+            case "CLIMBING_UP";
+            case "CLIMBING_DOWN";
+            case "MOVING_SIDEWAYS": { "_climb" };
+            case "SLIDING": { "_slide" };
+            default { "" };
+        }) + _tail
+    };
+    case (_state isEqualTo "CLIMBING_UP"): { ["up", abs (_m get "lenRate"), AGH_ANIM_LOOP] call _walk };
+    case (_state isEqualTo "CLIMBING_DOWN"): { ["down", abs (_m get "lenRate"), AGH_ANIM_LOOP] call _walk };
+    case (_state isEqualTo "SLIDING"): { "agh_rope_slide" + _tail };
+    case (_state isEqualTo "MOVING_SIDEWAYS"): {
+        // The key held against gravity, where the walk ends, stands still to the side (CLB-11).
+        private _out = _m get "out";
+        private _along = (_m get "vel") vectorDotProduct [-(_out select 1), _out select 0, 0];
+        if (abs _along < AGH_REST_SPEED) then { "agh_rope_side" + _tail } else {
+            [["side_left", "side_right"] select (_along > 0), abs _along, AGH_ANIM_SIDE_LOOP, 2, 8] call _walk
+        }
+    };
+    default { _still };
 };
 
 private _now = animationState _unit;
 if ((_now select [0, 9]) isEqualTo "agh_rope_") then { [_unit, _now] call agh_fnc_animSend };
 if (_now isEqualTo _want) exitWith { _unit setVariable ["agh_anim_want", [_want, time]]; _want };
-// The game's own weapon switch on the rope runs through the mod's switch states (CLB-03); it is let run.
-if (_now in ["agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end"] && { _want in ["agh_rope_rfl", "agh_rope_pst"] }) exitWith { _want };
+// The game's own weapon switch on the rope runs through the mod's switch states (CLB-03), holding still and moving;
+// it is let run, and the climber's move plays on after it.
+if (_now in ["agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end"] && { _tail isNotEqualTo "" } && { _state isNotEqualTo "CLIMBING_OVER" }) exitWith {
+    _unit setVariable ["agh_anim_want", ["", time]];
+    _want
+};
 
 (_unit getVariable ["agh_anim_want", ["", -1]]) params ["_asked", "_at"];
 if (_asked isNotEqualTo _want) then {

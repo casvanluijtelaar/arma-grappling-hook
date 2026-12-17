@@ -28,6 +28,7 @@ class CfgFunctions {
             AGH_CFGFUNC(holdEnd,holdend);
             AGH_CFGFUNC(holdMove,holdmove);
             AGH_CFGFUNC(holdAnim,holdanim);
+            AGH_CFGFUNC(wallPose,wallpose);
             AGH_CFGFUNC(addClimbActions,addclimbactions);
             AGH_CFGFUNC(setSideInput,setsideinput);
             AGH_CFGFUNC(pushOff,pushoff);

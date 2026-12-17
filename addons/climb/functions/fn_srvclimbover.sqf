@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit] remoteExecCall ["agh_fnc_srvClimbOver", 2]: the holder asks to climb over (PR-08). At the top, as
-// the server has the holder's length of rope above the hands, the server runs the room check above the
+// the server has the holder's length of rope above the hip, the server runs the room check above the
 // anchor's lip (CLB-08). Elsewhere on the rope it finds a top within the reach to step off of the holder's
 // feet as the server has them, the way a placement does, and runs the room check above its lip (CLB-15,
 // AUTH-06). On the grapple gun's line, only at the top (GUN-02). Without room: refused noRoom, and the holder
@@ -25,7 +25,7 @@ if (_anchor isKindOf "agh_line_anchor") then {
     // On the grapple gun's line, only at the top: the server has the rider's feet within the range tolerance,
     // 1.5 m, of where they hang at the top (GUN-02, AUTH-06).
     ([_anchor] call agh_fnc_lineGeom) params ["", "_top", "", "_out", "_facing"];
-    private _feet = (_top vectorAdd (_out vectorMultiply AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
+    private _feet = (_top vectorAdd (_out vectorMultiply AGH_LINE_HANDS_OUT)) vectorAdd [0, 0, -AGH_LINE_HANDS_UP];
     if (((getPosASL _unit) distance _feet) <= 1.5) then {
         _lip = getPosASL _anchor;
         _inward = (_facing + 180) mod 360;

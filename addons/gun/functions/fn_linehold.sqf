@@ -19,7 +19,7 @@ private _u = if (_l < 0.01) then { [0, 0, 0] } else { (_bottom vectorDiff _top) 
 agh_climb_hold = createHashMapFromArray [
     ["unit", _unit], ["anchor", _line], ["line", true], ["top", _top], ["bottom", _bottom], ["along", _u],
     ["facing", _facing], ["out", _out], ["ground", true], ["lenTop", 0], ["lenMax", _l], ["len", _l], ["lenRate", 0],
-    ["hands", _bottom], ["vel", [0, 0, 0]],
+    ["hang", _bottom], ["vel", [0, 0, 0]],
     ["input", "none"], ["side", "none"], ["sideDir", [0, 0, 0]], ["sideMax", 0],
     ["pushing", false], ["pushAt", -1], ["menuSide", []], ["menuSlide", false],
     ["state", ""], ["tired", false],

@@ -17,7 +17,7 @@ private _line = createVehicle ["agh_line_anchor", [0, 0, 0], [], 0, "CAN_COLLIDE
 _line setDir _facing;
 _line setPosASL _lip;
 private _out = [sin _facing, cos _facing, 0];
-private _bottom = (_at vectorAdd (_out vectorMultiply -AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, AGH_ROPE_HANDS_UP];
+private _bottom = (_at vectorAdd (_out vectorMultiply -AGH_LINE_HANDS_OUT)) vectorAdd [0, 0, AGH_LINE_HANDS_UP];
 private _hook = _lip vectorAdd (_out vectorMultiply AGH_LINE_OUT);
 
 _line setVariable ["agh_facing", _facing, true];

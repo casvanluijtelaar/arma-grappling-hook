@@ -56,13 +56,13 @@ _ids pushBack (_unit addAction [localize "STR_agh_climb_actionSlide", {
 _ids pushBack (_unit addAction [localize "STR_agh_climb_actionMoveLeft", {
     params ["_target"];
     [_target, "none"] call agh_fnc_setSideInput;
-    agh_climb_hold set ["menuSide", ["left", agh_climb_hold get "hands", time]];
+    agh_climb_hold set ["menuSide", ["left", agh_climb_hold get "hang", time]];
 }, nil, 5.5, false, true, "", _on + _wall]);
 
 _ids pushBack (_unit addAction [localize "STR_agh_climb_actionMoveRight", {
     params ["_target"];
     [_target, "none"] call agh_fnc_setSideInput;
-    agh_climb_hold set ["menuSide", ["right", agh_climb_hold get "hands", time]];
+    agh_climb_hold set ["menuSide", ["right", agh_climb_hold get "hang", time]];
 }, nil, 5.4, false, true, "", _on + _wall]);
 
 _ids pushBack (_unit addAction [localize "STR_agh_climb_actionPushOff", {

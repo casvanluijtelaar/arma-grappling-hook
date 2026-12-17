@@ -3,10 +3,10 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // One frame of the hold (PR-07), on the climber's machine: releases a unit that is down (CLB-05) or whose
-// rope is gone; turns the keys into the rate the rope above the hands changes at and the wall-walk push,
+// rope is gone; turns the keys into the rate the rope above the hip changes at and the wall-walk push,
 // with stamina and load (CLB-01, CLB-04, CLB-11); runs one step of the swing (agh_fnc_swingStep, CLB-14);
-// sets the climb state; turns the climber on the rope as the player turns (CLB-03); puts the unit itself below its
-// hands, moving with the swing (C3, agh_fnc_holdMove); keeps the server told of the length of rope above the hands; and, while a face is within
+// sets the climb state; turns the climber on the rope as the player turns (CLB-03); puts the unit itself where
+// it hangs, moving with the swing (C3, agh_fnc_holdMove); keeps the server told of the length of rope above the hip; and, while a face is within
 // the wall reach, looks for a top to step off onto at most twice a second (CLB-15).
 #include "..\script_component.hpp"
 
@@ -65,15 +65,16 @@ private _rate = switch (_input) do {
 };
 _m set ["lenRate", _rate];
 
-// The wall: measured each frame while it matters, else at the look below.
+// The wall: measured each frame while it moves the climber, else ten times a second, for the pose.
 private _side = _m get "side";
 private _menuSide = _m get "menuSide";
 if (_menuSide isNotEqualTo []) then { _side = _menuSide select 0 };
 private _pushing = _m get "pushing";
 private _wall = _m get "wall";
-if (_side isNotEqualTo "none" || { _pushing }) then {
+if (_side isNotEqualTo "none" || { _pushing } || { _now - (_m get "wallAt") >= 0.1 }) then {
     _wall = [_m] call agh_fnc_wallDist;
     _m set ["wall", _wall];
+    _m set ["wallAt", _now];
 };
 private _atTop = _len <= _lenTop + 0.001 && { _rate <= 0 };
 private _sideOn = _side isNotEqualTo "none" && { !_atTop } && { _wall >= 0 } && { !_tired } && { !_pushing };
@@ -85,19 +86,19 @@ _m set ["sideMax", agh_speedSide * _load];
 // The swing; at the top the climber hangs still straight below the anchor (CLB-06).
 if (_atTop) then {
     _m set ["len", _lenTop];
-    _m set ["hands", (_m get "top") vectorAdd [0, 0, -_lenTop]];
+    _m set ["hang", (_m get "top") vectorAdd [0, 0, -_lenTop]];
     _m set ["vel", [0, 0, 0]];
 } else {
     [_m, _frame] call agh_fnc_swingStep;
 };
 _len = _m get "len";
-private _hands = _m get "hands";
+private _hang = _m get "hang";
 private _vel = _m get "vel";
 
 // The walk of the scroll menu ends after 1 m along the face, or once gravity holds the climber.
 if (_menuSide isNotEqualTo []) then {
     _menuSide params ["", "_from", "_at"];
-    private _along = (_hands vectorDiff _from) vectorDotProduct _right;
+    private _along = (_hang vectorDiff _from) vectorDotProduct _right;
     if (abs _along >= 1 || { _now - _at > 0.5 && { abs (_vel vectorDotProduct _right) < AGH_REST_SPEED } } || { _now - _at > 10 } || { !_sideOn && { _now - _at > 0.2 } }) then {
         _m set ["menuSide", []];
     };
@@ -106,9 +107,9 @@ if (_menuSide isNotEqualTo []) then {
 // The player turns on the rope with the mouse, as they turn standing still, but for free look and an open
 // dialog (CLB-03, agh_fnc_ropeTurn). With a weapon up the game turns the unit itself, as Advanced Urban
 // Rappelling leaves its player to (research/01-advanced-grappling.md, section 8.10): that turn, since the
-// direction this machine last set, is taken as the climber's turn about the rope. In the moving states, where
-// the game does not turn the unit, the mouse's aim input is. A shot's kick turns the unit too; within
-// AGH_KICK_TIME of a shot, and with no aim input, that turn is not taken, so a climber who fires holding still
+// direction this machine last set, is taken as the climber's turn about the rope. With none up, where the game
+// does not turn the unit, the mouse's aim input is. A shot's kick turns the unit too; within
+// AGH_KICK_TIME of a shot, and with no aim input, that turn is not taken, so a climber who fires without turning
 // keeps facing where they faced (CLB-03).
 private _set = _m getOrDefault ["dirSet", -1];
 private _gameTurn = [0, (((getDir _unit) - _set + 540) mod 360) - 180] select (_set >= 0);
@@ -121,9 +122,9 @@ if (_unit isEqualTo player && { isNull findDisplay 602 } && { inputAction "lookA
     private _yaw = [((inputAction "AimRight") - (inputAction "AimLeft")) * AGH_TURN_GAIN, _gameTurn] select (abs _gameTurn > 0.01);
     if (_yaw != 0) then { [_unit, _yaw] call agh_fnc_ropeTurn };
 };
-// The climber faces the way they turned and hangs behind their hands, the rope in front of them.
+// The climber faces the way they turned and hangs by the hip, straight above the unit's origin.
 private _dir = [_m] call agh_fnc_ropeFace;
-private _feet = (_hands vectorAdd (_dir vectorMultiply -AGH_ROPE_HANDS_OUT)) vectorAdd [0, 0, -AGH_ROPE_HANDS_UP];
+private _feet = _hang vectorAdd [0, 0, -AGH_HIP_UP];
 
 // Reaching the ground ends the climb standing: the climber is put on the surface below their feet first,
 // in the same frame (US-009, CLB-07).
@@ -156,9 +157,12 @@ if (_state isNotEqualTo (_m get "state")) then {
     _unit setVariable ["agh_climbState", _state];
 };
 // The animation state follows the climb state and the weapon in hand each frame (CLB-03, CLB-09).
-[_unit, _state, !(_m get "atRest")] call agh_fnc_holdAnim;
+private _drawOut = [_m, _state, _frame] call agh_fnc_wallPose;
+[_unit, _state] call agh_fnc_holdAnim;
 
-// The unit is put where the swing has it each frame, moving with the swing (C3, agh_fnc_holdMove).
+// The unit is put where the swing has it each frame, moving with the swing (C3, agh_fnc_holdMove), and as much
+// further out from the face as its feet need to rest on it.
+_feet = _feet vectorAdd (_out vectorMultiply _drawOut);
 _m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];
 
 // At rest once slower than AGH_REST_SPEED for AGH_REST_TIME (CLB-14).
@@ -170,7 +174,7 @@ if (vectorMagnitude _vel < AGH_REST_SPEED) then {
     _m set ["atRest", false];
 };
 
-// The server is told the length of rope above the hands, as the height of the hands on the rope above their
+// The server is told the length of rope above the hip, as the height of the hip on the rope above its
 // lowest point, at most four times a second and on every change of state (PR-07 step 5).
 if ((abs (_len - (_m get "sentLen")) > 0.1 && { diag_tickTime - (_m get "sentAt") >= 0.25 }) || { _state isNotEqualTo (_m get "sentState") }) then {
     _m set ["sentLen", _len];
@@ -182,9 +186,5 @@ if ((abs (_len - (_m get "sentLen")) > 0.1 && { diag_tickTime - (_m get "sentAt"
 // The look for a top to step off onto, while a face is within the wall reach (CLB-15).
 if (_now - (_m get "lookAt") >= AGH_LOOK_EVERY) then {
     _m set ["lookAt", _now];
-    if (_side isEqualTo "none" && { !_pushing }) then {
-        _wall = [_m] call agh_fnc_wallDist;
-        _m set ["wall", _wall];
-    };
     _m set ["stepTop", _state isNotEqualTo "AT_TOP" && { _wall >= 0 } && { ([_unit] call agh_fnc_findStepTop) select 0 }];
 };

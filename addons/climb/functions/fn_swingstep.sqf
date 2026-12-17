@@ -3,13 +3,13 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [hold, frameTime] call agh_fnc_swingStep, on the climber's machine: one step of the climber's swing
-// (CLB-14). The climber is one point at their hands, with a velocity. The length of rope above the hands
+// (CLB-14). The climber is one point, the hip they hang by, with a velocity. The length of rope above the hip
 // changes by the hold's lenRate; gravity, along the swing's path on a taut rope, the damping and the
 // wall-walk push (CLB-11) change the velocity;
 // the keep-out stops the body at surfaces it moves toward across the ground (agh_fnc_keepOut); the rope
-// holds the hands no further from its top than the length above them, and takes away the part of the
+// holds the hip no further from its top than the length above them, and takes away the part of the
 // velocity that would take them further, so it neither stretches nor bounces. A frame longer than
-// AGH_MAX_STEP counts as AGH_MAX_STEP (US-074). Writes the hold's hands, vel and len; moves nothing.
+// AGH_MAX_STEP counts as AGH_MAX_STEP (US-074). Writes the hold's hang, vel and len; moves nothing.
 #include "..\script_component.hpp"
 
 params ["_m", "_dt"];
@@ -17,18 +17,18 @@ _dt = (_dt min AGH_MAX_STEP) max 0;
 if (_dt <= 0) exitWith {};
 
 private _top = _m get "top";
-private _hands = _m get "hands";
+private _hang = _m get "hang";
 private _v = _m get "vel";
 private _len = _m get "len";
 private _lenNew = ((_len + (_m get "lenRate") * _dt) max (_m get "lenTop")) min (_m get "lenMax");
 private _lenRate = (_lenNew - _len) / _dt;
 
 // Gravity and the damping, in proportion to the speed. On a taut rope the rope takes the part of gravity
-// that pulls the hands away from the top, so only the part along the swing's path acts; the wall-walk push
+// that pulls the climber away from the top, so only the part along the swing's path acts; the wall-walk push
 // below then sees all of what gravity takes from the speed along the face, and keeps the walk at the sideways
 // speed (CLB-11, M02-005). A rope that is slack, or paying out, leaves gravity whole.
 private _g = [0, 0, -AGH_GRAVITY];
-private _rh = _hands vectorDiff _top;
+private _rh = _hang vectorDiff _top;
 private _dh = vectorMagnitude _rh;
 if (_dh > 0.001 && { _dh >= _lenNew - 0.001 }) then {
     private _rn = _rh vectorMultiply (1 / _dh);
@@ -45,7 +45,7 @@ _v = _v vectorAdd (_acc vectorMultiply _dt);
 private _side = _m get "sideDir";
 private _sideMax = _m get "sideMax";
 if (_side isNotEqualTo [0, 0, 0] && { (_v vectorDotProduct _side) < _sideMax }) then {
-    private _r = _hands vectorDiff _top;
+    private _r = _hang vectorDiff _top;
     private _tan = _side;
     if (vectorMagnitude _r > 0.01) then {
         private _rn = vectorNormalized _r;
@@ -61,12 +61,12 @@ if (_side isNotEqualTo [0, 0, 0] && { (_v vectorDotProduct _side) < _sideMax }) 
     };
 };
 private _step = _v vectorMultiply _dt;
-([_m, _hands, _step, _v] call agh_fnc_keepOut) params ["_stepK", "_vK"];
+([_m, _hang, _step, _v] call agh_fnc_keepOut) params ["_stepK", "_vK"];
 _step = _stepK;
 _v = _vK;
-private _new = _hands vectorAdd _step;
+private _new = _hang vectorAdd _step;
 
-// The rope: never further from the top than the length above the hands, and never above the top.
+// The rope: never further from the top than the length above the hip, and never above the top.
 private _r = _new vectorDiff _top;
 private _d = vectorMagnitude _r;
 if (_d > _lenNew && { _d > 0.001 }) then {
@@ -81,6 +81,6 @@ if ((_new select 2) > _maxZ) then {
     if ((_v select 2) > 0) then { _v set [2, 0] };
 };
 
-_m set ["hands", _new];
+_m set ["hang", _new];
 _m set ["vel", _v];
 _m set ["len", _lenNew];

@@ -39,6 +39,9 @@ RIG = "agh_man"
 CAL_UP = 1.0
 CAL_YAW = 0.0
 
+# Where the rope is tied to the climber, from the pelvis' joint: the front of the left hip, as to a harness.
+HARNESS = (-0.155, 0.075, 0.02)
+
 
 # --- The rig ---------------------------------------------------------------------------------------------------
 
@@ -171,8 +174,10 @@ def solve(rest, spec):
     s = dict(spec)
     root = s.get("root", {})
     game = s.get("game")
-    if game:
-        game_body(rest, c, getattr(anim_game, game["pose"]), game["shift"])
+    if "hip" in s:
+        c["pelvis"] = hung_pelvis(rest, s["hip"])
+        if game:
+            game = dict(game, shift=leant_body(rest, c, getattr(anim_game, game["pose"]), game["lean"]))
     else:
         c["pelvis"] = Matrix.Translation(rest.v(root.get("move", (0, 0, 0)))) @ about(h["pelvis"], ypr(rest, *root.get("turn", (0, 0, 0))))
     turns = {
@@ -228,19 +233,42 @@ def chained(c, parent, joint, r4):
     return placed(r4, c[parent] @ joint, joint)
 
 
-def game_body(rest, c, meas, shift):
-    """The pelvis, spine, neck and head of the game's measured pose: the pelvis where the game has it, the
-    spine bending from its turn to the chest's in even steps, each joint where its parent puts it."""
+def hung_pelvis(rest, hip):
+    """The pelvis turned by hip["turn"] with the harness point of its left hip at hip["at"], where the rope is
+    tied to the climber: every pose on the rope hangs from that point (CLB-14, ROPE-01)."""
+    tie = rest.head["pelvis"] + rest.v(HARNESS)
+    return placed(ypr(rest, *hip.get("turn", (0, 0, 0))), rest.v(hip["at"]), tie)
+
+
+def leant_body(rest, c, meas, lean):
+    """The spine, neck and head of the game's measured aim leant back by lean degrees on the pelvis the pose has
+    hung: the chest keeps the turn the game gives it, the spine bends to it from the pelvis in even steps, and the
+    head stays level, as a climber looks along their weapon. Returns how far the weapon, its hands and the eyes
+    behind it move with the body: halfway between where the lean takes the shoulders and where it takes the head."""
     h = rest.head
-    c["pelvis"] = game_c(rest, meas, "pelvis", shift)
-    q0 = game_turn(rest, *meas["pelvis"][1:]).to_quaternion()
-    q3 = game_turn(rest, *meas["spine3"][1:]).to_quaternion()
+    back = ypr(rest, pitch=-lean)
+    q0 = c["pelvis"].to_quaternion()
+    q3 = (back @ game_turn(rest, *meas["spine3"][1:])).to_quaternion()
     for bone, k in (("spine", 0.25), ("spine1", 0.5), ("spine2", 0.75), ("spine3", 1.0)):
         c[bone] = chained(c, rest.parent[bone], h[bone], q0.slerp(q3, k).to_matrix().to_4x4())
-    neck = game_turn(rest, *meas["neck"][1:])
+    level = ypr(rest, pitch=-0.2 * lean) @ game_turn(rest, *meas["head"][1:])
+    neck = q3.slerp(level.to_quaternion(), 0.5).to_matrix().to_4x4()
     c["neck"] = chained(c, "spine3", h["neck"], neck)
     c["neck1"] = chained(c, "neck", h["neck1"], neck)
-    c["head"] = chained(c, "neck1", h["head"], game_turn(rest, *meas["head"][1:]))
+    c["head"] = chained(c, "neck1", h["head"], level)
+    # The same joints as the game's standing pose has them.
+    g = {"pelvis": game_c(rest, meas, "pelvis", (0, 0, 0))}
+    p3 = game_turn(rest, *meas["spine3"][1:]).to_quaternion()
+    p0 = game_turn(rest, *meas["pelvis"][1:]).to_quaternion()
+    for bone, k in (("spine", 0.25), ("spine1", 0.5), ("spine2", 0.75), ("spine3", 1.0)):
+        g[bone] = chained(g, rest.parent[bone], h[bone], p0.slerp(p3, k).to_matrix().to_4x4())
+    n = game_turn(rest, *meas["neck"][1:])
+    g["neck"] = chained(g, "spine3", h["neck"], n)
+    g["neck1"] = chained(g, "neck", h["neck1"], n)
+    g["head"] = chained(g, "neck1", h["head"], game_turn(rest, *meas["head"][1:]))
+    arm_mid = (h["leftarm"] + h["rightarm"]) / 2
+    moved = ((c["spine3"] @ arm_mid - g["spine3"] @ arm_mid) + (c["head"] @ h["head"] - g["head"] @ h["head"])) / 2
+    return to_body(rest, moved)
 
 
 def game_arm(rest, c, side, meas, shift):
@@ -258,14 +286,16 @@ def game_arm(rest, c, side, meas, shift):
 
 def weapon(rest, c, s, game):
     """The weapon bone: in the hands as the game's measured pose has it ("game"), or, in every other pose,
-    slung across the back as on the game's ladder. The game draws the rifle at the weapon bone whenever it is
+    slung on the back, at the right shoulder blade, where the game has it on a man with the sidearm up. The game draws the rifle at the weapon bone whenever it is
     not in hand, the sidearm or nothing in hand included, so a bone left where the bind pose has it would put
     the rifle some 0.8 m off the climber (CLB-09); the sidearm is drawn in its holster in these states."""
     if s.get("weapon") == "game":
         return game_c(rest, getattr(anim_game, game["pose"]), "weapon", game["shift"])
-    lad = anim_game.LADDER_RIFLE
-    rel = game_c(rest, lad, "spine3", (0, 0, 0)).inverted() @ game_c(rest, lad, "weapon", (0, 0, 0))
-    return c["spine3"] @ rel
+    pst = anim_game.PISTOL
+    rel = game_c(rest, pst, "spine3", (0, 0, 0)).inverted() @ game_c(rest, pst, "weapon", (0, 0, 0))
+    # That man's chest is turned and bent over; on a straighter back the rifle hangs further back and in.
+    off = (0, 0, 0) if game else (-0.05, -0.12, 0.05)
+    return c["spine3"] @ Matrix.Translation(rest.v(off)) @ rel
 
 
 def blend(rest, a, b, k):
@@ -343,10 +373,12 @@ def fingers(rest, c, side, grip, thumb):
         for j, deg in ((1, 70), (2, 85), (3, 55)):
             b = side + "hand" + f + str(j)
             c[b] = c[rest.parent[b]] @ about(h[b], rot(k, deg * grip))
-    t_axis = n0.cross((h[side + "handthumb2"] - h[side + "handthumb1"]).normalized())
-    for j, deg in ((1, 25), (2, 30), (3, 30)):
+    # The thumb comes in to the fingers and over the palm.
+    d = (h[side + "handthumb2"] - h[side + "handthumb1"]).normalized()
+    over, beside = d.cross(n0), d.cross(f0)
+    for j, deg, close in ((1, 25, 35), (2, 30, 5), (3, 30, 0)):
         b = side + "handthumb" + str(j)
-        c[b] = c[rest.parent[b]] @ about(h[b], rot(t_axis, deg * thumb))
+        c[b] = c[rest.parent[b]] @ about(h[b], rot(over, deg * thumb) @ rot(beside, close * thumb))
 
 
 def leg(rest, c, side, spec):
@@ -447,7 +479,10 @@ def export(obj, act, path):
 # --- Previews --------------------------------------------------------------------------------------------------
 
 def preview(obj, rest, act, folder, frames):
-    """Renders the pose at each of frames, on the skeleton's own body, the rope and a face 0.85 m ahead."""
+    """Renders the pose at each of frames, on the skeleton's own body, with the rope down to the hip and from it,
+    the face anim_poses.WALL_F ahead and a bar where the rifle lies, and prints how far the body reaches toward
+    the face and which part does."""
+    import anim_poses
     body = bpy.data.objects.get("agh_preview_body")
     if body is None:
         before = set(bpy.data.objects)
@@ -466,9 +501,16 @@ def preview(obj, rest, act, folder, frames):
         body.matrix_world = Matrix.Rotation(math.radians(CAL_YAW), 4, "Z") @ body.matrix_world
         mod = body.modifiers.new("arm", "ARMATURE")
         mod.object = obj
-        bpy.ops.mesh.primitive_cylinder_add(radius=0.012, depth=6, location=rest.p(0, 0.55, 1.6))
-        bpy.context.object.name = "agh_preview_rope"
-        bpy.ops.mesh.primitive_plane_add(size=4, location=rest.p(0, 0.85, 1.0), rotation=(math.radians(90), 0, 0))
+        for a, b in (((0, 0, anim_poses.HIP_UP), (0, -0.1, 3.5)), ((0, 0, anim_poses.HIP_UP), (0, 0, -1.5))):
+            a, b = rest.v(a), rest.v(b)
+            bpy.ops.mesh.primitive_cylinder_add(radius=0.012, depth=(b - a).length, location=(a + b) / 2)
+            bpy.context.object.rotation_euler = (b - a).to_track_quat("Z", "Y").to_euler()
+            bpy.context.object.color = (0.8, 0.5, 0.1, 1)
+        bpy.ops.mesh.primitive_cube_add(size=1)
+        gun = bpy.context.object
+        gun.name = "agh_preview_gun"
+        gun.color = (0.1, 0.1, 0.1, 1)
+        bpy.ops.mesh.primitive_plane_add(size=4, location=rest.p(0, anim_poses.WALL_F, 1.0), rotation=(math.radians(90), 0, 0))
         wall = bpy.context.object
         wall.name = "agh_preview_wall"
         wall.rotation_euler = (math.radians(90), 0, math.atan2(rest.fwd.y, rest.fwd.x) - math.radians(90))
@@ -476,7 +518,7 @@ def preview(obj, rest, act, folder, frames):
         cam = bpy.context.object
         cam.name = "agh_preview_cam"
         cam.data.type = "ORTHO"
-        cam.data.ortho_scale = 3.0
+        cam.data.ortho_scale = 2.4
         sc = bpy.context.scene
         sc.camera = cam
         sc.render.engine = "BLENDER_WORKBENCH"
@@ -487,11 +529,24 @@ def preview(obj, rest, act, folder, frames):
     obj.animation_data.action = act
     cam = bpy.data.objects["agh_preview_cam"]
     wall = bpy.data.objects["agh_preview_wall"]
-    target = rest.p(0, 0.3, 1.0)
+    target = rest.p(0, 0.15, 1.0)
     views = {"side": rest.right * 4, "front": rest.fwd * 4 + rest.right * 0.001, "back": rest.fwd * -4 + rest.right * 0.001,
-             "quarter": (rest.right * 3 - rest.fwd * 3 + rest.up * 1.5)}
+             "quarter": (rest.right * 3 - rest.fwd * 3 + rest.up * 1.5), "left": rest.right * -4}
     for fr in frames:
         bpy.context.scene.frame_set(fr)
+        dg = bpy.context.evaluated_depsgraph_get()
+        mesh = body.evaluated_get(dg).to_mesh()
+        far = max(mesh.vertices, key=lambda v: (body.matrix_world @ v.co).dot(rest.fwd))
+        at = body.matrix_world @ far.co
+        groups = [body.vertex_groups[g.group].name for g in far.groups if g.weight > 0.3]
+        print("tools: %s frame %d reaches %.3f m forward at %.2f m up (%s), the face is at %.3f"
+              % (act.name, fr, at.dot(rest.fwd), at.dot(rest.up), ", ".join(groups), anim_poses.WALL_F))
+        # The rifle: 0.8 m along the weapon bone's forward from its grip, as the game's standing aim has it.
+        gun = bpy.data.objects["agh_preview_gun"]
+        w = obj.pose.bones["weapon"].matrix @ obj.data.bones["weapon"].matrix_local.inverted() @ rest.lift.inverted()
+        held = Vector(rest.v(anim_game.RIFLE["weapon"][0])) - rest.v(anim_game.BIND["weapon"][0]) - Vector((0, 0, CAL_UP))
+        mid = w @ (rest.v((0.25, 0.55, 1.42)) - held)
+        gun.matrix_world = Matrix.Translation(mid) @ w.to_quaternion().to_matrix().to_4x4() @ Matrix.Diagonal((0.04, 0.8, 0.08, 1))
         for vname, off in views.items():
             wall.hide_render = vname == "front"
             cam.location = target + off
@@ -540,7 +595,8 @@ def main():
         print("tools: made %s" % os.path.relpath(os.path.join(DATA, act.name + ".rtm"), a3.ROOT))
         if folder:
             end = int(act.frame_range[1])
-            preview(obj, rest, act, folder, sorted({0, end // 2, end}) if not act.get("agh_static") else [0])
+            preview(obj, rest, act, folder, sorted({0, end // 4, end // 2, 3 * end // 4}) if not act.get("agh_static") else [0])
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -13,5 +13,5 @@ if (isNull _line || {_line getVariable ["agh_rope_removed", false]} || {!isNil {
 private _shooter = _line getVariable ["agh_shooter", objNull];
 if (isNull _shooter) exitWith { [_line] call agh_fnc_lineRemove };
 ([_line] call agh_fnc_lineGeom) params ["_hook"];
-private _out = _hook distance ((getPosASL _shooter) vectorAdd [0, 0, AGH_ROPE_HANDS_UP]);
+private _out = _hook distance ((getPosASL _shooter) vectorAdd [0, 0, AGH_LINE_HANDS_UP]);
 [_shooter, _out, _line] call agh_fnc_gunReel;

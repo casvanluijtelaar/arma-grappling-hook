@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, reason] call agh_fnc_holdEnd, on the climber's machine: ends the hold. "letGo" and "removed" (the
-// rope came down) release the unit where its body was drawn with the swing's velocity, mid-swing included, and the engine's fall takes
+// rope came down) release the unit where it hangs with the swing's velocity, mid-swing included, and the engine's fall takes
 // it from there (CLB-02); "ground" leaves it standing; "down" only lets go where the unit hangs, so the engine
 // takes the body (CLB-05); "over" leaves the unit to the climb over (agh_fnc_climbOverMove). The server is told, except
 // when it removed the rope itself or granted the climb over, which freed the rope.
@@ -21,25 +21,25 @@ _unit setVariable ["agh_climbState", ["OFF", "CLIMBING_OVER"] select (_reason is
 _unit setVariable ["agh_anim_sent", nil];
 // The unit leaves the rope where it hangs (C3).
 private _at = getPosASL _unit;
-// The climbing pose draws the body AGH_ROPE_HANDS_OUT in front of the unit's origin, the way the climber
-// faces, at the hands' line. A unit that leaves the rope by letting go or by the rope coming down is put where
-// its body was drawn, as far toward the hands' line as leaves its origin AGH_LEAVE_ROOM off anything in the
-// way but the held rope: one who lets go with their body in an opening lands in it, and the body does not
-// jump back off the face as the hold ends (CLB-02, US-070, M02-006). A unit that goes down stays where it
-// hangs: the unconscious or dead body the engine takes lies around the origin, and an origin AGH_LEAVE_ROOM
-// off the face puts that body in the face, which the engine throws it out of (CLB-05, M02-010).
-if (_reason in ["letGo", "removed"]) then {
+// On the grapple gun's line the pose draws the body AGH_LINE_HANDS_OUT in front of the unit's origin, the way the
+// rider faces, at the hands' line. A rider who lets go, or whose line comes down, is put where the body was drawn,
+// as far toward the hands' line as leaves its origin AGH_LEAVE_ROOM off anything in the way but the line, so the
+// body does not jump back as the ride ends (GUN-02). On a rope the body hangs round the unit's origin, by the hip,
+// and stays where it is. A unit that goes down stays where it hangs on both: the unconscious or dead body the
+// engine takes lies around the origin, and an origin nearer the face puts that body in the face, which the engine
+// throws it out of (CLB-05, M02-010).
+if (_reason in ["letGo", "removed"] && { _m getOrDefault ["line", false] }) then {
     private _in = [_m] call agh_fnc_ropeFace;
-    private _shift = AGH_ROPE_HANDS_OUT;
+    private _shift = AGH_LINE_HANDS_OUT;
     {
         private _p = _at vectorAdd [0, 0, _x];
-        // The held rope hangs through the hands' line, in the way: it is skipped.
+        // The line runs through the hands, in the way: it is skipped.
         {
             _x params ["_pos", "", "_obj"];
             if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith {
                 _shift = _shift min ((_pos distance _p) - AGH_LEAVE_ROOM);
             };
-        } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_in vectorMultiply (AGH_ROPE_HANDS_OUT + AGH_LEAVE_ROOM)), _unit, objNull, true, 4, "GEOM", "VIEW"]);
+        } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_in vectorMultiply (AGH_LINE_HANDS_OUT + AGH_LEAVE_ROOM)), _unit, objNull, true, 4, "GEOM", "VIEW"]);
     } forEach AGH_BODY_HEIGHTS;
     if (_shift > 0) then { _at = _at vectorAdd (_in vectorMultiply _shift) };
 };

@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [] call agh_fnc_ropeDrawHeld, on a machine with a player: keeps every held rope this machine lists drawn
-// through its holder's hands, with one EachFrame handler that runs only while some listed rope is held
+// through its holder's hip, with one EachFrame handler that runs only while some listed rope is held
 // (PERF-01, PERF-02). Called whenever a rope's holder changes or a rope is listed.
 #include "..\script_component.hpp"
 
