@@ -41,6 +41,8 @@ CLB-03 lets a climber turn on the rope with their own mouse, and US-008 has them
 
 Option 1. It is the one that gives what the user asked for in both looks, a turn round the centre and a look behind, it is what Advanced Urban Rappelling's player does, and it makes the turn's check at rest against a wall unneeded. It changes CLB-03's "round the rope in their hands", so the user agrees that text first. Before the build, one test in `sp-cba` measures the drawn body's points against the wall at every 30° with the rifle, the sidearm and no weapon.
 
+This item is looked at again once the climber hangs from the rope at the hip and climbs by walking against the wall, the poses the user asked for on 2026-12-17 (`plan/milestones/m05.md`, "G7 results"). Those poses change how far the body hangs from the wall and where it hangs beside the rope, so the distances above, the room each option has and the choice between them are worked out again from the new poses.
+
 ## Acceptance criteria
 
 1. At rest against a wall, holding still with the rifle, with the sidearm and with no weapon, a climber turns all the way round both ways with their own mouse and stays on the rope.
