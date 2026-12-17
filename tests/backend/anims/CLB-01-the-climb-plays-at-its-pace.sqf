@@ -47,7 +47,8 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
                 waitUntil { diag_tickTime - _t > 1.5 };
                 private _state = animationState _u;
                 private _rate = abs (agh_climb_hold getOrDefault ["lenRate", 0]);
-                private _loops = getNumber (configFile >> "CfgMovesMaleSdr" >> "States" >> _state >> "speed");
+                // A walk's animation is 33.25 loops long (docs/animations.md).
+                private _loops = 33.25 * getNumber (configFile >> "CfgMovesMaleSdr" >> "States" >> _state >> "speed");
                 _out pushBack [_x, _speed, _state, round (_rate * 1000) / 1000, _loops];
                 [_u, "none"] call agh_fnc_setClimbInput;
                 _t = diag_tickTime;

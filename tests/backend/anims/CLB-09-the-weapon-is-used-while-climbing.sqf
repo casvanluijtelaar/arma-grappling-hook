@@ -104,7 +104,8 @@ private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get 
     [_took, "<", 5, "p1 climbs with the P07 in hand"] call skd_fnc_expect;
     [_seen findIf { (_x select [0, 9]) isNotEqualTo "agh_rope_" }, "==", -1, "p1 never left the mod's states"] call skd_fnc_expect;
     [_seen findIf { _x in ["agh_rope_rfl_pst", "agh_rope_rfl_pst_end"] }, ">=", 0, "the mod's switch state played"] call skd_fnc_expect;
-    [_up, ">", 0.4, "the climb went on through the switch"] call skd_fnc_expect;
+    // Half a second before the switch and the switch itself, at 0.3 m/s with p1's load.
+    [_up, ">", 0.2 * (0.5 + _took), "the climb went on through the switch"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["with the P07 in hand, it fires in every move and the MX stays slung on the back", {

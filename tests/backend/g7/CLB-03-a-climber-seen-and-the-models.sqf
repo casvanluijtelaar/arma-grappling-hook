@@ -11,7 +11,7 @@
 // player waits on another machine (DEF-07), so the climber here is a soldier of p1's group on p1's machine,
 // which runs the hold as a climber's own machine does. The check builds the stack of containers with a placed
 // long rope, puts that soldier on it with an MX in hand, and has it climb, hold, switch to its P07, walk the
-// wall and push off in a loop the user watches. An AI patrol walks past the foot of the rope. On the ground in
+// wall, turn to both sides and push off in a loop the user watches. An AI patrol walks past the foot of the rope. On the ground in
 // front of p1 lie a thrown hook, a placed hook, a missed hook and the grapple gun; p1 carries one of each.
 // Run it alone with the user at the machine:
 // `shakedown run --setup sp-cba backend/g7/CLB-03-a-climber-seen-and-the-models`.
@@ -38,6 +38,21 @@ private _p1 = ["p1"] call skd_fnc_player;
             private _s = call skd_lib_backend_swing;
             if !([_u, _a] call (_s get "getOn")) exitWith {};
             private _wait = { private _t = time; waitUntil { time - _t > _this || { isNil "agh_climb_hold" } } };
+            // [degrees from facing the wall] call _turnTo: turns as fast as a player looks round, 90 degrees a second.
+            private _turnTo = {
+                params ["_to"];
+                private _frame = diag_frameNo;
+                private _t = time;
+                waitUntil {
+                    if (diag_frameNo > _frame && { !isNil "agh_climb_hold" }) then {
+                        _frame = diag_frameNo;
+                        private _left = _to - (agh_climb_hold get "turn");
+                        private _step = 90 * diag_deltaTime;
+                        [_u, (_left min _step) max -_step] call agh_fnc_ropeTurn;
+                    };
+                    isNil "agh_climb_hold" || { abs (_to - (agh_climb_hold get "turn")) < 1 } || { time - _t > 8 }
+                };
+            };
             while { !isNil "agh_climb_hold" } do {
                 [_u, 14] call (_s get "toLen");
                 6 call _wait;
@@ -45,6 +60,17 @@ private _p1 = ["p1"] call skd_fnc_player;
                 6 call _wait;
                 _u selectWeapon primaryWeapon _u;
                 4 call _wait;
+                115 call _turnTo;
+                2 call _wait;
+                [_u, "up"] call agh_fnc_setClimbInput;
+                3 call _wait;
+                [_u, "none"] call agh_fnc_setClimbInput;
+                -115 call _turnTo;
+                2 call _wait;
+                [_u, "down"] call agh_fnc_setClimbInput;
+                3 call _wait;
+                [_u, "none"] call agh_fnc_setClimbInput;
+                0 call _turnTo;
                 [_u, "left"] call agh_fnc_setSideInput;
                 3 call _wait;
                 [_u, "none"] call agh_fnc_setSideInput;
@@ -98,8 +124,8 @@ private _p1 = ["p1"] call skd_fnc_player;
 }] call skd_fnc_step;
 
 ["p1", [
-    "A soldier of your group climbs the rope on the stack of containers ahead, in a loop: climbs, holds, switches to his pistol and back, walks the wall, pushes off and swings, slides.",
-    "1. Watch him from where you stand and from close by: he hangs from the rope at his hip, leans back with his feet on the wall and walks it up, down and sideways, his weapon in his hands throughout; swinging out, his legs hang free. The rope runs to his hip and hangs down from it, and no move snaps into the next.",
+    "A soldier of your group climbs the rope on the stack of containers ahead, in a loop: climbs, holds, switches to the pistol and back, turns to both sides and climbs turned, walks the wall, pushes off and swings, slides.",
+    "1. Watch him from where you stand and from close by: he hangs from the rope at his hip, leans back with his feet on the wall and walks it up, down and sideways, his weapon in his hands throughout; turned to either side his feet stay on the wall and walk it while his hips and upper body turn. The rope runs to his hip and hangs down from it, and no move snaps into the next.",
     "2. Two soldiers patrol past the foot of the rope: they walk and turn as usual and never take a rope pose.",
     "3. On the ground in front of you lie a thrown hook, a placed hook, the grapple gun, and a missed hook a little to the right: each model reads as what it is.",
     "4. Open your inventory: the thrown hook and the placed hook you carry, and the gun on the ground, have pictures that read as a hook and a gun. Take the gun and look at it in your hands, first person and third person.",

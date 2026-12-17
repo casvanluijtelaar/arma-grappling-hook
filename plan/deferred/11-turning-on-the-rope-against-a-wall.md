@@ -1,7 +1,7 @@
 ---
 type: Deferred
 title: Turning on the rope against a wall
-description: "Letting a climber at rest against a wall turn all the way round, to look and aim behind them and to either side, with no part of their drawn body in the wall; solved in M05 by the pose that hangs the climber from the rope at the hip."
+description: "Letting a climber at rest against a wall turn to look and aim to either side and behind them, with no part of their drawn body in the wall; solved in M05 by the pose that hangs the climber from the rope at the hip, and by feet that stay on the wall while the body turns."
 id: DEF-11
 state: done
 milestone: M05
@@ -19,9 +19,9 @@ CLB-03 lets a climber turn on the rope with their own mouse, and US-008 has them
 
 ## Current behaviour
 
-The climber hangs from the rope at the hip, the pose the user asked for on 2026-12-17 (`plan/milestones/m05.md`, "G7 results"). The hip hangs 0.71 m off the wall, straight above the unit's origin, and a turn of the unit turns the body about it (`docs/climbing.md`, "Weapons on the rope"). Every turn is taken, all the way round. Facing the wall the climber has their feet on it; turned more than 45° from it they hang with their legs free.
+The climber hangs from the rope at the hip, the pose the user asked for on 2026-12-17 (`plan/milestones/m05.md`, "G7 results"). The hip hangs 0.71 m off the wall, straight above the unit's origin, and a turn of the unit turns the body about it (`docs/climbing.md`, "Weapons on the rope"). With a wall to stand on the climber keeps their feet on it and turns up to 120° to each side, by the user's decision of 2026-12-17 (CLB-03; `plan/milestones/m05.md`, "G7 results"); off the wall they turn all the way round, their legs hanging. `backend/climb/CLB-03-feet-on-the-wall-at-every-turn` holds the body out of the wall at each of those turns.
 
-Measured on the drawn unit in `sp-cba` (r-20261217-094621-4, `backend/climb/CLB-03-turned-all-the-way-round-off-the-face`): the least distance from the wall of any joint from the toes to the head, less what the body reaches round it, at rest against the wall, turned clockwise as seen from above:
+Measured on the drawn unit in `sp-cba` with the legs hanging from 45° on (r-20261217-094621-4): the least distance from the wall of any joint from the toes to the head, less what the body reaches round it, at rest against the wall, turned clockwise as seen from above:
 
 | Turn | Rifle | Sidearm | Nothing in hand |
 |---|---|---|---|
@@ -57,8 +57,8 @@ Option 1, which the pose at the hip is: the rope meets the body beside its middl
 
 ## Acceptance criteria
 
-1. At rest against a wall, holding still with the rifle, with the sidearm and with no weapon, a climber turns all the way round both ways with their own mouse and stays on the rope. Met by the mod's turn, driven by script in `backend/climb/CLB-03-turned-all-the-way-round-off-the-face` and `US-008-2-switch-turn-aim-fire-reload`; the mouse is G7's.
+1. At rest against a wall, holding still with the rifle, with the sidearm and with no weapon, a climber turns both ways with their own mouse as far as CLB-03 lets them and stays on the rope. Met by the mod's turn, driven by script in `backend/climb/CLB-03-feet-on-the-wall-at-every-turn` and `US-008-2-switch-turn-aim-fire-reload`; the mouse is G7's.
 2. At every 30° of that turn no drawn part of the body, from the feet to the head, lies in the wall, measured on the drawn unit; the weapon pointed at the wall is left out. Met, above: facing the wall the soles touch it to within 0.01 m.
-3. Facing away from the wall the climber aims, fires and reloads at a target behind where they hung (US-008). The same states as on any turn; G7 looks at it.
+3. Turned to the limit the climber aims, fires and reloads at what is to their side and behind it (US-008); at what is right behind them after a push off, which lets them turn on. G7 looks at it.
 4. Every machine with a player draws the rope through the same hip within MP-01's bar at every turn, and a let go, a climb over and a step off from a turned climber end where they do from one facing the wall. The hip is straight above the unit whichever way it faces, so no turn moves it.
-5. The user signs off turning in `backend/g7/US-008-weapons-on-the-rope`. Met on 2026-12-17 (r-20261217-190713-2): "gettimg better", with no part of the body named in the wall. The same look asks for the feet to stay on the wall through a turn that stops where a body would, which is M05's own work (`plan/milestones/m05.md`, "G7 results").
+5. The user signs off turning in `backend/g7/US-008-weapons-on-the-rope`. Met on 2026-12-17 (r-20261217-190713-2): "gettimg better", with no part of the body named in the wall. The same look asks for the feet to stay on the wall through a turn that stops where a body would, which M05 built on the user's decision (`docs/milestones/m05.md`, "The feet stay on the wall").

@@ -32,7 +32,7 @@ agh_climb_hold = createHashMapFromArray [
     ["pushing", false], ["pushAt", -1], ["menuSide", []], ["menuSlide", false],
     ["state", ""], ["sentLen", -1e9], ["sentAt", -1], ["sentState", ""],
     ["tired", false],
-    ["wall", -1], ["wallAt", -1], ["onWall", true], ["drawOut", 0], ["lookAt", -1], ["stepTop", false], ["slowSince", -1], ["atRest", false],
+    ["wall", -1], ["wallAt", -1], ["onWall", true], ["turn", 0], ["turnMax", AGH_TURN_MAX], ["poseTurn", 0], ["drawOut", 0], ["lookAt", -1], ["stepTop", false], ["slowSince", -1], ["atRest", false],
     ["over", false]
 ];
 _unit setDir (_facing + 180);

@@ -82,6 +82,21 @@ bk_weapons = createHashMapFromArray [
     ["joints", [["lefttoebase", 0.05], ["righttoebase", 0.05], ["leftfoot", 0.06], ["rightfoot", 0.06], ["leftleg", 0.07], ["rightleg", 0.07],
         ["pelvis", 0.15], ["spine3", 0.15], ["leftshoulder", 0.07], ["rightshoulder", 0.07], ["leftforearm", 0.06], ["rightforearm", 0.06], ["head", 0.12]]],
 
+    // [unit, hip, out] call faceFrom, where the unit is local: how far the plain face is from the hip, the nearest of
+    // rays at the hip and 0.3 m above and below it, as one may pass through the seam between two containers.
+    ["faceFrom", {
+        params ["_u", "_hip", "_out"];
+        private _face = 9;
+        {
+            private _from = _hip vectorAdd [0, 0, _x];
+            {
+                _x params ["_pos", "", "_obj"];
+                if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith { _face = _face min (_from distance _pos) };
+            } forEach (lineIntersectsSurfaces [_from, _from vectorAdd (_out vectorMultiply -8), _u, objNull, true, 3, "GEOM", "VIEW"]);
+        } forEach [-0.3, 0, 0.3];
+        _face
+    }],
+
     // [unit] call bodyRoom, where the unit is local and on a rope that hangs down a plain face: how far the drawn body
     // is off the face, [metres, joint], the joint nearest to it less what the body reaches round it. The face is
     // where a ray from the hip the climber hangs by meets it; below 0 the body is in it.
@@ -89,11 +104,7 @@ bk_weapons = createHashMapFromArray [
         params ["_u"];
         private _out = agh_climb_hold get "out";
         private _hip = getPosASLVisual _u vectorAdd [0, 0, 1];
-        private _face = 9;
-        {
-            _x params ["_pos", "", "_obj"];
-            if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith { _face = _hip distance _pos };
-        } forEach (lineIntersectsSurfaces [_hip, _hip vectorAdd (_out vectorMultiply -8), _u, objNull, true, 3, "GEOM", "VIEW"]);
+        private _face = [_u, _hip, _out] call ((call skd_lib_backend_weapons) get "faceFrom");
         private _best = [9, ""];
         {
             _x params ["_joint", "_round"];
@@ -101,6 +112,18 @@ bk_weapons = createHashMapFromArray [
             if (_face + _off - _round < _best select 0) then { _best = [_face + _off - _round, _joint] };
         } forEach ((call skd_lib_backend_weapons) get "joints");
         _best
+    }],
+
+    // [unit] call feetOff, where the unit is local and on a rope that hangs down a plain face: how far the ball of each
+    // foot of the drawn body is from the face, [left, right], in metres.
+    ["feetOff", {
+        params ["_u"];
+        private _out = agh_climb_hold get "out";
+        private _hip = getPosASLVisual _u vectorAdd [0, 0, 1];
+        private _face = [_u, _hip, _out] call ((call skd_lib_backend_weapons) get "faceFrom");
+        ["lefttoebase", "righttoebase"] apply {
+            _face + (((_u modelToWorldVisualWorld (_u selectionPosition _x)) vectorDiff _hip) vectorDotProduct _out)
+        }
     }],
 
     // [unit] call restand, where the unit is local: back on its feet with the weapon in hand, off any rope

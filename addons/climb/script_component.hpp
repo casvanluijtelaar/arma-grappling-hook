@@ -45,18 +45,40 @@
 #define AGH_ANIM_LOOP 0.6
 #define AGH_ANIM_SIDE_LOOP 0.4
 #define AGH_ANIM_PACES ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"]
-// The climber walks the wall, their feet on it, while the face is this near the hip, they face it within this many
-// degrees and, holding on, they swing along it no faster than this, each [to start, to stop], and otherwise hangs
-// with their legs free (agh_fnc_wallPose).
+// The climber walks the wall, their feet on it, while the face is this near the hip and, holding on, they swing along
+// it no faster than this, each [to start, to stop], and otherwise hangs with their legs free (agh_fnc_wallPose).
 #define AGH_FEET_NEAR [0.9, 1.05]
-#define AGH_FEET_TURN [35, 45]
 #define AGH_FEET_SLIP [0.2, 0.4]
+// With their feet on the wall the climber turns this many degrees to each side from facing it, as far as the hips
+// and the spine turn a body over feet that stay where they are (CLB-03; TURN_MAX, tools/anim_poses.py), and the turn
+// gives less and less over the last AGH_TURN_SOFT of them (agh_fnc_ropeTurn).
+#define AGH_TURN_MAX 120
+#define AGH_TURN_SOFT 15
+// A climber turned further than that as their feet come to the wall is turned back to it: this share of what is over
+// a second, no slower and no faster than these degrees a second (agh_fnc_wallPose).
+#define AGH_TURN_BACK 8
+#define AGH_TURN_BACK_MIN 30
+#define AGH_TURN_BACK_MAX 240
+// How the animations with the feet on the wall are laid out (tools/anim_poses.py, agh_fnc_turnPlace): the degrees
+// between two frames of a still pose and between two rows of a walk or a weapon switch, the frames of a row of
+// each, and the frames of a walk's loop.
+#define AGH_TURN_FINE 5
+#define AGH_TURN_ROW 10
+#define AGH_WALK_ROW 16
+#define AGH_WALK_LOOP 12
+#define AGH_SWITCH_ROW 13
 // The soles of the poses on the wall are this far in front of the hip, and those of the push off's this far; the
 // outer edge of the left boot is this far to the left of the hip and of the right one this far to the right
 // (tools/anim_poses.py, agh_fnc_wallPose).
 #define AGH_SOLES_OUT 0.71
+// As the feet come to the wall, from hanging or from a push off, or leave it, the legs pass further out than where they
+// stand: for this long, in seconds, the climber is drawn this much further out, in metres (US-072).
+#define AGH_LAND_TIME 0.4
+#define AGH_LAND_OUT 0.06
+// And this much as a climber on the wall goes from one move to another, for a foot in the middle of its step.
+#define AGH_LAND_STEP 0.02
 #define AGH_SOLES_OUT_PUSH 0.87
-#define AGH_SOLES_LEFT 0.06
+#define AGH_SOLES_LEFT 0.12
 #define AGH_SOLES_RIGHT 0.38
 // Degrees the climber turns on the rope for one unit of the game's mouse aim input, as a standing player turns
 // (agh_fnc_ropeTurn, CLB-03).

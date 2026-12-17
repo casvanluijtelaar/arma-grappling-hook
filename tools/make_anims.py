@@ -174,10 +174,15 @@ def solve(rest, spec):
     s = dict(spec)
     root = s.get("root", {})
     game = s.get("game")
+    turned = s.get("turned")
+    if turned and not game:
+        s = turned_arms(rest, s)
     if "hip" in s:
         c["pelvis"] = hung_pelvis(rest, s["hip"])
+        if turned:
+            c["pelvis"] = about(rest.v(s["hip"]["at"]), ypr(rest, yaw=-turned["turn"])) @ c["pelvis"]
         if game:
-            game = dict(game, shift=leant_body(rest, c, getattr(anim_game, game["pose"]), game["lean"]))
+            game = dict(game, shift=leant_body(rest, c, getattr(anim_game, game["pose"]), game["lean"], turned))
     else:
         c["pelvis"] = Matrix.Translation(rest.v(root.get("move", (0, 0, 0)))) @ about(h["pelvis"], ypr(rest, *root.get("turn", (0, 0, 0))))
     turns = {
@@ -240,13 +245,38 @@ def hung_pelvis(rest, hip):
     return placed(ypr(rest, *hip.get("turn", (0, 0, 0))), rest.v(hip["at"]), tie)
 
 
-def leant_body(rest, c, meas, lean):
+def turned_arms(rest, s):
+    """The pose of a climber with no weapon in hand, turned: the hands keep their place beside the chest, which
+    the turn of the hips carries round the rope."""
+    at = []
+    for spec in (s, {k: v for k, v in s.items() if k != "turned"}):
+        c = {"pelvis": hung_pelvis(rest, spec["hip"])}
+        if "turned" in spec:
+            c["pelvis"] = about(rest.v(spec["hip"]["at"]), ypr(rest, yaw=-spec["turned"]["turn"])) @ c["pelvis"]
+        for bone, parent in (("spine", "pelvis"), ("spine1", "spine"), ("spine2", "spine1"), ("spine3", "spine2")):
+            turn = spec.get(bone, (0, 0, 0)) if "turned" in spec else spec["turned0"].get(bone, (0, 0, 0))
+            c[bone] = c[parent] @ about(rest.head[bone], ypr(rest, *turn))
+        at.append(c["spine3"] @ ((rest.head["leftarm"] + rest.head["rightarm"]) / 2))
+    r, f, u = to_body(rest, at[0] - at[1])
+    out = dict(s)
+    for key in ("larm", "rarm"):
+        x, y, z = s[key]["hand"]
+        out[key] = dict(s[key], hand=(x + r, y + f, z + u))
+    return out
+
+
+def leant_body(rest, c, meas, lean, turned=None):
     """The spine, neck and head of the game's measured aim leant back by lean degrees on the pelvis the pose has
     hung: the chest keeps the turn the game gives it, the spine bends to it from the pelvis in even steps, and the
     head stays level, as a climber looks along their weapon. Returns how far the weapon, its hands and the eyes
     behind it move with the body: halfway between where the lean takes the shoulders and where it takes the head."""
     h = rest.head
     back = ypr(rest, pitch=-lean)
+    if turned:
+        # The part of the lean that is away from the face stays away from it, whichever way the climber is turned;
+        # the rest straightens the chest the game's aim bends forward.
+        off = ypr(rest, yaw=-turned["turn"])
+        back = off @ ypr(rest, pitch=-turned["off"]) @ off.inverted() @ ypr(rest, pitch=-(turned["back"]))
     q0 = c["pelvis"].to_quaternion()
     q3 = (back @ game_turn(rest, *meas["spine3"][1:])).to_quaternion()
     for bone, k in (("spine", 0.25), ("spine1", 0.5), ("spine2", 0.75), ("spine3", 1.0)):
@@ -413,37 +443,52 @@ def leg(rest, c, side, spec):
     c[b] = c[side + "foot"] @ about(h[b], rot(rest.right, -toe_bend))
 
 
-def key_pose(obj, rest, c, frame):
-    """Keys the pose c at frame: each bone's own turn and move from its parent's, which Blender keeps. c moves
-    the rest, which stands on the origin; the rig is in the bind pose, so each bone's move takes the lift in."""
+def bone_moves(rest, c):
+    """The pose c as each bone's own move and turn from its parent's, which Blender keeps: {bone: (x, y, z, w, i, j,
+    k)}. c moves the rest, which stands on the origin; the rig is in the bind pose, so each bone's move takes the
+    lift in."""
     c = {b: m @ rest.lift for b, m in c.items()}
+    out = {}
     for bone, parent in rest.order:
-        pb = obj.pose.bones[bone]
         local = rest.bind[bone]
         mine = c[bone] if not parent else c[parent].inverted() @ c[bone]
         basis_m = local.inverted() @ mine @ local
         loc, q, _ = basis_m.decompose()
-        pb.location = loc
-        pb.rotation_quaternion = q
-        pb.scale = (1, 1, 1)
-        pb.keyframe_insert("location", frame=frame)
-        pb.keyframe_insert("rotation_quaternion", frame=frame)
+        out[bone] = tuple(loc) + tuple(q)
+    return out
 
 
 def key_action(obj, rest, name, frames):
-    """Keys the action `name` from frames, a list of pose specs a frame apart."""
+    """Keys the action `name` from frames, a list of pose specs a frame apart. A channel that stays the same has one
+    key, so the source stays small."""
     act = bpy.data.actions.get(name) or bpy.data.actions.new(name)
     act.use_fake_user = True
     obj.animation_data_create()
     obj.animation_data.action = act
+    moves = []
     for i, spec in enumerate(frames):
         del SHORT[:]
-        key_pose(obj, rest, solve_frame(rest, spec), i)
+        moves.append(bone_moves(rest, solve_frame(rest, spec)))
         if SHORT:
             print("tools: %s frame %d: %s" % (name, i, ", ".join(SHORT)))
-    for fc in act.fcurves:
-        for kp in fc.keyframe_points:
-            kp.interpolation = "LINEAR"
+    linear = bpy.types.Keyframe.bl_rna.properties["interpolation"].enum_items["LINEAR"].value
+    for bone, _ in rest.order:
+        rows = [list(m[bone]) for m in moves]
+        # A turn and its negative are the same: each frame's is the one nearer the last frame's, so none runs through
+        # the other way round between them.
+        for a, b in zip(rows, rows[1:]):
+            if sum(x * y for x, y in zip(a[3:], b[3:])) < 0:
+                b[3:] = [-x for x in b[3:]]
+        for ch in range(7):
+            path = 'pose.bones["%s"].%s' % (bone, "location" if ch < 3 else "rotation_quaternion")
+            values = [r[ch] for r in rows]
+            if max(values) - min(values) < 1e-6:
+                values = values[:1]
+            fc = act.fcurves.new(path, index=ch if ch < 3 else ch - 3, action_group=bone)
+            fc.keyframe_points.add(len(values))
+            fc.keyframe_points.foreach_set("co", [x for i, v in enumerate(values) for x in (i, v)])
+            fc.keyframe_points.foreach_set("interpolation", [linear] * len(values))
+            fc.update()
     act.frame_range = (0, max(len(frames) - 1, 1))
     return act
 

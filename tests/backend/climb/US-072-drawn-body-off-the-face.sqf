@@ -11,9 +11,9 @@
 // climbs to 6 m of rope above the hip. Each frame, p1's machine reads how far every joint of the drawn body from
 // the toes to the head, less what the body reaches round it, is off the face (bodyRoom,
 // tests/_lib/backend_weapons.sqf). At rest for 2 s the feet are on the face, the
-// nearest joint within 8 cm, and none is more than 2 cm in it, the depth of a boot's tread. Climbing, through a
-// push off and its swing back, and through 2 s of walking the wall to the right and the swing back, none is more
-// than 5 cm in it: a boot passes 2 to 4 cm in for about 0.1 s as the legs come up to the wall from hanging.
+// nearest joint within 8 cm, and none is more than 2 cm in it, the depth of a boot's tread. The same 2 cm hold
+// climbing, through a push off and its swing back, and through 2 s of walking the wall to the right and the swing
+// back, as the feet come to the wall included (M05-002).
 
 call skd_lib_backend_rope;
 call skd_lib_backend_weapons;
@@ -66,7 +66,7 @@ private _watch = {
         [(bk_bodyMin select 0) call (_s get "r"), bk_bodyMin select 1, bk_bodyMin select 2, animationState _u]
     }, [_mode], 60] call skd_fnc_on;
     [format ["%1: least metres off the face, joint, state then, state at the end", _what], _r] call skd_fnc_evidence;
-    [_r select 0, ">=", [-0.05, -0.02] select (_mode isEqualTo "rest"), format ["%1, no drawn part of p1 is in the face", _what]] call skd_fnc_expect;
+    [_r select 0, ">=", -0.02, format ["%1, no drawn part of p1 is in the face", _what]] call skd_fnc_expect;
     if (_mode isEqualTo "rest") then { [_r select 0, "<=", 0.08, "at rest p1's feet are on the face"] call skd_fnc_expect };
 };
 

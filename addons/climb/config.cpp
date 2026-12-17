@@ -47,6 +47,8 @@ class CfgFunctions {
             AGH_CFGFUNC(clAnim,clanim);
             AGH_CFGFUNC(ropeTurn,ropeturn);
             AGH_CFGFUNC(ropeFace,ropeface);
+            AGH_CFGFUNC(turnPlace,turnplace);
+            AGH_CFGFUNC(turnPose,turnpose);
         };
     };
 };

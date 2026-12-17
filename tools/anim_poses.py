@@ -42,6 +42,20 @@ STANCE = 0.6
 MID = 0.155
 # How far the body leans back from the rope with the feet on the face.
 LEAN = 26
+# Of a turn on the wall, the share the hips take, the spine the rest, and the share the toes roll on the wall; and
+# the share of the chest's lean that is away from the wall.
+HIPS = 0.56
+TOES = 0.22
+OFF_WALL = 0.3
+# A climber with their feet on the wall turns this far to each side (AGH_TURN_MAX, addons/climb). A still pose has a
+# frame every TURN_FINE degrees; a walk and a weapon switch have a row every TURN_ROW degrees.
+TURN_MAX = 120
+TURN_FINE = 5
+TURN_ROW = 10
+WALK_FRAMES = 12
+WALK_OVER = 3
+# The frames of each half of a weapon switch.
+SWITCH_FRAMES = 12
 
 
 def lerp(a, b, k):
@@ -109,10 +123,63 @@ def hung(kind, lean, yaw=0.0, roll=0.0, sway=0.0):
     return p
 
 
+def spun(v, deg):
+    """A direction or point turned deg degrees to the right about the rope, seen from above."""
+    a = math.radians(deg)
+    return (v[0] * math.cos(a) + v[1] * math.sin(a), v[1] * math.cos(a) - v[0] * math.sin(a), v[2])
+
+
+def turn_on_wall(pose, turn):
+    """The pose on the wall of a climber turned by turn degrees from facing it, right positive: the feet stay where
+    they stand on the wall and the toes roll a little after the turn, the hips take HIPS of it and the spine the
+    rest, so the chest, the head and the weapon face the way the unit faces. The game turns the unit, so in the
+    unit's own space the wall, and the feet with it, turn the other way."""
+    if not turn:
+        return pose
+    p = dict(pose)
+    hips = HIPS * turn
+    pitch, roll, yaw = p["hip"]["turn"]
+    p["hip"] = {"at": p["hip"]["at"], "turn": (pitch, roll, yaw + hips)}
+    p["turned"] = {"turn": turn}
+    if "game" in p:
+        # How far the chest leans away from the wall, and how far it straightens up out of the game's aim.
+        lean = p["game"]["lean"]
+        away = OFF_WALL * lean * (1 if turn > 0 else math.cos(math.radians(turn)) ** 2 if turn > -90 else 0)
+        p["turned"].update(off=away, back=lean - away)
+    else:
+        p["turned0"] = {k: pose[k] for k in ("spine", "spine1", "spine2", "spine3") if k in pose}
+        twist = (turn - hips) / 4
+        for bone in ("spine", "spine1", "spine2", "spine3"):
+            a, b, c = p.get(bone, (0, 0, 0))
+            p[bone] = (a, b, c + twist)
+        # The head stays level over a chest that leans away from the wall.
+        k = math.radians(turn)
+        for bone in ("neck", "head"):
+            a, b, c = p.get(bone, (0, 0, 0))
+            p[bone] = (a * math.cos(k), b - a * math.sin(k), c)
+    toes = TOES * turn
+    # Turned far to the right the right hip swings off the wall: a leg that steps wide steps nearer under it.
+    near = p.get("reach", 0) * min(max((turn - 60) / 60, 0), 1)
+    for leg in ("rleg", "lleg"):
+        q = dict(p[leg])
+        if leg == "rleg":
+            x, y, z = q["foot"]
+            q["foot"] = (x - near, y, z + 0.4 * near)
+        x, y, z = q["toes"]
+        t = math.radians(toes)
+        q["toes"] = (x * math.cos(t) + z * math.sin(t), y, z * math.cos(t) - x * math.sin(t))
+        q["pole"] = spun(q["pole"], 0.6 * hips)
+        for key in ("foot", "toes", "sole", "pole"):
+            q[key] = spun(q[key], -turn)
+        p[leg] = q
+    return p
+
+
 def hold(kind):
-    """Holding still against the face: leant back from the rope, the feet apart on the wall."""
+    """Holding still against the face: leant back from the rope, the feet apart on the wall, where both legs reach
+    them at every turn."""
     p = hung(kind, LEAN)
-    p.update(rleg=flat("r", MID + 0.17, 0.36), lleg=flat("l", MID - 0.15, 0.27))
+    p.update(rleg=flat("r", MID + 0.12, 0.31), lleg=flat("l", MID - 0.15, 0.27))
     return p
 
 
@@ -159,6 +226,7 @@ def along(kind, way):
             s = 1 if side == "r" else -1
             x, lift = step(ph, SIDE_LOOP * STANCE)
             p[side + "leg"] = flat(side, MID + s * 0.18 + way * x, 0.33 - 0.03 * lift, 0.7 * lift)
+        p["reach"] = 0.16
         return p
     return at
 
@@ -177,6 +245,7 @@ def push(kind):
         leg = flat(side, MID + x, down)
         leg["foot"] = (leg["foot"][0], WALL_F + 0.04, leg["foot"][2])
         p[side + "leg"] = leg
+    p["reach"] = 0.16
     return p
 
 
@@ -246,6 +315,27 @@ def loop(fn, frames):
     return [fn(i / frames) for i in range(frames)] + [fn(0.0)]
 
 
+def turned(pose):
+    """The still pose on the wall at every turn, TURN_FINE degrees a frame: from facing the wall to the limit on the
+    right, then from the limit on the left back to facing it. Frame 0 faces the wall, so a machine that sets no
+    turn shows the climber facing it. The game's script picks the place in it (agh_fnc_turnPlace)."""
+    n = TURN_MAX // TURN_FINE
+    return [turn_on_wall(pose, t * TURN_FINE) for t in list(range(n + 1)) + list(range(-n, 1))]
+
+
+def turns():
+    """The turns of a moving pose's rows: facing the wall, to the limit on the right, then from the limit on the
+    left back."""
+    n = TURN_MAX // TURN_ROW
+    return [t * TURN_ROW for t in list(range(n + 1)) + list(range(-n, 0))]
+
+
+def rows(fn):
+    """A walk on the wall at every turn, TURN_ROW degrees a row: each row is a loop of WALK_FRAMES frames and the
+    WALK_OVER frames that follow on, so the script has that long to take it back to the start of the row."""
+    return [turn_on_wall(fn((i % WALK_FRAMES) / WALK_FRAMES), t) for t in turns() for i in range(WALK_FRAMES + WALK_OVER + 1)]
+
+
 def drawing():
     """Between the rifle and the sidearm: the rifle slung, the right hand down at the holster on the right hip."""
     p = hold("pst")
@@ -254,8 +344,11 @@ def drawing():
     return p
 
 
-def mixed(a, b, frames):
-    return [("mix", a, b, smooth(i / (frames - 1))) for i in range(frames)]
+def mixed(a, b):
+    """From the pose a to the pose b at every turn, a row of SWITCH_FRAMES frames each, the last twice, so a frame of
+    the game that runs on past the row's end shows its last pose."""
+    ks = [smooth(i / (SWITCH_FRAMES - 1)) for i in range(SWITCH_FRAMES)] + [1.0]
+    return [("mix", turn_on_wall(a, t), turn_on_wall(b, t), k) for t in turns() for k in ks]
 
 
 KINDS = (("", ""), ("rfl", "_rfl"), ("pst", "_pst"))
@@ -264,20 +357,19 @@ KINDS = (("", ""), ("rfl", "_rfl"), ("pst", "_pst"))
 def actions(rest):
     for kind, tail in KINDS:
         # Holding still with the rifle or the sidearm up has the weapon's name alone: agh_rope_rfl, agh_rope_pst.
-        yield "agh_rope_" + (kind or "hold"), [hold(kind)]
+        yield "agh_rope_" + (kind or "hold"), turned(hold(kind))
         yield "agh_rope_swing" + tail, loop(free(kind), 60)
-        up = loop(climb(kind), 30)
-        yield "agh_rope_up" + tail, up
-        yield "agh_rope_down" + tail, list(reversed(up))
-        yield "agh_rope_side_left" + tail, loop(along(kind, -1), 30)
-        yield "agh_rope_side_right" + tail, loop(along(kind, 1), 30)
-        yield "agh_rope_slide" + tail, [slide(kind)]
-        yield "agh_rope_push" + tail, [push(kind)]
+        yield "agh_rope_up" + tail, rows(climb(kind))
+        yield "agh_rope_down" + tail, rows(lambda t, up=climb(kind): up(-t % 1.0))
+        yield "agh_rope_side_left" + tail, rows(along(kind, -1))
+        yield "agh_rope_side_right" + tail, rows(along(kind, 1))
+        yield "agh_rope_slide" + tail, turned(slide(kind))
+        yield "agh_rope_push" + tail, turned(push(kind))
     yield "agh_rope_over", over(37)
     yield "agh_rope_line", [line()]
     # The switches, each in the game's two parts: the rifle to the back and the right hand to the holster,
     # then the sidearm up; and back again.
-    yield "agh_rope_rfl_pst", mixed(hold("rfl"), drawing(), 16)
-    yield "agh_rope_rfl_pst_end", mixed(drawing(), hold("pst"), 16)
-    yield "agh_rope_pst_rfl", mixed(hold("pst"), drawing(), 16)
-    yield "agh_rope_pst_rfl_end", mixed(drawing(), hold("rfl"), 16)
+    yield "agh_rope_rfl_pst", mixed(hold("rfl"), drawing())
+    yield "agh_rope_rfl_pst_end", mixed(drawing(), hold("pst"))
+    yield "agh_rope_pst_rfl", mixed(hold("pst"), drawing())
+    yield "agh_rope_pst_rfl_end", mixed(drawing(), hold("rfl"))
