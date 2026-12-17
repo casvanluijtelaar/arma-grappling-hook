@@ -8,10 +8,10 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // US-008 2, CLB-03 (docs/climbing.md, "Weapons on the rope"). p1 hangs at rest on the long rope with 12 m of
-// rope above its hands, the MX up. It switches to the P07 with the game's own weapon switch: the mod's switch
+// rope above its hip, the MX up. It switches to the P07 with the game's own weapon switch: the mod's switch
 // state plays and it ends in agh_rope_pst with the P07 in hand. It turns 45 degrees on the rope: it faces that
-// way and the rope is drawn through the hands in front of it; turning on toward its back, at rest against the
-// face, it stops side on to the face, short of putting its body into it (CLB-14). It looks through the
+// way and the rope is still drawn through its hip; at rest against the face it turns on, all the way round, with no
+// part of its drawn body in the face (CLB-14, `backend/climb/CLB-03-turned-all-the-way-round-off-the-face`). It looks through the
 // sights, fires a round and reloads an empty P07, and switches back to the MX and fires it; it holds the rope
 // throughout.
 
@@ -25,7 +25,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
 private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get "kit") }, [_p1]] call skd_fnc_on;
 ["p1's rifle and sidearm", _kit] call skd_fnc_evidence;
 
-["p1 gets on with the MX up and hangs at rest with 12 m of rope above its hands", {
+["p1 gets on with the MX up and hangs at rest with 12 m of rope above its hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _r = ["p1", {
         params ["_u", "_a", "_w"];
@@ -107,7 +107,7 @@ private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get 
     [abs (_r select 0), "<", 0.01, "a weapon switch turns p1 by nothing"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["p1 turns 45 degrees on the rope, the rope through its hands in front of it; turning on, it stops side on to the face", {
+["p1 turns 45 degrees on the rope, the rope through its hip, and on, all the way round", {
     private _r = ["p1", {
         params ["_u", "_a"];
         private _facing = agh_climb_hold get "facing";
@@ -116,54 +116,50 @@ private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get 
         waitUntil { diag_tickTime - _t > 1 };
         private _dir = ((getDir _u) - (_facing + 180) + 720) mod 360;
         private _drawn = _a getVariable ["agh_ropeDrawn", []];
-        private _hands = [_a] call agh_fnc_ropeHands;
-        private _face = vectorDir _u;
-        private _front = ((_hands vectorDiff (getPosASL _u)) vectorDotProduct [_face select 0, _face select 1, 0]);
-        for "_i" from 1 to 30 do { [_u, 10] call agh_fnc_ropeTurn };
+        private _hip = _u modelToWorldVisualWorld [0, 0, 1];
+        private _off = [_hip, _drawn] call (call skd_lib_backend_rope get "distLine");
+        for "_i" from 1 to 27 do { [_u, 10] call agh_fnc_ropeTurn };
         private _end = agh_climb_hold get "turn";
-        private _t2 = diag_tickTime;
-        waitUntil { diag_tickTime - _t2 > 0.5 };
-        [_turned, _dir, _front, _end, count _drawn, _u getVariable ["agh_climbState", ""], [_u] call (call skd_lib_backend_weapons get "bodyRoom"), isNull attachedTo _u]
+        _t = diag_tickTime;
+        waitUntil { diag_tickTime - _t > 0.5 };
+        [_turned, _dir, _off, _end, count _drawn, _u getVariable ["agh_climbState", ""], isNull attachedTo _u]
     }, [_p1, _a], 30] call skd_fnc_on;
-    ["turn asked, direction against facing the face, hands ahead of the origin, turn at the end, drawn points, state, the body's room, hangs from nothing", _r] call skd_fnc_evidence;
-    _r params ["_turned", "_dir", "_front", "_end", "_drawn", "_state", "_room", "_free"];
+    ["turn asked, direction against facing the face, the drawn rope from the hip, turn at the end, drawn points, state, hangs from nothing", _r] call skd_fnc_evidence;
+    _r params ["_turned", "_dir", "_off", "_end", "_drawn", "_state", "_free"];
     [_turned, "~=", [45, 0.01], "the turn is 45 degrees"] call skd_fnc_expect;
     [_dir, "~=", [45, 3], "p1 faces 45 degrees from the face"] call skd_fnc_expect;
-    [_front, "~=", [0.55, 0.1], "the rope is drawn through the hands 0.55 m in front of p1"] call skd_fnc_expect;
-    [_end, ">=", 80, "turning on, p1 comes side on to the face"] call skd_fnc_expect;
-    [_end, "<=", 100, "p1 does not turn its back toward the face"] call skd_fnc_expect;
-    [_room, ">=", 0.25, "the body, side on, keeps the keep-out off the face"] call skd_fnc_expect;
+    [_off, "<", 0.05, "the rope is drawn through p1's hip"] call skd_fnc_expect;
+    [_end, "~=", [-45, 0.1], "270 degrees on, p1 has turned past its back to the face and round to its other side"] call skd_fnc_expect;
     [_free, "==", true, "p1 hangs from nothing, so the player's own mouse and keys reach it (C3)"] call skd_fnc_expect;
     [_state, "in", ["HOLDING", "AT_END"], "p1 still holds on"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["the game turns p1 toward the face as the player's mouse does: p1 turns round the rope and stops side on, its body off the face", {
+["the game turns p1 as the player's mouse does: p1 turns round the rope past its back to the face", {
     private _r = ["p1", {
         params ["_u"];
         // Back to facing the face, then the game's own turn, as the mouse gives it with the weapon up: the
-        // unit's direction is set, a few degrees a frame, toward its back to the face.
+        // unit's direction is set, a few degrees a frame.
         [_u, -(agh_climb_hold get "turn")] call agh_fnc_ropeTurn;
         private _t = diag_tickTime;
         waitUntil { diag_tickTime - _t > 0.3 };
-        private _least = 9;
+        private _past = false;
         private _frame = diag_frameNo;
         _t = diag_tickTime;
         waitUntil {
             if (diag_frameNo > _frame) then {
                 _frame = diag_frameNo;
                 _u setDir ((getDir _u) + 4);
-                _least = _least min ([_u] call (call skd_lib_backend_weapons get "bodyRoom"));
+                _past = _past || { (agh_climb_hold get "turn") < -90 };
             };
-            diag_tickTime - _t > 3
+            _past || { diag_tickTime - _t > 5 }
         };
-        [agh_climb_hold get "turn", _least, _u getVariable ["agh_climbState", ""]]
+        private _end = agh_climb_hold get "turn";
+        [_u, -_end] call agh_fnc_ropeTurn;
+        [_past, _end, _u getVariable ["agh_climbState", ""]]
     }, [_p1], 30] call skd_fnc_on;
-    ["turn at the end, least room of the body seen, state", _r] call skd_fnc_evidence;
-    _r params ["_end", "_least", "_state"];
-    [abs _end, ">=", 80, "the game's turn turns p1 round the rope until side on"] call skd_fnc_expect;
-    [abs _end, "<=", 100, "and no further"] call skd_fnc_expect;
-    [_least, ">=", 0.25, "the body never comes into the face"] call skd_fnc_expect;
-    [_state, "in", ["HOLDING", "AT_END"], "p1 still holds on"] call skd_fnc_expect;
+    ["turned past its back to the face, turn at the end, state", _r] call skd_fnc_evidence;
+    [_r select 0, "==", true, "the game's turn turns p1 round the rope, past its back to the face"] call skd_fnc_expect;
+    [_r select 2, "in", ["HOLDING", "AT_END"], "p1 still holds on"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["p1 looks through the sights, fires a round, reloads the empty P07 and switches back to fire the MX", {

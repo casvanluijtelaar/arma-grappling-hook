@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CLB-12, US-067 criterion 8: push off defaults to the player's own jump key, the game's GetOver. p1 hangs at
-// rest on the long rope A with 12 m of rope above its hands, the face within the wall reach of its feet. The
+// rest on the long rope A with 12 m of rope above its hip, the face within the wall reach of its feet. The
 // key's press, as CBA calls it, pushes off (the swing moves away from the face) and returns true, as does
 // its release: a CBA key handler that returns true keeps the key from the game, so it does not step over.
 

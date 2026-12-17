@@ -6,8 +6,9 @@
 // rope is gone; turns the keys into the rate the rope above the hip changes at and the wall-walk push,
 // with stamina and load (CLB-01, CLB-04, CLB-11); runs one step of the swing (agh_fnc_swingStep, CLB-14);
 // sets the climb state; turns the climber on the rope as the player turns (CLB-03); puts the unit itself where
-// it hangs, moving with the swing (C3, agh_fnc_holdMove); keeps the server told of the length of rope above the hip; and, while a face is within
-// the wall reach, looks for a top to step off onto at most twice a second (CLB-15).
+// it hangs, moving with the swing (C3, agh_fnc_holdMove), and draws its rope there; keeps the server told of the
+// length of rope above the hip; and, while a face is within the wall reach, looks for a top to step off onto at most
+// twice a second (CLB-15).
 #include "..\script_component.hpp"
 
 private _m = agh_climb_hold;
@@ -65,13 +66,13 @@ private _rate = switch (_input) do {
 };
 _m set ["lenRate", _rate];
 
-// The wall: measured each frame while it moves the climber, else ten times a second, for the pose.
+// The wall: measured each frame while the climber moves, for the feet to stay on it, else ten times a second.
 private _side = _m get "side";
 private _menuSide = _m get "menuSide";
 if (_menuSide isNotEqualTo []) then { _side = _menuSide select 0 };
 private _pushing = _m get "pushing";
 private _wall = _m get "wall";
-if (_side isNotEqualTo "none" || { _pushing } || { _now - (_m get "wallAt") >= 0.1 }) then {
+if (_side isNotEqualTo "none" || { _pushing } || { !(_m get "atRest") } || { _now - (_m get "wallAt") >= 0.1 }) then {
     _wall = [_m] call agh_fnc_wallDist;
     _m set ["wall", _wall];
     _m set ["wallAt", _now];
@@ -164,6 +165,8 @@ private _drawOut = [_m, _state, _frame] call agh_fnc_wallPose;
 // further out from the face as its feet need to rest on it.
 _feet = _feet vectorAdd (_out vectorMultiply _drawOut);
 _m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];
+// Their own rope is drawn now, at the hip this frame draws, and not where the last frame left it (ROPE-01).
+[_anchor] call agh_fnc_ropeDraw;
 
 // At rest once slower than AGH_REST_SPEED for AGH_REST_TIME (CLB-14).
 if (vectorMagnitude _vel < AGH_REST_SPEED) then {

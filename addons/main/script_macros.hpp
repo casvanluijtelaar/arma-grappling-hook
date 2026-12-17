@@ -30,6 +30,8 @@
 // origin, one from each point of the rope to the next, at its own size at every distance (ROPE-05).
 #define AGH_ROPE_MODEL "\A3\Data_F\proxies\Rope\rope.p3d"
 #define AGH_ROPE_SEG 0.3
+// Within this of the player's view a held rope is drawn at its climber's hip in every frame it moves (PERF-02).
+#define AGH_ROPE_NEAR 50
 // A climber hangs from the rope by the hip, as from a harness: the rope is tied to them straight above the unit's
 // origin, its feet when it stands, this far up. Every pose of the mod's on a rope puts the left hip there
 // (tools/anim_poses.py, HIP_UP), so a turn of the unit is a turn round the rope and the drawn rope meets the hip

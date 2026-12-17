@@ -23,7 +23,7 @@ bk_swing = createHashMapFromArray [
     }],
 
     // [unit, len, speed] call toLen: climbs up or down at the speed, set for the climb only, until the length
-    // of rope above the hands is len, then holds and waits until the climber is at rest. Returns the length.
+    // of rope above the hip is len, then holds and waits until the climber is at rest. Returns the length.
     ["toLen", {
         params ["_u", "_len", ["_speed", 2]];
         if (isNil "agh_climb_hold") exitWith { -1 };
@@ -54,7 +54,7 @@ bk_swing = createHashMapFromArray [
         agh_climb_hold get "len"
     }],
 
-    // [unit] call bodyDist: the nearest surface to the unit's feet, hips and hands, by rays 1 m long in eight
+    // [unit] call bodyDist: the nearest surface to the line the climber hangs on, at its feet, seat and head, by rays 1 m long in eight
     // directions across the ground on the geometry LOD, skipping the unit and the drawn rope; 1 with none.
     ["bodyDist", {
         params ["_u"];
@@ -74,18 +74,18 @@ bk_swing = createHashMapFromArray [
     }],
 
     // [unit, withBody] call record: from the next frame on, records each frame of the hold in bk_swingLog:
-    // [time, frame time, hands, velocity, len, state, hands' distance from the top, out from the start along
+    // [time, frame time, hip, velocity, len, state, hip's distance from the top, out from the start along
     // the anchor's facing, body distance (with withBody, else -1), feet, velocity out along the facing].
     // [] call stop ends it.
     ["record", {
         params ["_u", ["_withBody", false]];
         bk_swingLog = [];
-        bk_swingStart = agh_climb_hold get "hands";
+        bk_swingStart = agh_climb_hold get "hang";
         bk_swingBody = _withBody;
         bk_swingRecEh = addMissionEventHandler ["EachFrame", {
             if (isNil "agh_climb_hold") exitWith {};
             private _m = agh_climb_hold;
-            private _h = _m get "hands";
+            private _h = _m get "hang";
             private _u = _m get "unit";
             bk_swingLog pushBack [time, diag_deltaTime, _h, _m get "vel", _m get "len", _m get "state",
                 _h distance (_m get "top"), (_h vectorDiff bk_swingStart) vectorDotProduct (_m get "out"),
@@ -109,7 +109,7 @@ bk_swing = createHashMapFromArray [
     }],
 
     // [log] call pushOut: of a push off's log, [the furthest out from the start, the seconds until the
-    // climber is back within 0.1 m of where they started out, the most the hands were further from the top
+    // climber is back within 0.1 m of where they started out, the most the hip was further from the top
     // than the length above them, the nearest body distance, the fastest the climber moved out once back].
     ["pushOut", {
         params ["_log"];
@@ -140,13 +140,13 @@ bk_swing = createHashMapFromArray [
         _c set ["lenRate", 0];
         _c set ["sideDir", [0, 0, 0]];
         _c set ["vel", _push];
-        private _start = _c get "hands";
+        private _start = _c get "hang";
         private _out = _c get "out";
         private _max = 0;
         private _back = -1;
         for "_i" from 1 to round (_secs / _dt) do {
             [_c, _dt] call agh_fnc_swingStep;
-            private _o = ((_c get "hands") vectorDiff _start) vectorDotProduct _out;
+            private _o = ((_c get "hang") vectorDiff _start) vectorDotProduct _out;
             _max = _max max _o;
             if (_back < 0 && { _max > 0.5 } && { _o <= 0.1 }) exitWith { _back = _i * _dt };
         };

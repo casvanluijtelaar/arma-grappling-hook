@@ -10,7 +10,7 @@
 // PR-12 and C5 (docs/placed-rope.md, "Placing" and "How the rope is drawn"). p1 puts the short rope B up
 // and retrieves it, puts the long rope A up and gets on it from below. The late client p2 joins: it lists
 // A alone, once, nothing of B, reads A's state and holder as the server does, and draws A through the
-// hands of p1 as it sees them, as p1 does. The setup holds three games once p2 is in (spec/07-tech-stack.md,
+// hip of p1 as it sees them, as p1 does. The setup holds three games once p2 is in (spec/07-tech-stack.md,
 // section 6.7, "Three games at most").
 
 call skd_lib_backend_rope;
@@ -42,7 +42,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     ["p2", { ((_this select 0) getVariable ["agh_holder", objNull]) isEqualTo (_this select 1) }, "==", true, "p2 has p1 as the holder", 10, [_a, _p1]] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 
-["p2 draws rope A through p1's hands as p1 does", {
+["p2 draws rope A through p1's hip as p1 does", {
     [_a, ["p1", "p2"], true] call (bk_rope get "expectDrawn");
 }] call skd_fnc_step;
 

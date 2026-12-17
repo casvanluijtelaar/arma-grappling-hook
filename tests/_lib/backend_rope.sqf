@@ -72,7 +72,7 @@ bk_rope = createHashMapFromArray [
     // the rope as MP-01 and C4 ask against the reference points (the server's rope, agh_fnc_ropePose), else
     // what is wrong: within 1 m of the reference, hanging the same way (a coil at the bottom or none, its
     // centre within 1 m), no point within 100 m of the map origin, one object from each point to the next
-    // and on its point, and, when held, running within 0.35 m of the hands this machine sees.
+    // and on its point, and, when held, running within 0.35 m of the hip this machine sees.
     ["drawnProblems", {
         params ["_a", "_ref", "_held"];
         if (isNull _a) exitWith { "the anchor is not on this machine" };
@@ -99,7 +99,7 @@ bk_rope = createHashMapFromArray [
         if (_held) then {
             private _hands = [_a] call agh_fnc_ropeHands;
             private _hd = if (_hands isEqualTo []) then { 1e9 } else { [_hands, _pts] call (bk_rope get "distLine") };
-            if (_hd >= 0.35) then { _problems pushBack format ["%1 m from the hands this machine sees", _hd call _r] };
+            if (_hd >= 0.35) then { _problems pushBack format ["%1 m from the hip this machine sees", _hd call _r] };
         };
         _problems joinString "; "
     }],

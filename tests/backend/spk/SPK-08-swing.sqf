@@ -10,7 +10,7 @@
 // SPK-08 (plan/implementation-plan.md, section 4) on the straight face of seven stacked containers, 18.5 m
 // high (docs/testing.md): p1 gets on the long rope from below and, driven by agh_fnc_setClimbInput,
 // agh_fnc_setSideInput, agh_fnc_pushOff and agh_fnc_letGo on its own machine, holds on, pushes off straight
-// out with 10 m and 3 m above the hands and to each side, walks the wall and lets go of it, pushes off with
+// out with 10 m and 3 m above the hip and to each side, walks the wall and lets go of it, pushes off with
 // slide held, takes one forced frame of 0.5 s mid-swing, and lets go mid-swing; the same push off is stepped
 // at 20 and 60 frames a second; and the swing, its keep-out and the look for a top are costed. Every reading
 // is kept as evidence; the pass is SPK-08's.
@@ -41,7 +41,7 @@ private _pushStep = {
             ([_log] call (_s get "pushOut")) + [_got, _side2 call (_s get "r"), count _log]
         }, [_p1, _len, _side], 120] call skd_fnc_on;
         _r params ["_out", "_back", "_stretch", "_body", "_away", "_got", "_sideways", "_frames"];
-        [format ["push off %1 with %2 m above the hands", _side, _len], createHashMapFromArray [
+        [format ["push off %1 with %2 m above the hip", _side, _len], createHashMapFromArray [
             ["out", _out], ["back", _back], ["stretch", _stretch], ["body", _body], ["awayAfter", _away],
             ["len", _got], ["sideways", _sideways], ["frames", _frames]]] call skd_fnc_evidence;
         [_got, "~=", [_len, 0.1], "the climber hangs at the length"] call skd_fnc_expect;
@@ -51,7 +51,7 @@ private _pushStep = {
         } else {
             [_sideways, ">", 0.5, "the push off to the side swings the climber along the face"] call skd_fnc_expect;
         };
-        [_stretch, "<=", 0.01, "the hands are never further from the top than the length above them"] call skd_fnc_expect;
+        [_stretch, "<=", 0.01, "the hip is never further from the top than the length above them"] call skd_fnc_expect;
         [_body, ">=", 0.25, "no part of the body comes closer than 0.25 m to the face or a corner"] call skd_fnc_expect;
         [_away, "<=", 0.1, "back on the face, nothing moves away from it faster than 0.1 m/s"] call skd_fnc_expect;
     }] call skd_fnc_step;
@@ -97,7 +97,7 @@ private _pushStep = {
         };
         if (_state isEqualTo "") then { _state = _u getVariable ["agh_climbState", ""] };
         private _m = agh_climb_hold;
-        private _d = (_m get "hands") vectorDiff (_m get "top");
+        private _d = (_m get "hang") vectorDiff (_m get "top");
         private _angle = acos (((vectorNormalized _d) vectorDotProduct [0, 0, -1]) min 1);
         private _speed = vectorMagnitude (_m get "vel");
         [_u, "none"] call agh_fnc_setSideInput;
@@ -139,16 +139,16 @@ private _pushStep = {
         [_u, 10] call (_s get "toLen");
         [_u] call agh_fnc_pushOff;
         [0.6] call (_s get "waitGame");
-        bk_long = [agh_climb_hold get "hands", vectorMagnitude (agh_climb_hold get "vel"), -1, -1];
+        bk_long = [agh_climb_hold get "hang", vectorMagnitude (agh_climb_hold get "vel"), -1, -1];
         bk_longEh = addMissionEventHandler ["EachFrame", {
             if ((bk_long select 2) < 0) exitWith {
                 bk_long set [2, 0];
-                bk_long set [0, agh_climb_hold get "hands"];
+                bk_long set [0, agh_climb_hold get "hang"];
                 bk_long set [1, vectorMagnitude (agh_climb_hold get "vel")];
                 private _t = diag_tickTime;
                 for "_i" from 1 to 1e9 do { if (diag_tickTime - _t >= 0.5) exitWith {} };
             };
-            bk_long set [3, (agh_climb_hold get "hands") distance (bk_long select 0)];
+            bk_long set [3, (agh_climb_hold get "hang") distance (bk_long select 0)];
             bk_long set [2, diag_deltaTime];
             removeMissionEventHandler ["EachFrame", _thisEventHandler];
         }];

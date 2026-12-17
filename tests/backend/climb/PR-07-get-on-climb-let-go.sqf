@@ -10,7 +10,7 @@
 // PR-06, PR-07 and PR-09 (docs/placed-rope.md, "Getting on, climbing and letting go"). p1 places the long
 // rope; the climber, p2 on a dedicated server and p1 in singleplayer, is refused 12 m away with
 // outOfReach, gets on from below, climbs up 3 m and down 1 m at the set speeds while every machine draws
-// the rope through the hands it sees, lets go 2 m up at once with no damage (US-009 1), and gets on again
+// the rope through the hip it sees, lets go 2 m up at once with no damage (US-009 1), and gets on again
 // and climbs down to the ground, which ends the climb standing.
 
 call skd_lib_backend_rope;
@@ -61,7 +61,7 @@ if (_dedicated) then {
 
 private _bottom = [_cm, { (getPosASL (_this select 0)) select 2 }, [_cu]] call skd_fnc_on;
 
-["the climber climbs 2 m up, drawn through the hands on every machine on the way", {
+["the climber climbs 2 m up, drawn through the hip on every machine on the way", {
     // The climber's own machine stops the climb in the frame it is 2 m up, so a machine that answers late,
     // as one stalled for a moment does, never lets the climb run on; each machine's drawing is read with the
     // ceiling of 10 s of a loaded machine, while the climber climbs when every machine answers at once.

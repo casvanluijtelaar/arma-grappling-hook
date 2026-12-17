@@ -55,7 +55,7 @@
 // outer edge of the left boot is this far to the left of the hip and of the right one this far to the right
 // (tools/anim_poses.py, agh_fnc_wallPose).
 #define AGH_SOLES_OUT 0.71
-#define AGH_SOLES_OUT_PUSH 0.8
+#define AGH_SOLES_OUT_PUSH 0.87
 #define AGH_SOLES_LEFT 0.06
 #define AGH_SOLES_RIGHT 0.38
 // Degrees the climber turns on the rope for one unit of the game's mouse aim input, as a standing player turns

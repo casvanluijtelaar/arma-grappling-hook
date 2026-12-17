@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CLB-11 and CLB-04, US-066 1, finding M02-005. p1, with the load it starts with, gets on the long rope A from
-// the foot of the stack's face and hangs at rest with 6 m of rope above its hands. It walks the wall to the
-// right. Its hands' speed along the face, from the start of the walk until it is 80 % of the way to where
+// the foot of the stack's face and hangs at rest with 6 m of rope above its hip. It walks the wall to the
+// right. Its hip's speed along the face, from the start of the walk until it is 80 % of the way to where
 // gravity holds it, 30 degrees off below the top, is within 10 % of agh_speedSide slowed by load on average,
 // and over any 1 s no more than that and 5 %. It ends within 3 degrees of 30.
 
@@ -20,7 +20,7 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
-["p1 gets on from the foot of the face and hangs at rest with 6 m of rope above its hands", {
+["p1 gets on from the foot of the face and hangs at rest with 6 m of rope above its hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _len = ["p1", {
         params ["_u", "_a"];
@@ -28,7 +28,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         if !([_u, _a] call (_s get "getOn")) exitWith { -1 };
         [_u, 6] call (_s get "toLen")
     }, [_p1, _a], 60] call skd_fnc_on;
-    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hands"] call skd_fnc_expect;
+    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hip"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["walking the wall runs at the sideways speed slowed by load", {
@@ -38,10 +38,10 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         private _out = agh_climb_hold get "out";
         private _right = [-(_out select 1), _out select 0, 0];
         private _top = agh_climb_hold get "top";
-        private _h0 = agh_climb_hold get "hands";
+        private _h0 = agh_climb_hold get "hang";
         private _want = agh_speedSide * (((1 - load _u) max agh_loadFloor) min 1);
         bk_walkLog = [];
-        bk_walkEh = addMissionEventHandler ["EachFrame", { bk_walkLog pushBack [time, agh_climb_hold get "hands"] }];
+        bk_walkEh = addMissionEventHandler ["EachFrame", { bk_walkLog pushBack [time, agh_climb_hold get "hang"] }];
         [_u, "right"] call agh_fnc_setSideInput;
         private _t = time;
         waitUntil {

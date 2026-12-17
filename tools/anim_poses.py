@@ -31,7 +31,7 @@ WALL_F = 0.71
 # The grapple gun's line, in front of the unit's origin.
 LINE_F = 0.55
 # The ankle of a foot flat on the face, from the face.
-SOLE = 0.115
+SOLE = 0.13
 # One loop of the walk up or down the face: two steps, one a foot (AGH_ANIM_LOOP, addons/climb).
 LOOP = 0.6
 # One loop of the walk along the face (AGH_ANIM_SIDE_LOOP).

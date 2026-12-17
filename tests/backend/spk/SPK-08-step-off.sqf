@@ -51,7 +51,7 @@ private _ledgeZ = ((_hit select 0) select 0) select 2;
         private _lib = call skd_lib_backend_rope;
         if !([_u, _a] call (_s get "getOn")) exitWith { ["not on"] };
         private _top = (agh_climb_hold get "top") select 2;
-        [_u, _top - (_ledgeZ + 0.3 + 1.6)] call (_s get "toLen");
+        [_u, _top - (_ledgeZ + 0.3 + 1)] call (_s get "toLen");
         [_u, "left"] call agh_fnc_setSideInput;
         private _g = time;
         private _t = diag_tickTime;

@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CLB-11 and CLB-04, US-066 1, finding M02-004. p1 gets on the long rope A from the foot of the stack's face,
-// climbs to 8 m of rope above the hands and is loaded past the floor (1 - load below agh_loadFloor). p1
-// walks the wall to the right for 3.5 s; over the last 3 s, its hands' speed along the face, each 0.5 s
+// climbs to 8 m of rope above the hip and is loaded past the floor (1 - load below agh_loadFloor). p1
+// walks the wall to the right for 3.5 s; over the last 3 s, its hip's speed along the face, each 0.5 s
 // apart, is never more than agh_speedSide times agh_loadFloor and 10 %, and on average within 25 % of it.
 
 call skd_lib_backend_rope;
@@ -20,7 +20,7 @@ private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 [{ if (!isNull player) then { clearAllItemsFromBackpack player; removeVest player } }, [], "p1"] call skd_fnc_cleanup;
 
-["p1 gets on from the foot of the face, climbs to 8 m of rope above the hands and is loaded past the floor", {
+["p1 gets on from the foot of the face, climbs to 8 m of rope above the hip and is loaded past the floor", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _r = ["p1", {
         params ["_u", "_a"];
@@ -32,8 +32,8 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         _u addVest "V_PlateCarrierGL_rgr";
         [_len, load _u]
     }, [_p1, _a], 60] call skd_fnc_on;
-    ["length above the hands, load", _r] call skd_fnc_evidence;
-    [_r select 0, "~=", [8, 0.1], "p1 hangs with 8 m of rope above the hands"] call skd_fnc_expect;
+    ["length above the hip, load", _r] call skd_fnc_evidence;
+    [_r select 0, "~=", [8, 0.1], "p1 hangs with 8 m of rope above the hip"] call skd_fnc_expect;
     [1 - (_r select 1), "<", agh_loadFloor, "p1's load puts it past the floor"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
@@ -46,10 +46,10 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         _right = [-(_right select 1), _right select 0, 0];
         [_u, "right"] call agh_fnc_setSideInput;
         [0.5] call (_s get "waitGame");
-        private _at = [[time, agh_climb_hold get "hands"]];
+        private _at = [[time, agh_climb_hold get "hang"]];
         for "_i" from 1 to 6 do {
             [0.5] call (_s get "waitGame");
-            _at pushBack [time, agh_climb_hold get "hands"];
+            _at pushBack [time, agh_climb_hold get "hang"];
         };
         [_u, "none"] call agh_fnc_setSideInput;
         private _speeds = [];

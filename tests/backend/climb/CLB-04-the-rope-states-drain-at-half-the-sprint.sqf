@@ -102,7 +102,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         params ["_u"];
         private _s = call skd_lib_backend_swing;
         [_u] call (call skd_lib_backend_weapons get "kit");
-        // 1 m above the lowest the hands reach, where climbing down would put p1 on the ground.
+        // 1 m above the lowest the hip reaches, where climbing down would put p1 on the ground.
         [_u, (agh_climb_hold get "lenMax") - 1] call (_s get "toLen");
         if (isNil "agh_climb_hold") exitWith { [-1] };
         _u setFatigue 0;

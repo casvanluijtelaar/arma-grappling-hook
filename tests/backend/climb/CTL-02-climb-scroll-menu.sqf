@@ -51,17 +51,17 @@ private _offered = {
     {
         [_x in _o, "==", true, format ["%1 is offered", _x]] call skd_fnc_expect;
     } forEach ["Move left along the wall", "Move right along the wall", "Push off the wall", "Climb up the rope", "Climb down the rope", "Slide down the rope"];
-    ["p1", { bk_menuH0 = agh_climb_hold get "hands"; true }] call skd_fnc_on;
+    ["p1", { bk_menuH0 = agh_climb_hold get "hang"; true }] call skd_fnc_on;
     ["p1", _p1, "Move right along the wall"] call skd_fnc_useAction;
     ["p1", { (agh_climb_hold get "menuSide") isNotEqualTo [] }, "the walk starts", 5] call skd_fnc_waitUntil;
     ["p1", { (agh_climb_hold get "menuSide") isEqualTo [] }, "the walk ends", 15] call skd_fnc_waitUntil;
     private _moved = ["p1", {
         private _out = agh_climb_hold get "out";
-        ((agh_climb_hold get "hands") vectorDiff bk_menuH0) vectorDotProduct [-(_out select 1), _out select 0, 0]
+        ((agh_climb_hold get "hang") vectorDiff bk_menuH0) vectorDotProduct [-(_out select 1), _out select 0, 0]
     }] call skd_fnc_on;
     [_moved, ">", 0.5, "p1 walked right along the face"] call skd_fnc_expect;
     ["p1", { agh_climb_hold get "atRest" }, "p1 swings back and comes to rest", 25] call skd_fnc_waitUntil;
-    private _back = ["p1", { (agh_climb_hold get "hands") distance2D bk_menuH0 }] call skd_fnc_on;
+    private _back = ["p1", { (agh_climb_hold get "hang") distance2D bk_menuH0 }] call skd_fnc_on;
     [_back, "<", 0.1, "p1 rests straight below the top again"] call skd_fnc_expect;
 }] call skd_fnc_step;
 

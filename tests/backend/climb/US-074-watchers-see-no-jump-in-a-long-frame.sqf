@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // US-074 3, MP-06, finding M02-007 (docs/climbing.md, "The swing"). p1 gets on the long rope A from the foot of
-// the stack's face, climbs to 6 m of rope above its hands and comes to rest. The server and the headless client
+// the stack's face, climbs to 6 m of rope above its hip and comes to rest. The server and the headless client
 // record, each frame, where they draw p1's unit. p1 pushes off, and 0.4 s later one frame on p1's machine is
 // held 0.54 s. On each watcher, from the push off until p1 is back at the face, no frame's step differs from
 // the one before by more than 0.1 m (SPK-08's "without jumps"), and on p1's own machine p1 moved no more than
@@ -34,7 +34,7 @@ private _jump = {
     round (_most * 1000) / 1000
 };
 
-["p1 gets on from the foot of the face and hangs at rest with 6 m of rope above its hands", {
+["p1 gets on from the foot of the face and hangs at rest with 6 m of rope above its hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _len = ["p1", {
         params ["_u", "_a"];
@@ -42,7 +42,7 @@ private _jump = {
         if !([_u, _a] call (_s get "getOn")) exitWith { -1 };
         [_u, 6] call (_s get "toLen")
     }, [_p1, _a], 60] call skd_fnc_on;
-    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hands"] call skd_fnc_expect;
+    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hip"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["p1 pushes off and one frame is held 0.54 s: the watchers see no jump", {

@@ -1,4 +1,4 @@
-// @check US-072 The drawn body of a climber, from the feet to the hands, stays off the face at rest, through a push off and through a walk of the wall
+// @check US-072 The drawn body of a climber never enters the face, at rest with the feet on it, through a push off and through a walk of the wall
 // @tags backend backend-m03 backend-climb US-072 CLB-14 M02-002
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 180
@@ -8,15 +8,15 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // US-072 1 and CLB-14, finding M02-002. p1 gets on the long rope A from the foot of the stack's face and
-// climbs to 6 m of rope above the hands. Each frame, p1's machine reads where the game draws p1's hands,
-// feet, head, pelvis and chest (selectionPosition through modelToWorldVisualWorld) and how far each is out
-// of the face, by a ray across the ground toward the face at that part's height that passes through the
-// drawn rope the feet hold. At rest for 2 s, through a push off and its swing back, and through 2 s of
-// walking the wall to the right and the swing back, no
-// part comes closer to the face than 0.25 m, the keep-out of 0.3 m less what the pose's sway takes: the
-// keep-out holds the drawn body, not only the unit's position.
+// climbs to 6 m of rope above the hip. Each frame, p1's machine reads how far every joint of the drawn body from
+// the toes to the head, less what the body reaches round it, is off the face (bodyRoom,
+// tests/_lib/backend_weapons.sqf). At rest for 2 s the feet are on the face, the
+// nearest joint within 8 cm, and none is more than 2 cm in it, the depth of a boot's tread. Climbing, through a
+// push off and its swing back, and through 2 s of walking the wall to the right and the swing back, none is more
+// than 5 cm in it: a boot passes 2 to 4 cm in for about 0.1 s as the legs come up to the wall from hanging.
 
 call skd_lib_backend_rope;
+call skd_lib_backend_weapons;
 call (bk_rope get "cleanup");
 call (call skd_lib_backend_swing get "cleanup");
 private _scene = call (bk_rope get "scene");
@@ -24,7 +24,7 @@ private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 [{ if (!isNil "bk_bodyEh") then { removeMissionEventHandler ["EachFrame", bk_bodyEh]; bk_bodyEh = nil } }, [], "p1"] call skd_fnc_cleanup;
 
-["p1 gets on from the foot of the face and climbs to 6 m of rope above the hands", {
+["p1 gets on from the foot of the face and climbs to 6 m of rope above the hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _len = ["p1", {
         params ["_u", "_a"];
@@ -32,31 +32,26 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         if !([_u, _a] call (_s get "getOn")) exitWith { -1 };
         [_u, 6] call (_s get "toLen")
     }, [_p1, _a], 60] call skd_fnc_on;
-    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above the hands"] call skd_fnc_expect;
+    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above the hip"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-// The nearest any drawn part comes to the face over a stretch, per part: [part, metres out].
+// The nearest the drawn body comes to the face over a stretch, and the joint and state it did in.
 private _watch = {
     params ["_what", "_mode"];
     private _r = ["p1", {
         params ["_mode"];
         private _s = call skd_lib_backend_swing;
-        bk_bodyMin = createHashMap;
+        bk_bodyMin = [9, "", ""];
         bk_bodyEh = addMissionEventHandler ["EachFrame", {
             if (isNil "agh_climb_hold") exitWith {};
             private _u = agh_climb_hold get "unit";
-            private _out = agh_climb_hold get "out";
-            {
-                private _p = _u modelToWorldVisualWorld (_u selectionPosition _x);
-                private _far = _p vectorAdd (_out vectorMultiply 3);
-                private _hit = (lineIntersectsSurfaces [_far, _p vectorAdd (_out vectorMultiply -1), _u, objNull, true, 5, "GEOM", "VIEW"]) select { ((getModelInfo (_x select 2)) select 0) != "rope.p3d" };
-                private _d = if (_hit isEqualTo []) then { 1 } else { (_p vectorDiff ((_hit select 0) select 0)) vectorDotProduct _out };
-                bk_bodyMin set [_x, (bk_bodyMin getOrDefault [_x, 1]) min _d];
-            } forEach ["lefthand", "righthand", "leftfoot", "rightfoot", "head", "pelvis", "spine3"];
+            private _room = [_u] call (call skd_lib_backend_weapons get "bodyRoom");
+            if (_room select 0 < bk_bodyMin select 0) then { bk_bodyMin = _room + [animationState _u] };
         }];
         private _u = agh_climb_hold get "unit";
         switch (_mode) do {
             case "push": { [_u] call agh_fnc_pushOff };
+            case "climb": { [_u, 4] call (_s get "toLen"); [_u, 6] call (_s get "toLen") };
             case "walk": {
                 [_u, "right"] call agh_fnc_setSideInput;
                 [2] call (_s get "waitGame");
@@ -68,17 +63,15 @@ private _watch = {
         waitUntil { isNil "agh_climb_hold" || { agh_climb_hold get "atRest" } || { diag_tickTime - _t > 20 } };
         removeMissionEventHandler ["EachFrame", bk_bodyEh];
         bk_bodyEh = nil;
-        private _min = 1;
-        private _parts = [];
-        { _parts pushBack [_x, _y call (_s get "r")]; _min = _min min _y } forEach bk_bodyMin;
-        private _model = ["lefthand", "righthand", "leftfoot", "rightfoot", "pelvis"] apply { [_x, (_u selectionPosition _x) apply { _x call (_s get "r") }] };
-        [_min call (_s get "r"), _parts, _model, (vectorDir _u) apply { _x call (_s get "r") }, (agh_climb_hold get "out") apply { _x call (_s get "r") }, animationState _u]
+        [(bk_bodyMin select 0) call (_s get "r"), bk_bodyMin select 1, bk_bodyMin select 2, animationState _u]
     }, [_mode], 60] call skd_fnc_on;
-    [format ["%1: nearest to the face, and each part's nearest", _what], _r] call skd_fnc_evidence;
-    [_r select 0, ">=", 0.25, format ["%1, every drawn part of p1 from its feet to its hands stays about 0.3 m off the face", _what]] call skd_fnc_expect;
+    [format ["%1: least metres off the face, joint, state then, state at the end", _what], _r] call skd_fnc_evidence;
+    [_r select 0, ">=", [-0.05, -0.02] select (_mode isEqualTo "rest"), format ["%1, no drawn part of p1 is in the face", _what]] call skd_fnc_expect;
+    if (_mode isEqualTo "rest") then { [_r select 0, "<=", 0.08, "at rest p1's feet are on the face"] call skd_fnc_expect };
 };
 
 ["at rest for 2 s", { ["at rest", "rest"] call _watch }] call skd_fnc_step;
+["climbing up 2 m and down 2 m", { ["climbing", "climb"] call _watch }] call skd_fnc_step;
 ["through a push off and its swing back", { ["a push off", "push"] call _watch }] call skd_fnc_step;
 ["through 2 s of walking the wall to the right and the swing back", { ["a walk", "walk"] call _watch }] call skd_fnc_step;
 

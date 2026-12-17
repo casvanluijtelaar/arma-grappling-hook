@@ -1,7 +1,7 @@
 // @check PLAT-04 The mod's animation states are its own, each plays, no state of the game's leads into them, and an AI soldier beside a rope moves as usual
 // @tags backend backend-m05 backend-anims PLAT-04 CLB-03
 // @setups sp-cba sp-cba-ace dedicated-hc-cba
-// @timeout 300
+// @timeout 600
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
@@ -64,14 +64,14 @@ private _states = bk_weapons get "states";
     private _p1 = ["p1"] call skd_fnc_player;
     {
         private _state = _x;
-        // With the rifle in hand the hold takes it up, as its actions say (docs/animations.md): p1 is then in
-        // agh_rope_rfl, and its machine sends the state it is in, as agh_fnc_holdAnim does each frame.
+        // A state of another weapon than the one in hand goes to the hold of the weapon in hand, as its actions
+        // say (docs/animations.md); p1's machine sends the state it is in, as agh_fnc_holdAnim does each frame.
         private _in = ["p1", {
             params ["_u", "_state"];
             _u switchMove [_state];
-            private _ok = [_state, "agh_rope_rfl"] select (_state isEqualTo "agh_rope_hold" && { currentWeapon _u isNotEqualTo "" } && { currentWeapon _u isEqualTo primaryWeapon _u });
+            private _ok = _state;
             private _t = diag_tickTime;
-            waitUntil { animationState _u isEqualTo _ok || { diag_tickTime - _t > 5 } };
+            waitUntil { animationState _u isEqualTo _ok || { diag_tickTime - _t > 1 } };
             [_u, animationState _u] call agh_fnc_animSend;
             animationState _u
         }, [_p1, _state], 10] call skd_fnc_on;

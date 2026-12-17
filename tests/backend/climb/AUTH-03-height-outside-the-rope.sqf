@@ -8,9 +8,9 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // AUTH-03, for agh_fnc_srvHeight. p1 gets on the long rope A from the foot of the stack's face and climbs to
-// 6 m of rope above the hands. From p1's own machine, as a modified client would, the server is told heights
+// 6 m of rope above the hip. From p1's own machine, as a modified client would, the server is told heights
 // of 1000 m, -50 m and 30 m on the rope, each outside it. For 2 s the server's height and its shared length
-// of rope above the hands stay where p1's climb put them. A height inside the rope is still taken.
+// of rope above the hip stay where p1's climb put them. A height inside the rope is still taken.
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -19,7 +19,7 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
-["p1 gets on from the foot of the face and climbs to 6 m of rope above the hands", {
+["p1 gets on from the foot of the face and climbs to 6 m of rope above the hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _len = ["p1", {
         params ["_u", "_a"];
@@ -27,8 +27,8 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         if !([_u, _a] call (_s get "getOn")) exitWith { -1 };
         [_u, 6] call (_s get "toLen")
     }, [_p1, _a], 60] call skd_fnc_on;
-    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above the hands"] call skd_fnc_expect;
-    ["server", { ((_this select 0) getVariable ["agh_rope_above", -1]) > 5.7 && { ((_this select 0) getVariable ["agh_rope_above", -1]) < 6.3 } }, "the server shares about 6 m above the hands", 5, [_a]] call skd_fnc_waitUntil;
+    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above the hip"] call skd_fnc_expect;
+    ["server", { ((_this select 0) getVariable ["agh_rope_above", -1]) > 5.7 && { ((_this select 0) getVariable ["agh_rope_above", -1]) < 6.3 } }, "the server shares about 6 m above the hip", 5, [_a]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["heights outside the rope from p1's machine change nothing", {
@@ -42,7 +42,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         params ["_a", "_before"];
         [_a getVariable ["agh_rope_height", -1], _a getVariable ["agh_rope_above", -1]] isNotEqualTo _before
     }, "the server took a height outside the rope", 2, [_a, _before]] call skd_fnc_tryWaitUntil;
-    ["the server's height and length above the hands before", _before] call skd_fnc_evidence;
+    ["the server's height and length above the hip before", _before] call skd_fnc_evidence;
     [_changed, "==", false, "the server's height and the shared length stay where p1's climb put them"] call skd_fnc_expect;
 }] call skd_fnc_step;
 

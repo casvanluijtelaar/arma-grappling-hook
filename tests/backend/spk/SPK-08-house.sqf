@@ -54,7 +54,7 @@ private _hang = {
         params ["_u", "_a", "_z"];
         private _s = call skd_lib_backend_swing;
         if !([_u, _a] call (_s get "getOn")) exitWith { false };
-        [_u, ((agh_climb_hold get "top") select 2) - (_z + 1.6)] call (_s get "toLen");
+        [_u, ((agh_climb_hold get "top") select 2) - (_z + 1)] call (_s get "toLen");
         true
     }, [_p1, _a, _parapetZ + _above], 90] call skd_fnc_on;
     [_r, "==", true, "p1 is on the rope"] call skd_fnc_expect;
@@ -144,7 +144,7 @@ private _letGo = {
 };
 
 // The parapet's outer face stands 1 m west of the rope's line, and a push off to the side with about 8 m of
-// rope above the hands swings the climber about 1.1 m to the side: p1 is let go once the feet are past the
+// rope above the hip swings the climber about 1.1 m to the side: p1 is let go once the feet are past the
 // face, over the parapet's top, and lands on the balcony: on its floor, or on the parapet's top.
 ["a push off to the left toward the balcony, let go over its parapet, lands p1 on the balcony", {
     private _r = ["left", _ropeX - 1.1] call _letGo;

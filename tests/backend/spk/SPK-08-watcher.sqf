@@ -25,7 +25,7 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
-["p1 gets on from below and climbs to 10 m above the hands", {
+["p1 gets on from below and climbs to 10 m above the hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _len = ["p1", {
         params ["_u", "_a"];
@@ -111,7 +111,7 @@ private _watchStop = {
         };
     } forEach _cli;
     [format ["%1: readings of p1's rope matched in time, furthest apart from the server's", _name], [_n, round (_apart * 100) / 100]] call skd_fnc_evidence;
-    [format ["%1: at the furthest apart: p1 and its hands as p1 sees them, as the server sees them", _name], _worstAt] call skd_fnc_evidence;
+    [format ["%1: at the furthest apart: p1 and its hip as p1 sees them, as the server sees them", _name], _worstAt] call skd_fnc_evidence;
     [_n, ">", 20, "p1's rope was read against the server's more than 20 times"] call skd_fnc_expect;
     [_apart, "<=", 1, "every point p1 draws lies within 1 m of the server's rope (MP-01)"] call skd_fnc_expect;
 };

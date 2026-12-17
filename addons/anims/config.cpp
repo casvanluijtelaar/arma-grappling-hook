@@ -122,18 +122,20 @@ class CfgMovesBasic {
 };
 
 // The rope states a state blends into (playMoveNow): every state of the climber with the same weapon in hand, and
-// holding still with another, which the way to another weapon's states goes through. The game works out the ways
+// holding still with none, which the way to another weapon's states goes through. The rifle's states and the
+// sidearm's have no link to each other but the mod's switch states, so a switch always plays (CLB-03), holding still
+// and moving; they blend in at once, where ConnectTo would wait for the end of a walk's loop. The game works out the ways
 // between its states as it starts, and links from every state to every other made each start take minutes.
 #define AGH_LINKS_COMMON \
     "Unconscious", 0.02, \
     "agh_rope_line", 0.1, \
     "agh_rope_over", 0.1, \
     "agh_rope_over_rfl", 0.1, \
-    "agh_rope_hold", 0.1, \
-    "agh_rope_rfl", 0.1, \
-    "agh_rope_pst", 0.1
+    "agh_rope_hold", 0.1
 #define AGH_LINKS_NONE \
     AGH_LINKS_COMMON, \
+    "agh_rope_rfl", 0.1, \
+    "agh_rope_pst", 0.1, \
     "agh_rope_swing", 0.1, \
     "agh_rope_swing_climb", 0.1, \
     "agh_rope_swing_slide", 0.1, \
@@ -176,6 +178,7 @@ class CfgMovesBasic {
     "agh_rope_side_right_200", 0.1
 #define AGH_LINKS_RFL \
     AGH_LINKS_COMMON, \
+    "agh_rope_rfl", 0.1, \
     "agh_rope_swing_rfl", 0.1, \
     "agh_rope_swing_climb_rfl", 0.1, \
     "agh_rope_swing_slide_rfl", 0.1, \
@@ -218,6 +221,7 @@ class CfgMovesBasic {
     "agh_rope_side_right_rfl_200", 0.1
 #define AGH_LINKS_PST \
     AGH_LINKS_COMMON, \
+    "agh_rope_pst", 0.1, \
     "agh_rope_swing_pst", 0.1, \
     "agh_rope_swing_climb_pst", 0.1, \
     "agh_rope_swing_slide_pst", 0.1, \
@@ -272,12 +276,16 @@ class CfgMovesBasic {
 // A rope state: no idle variants, which are vanilla states, links only to the mod's own states, an animation of
 // the mod's own, and not a ladder state. In every one the head follows the player's look, up and down and to the
 // sides, climbing and sliding included, as Advanced Urban Rappelling's rappelling player looks round in states of
-// the game's standing ones (CLB-03, research/01-advanced-grappling.md, section 8.10).
+// the game's standing ones (CLB-03, research/01-advanced-grappling.md, section 8.10). Each has the game's collision
+// shape of a man with no weapon: the shape of a man with the rifle up reaches past the muzzle, and the game would
+// push a climber with their feet on the wall 9 cm off it in every frame. The mod's keep-out holds the climber off
+// what is round them (CLB-14).
 #define AGH_ROPE_STATE(state,anim) \
     actions = QUOTE(DOUBLES(state,actions)); \
     file = QPATHTOF(data\anim.rtm); \
     onLadder = 0; \
     head = "headDefault"; \
+    collisionShape = "A3\anims_f\Data\Geom\Sdr\Perc_Wnon.p3d"; \
     variantsPlayer[] = {}; \
     variantsAI[] = {""}; \
     equivalentTo = ""; \
@@ -346,13 +354,13 @@ class CfgMovesMaleSdr: CfgMovesBasic {
             AGH_ROPE_STATE(agh_rope_rfl,agh_rope_rfl);
             stamina = AGH_STAMINA_REST;
             ConnectTo[] = {};
-            InterpolateTo[] = {AGH_LINKS_RFL, "agh_rope_rfl_pst", 0.1};
+            InterpolateTo[] = {AGH_LINKS_RFL, "agh_rope_rfl_pst", 0.02};
         };
         class agh_rope_pst: AmovPercMstpSrasWpstDnon {
             AGH_ROPE_STATE(agh_rope_pst,agh_rope_pst);
             stamina = AGH_STAMINA_REST;
             ConnectTo[] = {};
-            InterpolateTo[] = {AGH_LINKS_PST, "agh_rope_pst_rfl", 0.1};
+            InterpolateTo[] = {AGH_LINKS_PST, "agh_rope_pst_rfl", 0.02};
         };
         AGH_MOVE(agh_rope_swing,agh_rope_hold,agh_rope_swing,0.5,AGH_STAMINA_REST);
         AGH_MOVE(agh_rope_swing_climb,agh_rope_hold,agh_rope_swing,0.5,AGH_STAMINA_CLIMB);

@@ -6,7 +6,8 @@
 // it, through its holder's hip, as local simple objects of the game's rope segment model, one from each
 // point to the next, each the model at its own size at every distance (agh_fnc_ropeObject; ROPE-01, ROPE-05,
 // C4). The coil's objects are laid once and shown as far as the coil reaches; the hanging part is drawn again
-// once the hip has moved 2 cm, at most 20 times a second. Keeps the points it drew in the anchor's local
+// once the hip has moved 2 cm: in any frame within AGH_ROPE_NEAR of the player's view, where a rope beside the hip
+// of a swinging climber would show, and at most 20 times a second further off. Keeps the points it drew in the anchor's local
 // variable agh_ropeDrawn.
 #include "..\script_component.hpp"
 
@@ -35,7 +36,7 @@ if (_entry isEqualTo []) then {
 _entry params ["", "_hangObjs", "_coilObjs", "_lastHip", "_lastCoil", "_lastAt"];
 if (_lastHip isEqualType [] && {
     (_lastHip isEqualTo [] && {_hip isEqualTo []})
-    || {_lastHip isNotEqualTo [] && {_hip isNotEqualTo []} && {(_lastHip distance _hip) < 0.02 || {diag_tickTime - _lastAt < 0.05}}}
+    || {_lastHip isNotEqualTo [] && {_hip isNotEqualTo []} && {(_lastHip distance _hip) < 0.02 || {diag_tickTime - _lastAt < 0.05 && {_hip distance (AGLToASL positionCameraToWorld [0, 0, 0]) > AGH_ROPE_NEAR}}}}
 }) exitWith {};
 
 ([_anchor, _hip] call agh_fnc_ropeParts) params ["_hang", "_coil"];

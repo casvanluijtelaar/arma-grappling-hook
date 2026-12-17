@@ -99,7 +99,7 @@ private _p1 = ["p1"] call skd_fnc_player;
 
 ["p1", [
     "A soldier of your group climbs the rope on the stack of containers ahead, in a loop: climbs, holds, switches to his pistol and back, walks the wall, pushes off and swings, slides.",
-    "1. Watch him from where you stand and from close by: each rope state reads as what it is, and no move snaps into the next. With the rifle up he holds still; climbing it is slung.",
+    "1. Watch him from where you stand and from close by: he hangs from the rope at his hip, leans back with his feet on the wall and walks it up, down and sideways, his weapon in his hands throughout; swinging out, his legs hang free. The rope runs to his hip and hangs down from it, and no move snaps into the next.",
     "2. Two soldiers patrol past the foot of the rope: they walk and turn as usual and never take a rope pose.",
     "3. On the ground in front of you lie a thrown hook, a placed hook, the grapple gun, and a missed hook a little to the right: each model reads as what it is.",
     "4. Open your inventory: the thrown hook and the placed hook you carry, and the gun on the ground, have pictures that read as a hook and a gun. Take the gun and look at it in your hands, first person and third person.",

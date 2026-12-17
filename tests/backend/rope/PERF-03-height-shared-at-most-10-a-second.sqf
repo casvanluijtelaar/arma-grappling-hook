@@ -11,7 +11,7 @@
 // shares the rope's state with, watches the long rope A every frame. While nobody is on it, for 3 s,
 // none of its state changes there. p1 gets on from the foot of the face; then p1's machine, as a modified
 // client might, reports a height every frame for 4 s, from one end of the rope to the other and back.
-// The length of rope above the hands that the headless client reads changes at most 10 times a second
+// The length of rope above the hip that the headless client reads changes at most 10 times a second
 // over those 4 s, and does change, at least 5 times a second.
 
 call skd_lib_backend_rope;

@@ -49,20 +49,27 @@ bk_weapons = createHashMapFromArray [
         animationState _u
     }],
 
-    // The mod's own animation states (addons/anims, docs/animations.md): the climbs in each of their paces.
+    // The mod's own animation states (addons/anims, docs/animations.md): for each kind of weapon in hand the
+    // climber's holding still, their moves with and without the wall at their feet, and the walks on the wall, each
+    // in its paces.
     ["paces", ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"]],
-    ["climbs", ["agh_rope_up", "agh_rope_down", "agh_rope_up_rfl", "agh_rope_down_rfl"]],
     ["states", [
-        "agh_rope_hold", "agh_rope_line", "agh_rope_slide", "agh_rope_side",
-        "agh_rope_push", "agh_rope_swing", "agh_rope_over",
-        "agh_rope_slide_rfl", "agh_rope_side_rfl", "agh_rope_push_rfl", "agh_rope_over_rfl", "agh_rope_rfl",
-        "agh_rope_pst", "agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end"
-    ] + flatten (["agh_rope_up", "agh_rope_down", "agh_rope_up_rfl", "agh_rope_down_rfl"] apply {
-        private _move = _x;
-        ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"] apply { _move + "_" + _x }
+        "agh_rope_hold", "agh_rope_rfl", "agh_rope_pst", "agh_rope_line", "agh_rope_over", "agh_rope_over_rfl",
+        "agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end"
+    ] + flatten (["", "_rfl", "_pst"] apply {
+        private _tail = _x;
+        (["swing", "swing_climb", "swing_slide", "slide", "push", "side"] apply { "agh_rope_" + _x + _tail })
+        + (["up", "down"] apply {
+            private _move = "agh_rope_" + _x + _tail;
+            ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"] apply { _move + "_" + _x }
+        })
+        + (["side_left", "side_right"] apply {
+            private _move = "agh_rope_" + _x + _tail;
+            ["025", "035", "050", "071", "100", "141", "200"] apply { _move + "_" + _x }
+        })
     })],
 
-    // [unit, move] call climbing, where the unit is local: whether the unit is in a pace of the climbing move,
+    // [unit, move] call climbing, where the unit is local: whether the unit is in a pace of the walking move,
     // such as agh_rope_up_rfl.
     ["climbing", {
         params ["_u", "_move"];
@@ -70,36 +77,30 @@ bk_weapons = createHashMapFromArray [
         ((_s select [0, count _move + 1]) isEqualTo (_move + "_")) && { (_s select [count _move + 1]) in ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"] }
     }],
 
-    // [unit] call bodyRoom, where the unit is local and on a rope: the least distance, up to 1 m, from the
-    // climber's drawn body to a surface across the ground, the climber and the rope aside. The body is the
-    // keep-out's (CLB-14): from the unit's origin forward to the hands' line, 0.55 m the way it faces, at the
-    // feet, the hips and the hands; from its origin and its middle eight rays go out, and one runs along it. A
-    // surface the body is in reads 0.
+    // The joints of the drawn body from the toes to the head, hands aside, each with how far the body reaches round
+    // it, in metres: a boot, a knee, the seat, the chest, a shoulder, an elbow, the head.
+    ["joints", [["lefttoebase", 0.05], ["righttoebase", 0.05], ["leftfoot", 0.06], ["rightfoot", 0.06], ["leftleg", 0.07], ["rightleg", 0.07],
+        ["pelvis", 0.15], ["spine3", 0.15], ["leftshoulder", 0.07], ["rightshoulder", 0.07], ["leftforearm", 0.06], ["rightforearm", 0.06], ["head", 0.12]]],
+
+    // [unit] call bodyRoom, where the unit is local and on a rope that hangs down a plain face: how far the drawn body
+    // is off the face, [metres, joint], the joint nearest to it less what the body reaches round it. The face is
+    // where a ray from the hip the climber hangs by meets it; below 0 the body is in it.
     ["bodyRoom", {
         params ["_u"];
-        private _o = getPosASL _u;
-        private _d = vectorDir _u;
-        private _f = vectorNormalized [_d select 0, _d select 1, 0];
-        private _least = 1;
+        private _out = agh_climb_hold get "out";
+        private _hip = getPosASLVisual _u vectorAdd [0, 0, 1];
+        private _face = 9;
         {
-            private _back = _o vectorAdd [0, 0, _x];
-            private _front = _back vectorAdd (_f vectorMultiply 0.5);
-            {
-                _x params ["_pos", "", "_obj"];
-                if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith { _least = 0 };
-            } forEach (lineIntersectsSurfaces [_front, _back, _u, objNull, true, 2, "GEOM", "VIEW"]);
-            {
-                private _p = _x;
-                for "_a" from 0 to 315 step 45 do {
-                    private _r = [sin _a, cos _a, 0];
-                    {
-                        _x params ["_pos", "", "_obj"];
-                        if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith { _least = _least min (_pos distance _p) };
-                    } forEach (lineIntersectsSurfaces [_p, _p vectorAdd (_r vectorMultiply 1), _u, objNull, true, 2, "GEOM", "VIEW"]);
-                };
-            } forEach [_back, _back vectorAdd (_f vectorMultiply 0.25)];
-        } forEach [0.15, 0.9, 1.6];
-        _least
+            _x params ["_pos", "", "_obj"];
+            if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith { _face = _hip distance _pos };
+        } forEach (lineIntersectsSurfaces [_hip, _hip vectorAdd (_out vectorMultiply -8), _u, objNull, true, 3, "GEOM", "VIEW"]);
+        private _best = [9, ""];
+        {
+            _x params ["_joint", "_round"];
+            private _off = ((_u modelToWorldVisualWorld (_u selectionPosition _joint)) vectorDiff _hip) vectorDotProduct _out;
+            if (_face + _off - _round < _best select 0) then { _best = [_face + _off - _round, _joint] };
+        } forEach ((call skd_lib_backend_weapons) get "joints");
+        _best
     }],
 
     // [unit] call restand, where the unit is local: back on its feet with the weapon in hand, off any rope

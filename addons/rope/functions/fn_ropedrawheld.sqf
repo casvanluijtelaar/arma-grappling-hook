@@ -16,7 +16,9 @@ if (_held isEqualTo []) exitWith {
 if (agh_rope_drawEh < 0) then {
     agh_rope_drawEh = addMissionEventHandler ["EachFrame", {
         private _held = agh_rope_list select { !isNull _x && {!isNull (_x getVariable ["agh_holder", objNull])} };
-        { [_x] call agh_fnc_ropeDraw } forEach _held;
+        // The rope this machine's own climber is on is drawn by their hold, once it has put them where they hang.
+        private _own = (missionNamespace getVariable ["agh_climb_hold", createHashMap]) getOrDefault ["anchor", objNull];
+        { if (_x isNotEqualTo _own) then { [_x] call agh_fnc_ropeDraw } } forEach _held;
         if (_held isEqualTo []) then { call agh_fnc_ropeDrawHeld };
     }];
 };

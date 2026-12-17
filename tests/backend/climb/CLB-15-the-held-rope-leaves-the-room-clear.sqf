@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CLB-15, CLB-08, finding M02-008 (docs/climbing.md, "Climbing over and stepping off"). p1 hangs on the long
-// rope A with 6 m of rope above its hands. A room is checked above a lip the room's depth less 0.16 m further
-// out than the rope and 0.5 m above the hands, facing the face, so the rope runs up through the room and nothing else is in it,
+// rope A with 6 m of rope above its hip. A room is checked above a lip the room's depth less 0.56 m further
+// out than the rope and 0.5 m above the hip, facing the face, so the rope runs up through the room and nothing else is in it,
 // the face 0.15 m beyond its back: the room is clear. In singleplayer the machine that checks the room also
 // draws the rope, as at a sill below the anchor, where the rope runs down through the room's front.
 
@@ -20,7 +20,7 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
-["p1 gets on from the foot of the face and hangs with 6 m of rope above its hands", {
+["p1 gets on from the foot of the face and hangs with 6 m of rope above its hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _len = ["p1", {
         params ["_u", "_a"];
@@ -28,16 +28,16 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         if !([_u, _a] call (_s get "getOn")) exitWith { -1 };
         [_u, 6] call (_s get "toLen")
     }, [_p1, _a], 60] call skd_fnc_on;
-    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hands"] call skd_fnc_expect;
+    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hip"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["the room above a lip the rope runs up through is clear", {
     private _r = ["p1", {
         params ["_u"];
-        private _hands = agh_climb_hold get "hands";
-        // The rope's facing is 180, out is -y: the rope hangs 0.31 m off the face, so a lip the room's depth less
-        // 0.16 m further out than the rope, 0.5 m above the hands, has the face 0.15 m beyond the room's back.
-        private _lip = _hands vectorAdd [0, -(agh_roomDepth - 0.16), 0.5];
+        private _hang = agh_climb_hold get "hang";
+        // The rope's facing is 180, out is -y: the rope hangs 0.71 m off the face, so a lip the room's depth less
+        // 0.56 m further out than the rope, 0.5 m above the hip, has the face 0.15 m beyond the room's back.
+        private _lip = _hang vectorAdd [0, -(agh_roomDepth - 0.56), 0.5];
         private _rope = (lineIntersectsSurfaces [_lip vectorAdd [0, 0, 0.6], (_lip vectorAdd [0, agh_roomDepth, 0.6]), _u, objNull, true, 4, "GEOM", "VIEW"])
             apply { (getModelInfo (_x select 2)) select 0 };
         [[_lip, 0, _u] call agh_fnc_roomCheck, _rope]

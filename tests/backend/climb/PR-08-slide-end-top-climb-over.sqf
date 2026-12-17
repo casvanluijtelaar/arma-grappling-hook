@@ -72,7 +72,7 @@ private _a = ["p1", "agh_placed_short", _scene get "onTopA", 180] call (bk_rope 
         params ["_u", "_a"];
         private _s = call skd_lib_backend_swing;
         private _len = [_u, 0, 3] call (_s get "toLen");
-        private _h = agh_climb_hold get "hands";
+        private _h = agh_climb_hold get "hang";
         private _t = agh_climb_hold get "top";
         [_u getVariable ["agh_climbState", ""], ([_h select 0, _h select 1] distance2D [_t select 0, _t select 1]) call (_s get "r")]
     }, [_p1, _a], 60] call skd_fnc_on;

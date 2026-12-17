@@ -8,10 +8,10 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // US-066 3, finding M02-009 (docs/climbing.md, "The swing"). p1 hangs at rest on the long rope A with 6 m of
-// rope above its hands, walks the wall right until gravity holds it, about 3 m out, holds the key 5 s more
+// rope above its hip, walks the wall right until gravity holds it, about 3 m out, holds the key 5 s more
 // and releases it; then the same to the left, where the scene stops the walk about 1.1 m out. Each time its
-// hands slow to under 0.05 m/s within 15 s and stay so for 1 s, and it is then within 0.1 m across the face
-// of straight below the rope's top. Each frame's hands are recorded, and the frames where anything but
+// hip slows to under 0.05 m/s within 15 s and stay so for 1 s, and it is then within 0.1 m across the face
+// of straight below the rope's top. Each frame's hip is recorded, and the frames where anything but
 // gravity and the damping slowed the swing along the face are counted as evidence.
 
 call skd_lib_backend_rope;
@@ -21,7 +21,7 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
-["p1 gets on from the foot of the face and hangs at rest with 6 m of rope above its hands", {
+["p1 gets on from the foot of the face and hangs at rest with 6 m of rope above its hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     private _len = ["p1", {
         params ["_u", "_a"];
@@ -29,7 +29,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         if !([_u, _a] call (_s get "getOn")) exitWith { -1 };
         [_u, 6] call (_s get "toLen")
     }, [_p1, _a], 60] call skd_fnc_on;
-    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hands"] call skd_fnc_expect;
+    [_len, "~=", [6, 0.1], "p1 hangs with 6 m of rope above its hip"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 {
@@ -46,10 +46,10 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
             waitUntil { (time - _t > 4 && { abs ((agh_climb_hold get "vel") vectorDotProduct _across) < 0.02 }) || { time - _t > 25 } };
             private _t2 = time;
             waitUntil { time - _t2 >= 5 };
-            private _side0 = ((agh_climb_hold get "hands") vectorDiff _top) vectorDotProduct _across;
+            private _side0 = ((agh_climb_hold get "hang") vectorDiff _top) vectorDotProduct _across;
             [_u, "none"] call agh_fnc_setSideInput;
             bk_restLog = [];
-            bk_restEh = addMissionEventHandler ["EachFrame", { bk_restLog pushBack [time, agh_climb_hold get "hands", agh_climb_hold get "vel"] }];
+            bk_restEh = addMissionEventHandler ["EachFrame", { bk_restLog pushBack [time, agh_climb_hold get "hang", agh_climb_hold get "vel"] }];
             private _t3 = time;
             private _slow = -1;
             waitUntil {
@@ -58,7 +58,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
                 (_slow >= 0 && { time - _slow >= 1 }) || { time - _t3 > 20 }
             };
             removeMissionEventHandler ["EachFrame", bk_restEh];
-            private _side = ((agh_climb_hold get "hands") vectorDiff _top) vectorDotProduct _across;
+            private _side = ((agh_climb_hold get "hang") vectorDiff _top) vectorDotProduct _across;
             // Frames where the speed across the face fell by more than gravity and the damping can take.
             private _odd = 0;
             for "_i" from 1 to (count bk_restLog - 1) do {
