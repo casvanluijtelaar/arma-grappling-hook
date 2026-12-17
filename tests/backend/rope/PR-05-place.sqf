@@ -10,7 +10,7 @@
 // PR-05 (docs/placed-rope.md, "Placing" and "How the rope is drawn"). p1 places on open ground, which is
 // refused with noEdge, and then at the top's south lip: the long rope reaches the ground; every machine
 // with a player reads the same state from one join entry and draws it within 1 m of the server's rope,
-// each object to the object view distance (ROPE-05); the headless client lists and draws nothing.
+// each object the rope model at its own size (ROPE-05); the headless client lists and draws nothing.
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -63,11 +63,11 @@ private _a = ["placing at the top's south lip puts the long rope up", {
     [(_ref select 0) distance _top, "<", 0.01, "the server's rope starts at the top of the rope's line"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["every machine with a player draws each object of it to the object view distance (ROPE-05)", {
+["every machine with a player draws each object of it as the rope model at its own size (ROPE-05)", {
     [_players, {
-        (call (call skd_lib_backend_rope get "drawnFar")) params ["_n", "_near", "_other", "_ovd"];
-        [_n > 0, _near, _other, _ovd > 0]
-    }, "==", [true, 0, 0, true], "objects drawn, none refused as a feature, all of the rope model, a view distance"] call skd_fnc_expectEach;
+        (call (call skd_lib_backend_rope get "drawnAs")) params ["_n", "_refused", "_other", "_scaled"];
+        [_n > 0, _refused, _other, _scaled]
+    }, "==", [true, 0, 0, 0], "objects drawn, none refused as a feature, all of the rope model, none scaled"] call skd_fnc_expectEach;
 }] call skd_fnc_step;
 
 if (_dedicated) then {

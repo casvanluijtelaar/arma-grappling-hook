@@ -91,19 +91,10 @@ bk_rope = createHashMapFromArray [
         private _origin = { (_x select 0) ^ 2 + (_x select 1) ^ 2 < 10000 } count _pts;
         if (_origin > 0) then { _problems pushBack format ["%1 points at the map origin", _origin] };
         (agh_rope_drawn getOrDefault [netId _a, [objNull, [], [], 0, 0]]) params ["", "_hang", "_coilObjs", "", "_coilN"];
-        // Far from the camera one object spans the rope's stride of points (ROPE-05): each is then on one of them.
-        private _stride = _a getVariable ["agh_ropeStride", 1];
-        private _objs = _hang + ([_coilObjs select { !isObjectHidden _x }, _coilObjs select [0, _coilN]] select (_stride <= 1));
+        private _objs = _hang + (_coilObjs select [0, _coilN]);
+        if (count _objs != count _pts - 1) then { _problems pushBack format ["%1 objects for %2 points", count _objs, count _pts] };
         private _off = 0;
-        if (_stride <= 1) then {
-            if (count _objs != count _pts - 1) then { _problems pushBack format ["%1 objects for %2 points", count _objs, count _pts] };
-            { _off = _off max ((getPosWorld _x) distance (_pts select _forEachIndex)) } forEach _objs;
-        } else {
-            if (count _objs > ceil ((count _pts - 1) / _stride) + 2 || { count _objs < floor ((count _pts - 1) / _stride) }) then {
-                _problems pushBack format ["%1 objects for %2 points at a stride of %3", count _objs, count _pts, _stride];
-            };
-            { private _p = getPosWorld _x; _off = _off max (selectMin (_pts apply { _x distance _p })) } forEach _objs;
-        };
+        { _off = _off max ((getPosWorld _x) distance (_pts select _forEachIndex)) } forEach _objs;
         if (_off >= 0.05) then { _problems pushBack format ["an object %1 m off its point", _off call _r] };
         if (_held) then {
             private _hands = [_a] call agh_fnc_ropeHands;
@@ -113,14 +104,14 @@ bk_rope = createHashMapFromArray [
         _problems joinString "; "
     }],
 
-    // [] call drawnFar, on a machine with a player: how far this machine draws its ropes (ROPE-05):
-    // [objects drawn, objects the engine refused as a feature, objects not of the rope model, object view
-    // distance].
-    ["drawnFar", {
+    // [] call drawnAs, on a machine with a player: what this machine draws its ropes with (ROPE-05): [objects
+    // drawn, objects the engine refused as a feature, objects not of the rope model, objects not at the
+    // model's own size].
+    ["drawnAs", {
         private _objs = [];
         { _y params ["", "_hang", "_coilObjs"]; _objs append _hang; _objs append _coilObjs } forEach agh_rope_drawn;
         [count _objs, agh_rope_nearOnly, { ((toLower ((getModelInfo _x) select 1)) find "rope.p3d") < 0 } count _objs,
-            getObjectViewDistance select 0]
+            { abs (getObjectScale _x - 1) > 0.001 } count _objs]
     }],
 
     // [unit, items] call give, where the unit is local: a backpack, no placed hook but the items given.

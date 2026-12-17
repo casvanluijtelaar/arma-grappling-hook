@@ -4,7 +4,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [line] call agh_fnc_lineDraw, on a machine with a player: draws the grapple gun's line where agh_fnc_linePose
 // puts it, from its hook to the gun in the hands this machine sees, as local simple objects of the game's rope
-// segment model, one from each point to the next, each drawn as far as the object view distance, as a rope is
+// segment model, one from each point to the next, each the model at its own size, as a rope is
 // (agh_fnc_ropeObject; ROPE-05, C4). Drawn again once the hands have moved 2 cm, and every frame of a reel-in,
 // at most 20 times a second. Keeps the points it drew in the line's local variable agh_ropeDrawn.
 #include "..\script_component.hpp"

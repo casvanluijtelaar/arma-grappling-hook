@@ -1,4 +1,4 @@
-// @check ROPE-05 The engine takes every object of 20 long ropes as a feature drawn to the object view distance
+// @check ROPE-05 The engine takes every object of 20 long ropes as a feature
 // @tags backend backend-m00 backend-rope ROPE-05 PERF-01
 // @setups sp-cba
 // @timeout 60
