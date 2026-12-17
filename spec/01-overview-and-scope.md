@@ -11,7 +11,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 
 ## What the mod is
 
-arma-grappling-hook is an Arma 3 multiplayer mod for milsim units. It gives players four ways to get a hook onto an edge (ITM-01): a hook thrown by hand, a 40mm grapple round fired from a grenade launcher, a grapple gun with a motorised line, and a hook placed by hand at an edge the player stands on. Three of them leave a rope that any player can climb, slide down and retrieve. The grapple gun carries the player who fired it and leaves nothing behind.
+arma-grappling-hook is an Arma 3 multiplayer mod for milsim units. It gives players four ways to get a hook onto an edge (ITM-01): a hook thrown by hand, a 40mm grapple round fired from a grenade launcher, a grapple gun that fires a hook further than a hand throws, and a hook placed by hand at an edge the player stands on. Each leaves a rope that any player can climb, slide down and retrieve. The grapple gun attaches the player who fired it to its rope, and its motor takes a player who holds it up and down any rope faster than by hand.
 
 The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on load; ropes are visible to the enemy; hooks are quiet but not silent. Every rule is decided by the server (MP-04), and the mod behaves the same in singleplayer, on a player-hosted server and on a dedicated server, Windows or Linux (GEN-01).
 
@@ -28,9 +28,10 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 
 ## In scope for the first version
 
-- The four items, each rope-leaving one in a short and a long version (ITM-01, ITM-02).
+- The four items, all but the grapple gun in a short and a long version (ITM-01, ITM-02).
 - Ropes that hang from an edge and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at the top, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
-- The grapple gun's motorised line (GUN).
+- Hooks that trail their rope in flight and lie with it after a miss (ROPE-11).
+- The grapple gun, its hooks as ammunition, and its motor on any rope (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
 - Rebindable keys, interaction-menu actions and ACE interaction (CTL).
@@ -61,7 +62,7 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 |---|---|
 | `client-requirements.md` | The ID and the client's statement of every functional requirement. |
 | `01-overview-and-scope.md` | This file. |
-| `02-domain-model.md` | The things the mod is made of and the state machines of the rope, the hook, the player on a rope and the grapple gun. |
+| `02-domain-model.md` | The things the mod is made of and the state machines of the rope, the hook and the player on a rope, and the grapple gun. |
 | `03-processes.md` | Every process end to end: who does what on which machine, what the server checks, and what each player sees. |
 | `04-functional-requirements.md` | Every functional requirement stated precisely, with its values. |
 | `05-integrations.md` | How the mod uses CBA, ACE3 and Animated Grenade Throwing, and how it stays out of Enhanced Movement Rework's way. |
@@ -76,12 +77,15 @@ A requirement is cited by its ID. A decision the spec cannot settle goes into `0
 
 - **Item.** One of the four things a player carries: the thrown hook, the 40mm grapple round, the grapple gun, the placed hook. The short and long versions of an item are separate classes of the same item.
 - **Hook.** The physical hook of an item, in the inventory, in flight, on an edge or on the ground.
+- **Bare hook.** The hook without the bundle of rope it is carried with, as it looks in flight, on an edge and after a miss.
 - **Edge.** A line where a top surface meets a drop, as `04-functional-requirements.md` defines it under ROPE-03.
 - **Lip.** The point of an edge where a hook holds.
 - **Anchor.** The point a rope hangs from, on the lip, and the invisible object the mod puts there to carry the rope and its state.
-- **Rope.** What hangs from an anchor and can be climbed: any rope left by a thrown hook, a 40mm round, a placed hook, the editor or Zeus.
-- **Line.** The grapple gun's own cord between the gun and its hook. A line is not a rope: it cannot be got on, retrieved or left behind.
-- **Holder.** The one player on a rope or a line.
+- **Rope.** What hangs from an anchor and can be climbed: any rope left by a thrown hook, a 40mm round, the grapple gun, a placed hook, the editor or Zeus.
+- **Loose rope.** The rope tied to a hook that holds on nothing: it trails from a hook in flight and lies with a missed hook. It cannot be got on or retrieved, and goes with its hook.
+- **Holder.** The one player on a rope, hanging from it or attached to it on foot.
+- **On foot.** Attached to a rope while walking on one's own feet, as the grapple gun leaves the player who fired it (GUN-02).
+- **By hand, by motor.** How a player climbs: by motor with the grapple gun in hand (GUN-07), by hand otherwise.
 - **Catch.** The server's decision that a hook holds on an edge. **Miss.** The server's decision that it does not.
 - **Free.** A rope with no holder.
 - **Hint.** A short text the mod shows one player, through the game's hint display.

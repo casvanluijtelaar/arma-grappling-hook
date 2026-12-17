@@ -16,4 +16,4 @@ As a server admin, I want to switch each item on or off, so that my server only 
 ## Acceptance criteria
 
 1. I can switch the thrown hook, the 40mm grapple round, the grapple gun and the placed hook on or off one by one; all are on by default.
-2. A switched-off item leaves no rope or line for any player.
+2. A switched-off item leaves no rope for any player.

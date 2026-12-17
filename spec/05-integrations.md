@@ -18,7 +18,7 @@ CBA_A3 v3.19.0 or later is a hard dependency (CMP-04). It requires Arma 3 2.20 o
 | CBA part | Used for | Rule |
 |---|---|---|
 | Settings | Every setting of CFG-01, CFG-02 and CFG-03. | Each setting is global, so the server's value always overrides the client's. Settings are registered at pre-init on every machine so they show in the editor. An admin sets them on the server tab of the settings menu or in a server settings file. A change takes effect for the next action; nothing already up changes. |
-| Keybinds | Climb up, climb down, slide, let go, climb over (CTL-01); move left, move right (CLB-11) and push off (CLB-12). | Registered on machines with an interface. Climb up, climb down, slide, move left and move right set a held flag on key down and clear it on key up; the movement runs every frame while the flag is set. A key acts only while the player is on a rope or line, and otherwise passes through to the game. |
+| Keybinds | Climb up, climb down, slide, let go, climb over (CTL-01); move left, move right (CLB-11) and push off (CLB-12). | Registered on machines with an interface. Climb up, climb down, slide, move left and move right set a held flag on key down and clear it on key up; the movement runs every frame while the flag is set. A key acts only while the player is on a rope, and while they are attached on foot only where GUN-02 says; otherwise it passes through to the game. |
 | Extended event handlers | Pre-init compilation of every function, post-init set-up, the fired handler on soldiers that sees a vanilla or ACE throw (section 4), player events that re-add the player's own actions after a respawn or unit change (CTL-03). | Functions are compiled at pre-init, so the join-in-progress queue, which runs before post-init, finds them. |
 | Magazine wells | `CBA_40mm_M203` for the 40mm grapple round (GL-01). | The round is added to the well; no launcher is changed. |
 | Macros | The mod's scripts and config include CBA's common macros. | Including them makes those parts GPL-2.0 (GEN-03). |
@@ -34,8 +34,8 @@ The mod works with and without ACE3 v3.21.2 (CMP-01). Every piece that names an 
 | Interaction menu | Adds get on, retrieve, place hook, climb over and "Pick up hook" as ACE actions on the mod's classes (the anchor's class, the ground holder of a missed hook, the player's self actions), defined per class on every client, never on single objects from one machine, so a player who joins in progress has them. | CTL-02, CTL-03 |
 | Unconscious state | Reads it through the game's life state, which ACE also sets, so one check covers both. Listens to ACE's unconscious event as a faster trigger when ACE is loaded. Releases the player itself: neither the engine nor ACE takes a held player off a rope. | CLB-05 |
 | Advanced throwing | The thrown hook is a magazine of the game's throw weapon, so ACE lists it as a throwable. ACE's throw raises no engine fired event; the mod sees it through CBA's fired handler, which ACE calls. A hook ACE has primed in the hand is not yet thrown (section 4). | THR-01, CMP-02 |
-| Grenade pick-up | ACE offers to pick up grenade-class projectiles on the ground. A missed hook is replaced by a hook item in a ground holder, which ACE offers only to drag, so ACE's pick-up never takes it. The mod adds its own "Pick up hook". | THR-03 |
-| Advanced fatigue | With ACE fatigue on, ACE turns the game's stamina off, so the rope states' stamina values of CLB-04 do nothing and the mod blocks nothing; ACE counts a climber, who touches no ground, at rest, so climbing costs no ACE reserve. Draining ACE's reserves is DEF-02. | CLB-04, GUN-07 |
+| Grenade pick-up | ACE offers to pick up grenade-class projectiles on the ground. A missed hook is replaced by a hook item in a ground holder, which ACE offers only to drag, so ACE's pick-up never takes it. The mod adds its own "Pick up hook", for the grapple gun's hook as for every other. The loose rope beside it offers nothing (ROPE-11). | THR-03, GUN-04 |
+| Advanced fatigue | With ACE fatigue on, ACE turns the game's stamina off, so the rope states' stamina values of CLB-04 do nothing and the mod blocks nothing; ACE counts a climber, who touches no ground, at rest, so climbing costs no ACE reserve, by hand or by the grapple gun's motor. Draining ACE's reserves is DEF-02. | CLB-04, GUN-07 |
 | Crew-served weapons | No object of the mod is a static weapon, so ACE's crew-served weapon system never acts on one. | ROPE-08 |
 | UI group bar | No action is in the commanding menu, which ACE's group bar can hide. | CTL-03 |
 
@@ -65,7 +65,7 @@ A thrown hook must be found however it was thrown. The paths, in the order the m
 | Animated Grenade Throwing's throw, with the admin's entry | Nothing but the entry's script | The entry's script. |
 | Animated Grenade Throwing's throw, without the entry | Nothing | Looking for its own hooks near the thrower. |
 
-A path that sees a hook still held at the hand (ACE's primed throw, Animated Grenade Throwing's initiate) waits until the hook leaves the hand, detached and moving, before following it. Only the thrower's machine follows the hook and reports its landing.
+A path that sees a hook still held at the hand (ACE's primed throw, Animated Grenade Throwing's initiate) waits until the hook leaves the hand, detached and moving, before following it and before tying its loose rope to it (ROPE-11). Only the thrower's machine follows the hook and reports its landing.
 
 ## 5. Enhanced Movement Rework (alongside)
 

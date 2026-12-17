@@ -16,6 +16,6 @@ As a server admin, I want ropes to cost my server little, so that the mod does n
 ## Acceptance criteria
 
 1. Given 20 ropes up and two players climbing, then the server's and a client's average frame rate stay within 15% of the same mission without ropes.
-2. A rope nobody is on runs no per-frame script and sends nothing over the network.
+2. A rope nobody is on, and the loose rope of a missed hook once it lies still, run no per-frame script and send nothing over the network.
 3. Deciding a catch or a miss costs the server under 1 ms on average, and a joining player receives each rope as one entry.
 4. A headless client runs none of the mod's player code.

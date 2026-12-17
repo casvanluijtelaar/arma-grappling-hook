@@ -15,6 +15,6 @@ As a player, I want new ropes refused once the server's rope limit is reached, s
 
 ## Acceptance criteria
 
-1. Given the rope count is at the limit, when a player throws or fires a hook at an edge, then no rope goes up, the hook falls as a miss, and the player sees "The server's rope limit is reached."
+1. Given the rope count is at the limit, when a player throws a hook or fires one from a launcher or the grapple gun at an edge, then no rope goes up, the hook falls as a miss, and the player sees "The server's rope limit is reached."
 2. When a player places a hook, it is refused with the same hint and they keep the hook; when Zeus places a rope, Zeus sees the rope limit message.
 3. Once a rope comes down, a new one can go up.

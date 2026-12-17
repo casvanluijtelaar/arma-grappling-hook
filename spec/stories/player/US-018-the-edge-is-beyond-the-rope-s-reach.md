@@ -17,4 +17,4 @@ As a player, I want a hook aimed at an edge further away than its rope's length 
 
 1. Given an edge further away in a straight line than my hook's rope length, when my hook touches it, then it misses.
 2. The long version of the same item catches that edge when it is within the long length.
-3. A grapple gun hook aimed beyond the gun's maximum range misses.
+3. A grapple gun hook aimed beyond the gun's range, which is its rope's length, misses.
