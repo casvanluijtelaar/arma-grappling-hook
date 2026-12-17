@@ -42,7 +42,7 @@ The rope is drawn within 0.011 m of the hip throughout.
 
 ## The gap
 
-None of this deferral's. The measure takes the body's joints with a radius each and leaves out the hands, the weapon and what is worn on the back; a weapon pointed at the wall can go into it, as on foot. The user's look at turning is G7's (`plan/milestones/m05.md`).
+None of this deferral's. The measure takes the body's joints with a radius each and leaves out the hands, the weapon and what is worn on the back; a weapon pointed at the wall can go into it, as on foot. The user looked at turning on 2026-12-17 and named no part of the body in the wall (`plan/milestones/m05.md`, "G7 results").
 
 ## Options
 
@@ -61,4 +61,4 @@ Option 1, which the pose at the hip is: the rope meets the body beside its middl
 2. At every 30° of that turn no drawn part of the body, from the feet to the head, lies in the wall, measured on the drawn unit; the weapon pointed at the wall is left out. Met, above: facing the wall the soles touch it to within 0.01 m.
 3. Facing away from the wall the climber aims, fires and reloads at a target behind where they hung (US-008). The same states as on any turn; G7 looks at it.
 4. Every machine with a player draws the rope through the same hip within MP-01's bar at every turn, and a let go, a climb over and a step off from a turned climber end where they do from one facing the wall. The hip is straight above the unit whichever way it faces, so no turn moves it.
-5. The user signs off turning in `backend/g7/US-008-weapons-on-the-rope`. Waits for the user.
+5. The user signs off turning in `backend/g7/US-008-weapons-on-the-rope`. Met on 2026-12-17 (r-20261217-190713-2): "gettimg better", with no part of the body named in the wall. The same look asks for the feet to stay on the wall through a turn that stops where a body would, which is M05's own work (`plan/milestones/m05.md`, "G7 results").
