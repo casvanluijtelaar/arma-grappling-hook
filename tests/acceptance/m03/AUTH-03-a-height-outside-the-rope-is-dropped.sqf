@@ -1,4 +1,4 @@
-// @check AUTH-03 A holder's report of a height outside the rope, or not a finite number, is dropped: the length above the hands the server shares does not move, and the holder stays on
+// @check AUTH-03 A holder's report of a height outside the rope, or not a finite number, is dropped: the length above the hip the server shares does not move, and the holder stays on
 // @tags acceptance acceptance-m03 AUTH-03 AUTH-06 US-034
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 120
@@ -26,7 +26,7 @@ private _p1 = ["p1"] call skd_fnc_player;
     private _len = ["server", { (_this select 0) getVariable ["agh_length", -1] }, [_anchor]] call skd_fnc_on;
     private _was = ["server", { (_this select 0) getVariable ["agh_rope_above", -1] }, [_anchor]] call skd_fnc_on;
     ["the rope's length, and agh_rope_above at rest before", [_len, _was]] call skd_fnc_evidence;
-    [_was > 0 && { _was < _len }, "==", true, "the server has a length above the hands within the rope before"] call skd_fnc_expect;
+    [_was > 0 && { _was < _len }, "==", true, "the server has a length above the hip within the rope before"] call skd_fnc_expect;
     {
         private _h = _x;
         ["p1", {
@@ -38,7 +38,7 @@ private _p1 = ["p1"] call skd_fnc_player;
         [1] call (_m3 get "pass");
         private _now = ["server", { (_this select 0) getVariable ["agh_rope_above", -1] }, [_anchor]] call skd_fnc_on;
         [format ["agh_rope_above after srvHeight %1", _h], _now] call skd_fnc_evidence;
-        [abs (_now - _was), "<", 0.3, format ["after srvHeight %1 the server's length above the hands stays where p1 is, %2 m", _h, _was]] call skd_fnc_expect;
+        [abs (_now - _was), "<", 0.3, format ["after srvHeight %1 the server's length above the hip stays where p1 is, %2 m", _h, _was]] call skd_fnc_expect;
     } forEach [1000, _len + 1, -50, -1, "inf", "nan"];
     ["p1", { [player getVariable ["agh_climbState", "OFF"], !isNull (player getVariable ["agh_onRope", objNull])] }, "==", ["HOLDING", true], "p1 still holds the rope", 2] call skd_fnc_expectOn;
     ["server", { (_this select 0) getVariable ["agh_holder", objNull] }, "==", _p1, "the server keeps p1 as the holder", 2, [_anchor]] call skd_fnc_expectOn;

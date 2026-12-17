@@ -3,7 +3,7 @@
 // @setups sp-cba sp-cba-ace
 // @timeout 180
 //
-// US-067 criterion 2. p1 hangs on the 18 m face with 6 m of rope above its hands, at rest. It
+// US-067 criterion 2. p1 hangs on the 18 m face with 6 m of rope above its hip, at rest. It
 // holds move right down and presses push off: over its first 0.3 s it moves off the wall at 45
 // degrees toward its right, east, within 15 degrees, and its swing takes it out at least 0.5 m
 // and along the wall that way at least 0.5 m; it comes back onto the wall, on the rope. Then the
@@ -17,7 +17,7 @@ private _acc = call skd_lib_acceptance_m02;
     [format ["push off with %1 held", _key], {
         params ["_key", "_sign", "_top"];
         private _acc = call skd_lib_acceptance_m02;
-        [_top - 6 - 1.6] call (_acc get "holdAt");
+        [_top - 6 - 1.0] call (_acc get "holdAt");
         ([[_key], 6] call (_acc get "push")) params ["_t0", "_s"];
         private _r = ["p1", {
             params ["_t0"];

@@ -81,20 +81,21 @@ _m set ["switchOn", {
 
 // (body) p1 looks through the sights of the weapon in hand, as its sights key does (switchCamera
 // "GUNNER", the script's stand-in), and back. Holds that the game lets it: within 3 s the view
-// is the sights'.
+// is the sights'. Returns [view, state, weapon, climb state] while it looked through them.
 _m set ["sights", {
     params ["_what"];
     ["p1", { player switchCamera "GUNNER"; true }] call skd_fnc_on;
     private _ok = ["p1", { cameraView isEqualTo "GUNNER" }, "p1 looks through the sights", 3] call skd_fnc_tryWaitUntil;
-    private _r = ["p1", { private _r = [cameraView, animationState player, currentWeapon player]; player switchCamera "INTERNAL"; _r }] call skd_fnc_on;
-    [format ["the sights (%1): [view, state, weapon]", _what], _r] call skd_fnc_evidence;
+    private _r = ["p1", { private _r = [cameraView, animationState player, currentWeapon player, player getVariable ["agh_climbState", "OFF"]]; player switchCamera "INTERNAL"; _r }] call skd_fnc_on;
+    [format ["the sights (%1): [view, state, weapon, climb state]", _what], _r] call skd_fnc_evidence;
     [_ok, "==", true, format ["p1 looks through the sights of the weapon in hand (%1)", _what]] call skd_fnc_expect;
+    _r
 }];
 
 // (body) p1 fires _n rounds of the weapon in hand, as its trigger does (forceWeaponFire on the
 // weapon's first fire mode), asking again each 0.4 s until each round has left, at most 4 s a
 // round. Returns [rounds that left, [each round's heading in degrees, from its velocity as it
-// left the muzzle], ammo before, ammo after].
+// left the muzzle], ammo before, ammo after, [the climb state and the animation state as each left]].
 _m set ["fire", {
     params ["_n", "_what"];
     ["p1", {
@@ -103,7 +104,7 @@ _m set ["fire", {
         acc_m05_firedEh = player addEventHandler ["Fired", {
             params ["", "", "", "", "", "", "_p"];
             private _v = velocity _p;
-            acc_m05_shots pushBack [(_v select 0) atan2 (_v select 1), diag_tickTime];
+            acc_m05_shots pushBack [(_v select 0) atan2 (_v select 1), diag_tickTime, player getVariable ["agh_climbState", "OFF"], animationState player];
         }];
         acc_m05_ammo0 = player ammo currentWeapon player;
         true
@@ -125,9 +126,9 @@ _m set ["fire", {
     private _r = ["p1", {
         player removeEventHandler ["Fired", acc_m05_firedEh];
         acc_m05_firedEh = nil;
-        [count acc_m05_shots, acc_m05_shots apply { ((_x select 0) + 360) % 360 }, acc_m05_ammo0, player ammo currentWeapon player]
+        [count acc_m05_shots, acc_m05_shots apply { ((_x select 0) + 360) % 360 }, acc_m05_ammo0, player ammo currentWeapon player, acc_m05_shots apply { [_x select 2, _x select 3] }]
     }] call skd_fnc_on;
-    [format ["fire %1 (%2): [rounds, headings, ammo before, ammo after]", _n, _what], _r] call skd_fnc_evidence;
+    [format ["fire %1 (%2): [rounds, headings, ammo before, ammo after, [climb state, state] at each]", _n, _what], _r] call skd_fnc_evidence;
     [_r select 0, "==", _n, format ["p1 fires %1 rounds (%2)", _n, _what]] call skd_fnc_expect;
     _r
 }];
@@ -192,15 +193,17 @@ _m set ["begin", {
     [_top, _anchor]
 }];
 
-// (body) p1, on the rope, holds still and holds the weapon of kind _kind up, in the mod's
-// weapon-up state of it, within _secs s.
+// (body) p1, on the rope, holds still and holds the weapon of kind _kind up, within _secs s, in
+// the mod's weapon-up state of it: agh_rope_<kind> with the feet on a wall, or the state named in
+// _state (agh_rope_swing_<kind> with no wall at the feet; docs/climbing.md).
 _m set ["expectUp", {
-    params ["_kind", "_what", ["_secs", 5]];
+    params ["_kind", "_what", ["_secs", 5], ["_state", ""]];
+    if (_state isEqualTo "") then { _state = "agh_rope_" + _kind };
     ["p1", {
         params ["_kind"];
         private _w = [player, _kind] call ((call skd_lib_acceptance_m05) get "weaponOf");
         [currentWeapon player isEqualTo _w, animationState player, [player] call agh_fnc_weaponKind, call ((call skd_lib_acceptance_m05) get "onRope")]
-    }, "==", [true, "agh_rope_" + _kind, _kind, true], format ["p1 holds its %1 up on the rope, in agh_rope_%1 (%2): [weapon in hand, state, kind, on the rope]", _kind, _what], _secs, [_kind]] call skd_fnc_expectOn;
+    }, "==", [true, _state, _kind, true], format ["p1 holds its %1 up on the rope, in %3 (%2): [weapon in hand, state, kind, on the rope]", _kind, _what, _state], _secs, [_kind]] call skd_fnc_expectOn;
 }];
 
 // (body) p1, off the rope after a leave of kind _how, holds the weapon of kind _kind: it is the
@@ -227,7 +230,7 @@ _m set ["expectHolds", {
     [1, format ["%1 after %2", _kind, _how]] call (_acc get "fire");
 }];
 
-// (p1) Whether p1 is on a rope:a climb state but OFF and an anchor held.
+// (p1) Whether p1 is on a rope: a climb state but OFF and an anchor held.
 _m set ["onRope", {
     (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo "OFF" && { !isNull (player getVariable ["agh_onRope", objNull]) }
 }];

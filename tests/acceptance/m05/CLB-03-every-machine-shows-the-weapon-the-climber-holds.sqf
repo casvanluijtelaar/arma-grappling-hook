@@ -6,8 +6,8 @@
 // CLB-03 and US-008 as other machines see them. docs/animations.md, "Every machine shows the
 // climber's state": the climber's machine sends each rope state it reaches, and the game state it
 // leaves the rope in, through the server to every other machine. So the server and the headless
-// client show p1 in the state p1's own machine has it in: agh_rope_rfl with the rifle up at rest,
-// agh_rope_pst after the switch to the pistol, and the game's crouching state of the pistol after
+// client show p1 in the state p1's own machine has it in: agh_rope_rfl with the rifle up at rest with the
+// feet on the wall, agh_rope_pst after the switch to the pistol, and the game's crouching state of the pistol after
 // the climb over (CLB-09).
 
 private _acc = call skd_lib_acceptance_m05;

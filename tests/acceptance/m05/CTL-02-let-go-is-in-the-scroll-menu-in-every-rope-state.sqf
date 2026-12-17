@@ -39,7 +39,7 @@ private _during = {
     params ["_what", "_climb", "_read", "_start", "_stop"];
     ["p1", _start] call skd_fnc_on;
     ["p1", { (player getVariable ["agh_climbState", "OFF"]) isEqualTo (_this select 0) }, format ["p1 is %1", _climb], 5, [_climb]] call skd_fnc_waitUntil;
-    ["p1", { !((animationState player) in ["agh_rope_pst", "agh_rope_hold", "agh_rope_swing"]) || { (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo (_this select 0) } }, format ["p1 leaves the holding state for %1", _climb], 1.5, [_climb]] call skd_fnc_tryWaitUntil;
+    ["p1", { !((animationState player) in ["agh_rope_rfl", "agh_rope_pst", "agh_rope_hold", "agh_rope_swing_rfl", "agh_rope_swing_pst", "agh_rope_swing"]) || { (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo (_this select 0) } }, format ["p1 leaves the holding state for %1", _climb], 1.5, [_climb]] call skd_fnc_tryWaitUntil;
     [_what, _climb] call _read;
     ["p1", _stop] call skd_fnc_on;
 };

@@ -8,7 +8,9 @@
 // (spec/04-functional-requirements.md, section 1): climb up agh_speedUp and climb down
 // agh_speedDown times (1 - load), never below agh_loadFloor (CLB-04), and slide agh_speedSlide,
 // which load does not slow. The rope hangs straight down the face, so the rate of the feet up or
-// down is the rate the rope above the hands shortens or lengthens (CLB-01). Each within 10 %.
+// down is the rate the rope above the hip shortens or lengthens (CLB-01). Each within 10 %, read in
+// the swing's time, in which a frame longer than 0.05 s counts as 0.05 s (spec/04, section 1, "The
+// climber's swing"), so a stutter of p1's machine is not read as a slow climb.
 
 private _acc = call skd_lib_acceptance_m02;
 (call (_acc get "onRope")) params ["_top", "_anchor"];
@@ -27,7 +29,9 @@ private _rate = {
         if (count _rows < 20) exitWith { [0, count _rows, load player] };
         private _a = _rows select 5;
         private _b = _rows select (count _rows - 3);
-        [(((_b select 2) select 2) - ((_a select 2) select 2)) / (((_b select 0) - (_a select 0)) max 0.01), count _rows, load player]
+        private _t = 0;
+        for "_k" from 6 to (count _rows - 3) do { _t = _t + ((((_rows select _k) select 0) - ((_rows select (_k - 1)) select 0)) min 0.05) };
+        [(((_b select 2) select 2) - ((_a select 2) select 2)) / (_t max 0.01), count _rows, load player]
     }, [_state]] call skd_fnc_on
 };
 

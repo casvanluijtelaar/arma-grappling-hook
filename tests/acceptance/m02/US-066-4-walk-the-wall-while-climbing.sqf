@@ -3,7 +3,7 @@
 // @setups sp-cba sp-cba-ace
 // @timeout 200
 //
-// US-066 criterion 4. p1 hangs with 6 m of rope above its hands and holds move right until
+// US-066 criterion 4. p1 hangs with 6 m of rope above its hip and holds move right until
 // gravity holds it; holding it on, it holds climb down 2 s (at least 0.4 m lower), then slide
 // 0.5 s (at least 1 m lower), each moving it while it walks; then climb up until it is at the top.
 // While it climbs up with move right held, how far it stands to the side of the anchor shrinks
@@ -16,7 +16,7 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
 
 ["walking the wall, p1 climbs down, slides and climbs up to the top", {
     params ["_top", "_ax"];
-    [_top - 6 - 1.6] call ((call skd_lib_acceptance_m02) get "holdAt");
+    [_top - 6 - 1.0] call ((call skd_lib_acceptance_m02) get "holdAt");
     private _t0 = ["p1", { call ((call skd_lib_acceptance_m02) get "log"); diag_tickTime }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_moveRight", "down"] call skd_fnc_pressKey;
     ["p1", { diag_tickTime > (_this select 0) + 3 && { call ((call skd_lib_acceptance_m02) get "still") } }, "p1 walks until gravity holds it", 40, [_t0]] call skd_fnc_waitUntil;

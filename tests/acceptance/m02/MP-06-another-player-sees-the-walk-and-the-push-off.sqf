@@ -1,4 +1,4 @@
-// @check MP-06 Another player, from the start or joining in progress, sees p1 walk the wall, push off and swing back smoothly on the path p1 takes, and draws the rope from the lip to p1's hands as p1 does, also when p1's client moves it beyond the rope
+// @check MP-06 Another player, from the start or joining in progress, sees p1 walk the wall, push off and swing back smoothly on the path p1 takes, and draws the rope from the lip to p1's hip as p1 does, also when p1's client moves it beyond the rope
 // @tags acceptance acceptance-m02 MP-06 MP-01 US-066 US-067 US-070 US-073 US-074 AUTH-06
 // @setups dedicated-two-cba dedicated-two-cba-ace dedicated-late-cba dedicated-late-cba-ace
 // @timeout 300
@@ -6,19 +6,20 @@
 // US-066 criterion 8, US-067 criterion 9, US-070 criterion 5's watcher, US-073 criterion 1 and
 // US-074 criterion 3 for a second player; waits on DEF-07 for a machine that runs two players.
 // In the dedicated-late setups p2 joins once p1 hangs on the rope. p1 hangs with 6 m of rope
-// above its hands. While p1 walks the wall 6 s, releases and swings back, and then pushes off and
+// above its hip. While p1 walks the wall 6 s, releases and swings back, and then pushes off and
 // swings back: p2 draws p1 (getPosASLVisual) with no change of a frame's step over 0.1 m, within
 // 0.5 m of where p1's own machine has it at ten readings, and draws the rope within 1 m of the
-// server's rope (agh_fnc_ropePose through the server's hands) at ten readings. Then p1's
-// machine, as a modified client, moves its unit 15 m out for 3 s: p2 draws the rope's hands no
-// further from the anchor than agh_rope_above, the range tolerance of 1.5 m and 0.5 m.
+// server's rope (agh_fnc_ropePose through the server's hip) at ten readings. Then p1's
+// machine, as a modified client, moves its unit 15 m out for 3 s: p2 draws the rope's hip no
+// further from the rope's top, 0.71 m out from the anchor, than agh_rope_above, the range tolerance
+// of 1.5 m and the share's step of 0.25 m.
 
 private _acc = call skd_lib_acceptance_m02;
 (call (_acc get "onRope")) params ["_top", "_anchor"];
 private _unit = ["p1"] call skd_fnc_player;
 if !("p2" in (call skd_fnc_machines)) then { ["p2"] call skd_fnc_join };
 ["p2", { (_this select 0) getVariable ["agh_holder", objNull] }, "==", _unit, "p2 has the rope's state, held by p1", 30, [_anchor]] call skd_fnc_expectOn;
-[_top - 6 - 1.6] call (_acc get "holdAt");
+[_top - 6 - 1.0] call (_acc get "holdAt");
 
 private _readings = {
     params ["_anchor", "_unit"];
@@ -66,7 +67,6 @@ private _readings = {
         acc_m02_forgeAt = [100, 124.75 - 15, (_this select 0) + 3];
         acc_m02_forgeEh = addMissionEventHandler ["EachFrame", {
             if (diag_tickTime > acc_m02_forgeEnd) exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler]; acc_m02_forgeEh = nil };
-            if (!isNull attachedTo player) then { detach player };
             player setPosASL acc_m02_forgeAt;
             player setVelocity [0, 0, 0];
         }];
@@ -75,16 +75,16 @@ private _readings = {
     private _worst = -1e9;
     for "_i" from 1 to 6 do {
         _worst = _worst max (["p2", {
-            private _a = getPosASL (_this select 0);
+            private _a = (getPosASL (_this select 0)) vectorAdd [0, -0.71, 0];
             private _h = [_this select 0] call agh_fnc_ropeHands;
             if (_h isEqualTo []) exitWith { -1e9 };
-            ((_h distance _a) - (((_this select 0) getVariable ["agh_rope_above", 0]) + 1.5 + 0.5)) max ((_h select 2) - (_a select 2))
+            ((_h distance _a) - (((_this select 0) getVariable ["agh_rope_above", 0]) + 1.5 + 0.25)) max ((_h select 2) - (_a select 2))
         }, [_anchor]] call skd_fnc_on);
         private _t = ["p1", { diag_tickTime }] call skd_fnc_on;
         ["p1", { diag_tickTime > (_this select 0) + 0.5 }, "0.5 s pass", 3, [_t]] call skd_fnc_waitUntil;
     };
-    ["p2: most the drawn hands lay beyond the range or above the top, m", _worst] call skd_fnc_evidence;
-    [_worst, "<=", 0, "p2 draws the rope through hands within the range"] call skd_fnc_expect;
+    ["p2: most the drawn hip lay beyond the range or above the top, m", _worst] call skd_fnc_evidence;
+    [_worst, "<=", 0, "p2 draws the rope through a hip within the range"] call skd_fnc_expect;
     ["p1", { isNil "acc_m02_forgeEh" }, "the modified client's 3 s are over", 5] call skd_fnc_waitUntil;
     ["p1", { call ((call skd_lib_acceptance_m00) get "recStart"); [player] call agh_fnc_letGo; true }] call skd_fnc_on;
     ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 20] call skd_fnc_waitUntil;

@@ -1,11 +1,12 @@
-// @check US-008-1 Getting on with the rifle or the sidearm in hand, p1 holds it up on the rope, keeps it while it climbs, and holds it up again when it holds still
+// @check US-008-1 Getting on with the rifle or the sidearm in hand, p1 holds it up on the rope, keeps it up while it climbs, and holds it up when it holds still
 // @tags acceptance acceptance-m05 US-008 CLB-03 CLB-09
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 180
 //
 // US-008 criterion 1, CLB-09: getting on keeps the weapon in hand. docs/climbing.md, "Weapons on
-// the rope": holding still the weapon is up, agh_rope_rfl or agh_rope_pst; climbing it is slung or
-// holstered and stays the weapon in hand; it comes back up when the climber holds still.
+// the rope": holding still with the feet on the wall the weapon is up in agh_rope_rfl or agh_rope_pst,
+// and climbing it stays up, in the climbing states of that weapon, agh_rope_down_<kind>_<pace>
+// (docs/animations.md, "The states").
 // p1 gets on from the top with its rifle in hand, climbs down 3 m and holds still; then climbs
 // back up, climbs over, and gets on again with its pistol in hand and does the same.
 
@@ -30,6 +31,8 @@ private _case = {
     [_log findIf { (_x select 2) isNotEqualTo _w }, "==", -1, format ["the %1 stays the weapon in hand all the way down", _kind]] call skd_fnc_expect;
     [_log findIf { (_x select 3) isEqualTo "OFF" }, "==", -1, "p1 stays on the rope"] call skd_fnc_expect;
     [_climb findIf { ((_x select 1) select [0, 9]) isNotEqualTo "agh_rope_" }, "==", -1, "climbing, p1 is in the mod's own rope states"] call skd_fnc_expect;
+    [_climb findIf { !(("_" + _kind) in (_x select 1)) }, "==", -1, format ["climbing, p1 is in states with the %1 up", _kind]] call skd_fnc_expect;
+    [_climb findIf { (("agh_rope_down_" + _kind) in (_x select 1)) }, ">=", 0, format ["p1 walks down the wall in the climbing state of its %1, agh_rope_down_%1", _kind]] call skd_fnc_expect;
     [_kind, "holding still after the climb"] call (_acc get "expectUp");
     // Back up to the top and over it, so the next case starts on the top.
     ["p1", "Grappling hooks", "agh_climbUp", "down"] call skd_fnc_pressKey;

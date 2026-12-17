@@ -8,7 +8,8 @@
 // x 102 to 104, its top 15 m above the sea, to p1's right; a third cube floats 0.5 m above the
 // ledge's west half, an overhang with no room for a crouching player under it. Another cube,
 // x 100.7 to 101.7, top 11 m above the sea, is a ledge below p1, beside the rope.
-// 1. p1 hangs with 6 m of rope above its hands, on the plain face: climb over is not offered and
+// 1. p1 hangs with 6.6 m of rope above its hip, its feet 0.4 m above the ledge's top and the
+//    overhang's own top over 1.0 m above them, out of reach, on the plain face: climb over is not offered and
 //    its key does nothing (US-071-6).
 // 2. It holds move right: within 20 s climb over is offered, its feet within 1.0 m of the ledge's
 //    lip across the ground. Pressed: refused, agh_refused [p1, "noRoom"] on p1's machine (the
@@ -33,7 +34,7 @@ private _weapon = ["p1", { currentWeapon player }] call skd_fnc_on;
 
 ["on the plain face, climb over is not offered and does nothing", {
     params ["_top"];
-    [_top - 6 - 1.6] call ((call skd_lib_acceptance_m02) get "holdAt");
+    [_top - 6.6 - 1.0] call ((call skd_lib_acceptance_m02) get "holdAt");
     ["p1", { ["Climb over"] call ((call skd_lib_acceptance_m02) get "offered") }, "==", false, "climb over is not offered on a plain face", 2] call skd_fnc_expectOn;
     ["p1", { acc_m02_refused = []; true }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_climbOver"] call skd_fnc_pressKey;

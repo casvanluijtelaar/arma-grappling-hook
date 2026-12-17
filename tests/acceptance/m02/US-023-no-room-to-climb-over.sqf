@@ -4,7 +4,7 @@
 // @timeout 150
 //
 // US-023 criteria 1 and 2. With p1 AT_TOP, a VR block is put over the top 0.6 m above it, a low
-// overhang that leaves less than the room-to-climb-over height (agh_roomHeight, 1.0 m) above the
+// overhang that leaves less than the room-to-climb-over height (agh_roomHeight, 1.25 m) above the
 // lip. The climb over key leaves p1 AT_TOP on the rope, and p1's machine raises agh_refused
 // [p1, "noRoom"], the reason whose hint is "No room to climb over here." (FB-03; the hint's text
 // on the screen is the user's to read in G7, tests/acceptance/docs/m02-suite.md). Pressed again it

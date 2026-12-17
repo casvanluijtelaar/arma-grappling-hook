@@ -1,4 +1,4 @@
-// @check PERF-03 The server shares a climber's length of rope above the hands no more than 10 times a second, only when it moves, and where the climber stops
+// @check PERF-03 The server shares a climber's length of rope above the hip no more than 10 times a second, only when it moves, and where the climber stops
 // @tags acceptance acceptance-m03 PERF-03 AUTH-06 US-057
 // @setups dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 180
@@ -13,8 +13,8 @@
 //    shared: on the server two changes are never less than 0.1 s apart, less a frame's rounding of
 //    5 ms, and no 1 s from a change on holds more than 10; hc1, which only receives them, gets no
 //    more than 10 in any such second either. Once p1 rests, the server's last value is within
-//    0.3 m of the length of rope it then has above the hands (0.25 m, the share's step, and the
-//    hands' 5 cm).
+//    0.3 m of the length of rope it then has above the hip (0.25 m, the share's step, and the
+//    hip's 2 cm).
 // 3. The mod's own client reports at most four times a second, so the cap is pressed by a modified
 //    client: p1's machine sends agh_fnc_srvHeight itself every frame for 3 s, the height jumping
 //    between 4 m and 8 m, both inside the rope whichever end section 6.5's heightOnRope counts
@@ -47,9 +47,9 @@ private _w = ["server", "hc1"];
     ["p1", { call ((call skd_lib_acceptance_m02) get "still") }, "p1 comes to rest", 20] call skd_fnc_waitUntil;
     [1] call (_m3 get "pass");
     private _r = _w apply { [_x, { call ((call skd_lib_acceptance_m03) get "sharesStop") }] call skd_fnc_on };
-    // The length above the hands p1 has now: from the anchor to the hands as the server draws them.
+    // The length above the hip p1 has now: from the anchor to the hip as the server draws it.
     private _above = ["server", { private _h = [_this select 0] call agh_fnc_ropeHands; if (_h isEqualTo []) then { -1 } else { _h distance getPosASL (_this select 0) } }, [_anchor]] call skd_fnc_on;
-    ["the slide [states, feet before, after, out]; per machine [changes, least apart s, most in 1 s, last value, fps]; the server's hands from the anchor at rest", [_r0, _r, _above]] call skd_fnc_evidence;
+    ["the slide [states, feet before, after, out]; per machine [changes, least apart s, most in 1 s, last value, fps]; the server's hip from the anchor at rest", [_r0, _r, _above]] call skd_fnc_evidence;
     [((_r0 select 1) select 2) - ((_r0 select 2) select 2), ">", 3, "p1 slides down over 3 m"] call skd_fnc_expect;
     (_r select 0) params ["_n", "_least", "_most", "_last"];
     [_n, ">=", 5, "the server shares the slide"] call skd_fnc_expect;

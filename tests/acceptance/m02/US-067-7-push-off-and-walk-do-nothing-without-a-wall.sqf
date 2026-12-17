@@ -8,7 +8,7 @@
 // push off and 2 s of move right change nothing, AT_TOP and still within 0.05 m; with the feet
 // 5 m above the ground, hanging free of the wall, push off and 2 s each of move right and move
 // left change nothing: never PUSHING_OFF or MOVING_SIDEWAYS, still within 0.05 m. With 4.4 m of
-// rope above the hands against the upper block's face, p1 pushes off once and comes back; then
+// rope above the hip against the upper block's face, p1 pushes off once and comes back; then
 // pushes off and presses push off again 0.3 s later, swinging away: it goes out as far as the
 // single push, within 0.1 m. At the top, push off pressed just after climb over leaves the climb
 // over as it is: p1 never pushes off and ends crouched on the top.
@@ -51,7 +51,7 @@ private _nothing = {
 ["swinging away from the wall", {
     params ["_top"];
     private _acc = call skd_lib_acceptance_m02;
-    [_top - 4.4 - 1.6, "slide"] call (_acc get "holdAt");
+    [_top - 4.4 - 1.0, "slide"] call (_acc get "holdAt");
     ([[], 4] call (_acc get "push")) params ["", "_once"];
     ["p1", { call ((call skd_lib_acceptance_m02) get "still") }, "p1 comes to rest", 20] call skd_fnc_waitUntil;
     ["p1", { call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;

@@ -3,7 +3,7 @@
 // @setups sp-cba sp-cba-ace
 // @timeout 180
 //
-// US-067 criterion 3. p1 hangs with 6 m of rope above its hands and pushes off; 0.3 s after the
+// US-067 criterion 3. p1 hangs with 6 m of rope above its hip and pushes off; 0.3 s after the
 // press it holds slide down for 1 s: it comes back onto the wall at least 1.5 m lower than it
 // pushed off from, on the rope. Then the same holding climb down for 2 s: at least 0.4 m lower.
 // It bounds down the wall.
@@ -16,7 +16,7 @@ private _acc = call skd_lib_acceptance_m02;
     [format ["push off and hold %1 for %2 s", _key, _for], {
         params ["_key", "_for", "_lower", "_top"];
         private _acc = call skd_lib_acceptance_m02;
-        [_top - 6 - 1.6] call (_acc get "holdAt");
+        [_top - 6 - 1.0] call (_acc get "holdAt");
         ["p1", { call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
         private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
         ["p1", "Grappling hooks", "agh_pushOff"] call skd_fnc_pressKey;

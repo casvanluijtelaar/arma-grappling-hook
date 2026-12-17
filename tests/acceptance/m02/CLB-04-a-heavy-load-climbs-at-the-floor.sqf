@@ -10,7 +10,7 @@
 // read in the swing's time (a frame over 0.05 s counts as 0.05 s),
 // climbing down runs at agh_speedDown times the floor, climbing up at agh_speedUp times it, both
 // within 10 %; walking the wall over its first 3 s no faster than agh_speedSide times the floor
-// and 10 %; sliding, over 1 s from 1 s after the press, once the hands have caught up with the
+// and 10 %; sliding, over 1 s from 1 s after the press, once the hip has caught up with the
 // rope it pays out (CLB-14), at agh_speedSlide within 10 %, not slowed. US-006-1 holds the
 // default load.
 
@@ -30,10 +30,10 @@ private _acc = call skd_lib_acceptance_m02;
     // [m/s, frames over 0.05 s].
     // Each starts with p1 at rest straight below the rope's top (CLB-14), so the feet's height
     // reads the climb or the slide alone and no swing left from the climb before, and is read
-    // from _lead s after the press. A slide pays out rope faster than the hands follow at first:
+    // from _lead s after the press. A slide pays out rope faster than the hip follows at first:
     // the rope above them is slack, and they fall under gravity alone until it is taut again
     // (CLB-14), about 0.6 s at 3 m/s, catching up faster than the slide speed as they do. So the
-    // slide is read from 1 s after the press, where the rope pays out and the hands follow it.
+    // slide is read from 1 s after the press, where the rope pays out and the hip follows it.
     private _rate = {
         params ["_key", "_secs", "_axis", ["_lead", 0.5]];
         ["p1", { call ((call skd_lib_acceptance_m02) get "still") }, format ["p1 is at rest before %1", _key], 20] call skd_fnc_waitUntil;

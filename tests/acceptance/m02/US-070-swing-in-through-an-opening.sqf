@@ -9,10 +9,9 @@
 // acceptance criterion 2 (spec/07-tech-stack.md, section 6.7, "The filter"). Criteria 1 to 3 are
 // acceptance/m02/US-070-1-3-swing-in-and-let-go.
 // In the library's "opening", p1 hangs with its feet 0.3 m above the gap, pushes off, 0.3 s later
-// slides until its feet are 0.7 m above the gap's floor, and lets go once its drawn feet are 0.3 m
-// inside the face plane, moving in (US-070-1-3). The server and hc1 log, each frame, where they
-// draw p1's feet (the middle of the drawn leftfoot and rightfoot), from when p1 hangs above the
-// gap until it has landed: over the frames p1 moves faster than 0.3 m/s, no change of a frame's
+// slides until its feet are 0.7 m above the gap's floor, and lets go once it is inside the face
+// plane, moving in (US-070-1-3). The server and hc1 log, each frame, where they draw p1, from when
+// it hangs above the gap until it has landed: over the frames p1 moves faster than 0.3 m/s, no change of a frame's
 // step is over 0.1 m, SPK-08's "without jumps" (tests/acceptance/docs/m02-suite.md, "Climbing and
 // reading a swing"). Where p1 landed is evidence, held by US-070-1-3.
 
@@ -24,7 +23,7 @@ private _unit = ["p1"] call skd_fnc_player;
     params ["_g", "_top", "_FY", "_unit"];
     private _watchers = ["server", "hc1"];
     private _r = ["in", _g, _top, _FY, _watchers, _unit] call ((call skd_lib_acceptance_m02) get "swingIn");
-    ["let go swinging in: [[drawn feet, their speed in, the unit's origin], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
+    ["let go swinging in: [[p1, its speed in, the furthest in it had swung], at the let go], landed feet, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
     private _w = _watchers apply { [_x, { call ((call skd_lib_acceptance_m02) get "watchStop") }] call skd_fnc_on };
     ["the watchers server, hc1: [largest change of a frame's step, largest step, moving frames, fps]", _w] call skd_fnc_evidence;
     { [(_x select 0), "<=", 0.1, format ["%1 draws the swing in and the landing without jumps", _watchers select _forEachIndex]] call skd_fnc_expect } forEach _w;

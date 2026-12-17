@@ -3,7 +3,7 @@
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 150
 //
-// US-032 criteria 1 to 3, ROPE-06. p1 hangs low on the long rope on M00's face, its hands 9 m
+// US-032 criteria 1 to 3, ROPE-06. p1 hangs low on the long rope on M00's face, its hip 9 m
 // below the anchor. Ten 5.56 mm bullets (B_556x45_Ball, 900 m/s), made on the server 5 m out
 // from the face, fly into the rope's middle, 6 m below the anchor; then a small explosion
 // (HelicopterExploSmall) goes off on the rope 1 m below the anchor, with p1 1 m above the ground, 17 m
@@ -25,7 +25,7 @@ private _held = {
 
 ["rifle fire at the rope's middle", {
     params ["_top", "_anchor", "_unit", "_held"];
-    [_top - 9 - 1.6] call ((call skd_lib_acceptance_m02) get "holdAt");
+    [_top - 9 - 1.0] call ((call skd_lib_acceptance_m02) get "holdAt");
     private _before = [["p1", { getPosASL player }] call skd_fnc_on, ["server", { (_this select 0) getVariable ["agh_length", -1] }, [_anchor]] call skd_fnc_on];
     ["server", {
         params ["_top"];

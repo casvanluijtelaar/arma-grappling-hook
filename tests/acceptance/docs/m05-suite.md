@@ -6,13 +6,17 @@ description: "How the test developer's checks of M05 use the climber's rifle and
 
 # The acceptance suite of M05
 
-The checks in `tests/acceptance/m05/` hold M05's story US-008 and its requirements CLB-03 and CLB-09 (`plan/milestones/m05.md`), and the exit criteria a script can read: the climb played at its pace (CLB-01), the scroll menu in every rope state (CTL-02), every machine showing the climber's weapon state (PLAT-04), and the items' own models and pictures (ITM-03). They are written from the contract alone: `spec/07-tech-stack.md`, section 6, `docs/climbing.md`, "Weapons on the rope", `docs/animations.md`, `docs/milestones/m05.md`, `spec/02-domain-model.md`, "Weapons", `spec/04-functional-requirements.md` and US-008. The helpers are the test developer's library file `tests/_lib/acceptance_m05.sqf`, `call skd_lib_acceptance_m05`; the checks also call M00's and M02's helpers (the scene, the cleanup, getting on, climbing to a height, the frame log, the free hang, the settings, the load). The M00 to M04 suites are unchanged.
+The checks in `tests/acceptance/m05/` hold M05's story US-008 and its requirements CLB-03 and CLB-09 (`plan/milestones/m05.md`), and the exit criteria a script can read: the climb and the wall walk played at their pace (CLB-01), the rope at the climber's hip (ROPE-01), the rope drawn at the game rope's own size (ROPE-05), the scroll menu in every rope state (CTL-02), every machine showing the climber's weapon state (PLAT-04), and the items' own models and pictures (ITM-03). They are written from the contract alone: `spec/07-tech-stack.md`, section 6, `docs/climbing.md`, "Weapons on the rope", `docs/animations.md`, `docs/milestones/m05.md`, `spec/02-domain-model.md`, "Weapons", `spec/04-functional-requirements.md` and US-008. The helpers are the test developer's library file `tests/_lib/acceptance_m05.sqf`, `call skd_lib_acceptance_m05`; the checks also call M00's and M02's helpers (the scene, the cleanup, getting on, climbing to a height, the frame log, the free hang, the settings, the load). The M00 to M04 suites are unchanged.
 
 Every check is tagged `acceptance`, `acceptance-m05` and the IDs it holds the mod to, so `shakedown run --tag acceptance-m05` runs the milestone.
 
 ## The scene
 
 M00's face, two VR blocks 18 m high at [100, 130], with the long rope placed from its top (`begin`); p1 is armed with the MX and the P07, each loaded, with three spare rifle magazines and two spare pistol magazines (`arm`), since M00's kit takes the spare rifle magazines away. US-008-2-2 also hangs p1 at M02's free hang, where no face is within the wall reach.
+
+## The states
+
+At rest with the feet on the wall the weapon is up in `agh_rope_rfl` or `agh_rope_pst`; with no wall at the feet, and while a swing carries p1 along the face faster than 0.4 m/s, in `agh_rope_swing_rfl` or `agh_rope_swing_pst`; in a move, in the move's state of that weapon, `agh_rope_<move>_<weapon>` with its pace (`docs/climbing.md`, `docs/animations.md`). `expectUp` takes the state to expect where it is not the one at the wall. US-008-2-3 uses the weapon in every move: `fire` and `sights` return the climb state they happened in, so a round that left after the move ended does not count.
 
 ## The weapon keys and the mouse
 
@@ -30,7 +34,13 @@ A script cannot press a key of the game or move its mouse. Each check uses the e
 
 ## The climb's pace
 
-CLB-01 is read from the game, not from the state's name: the loops a second of the state played are its `speed` in the game's config, each loop is 0.6 m of rope (`docs/animations.md`), and the climb's speed is p1's feet over the steady part of a 1.5 m climb, from 0.4 s after the climb starts. The two must agree within a fifth. The soldier's own kit loads him 0.38 and with only his weapons 0.29, so the default climb-up runs at 0.43 m/s and plays the pace 0.71; the fast climb of exactly 0.6 m/s needs a soldier with no weapon, which US-008's checks do not have.
+CLB-01 is read from the game, not from the state's name: the loops a second of the state played are its `speed` in the game's config, each loop is 0.6 m of wall up or down and 0.4 m to a side (`docs/animations.md`), and the speed is the unit's origin over the steady part of a 1.5 m climb or 2 s of walking, from 0.4 s after the move starts. The two must agree within a fifth. The soldier's own kit loads him 0.38 and with only his weapons 0.29, so the default climb-up runs at 0.43 m/s and plays the pace 0.71; the fast climb of exactly 0.6 m/s needs a soldier with no weapon, which US-008's checks do not have.
+
+## The rope
+
+US-072-1's check of the boots casts rays just inside the face against p1's own fire geometry, the wall's blocks ignored, because the joints `selectionPosition` gives lie inside the boot. The fire geometry is not the drawn boot to the centimetre, so a boot's tip 1 to 2 cm in the wall may pass it (M05-002).
+
+ROPE-01 reads the points p1's machine draws the rope through (`agh_ropeDrawn`) against p1's drawn hip, each frame. ROPE-05 reads the rope's segments themselves, the simple objects with the game's rope model near the rope's line, and their `getObjectScale`, from three distances.
 
 ## Leaving the rope
 
@@ -40,9 +50,11 @@ The game's state a climber is left in is read by its name, `amov` + `perc` or `p
 
 - `sp-*` and `dedicated-hc-*` for US-008: the climber's own machine, singleplayer and a client of a dedicated server.
 - `dedicated-hc-*` alone for CLB-03's other machines: the server and the headless client show p1 in the state p1's machine has it in.
-- `sp-*` for CLB-01's pace and CTL-02's menu, which are the climber's machine's alone; `sp-cba` for ITM-03, which reads the config.
+- `sp-*` for US-008-2-3, US-072-1's boots, ROPE-01, ROPE-05, CLB-01's pace and CTL-02's menu, which are the climber's machine's alone; `sp-cba` for ITM-03, which reads the config.
 - Another player's game client watching, and a player who joins late, wait on DEF-07.
 
 ## What goes to G7
+
+ITM-04's hook out of the gun's muzzle while it is out: no script command reads what a hand-held weapon's model hides. How thick the rope looks, and from how near it shows (ROPE-05).
 
 How each state looks from the climber's seat and from a watcher, the climb looking as fast as it moves, transitions that do not snap, the sights' picture, the reload's look, AI near a rope, and whether the hook and gun models and pictures read as what they are (`plan/milestones/m05.md`, G7).

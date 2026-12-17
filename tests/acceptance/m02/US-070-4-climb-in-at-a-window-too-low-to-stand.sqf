@@ -6,8 +6,8 @@
 // US-070 criterion 4 and US-071 criterion 5's window sill (CLB-15, CLB-08). The window: at
 // [190, 140] a VR block (Land_VR_Block_04_F) on the ground and another 10.4 m above its base,
 // their south faces one plane, y = 134.75, leaving a gap 1.4 m high, too low to stand in, whose
-// sill is the lower block's top, 9 m above the ground. The room to climb over by default, 1.0 m
-// high from 0.15 m above the lip, 0.8 m deep and 0.6 m wide (spec/04-functional-requirements.md,
+// sill is the lower block's top, 9 m above the ground. The room to climb over by default, up to
+// 1.25 m above the lip, 1.3 m deep and 0.6 m wide (spec/04-functional-requirements.md,
 // section 1), fits in it. p1 places the long hook on the upper block's lip and climbs down from
 // the top until climb over is offered with its feet near the sill, presses it, and ends crouched
 // on the sill, inside the plane, off the rope. When climb over leaves p1 on the rope, the

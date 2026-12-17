@@ -16,7 +16,8 @@ _m set ["FY", 124.75];
 _m set ["out", { 124.75 - (_this select 1) }];
 
 // (p1) Starts logging p1 each frame, in acc_m02_log, at most 20000 rows: [tick, climb state,
-// position ASL (the unit's feet), stamina, frame, on rope (agh_onRope not null)]. Also keeps
+// position ASL (the unit's feet), stamina, frame, on rope (agh_onRope not null), mission time].
+// The mission time is the game's own, in which its stamina runs: a stutter hardly moves it. Also keeps
 // acc_m02_moved, the tick p1 last moved faster than 0.05 m/s, and acc_m02_restT, the swing's
 // time since then, so "still" can tell rest. Both read time as the swing does: a frame longer
 // than 0.05 s counts as 0.05 s (spec/04-functional-requirements.md, section 1, "The climber's
@@ -46,7 +47,7 @@ _m set ["log", {
             };
         };
         if (count acc_m02_log < 20000) then {
-            acc_m02_log pushBack [_t, player getVariable ["agh_climbState", "OFF"], _p, getStamina player, diag_frameNo, !isNull (player getVariable ["agh_onRope", objNull])];
+            acc_m02_log pushBack [_t, player getVariable ["agh_climbState", "OFF"], _p, getStamina player, diag_frameNo, !isNull (player getVariable ["agh_onRope", objNull]), time];
         };
     }];
     true
@@ -59,10 +60,9 @@ _m set ["logStop", {
     true
 }];
 
-// (p1) Gives p1, off the rope, back the stamina of a rested soldier: a session's reset does not,
-// and a check before may have climbed it out of breath. On a rope the climber's machine keeps the
-// stamina itself (docs/climbing.md, "Stamina and load"), so it is called before getting on.
-// Returns the stamina.
+// (p1) Gives p1 back the stamina of a rested soldier: a session's reset does not, and a check
+// before may have climbed it out of breath. Stamina on a rope is the game's own (CLB-04), so it
+// may be set on the rope or off it. Returns the stamina.
 _m set ["rested", {
     player setFatigue 0;
     player setStamina 60;
@@ -220,8 +220,8 @@ _m set ["push", {
 }];
 
 // (p1) The push off or swing in the log from _t0 to _t1, read against the face of M00's scene:
-// [out at the start (m, the feet from the face), the farthest out beyond that, s from _t0 to the
-// farthest, s from _t0 until back within 0.05 m of the start, the nearest the feet came to the
+// [out at the start (m, the unit's origin and the hip above it from the face), the farthest out beyond that, s from _t0 to the
+// farthest, s from _t0 until back within 0.05 m of the start, the nearest the origin came to the
 // face, the most along the face from the start (m, signed by the larger side), the feet's height
 // at the start and at the end, the fastest away from the face over 0.2 s after they were back,
 // rows]. "back" is -1 when they did not come back.
@@ -270,22 +270,16 @@ _m set ["jumps", {
 }];
 
 // (any) Starts logging, each frame on this machine, where it draws p1's unit: in acc_m02_seen,
-// [tick, position ASL (visual)], at most 20000 rows. A watcher's view (MP-06). With _drawn true
-// it logs the middle of the drawn feet instead of the unit's origin: the body a watcher sees
-// across a let go, which puts the origin where the pose drew the body (m02-suite.md).
+// [tick, position ASL (visual)], at most 20000 rows. A watcher's view (MP-06): the body is drawn
+// round that point, and a let go leaves it where it is (m02-suite.md).
 _m set ["watch", {
-    params ["_unit", ["_drawn", false]];
+    params ["_unit"];
     acc_m02_seen = [];
     acc_m02_seenUnit = _unit;
-    acc_m02_seenDrawn = _drawn;
     if (!isNil "acc_m02_seenEh") then { removeMissionEventHandler ["EachFrame", acc_m02_seenEh] };
     acc_m02_seenEh = addMissionEventHandler ["EachFrame", {
         if (count acc_m02_seen < 20000) then {
-            private _u = acc_m02_seenUnit;
-            private _p = if (acc_m02_seenDrawn) then {
-                ((_u modelToWorldVisualWorld (_u selectionPosition "leftfoot")) vectorAdd (_u modelToWorldVisualWorld (_u selectionPosition "rightfoot"))) vectorMultiply 0.5
-            } else { getPosASLVisual _u };
-            acc_m02_seen pushBack [diag_tickTime, _p];
+            acc_m02_seen pushBack [diag_tickTime, getPosASLVisual acc_m02_seenUnit];
         };
     }];
     true
@@ -428,15 +422,16 @@ _m set ["opening", {
 
 // (body) In the opening's scene, p1 gets on at the top, hangs with its feet 0.3 m above the gap,
 // pushes off and 0.3 s later slides until its feet are 0.7 m above the gap's floor, and lets go
-// once _letGoWhen holds of its drawn feet: "in", 0.3 m inside the face plane and moving in;
-// "out", 0.5 m outside it and moving out. The _watchers start watching _unit once p1 hangs above
+// once _letGoWhen holds of p1, the unit's origin with the hip straight above it, round which the body
+// is drawn and which a let go leaves where it is: "in", inside the face plane and moving in; "out",
+// 0.5 m outside it and moving out, having been inside 0.5 m of it. The _watchers start watching _unit once p1 hangs above
 // the gap, so what they see is the swing and the landing, not the get on at the top. Returns
-// [[drawn feet, their speed in, the unit's origin] at the let go, where p1 landed, the fall's hits].
+// [[p1, its speed in, the furthest in it had swung] at the let go, where p1 landed, the fall's hits].
 _m set ["swingIn", {
     params ["_letGoWhen", "_g", "_top", "_FY", ["_watchers", []], ["_unit", objNull]];
     [[160, 135.6, _top], 180] call ((call skd_lib_acceptance_m02) get "getOnAt");
     [_g + 11.5 + 0.3] call ((call skd_lib_acceptance_m02) get "holdAt");
-    { [_x, { [_this select 0, true] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
+    { [_x, { [_this select 0] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
     ["p1", { call ((call skd_lib_acceptance_m00) get "recStart"); call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
     private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_pushOff"] call skd_fnc_pressKey;
@@ -444,18 +439,16 @@ _m set ["swingIn", {
     ["p1", {
         params ["_z", "_letGoWhen", "_FY"];
         [_z, "slide"] call ((call skd_lib_acceptance_m02) get "feetTo");
-        // Where the game draws p1's feet, the middle of the two: the body the player and every
-        // other player see swing, which a let go puts the climber at (docs/climbing.md).
-        acc_m02_drawnFeet = { ((player modelToWorldVisualWorld (player selectionPosition "leftfoot")) vectorAdd (player modelToWorldVisualWorld (player selectionPosition "rightfoot"))) vectorMultiply 0.5 };
-        acc_m02_lg = [_letGoWhen, _FY, call acc_m02_drawnFeet, []];
+        acc_m02_lg = [_letGoWhen, _FY, getPosASL player, [], -1e9];
         acc_m02_lgEh = addMissionEventHandler ["EachFrame", {
-            acc_m02_lg params ["_when", "_FY", "_last"];
-            private _p = call acc_m02_drawnFeet;
+            acc_m02_lg params ["_when", "_FY", "_last", "", "_most"];
+            private _p = getPosASL player;
             private _in = (_p select 1) - _FY;
             private _dy = (_p select 1) - (_last select 1);
             acc_m02_lg set [2, _p];
-            if (isNil "acc_m02_goEh" && { (_when isEqualTo "in" && { _in >= 0.3 && { _dy > 0 } }) || { _when isEqualTo "out" && { _in <= -0.5 && { _dy < 0 } } } }) then {
-                acc_m02_lg set [3, [_p, _dy / (diag_deltaTime max 0.001), getPosASL player]];
+            if (_dy > 0 || { _most > -1e8 }) then { _most = _most max _in; acc_m02_lg set [4, _most] };
+            if (isNil "acc_m02_goEh" && { (_when isEqualTo "in" && { _in > 0 && { _dy > 0 } }) || { _when isEqualTo "out" && { _most > -0.5 && { _in <= -0.5 && { _dy < 0 } } } } }) then {
+                acc_m02_lg set [3, [_p, _dy / (diag_deltaTime max 0.001), _most]];
                 [player] call agh_fnc_letGo;
                 removeMissionEventHandler ["EachFrame", _thisEventHandler];
             };

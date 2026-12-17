@@ -210,7 +210,7 @@ _m set ["watchStop", {
 }];
 
 // (any) Starts noting, each frame on this machine, each change of the length of rope above the
-// hands that the anchor _a carries (agh_rope_above, docs/multiplayer.md): in acc_m03_shares,
+// hip that the anchor _a carries (agh_rope_above, docs/multiplayer.md): in acc_m03_shares,
 // [tick, value].
 _m set ["shares", {
     params ["_a"];

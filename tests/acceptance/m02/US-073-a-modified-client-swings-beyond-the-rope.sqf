@@ -5,14 +5,15 @@
 //
 // US-073 criteria 1 to 3, US-066 criterion 9, AUTH-06 and AUTH-03 for the climb's requests, as a
 // modified client or the debug console would send them. p1 hangs halfway down M00's face.
-// 1. Its machine, as a modified client, takes the unit off the mod's hold and puts it 15 m out
+// 1. Its machine, as a modified client, puts the unit 15 m out
 //    from the face and 3 m above the rope's top, every frame for 3 s. Meanwhile and after, the
-//    server, and on a dedicated server hc1, draw the rope's hands ([anchor] call
-//    agh_fnc_ropeHands, through agh_fnc_ropePose) no further from the anchor than the length of
-//    rope above the hands it shares (agh_rope_above) and the range tolerance, 1.5 m, with 0.25 m
-//    for the top's offset and the 0.25 m step of the share, and never above the anchor; the
+//    server, and on a dedicated server hc1, draw the rope's hip ([anchor] call
+//    agh_fnc_ropeHands, through agh_fnc_ropePose) no further from the rope's top, 0.71 m out
+//    over the drop from the anchor (docs/climbing.md, "The swing"), than the length of rope above
+//    the hip it shares (agh_rope_above) and the range tolerance, 1.5 m, with 0.25 m for the step of
+//    the share, and never above it; the
 //    server's agh_holder, agh_length and agh_ropeCount do not change. The modified client is then
-//    let go (the mod's hold ends with its let go) and p1 gets on again from the top.
+//    let go and p1 gets on again from the top.
 // 2. Halfway down the plain face, with no top in reach, p1's machine calls
 //    agh_fnc_srvClimbOver [p1] on the server: p1 stays on the rope, holding, the server's holder
 //    unchanged.
@@ -31,14 +32,14 @@ private _acc = call skd_lib_acceptance_m02;
 private _unit = ["p1"] call skd_fnc_player;
 private _dedicated = ["server", { isDedicated }] call skd_fnc_on;
 private _state = { ["server", { [(_this select 0) getVariable ["agh_holder", objNull], (_this select 0) getVariable ["agh_length", -1], missionNamespace getVariable ["agh_ropeCount", -1]] }, [_this]] call skd_fnc_on };
-// How far the machine's drawn hands lie beyond the range: > 0 is outside.
+// How far the machine's drawn hip lies beyond the range: > 0 is outside.
 private _beyond = {
     params ["_anchor"];
-    private _a = getPosASL _anchor;
+    private _a = (getPosASL _anchor) vectorAdd [0, -0.71, 0];
     private _h = [_anchor] call agh_fnc_ropeHands;
     if (_h isEqualTo []) exitWith { [0, 0, _h] };
     private _above = _anchor getVariable ["agh_rope_above", 0];
-    [(_h distance _a) - (_above + 1.5 + 0.5), (_h select 2) - (_a select 2), _h, _above]
+    [(_h distance _a) - (_above + 1.5 + 0.25), (_h select 2) - (_a select 2), _h, _above]
 };
 
 ["a modified client moves p1 beyond the range and above the top", {
@@ -51,7 +52,6 @@ private _beyond = {
         acc_m02_forgeAt = [100, 124.75 - 15, _top + 3];
         acc_m02_forgeEh = addMissionEventHandler ["EachFrame", {
             if (diag_tickTime > acc_m02_forgeEnd) exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler]; acc_m02_forgeEh = nil };
-            if (!isNull attachedTo player) then { detach player };
             player setPosASL acc_m02_forgeAt;
             player setVelocity [0, 0, 0];
         }];
@@ -71,8 +71,8 @@ private _beyond = {
     ["p1", { isNil "acc_m02_forgeEh" }, "the modified client's 3 s are over", 5] call skd_fnc_waitUntil;
     private _seen = ["p1", { getPosASL player }] call skd_fnc_on;
     private _after = _anchor call _state;
-    ["the forged place; per machine [most beyond the range, m; most above the anchor, m; the last reading [beyond, above, hands, agh_rope_above]]; the rope's state before and after", [_seen, _worst, _before, _after]] call skd_fnc_evidence;
-    { [(_worst get _x) select 0, "<=", 0, format ["%1 draws the rope through hands within the range", _x]] call skd_fnc_expect; [(_worst get _x) select 1, "<=", 0, format ["%1 never draws the hands above the rope's top", _x]] call skd_fnc_expect } forEach _machines;
+    ["the forged place; per machine [most beyond the range, m; most above the rope's top, m; the last reading [beyond, above, hip, agh_rope_above]]; the rope's state before and after", [_seen, _worst, _before, _after]] call skd_fnc_evidence;
+    { [(_worst get _x) select 0, "<=", 0, format ["%1 draws the rope through a hip within the range", _x]] call skd_fnc_expect; [(_worst get _x) select 1, "<=", 0, format ["%1 never draws the hip above the rope's top", _x]] call skd_fnc_expect } forEach _machines;
     [_after, "==", _before, "no rope's state changes"] call skd_fnc_expect;
     ["p1", { call ((call skd_lib_acceptance_m00) get "recStart"); [player] call agh_fnc_letGo; true }] call skd_fnc_on;
     ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 20] call skd_fnc_waitUntil;
@@ -126,7 +126,7 @@ private _beyond = {
         private _above = ["server", { (_this select 0) getVariable ["agh_rope_above", -1] }, [_anchor]] call skd_fnc_on;
         [format ["agh_rope_above after srvHeight %1", _x], _above] call skd_fnc_evidence;
         // AUTH-03: a height outside the rope is dropped, not clamped, so the share stays where p1 hangs.
-        [abs (_above - _above0), "<", 0.25, format ["srvHeight %1 is dropped: the server's length above the hands stays where p1 hangs", _x]] call skd_fnc_expect;
+        [abs (_above - _above0), "<", 0.25, format ["srvHeight %1 is dropped: the server's length above the hip stays where p1 hangs", _x]] call skd_fnc_expect;
     } forEach [[_unit, 1000], [_unit, -50], [_unit, "high"], [objNull, 5], [_unit]];
     ["p1", { [player getVariable ["agh_climbState", "OFF"], !isNull (player getVariable ["agh_onRope", objNull])] }, "==", ["HOLDING", true], "p1 stays on the rope", 2] call skd_fnc_expectOn;
     [_anchor call _state, "==", _before, "the rope's state does not change"] call skd_fnc_expect;

@@ -8,7 +8,7 @@
 // carries DEF-08 and not acceptance-m02: G6 leaves it out, and `--tag DEF-08` runs it for DEF-08's
 // acceptance criterion 1 (spec/07-tech-stack.md, section 6.7, "The filter"). Criteria 1 and 2 are
 // acceptance/m02/US-074-1-2-a-long-frame-moves-me-no-further.
-// p1 hangs with 6 m of rope above its hands and pushes off; 0.4 s later, swinging out, one frame
+// p1 hangs with 6 m of rope above its hip and pushes off; 0.4 s later, swinging out, one frame
 // on its machine is held 0.5 s (an EachFrame handler that waits). The server and hc1 draw the
 // hitched swing with no change of a frame's step over 0.1 m, SPK-08's "without jumps"
 // (tests/acceptance/docs/m02-suite.md, "Climbing and reading a swing").
@@ -16,7 +16,7 @@
 private _acc = call skd_lib_acceptance_m02;
 (call (_acc get "onRope")) params ["_top", "_anchor"];
 private _unit = ["p1"] call skd_fnc_player;
-[_top - 6 - 1.6] call (_acc get "holdAt");
+[_top - 6 - 1.0] call (_acc get "holdAt");
 
 ["a half-second frame mid-swing, as the server and hc1 draw it", {
     params ["_unit"];
