@@ -130,7 +130,9 @@ private _feet = _hang vectorAdd [0, 0, -AGH_HIP_UP];
 // Reaching the ground ends the climb standing: the climber is put on the surface below their feet first,
 // in the same frame (US-009, CLB-07).
 if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slide"] }) exitWith {
-    private _hit = lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, objNull, true, 1, "GEOM", "VIEW"];
+    // The held rope and its coil lie on this line: they are skipped.
+    private _hit = (lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, objNull, true, 32, "GEOM", "VIEW"])
+        select { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } };
     if (_hit isNotEqualTo []) then { _feet = (_hit select 0) select 0 };
     [_unit, _feet, _dir, [0, 0, 0]] call agh_fnc_holdMove;
     [_unit, "ground"] call agh_fnc_holdEnd;
