@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m05/US-072-1-no-boot-goes-into-the-wall-as-the-feet-come-up-to-it, acceptance/m02/US-072-1-swing-back-into-the-wall]
 stories: [US-072]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-17T21:02:10Z
+    note: "US-072 criterion 1 stands as it is and the mod keeps to it: as the climber's feet come to the wall, from hanging or from a push off, and as they leave it, the climber is drawn 6 cm further out for 0.4 s, and 2 cm as they go from one move on the wall to another, so no boot goes into it. docs/climbing.md, \"The feet on the wall\", and docs/milestones/m05.md say so. backend/climb/US-072-drawn-body-off-the-face reads every joint of the drawn body from the toes to the head, less what the body reaches round it, each frame: no more than 2 cm in the face, the depth of a boot's tread, at rest, climbing, through a push off and its swing back, and through a wall walk and its swing back (sp-cba, r-20261217-203841-18). The checks named: both passed in sp-cba (r-20261217-205924-21)."
 verified: []
 ---
 
