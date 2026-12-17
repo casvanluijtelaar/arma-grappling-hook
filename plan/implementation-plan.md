@@ -9,7 +9,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T22:19:10+01:00 }]
 
 # Implementation plan
 
-The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them; DEF-03 is M14, DEF-04 is M11 and DEF-05 is M03.
+The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01, DEF-02 and DEF-11 stay deferred and no milestone takes them; DEF-03 is M14, DEF-04 is M11 and DEF-05 is M03.
 
 ## 1. Phases and releases
 

@@ -17,4 +17,4 @@ As a player, I want the rope I put up to stay for everyone, so that my squad can
 
 1. Any player of any side can get on a rope I put up.
 2. The rope stays after I climb over it, and after I leave the mission.
-3. Every player, enemies included, sees it.
+3. Every player near it, enemies included, sees it, as thick as the game's own rope; from far away it is not seen.

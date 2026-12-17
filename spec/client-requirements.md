@@ -78,7 +78,7 @@ The players of Advanced Grappling reported these failures. Each one is a require
 - **ROPE-02** Each item's rope has the fixed length of its version. A hook that reaches an edge further away than its rope's length does not catch.
 - **ROPE-03** A hook catches on building edges such as roofs, balconies, window sills and wall tops, on terrain and rock edges such as cliffs, and on static objects with an edge such as walls, containers and towers. It does not catch on a flat face, open ground, a slope, a vehicle, a person, a tree, a bush or a fence.
 - **ROPE-04** Any player, of any side, can use a rope. One player is on a rope at a time.
-- **ROPE-05** Every player can see a rope, enemies included.
+- **ROPE-05** Every player near a rope can see it, enemies included. It is as thick as the game's own rope at every distance, so it is not seen from far away (the user's decision of 2026-12-17).
 - **ROPE-06** A rope cannot be cut, and gunfire and explosions do not break it.
 - **ROPE-07** If the game breaks or deletes a rope anyway, a player on it falls as if they let go, and nothing about that rope stays blocked.
 - **ROPE-08** No object the mod creates shows up as anything but a rope or a hook. None carries inventory, and none is of a kind other mods act on, such as a static weapon or a vehicle.
