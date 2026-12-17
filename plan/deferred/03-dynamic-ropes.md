@@ -38,6 +38,8 @@ Readings are from SPK-01 (2026-11-02) and its follow-up (2026-11-03), game 2.22.
 
 Try option 5 first, then option 4, each with collision against the surfaces below the anchor found once per rope, in SPK-07 before M14, with the follow-up's mission as the measure: the 1 m bar of MP-01, still and moving, the late client joining once the rope is up and joining again while the rope moves, no point at the map origin, plus the cost on a client with two held ropes against PERF-05. SPK-07 also asks for half the bar as margin, a real climber's hands and the rope lying over the lips below the anchor. Keep the posed rope unless one passes.
 
+The physics of option 4 is tried first in the browser, in SPK-09 (`prototypes/rope/`; `plan/implementation-plan.md`, section 4), where its feel is tuned without starting the game. Its chain solves the pulls of all its lengths at once, so it carries a climber of 85 kg with two passes and points 1 m apart at 20 steps a second; the Verlet chain of option 3 was pinned at the hands and carried nobody. A step of it costs more for each point than the Verlet chain's: about 0.7 ms a frame at those settings by a count of commands good to a factor of two, over SPK-07's 0.4 ms.
+
 ## Acceptance criteria
 
 - On a dedicated server, on a client that watches the climber and on a late joiner, each in the setup of its shape (`spec/07-tech-stack.md`, section 6.7, "Three games at most"), every point of the rope on every client lies within 1 m of the server's rope, it hangs the same way, over the same lips below its anchor, still and while a climber moves on it and slides down it at 3 m/s, the late joiner included, and no point is ever at the map origin (MP-01).

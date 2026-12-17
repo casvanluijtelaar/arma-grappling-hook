@@ -1,0 +1,19 @@
+{
+  "name": "rope-prototype",
+  "private": true,
+  "version": "0.0.0",
+  "description": "SPK-09: rope and climber physics to try in the browser before any of it goes into the mod",
+  "license": "GPL-2.0-or-later",
+  "type": "module",
+  "engines": { "node": "^20.19.0 || >=22.12.0" },
+  "scripts": {
+    "start": "npm install --no-audit --no-fund && vite --open",
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "three": "0.187.0",
+    "vite": "8.4.4"
+  }
+}

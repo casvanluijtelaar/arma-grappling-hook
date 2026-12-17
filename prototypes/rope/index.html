@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rope prototype</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/app/style.css" />
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+
+    <header>
+      <div class="group" role="group" aria-label="Scene">
+        <button data-scene="climb">Climb</button>
+        <button data-scene="ground">Throw on the ground</button>
+        <button data-scene="roof">Throw onto a roof</button>
+      </div>
+      <div class="group" role="group" aria-label="Physics">
+        <button data-physics="new">New physics</button>
+        <button data-physics="mod">As the mod is now</button>
+      </div>
+      <div class="group" role="group" aria-label="View">
+        <button data-view="side">Side</button>
+        <button data-view="behind">Behind</button>
+        <button data-view="free">Free</button>
+      </div>
+      <div class="group" role="group" aria-label="Time">
+        <button id="pause">Pause</button>
+        <button id="step">Step</button>
+        <button data-speed="1">1×</button>
+        <button data-speed="0.25">0.25×</button>
+        <button data-speed="0.1">0.1×</button>
+        <button id="reset">Reset</button>
+      </div>
+    </header>
+
+    <aside id="left">
+      <section id="keys"></section>
+      <section id="readout"></section>
+      <canvas id="chart" width="520" height="150"></canvas>
+    </aside>
+
+    <aside id="right">
+      <div id="sliders"></div>
+      <div class="group files">
+        <button id="save">Save settings</button>
+        <button id="load">Load settings</button>
+        <button id="defaults">Defaults</button>
+        <input id="file" type="file" accept="application/json,.json" hidden />
+      </div>
+      <p id="message" role="status"></p>
+    </aside>
+
+    <script type="module" src="/src/app/main.js"></script>
+  </body>
+</html>
