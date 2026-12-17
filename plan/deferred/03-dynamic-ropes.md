@@ -12,12 +12,12 @@ generated: { by: "claude-code/backend", at: 2026-11-04T00:30:00+01:00 }
 
 ## Summary
 
-The user prefers a dynamic rope that moves over a fixed one (2026-11-03). The rope is drawn by every machine with a player, posed from the rope's state: straight down the face, its spare length a fixed coil at the bottom, and through the climber's hands (ROPE-01, C4). It moves with the climber but does not sway or swing. It also runs straight through anything that sticks out below the lip, such as a lower roof or a balcony. On 2026-11-04, after M00's in-game check, the user decided that the posed rope is not the rope to keep and that a dynamic rope milestone comes at the end, and that a rope must hang over each edge it meets below its anchor, which they expect rope physics to give ("this is where I would expect dynamic rope physics to automatically handle that"). The work is planned as M14 (`plan/milestones/m14.md`), after SPK-07 (`plan/implementation-plan.md`, section 4), with ROPE-09, ROPE-10 and CLB-13 as its requirements.
+The user prefers a dynamic rope that moves over a fixed one (2026-11-03). The rope is drawn by every machine with a player, posed from the rope's state: straight down the face, its spare length a fixed coil at the bottom, and through the climber's hip (ROPE-01, C4). It moves with the climber but does not sway or swing. It also runs straight through anything that sticks out below the lip, such as a lower roof or a balcony. On 2026-11-04, after M00's in-game check, the user decided that the posed rope is not the rope to keep and that a dynamic rope milestone comes at the end, and that a rope must hang over each edge it meets below its anchor, which they expect rope physics to give ("this is where I would expect dynamic rope physics to automatically handle that"). The work is planned as M14 (`plan/milestones/m14.md`), after SPK-07 (`plan/implementation-plan.md`, section 4), with ROPE-09, ROPE-10 and CLB-13 as its requirements.
 
 ## Current behaviour
 
 - Every machine with a player draws each rope as local simple objects of the game's rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d`, one for every 0.3 m, from the points of `agh_fnc_ropePose` (`docs/placed-rope.md`).
-- A free rope is still and costs no per-frame script. A held rope is posed again through the holder's hands once they have moved 2 cm, at most 20 times a second.
+- A free rope is still and costs no per-frame script. A held rope is posed again through the holder's hip once it has moved 2 cm, in any frame near the player's view and at most 20 times a second further off.
 - In SPK-01's follow-up the posed rope stayed within 0.061 m of the server's on every client, the late joiner and a client joining while the rope moved included, with no point at the map origin (`docs/milestones/m00.md`).
 
 ## The gap

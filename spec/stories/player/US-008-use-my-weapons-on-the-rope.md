@@ -16,5 +16,5 @@ As a player, I want to use my primary weapon or my sidearm while I hang on a rop
 ## Acceptance criteria
 
 1. When I get on a rope with my rifle in hand I still hold it, and the same with my sidearm in hand.
-2. On the rope I can switch between my primary weapon and my sidearm, and turn, aim down the sights, fire and reload the one in hand, and I stay on the rope.
+2. On the rope I can switch between my primary weapon and my sidearm, and turn all the way round, aim down the sights, fire and reload the one in hand, while I hold still and while I climb, slide and walk the wall, and I stay on the rope.
 3. When I leave the rope I hold the weapon I last held on it.

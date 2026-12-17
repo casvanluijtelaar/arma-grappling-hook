@@ -15,7 +15,7 @@ As a player, I want the wall to stop me when I swing back into it too hard, so t
 
 ## Acceptance criteria
 
-1. Given I push off, or release the walk key far out along the wall, when I swing back into the wall, then I stop against it, 0.3 m off it, with no part of me from my feet to my hands through it, and I do not bounce off it.
+1. Given I push off, or release the walk key far out along the wall, when I swing back into the wall, then I stop against it with my feet on it, with no part of me through it, and I do not bounce off it.
 2. Swinging along a face past its end and round a corner, the face round the corner stops me as well.
 3. A railing, a rock, a vehicle or a tree in the way of my swing stops me as a wall does.
 4. I stay on the rope through all of it.

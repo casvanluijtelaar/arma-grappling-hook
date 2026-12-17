@@ -29,7 +29,7 @@ The setups with two players last ran whole in M00's G4 and G6 and in M01's first
 
 **The promises only these setups show** (`spec/07-tech-stack.md`, section 6.7, "Three games at most"):
 
-- `dedicated-two-*`, two players at once: one climbs while the other watches and draws the rope through the hands it sees (MP-01 and MP-06 between two players); one is refused a rope the other holds (AUTH-04, AUTH-09); one sends forged requests for the other's unit (AUTH-02 and AUTH-03 for another player's unit); one retrieves a rope the other placed, and a rope stays when its placer leaves (MP-03, PLAT-09).
+- `dedicated-two-*`, two players at once: one climbs while the other watches and draws the rope through the hip it sees (MP-01 and MP-06 between two players); one is refused a rope the other holds (AUTH-04, AUTH-09); one sends forged requests for the other's unit (AUTH-02 and AUTH-03 for another player's unit); one retrieves a rope the other placed, and a rope stays when its placer leaves (MP-03, PLAT-09).
 - `dedicated-late-*`, a player who joins in progress (PLAT-08, C5).
 
 `dedicated-hc-*` shows MP-01 for one client against the server, and AUTH-02 for the headless client; neither shows a second player. So on this machine no gate checks these promises, and a defect in them is not seen until another machine runs them.

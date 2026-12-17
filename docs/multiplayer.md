@@ -48,7 +48,7 @@ The engine hands a respawned unit the variables of the unit that died. The serve
 
 ## What goes over the network
 
-A rope's state goes out only when it changes: up, down, or a new holder (PERF-03). Nothing goes out for a rope nobody is on (PERF-01). For a held rope, the climber's machine reports the height of the hands on the rope at most four times a second (`agh_fnc_srvHeight`), and the server shares the length of rope above the hands, `agh_rope_above` on the anchor, each time it has moved 0.25 m, and no more than 10 times a second however often a client reports: a report within 0.1 s of the last share is shared once that 0.1 s is up, with the newest height (`agh_fnc_ropeSetHeight`). The climber's movement reaches every other machine through the engine's own sync of the unit (C3).
+A rope's state goes out only when it changes: up, down, or a new holder (PERF-03). Nothing goes out for a rope nobody is on (PERF-01). For a held rope, the climber's machine reports the height of the hip on the rope at most four times a second (`agh_fnc_srvHeight`), and the server shares the length of rope above the hip, `agh_rope_above` on the anchor, each time it has moved 0.25 m, and no more than 10 times a second however often a client reports: a report within 0.1 s of the last share is shared once that 0.1 s is up, with the newest height (`agh_fnc_ropeSetHeight`). The climber's movement reaches every other machine through the engine's own sync of the unit (C3).
 
 ## What a watcher sees
 

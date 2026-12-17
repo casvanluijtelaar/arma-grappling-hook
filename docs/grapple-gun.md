@@ -37,7 +37,7 @@ The server decides a landing of the gun's hook as a thrown hook's, in the order 
 
 ## Riding the line
 
-On the line the shooter's own machine moves them, attached to nothing, as on a rope (`docs/climbing.md`), against the face the line runs up, and the key hint names the line's five keys: climb up, climb down, slide, let go and climb over (FB-04). They do not swing: they move along the straight line from where they fired to the top, where they hang 0.31 m out from the lip and 0.2 m below it, as at the top of a rope (GUN-02). Each frame (`agh_fnc_lineFrame`):
+On the line the shooter's own machine moves them, attached to nothing, as on a rope (`docs/climbing.md`), against the face the line runs up, and the key hint names the line's five keys: climb up, climb down, slide, let go and climb over (FB-04). They do not swing: they move along the straight line from where they fired to the top, where their hands are 0.31 m out from the lip and 0.2 m below it (GUN-02). They hold the gun's line in their hands, 1.6 m above the unit's origin and 0.55 m in front of it, where the climber of a rope hangs from the hip. A rider who lets go, or whose line comes down, is put where the pose drew their body, up to 0.55 m toward the face, as far as leaves the origin 0.45 m off whatever is closer (`agh_fnc_holdEnd`). Each frame (`agh_fnc_lineFrame`):
 
 - Climb up moves them up the line, climb down and slide move them down it, each at the motor speed, `agh_speedMotor`, 1.0 m/s by default, whatever they carry (GUN-07); with no key they hold still. The scroll menu's climb up and climb down move them 1 m.
 - `agh_climbState` is `HOLDING`, `MOTOR_UP`, `MOTOR_DOWN`, or `AT_TOP` at the top, where they hang until they climb over, go down or let go.

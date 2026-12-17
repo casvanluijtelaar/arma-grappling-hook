@@ -15,6 +15,6 @@ As a player, I want the server to bound where a climber can be on a rope, so tha
 
 ## Acceptance criteria
 
-1. Given a client moves its climbing player further from the rope's top than the server's length of rope above their hands, plus the range tolerance, or above the top, then every other machine and the server draw the rope through the nearest point within that range, and no rope's state changes on any machine.
+1. Given a client moves its climbing player further from the rope's top than the server's length of rope above their hip, plus the range tolerance, or above the top, then every other machine and the server draw the rope through the nearest point within that range, and no rope's state changes on any machine.
 2. Given a client asks to step off onto a top that is not within the reach to step off of its player's feet as the server has them, or where the server's room check finds no room, then the server refuses, and the player stays on the rope.
 3. Given a client asks to climb over or step off for a player who is not the rope's holder, nothing happens.
