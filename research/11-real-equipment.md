@@ -1,7 +1,7 @@
 ---
 type: Research
 title: Real equipment
-description: "What real grappling hooks, ropes, launched grapnels, pneumatic launchers and powered ascenders weigh, reach and sound like, and how fast a soldier climbs a rope, as the basis for milsim defaults."
+description: "What real grappling hooks, ropes, launched grapnels, pneumatic launchers and powered ascenders weigh, reach and sound like, how a hand-held launcher is built, and how fast a soldier climbs a rope, as the basis for milsim defaults and for the models."
 status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:45:00+01:00 }
 sources:
@@ -30,6 +30,13 @@ sources:
   - { id: singingrock, resource: "https://es.singingrock.com/data/downloads/pdf4/Technical_parameters_ropes_2023.pdf", read: 2026-10-30 }
   - { id: rebshooks, resource: "https://hhenriksen.com/rebs-hooks-range/", read: 2026-10-30 }
   - { id: mrhook, resource: "https://botach.com/mr-grappling-hook/", read: 2026-10-30 }
+  - { id: m320, resource: "https://en.wikipedia.org/wiki/M320_Grenade_Launcher_Module", read: 2026-12-17 }
+  - { id: m320photo, resource: "https://commons.wikimedia.org/wiki/File:PEO_M320_Grenade_Launcher.jpg", read: 2026-12-17 }
+  - { id: m320sights, resource: "https://commons.wikimedia.org/wiki/File:M320_Sights.jpg", read: 2026-12-17 }
+  - { id: m320peo, resource: "https://peo360portfolio.com/product-details/product/211", read: 2026-12-17 }
+  - { id: ag36, resource: "https://en.wikipedia.org/wiki/Heckler_%26_Koch_AG36", read: 2026-12-17 }
+  - { id: lmts, resource: "https://www.defense-technology.com/wp-content/uploads/2020/04/40mm-Tactical-Single-Launcher-04.23.pdf", read: 2026-12-17 }
+  - { id: rebsclp, resource: "https://hhenriksen.com/rebs-launcher-compact-launcher/", read: 2026-12-17 }
 ---
 
 # Real equipment
@@ -126,6 +133,22 @@ No fielded or catalogued 40 mm grapple or line-throwing round was found in manuf
 
 What the table shows: a hand-held launcher with an 8 to 9 mm climbing rope reaches 30 to 50 m vertically and 70 to 110 m horizontally, weighs 4.4 to 7.2 kg, and fires 4 to 9 times per air charge. A thicker or longer rope shortens the reach[^al50ns][^al6309][^rebscl][^rebspl].
 
+### How a hand-held launcher is built
+
+What the photographs and data sheets show of the parts, for the grapple gun's model (GUN-01). No real launcher of a grapnel with its line on a spool in the size of a handgun was found: the launchers that carry a climbing rope are 78 cm long and more[^rebscl]. The nearest real weapon that size is the stand-alone single-shot 40 mm launcher.
+
+| Launcher | Length | Barrel | Weight | Action | Source |
+|---|---|---|---|---|---|
+| M320, stand-alone | 285 mm (11.2 in), by the photograph without its stock `(inference)` | 216 mm (8.5 in) | 1.55 kg (3.42 lb) mounted and empty; 2.9 kg (6.48 lb) stand-alone | single shot, double-action trigger, the breech swings out to the side | programme office page[^m320peo] |
+| M320, AG36 | 350 mm | 280 mm | 1.5 kg | the same; the AG36 is 90 mm wide and 210 mm high | `(unconfirmed)`[^m320][^ag36] |
+| 40 mm single launcher (less lethal) | 635 to 711 mm with its stock | 356 mm | 1.6 kg | single shot | data sheet, search extract `(unconfirmed)`[^lmts] |
+
+- **The 40 mm launcher.** In the M320's photograph[^m320photo] a slab-sided alloy frame, about 70 mm high, encloses the barrel and is open at both sides through a long round-ended window that shows it. The barrel ends in a collar ahead of the frame. The barrel's hinge, two knuckles and a coil spring on an upright pin, is at the front of the frame and its latch at the rear. The pistol grip, about 38 mm deep and raked back, hangs under the frame's rear end in one polymer part with the trigger housing and guard, held by cross pins, with a lever safety on both sides marked white and red. Ahead of the guard a folding foregrip takes the second hand. Barrels are steel and frames aluminium and polymer[^ag36]. Its leaf sight folds and stands on a bracket at the left[^m320sights].
+- **The grapnel launcher.** The REBS Compact Launcher, aluminium and nylon, has a tube barrel on a pistol grip with a guard, and its rope in a drum-shaped container slung straight under the barrel, ahead of the grip; the rope leaves the container's front and loops up round the muzzle to the grapnel's tail[^rebscl]. The container mounts on the barrel and holds 35 m (115 ft) of 8 mm rope[^rebsclp]. The grapnel has spring-loaded arms of titanium and stainless steel[^rebscl].
+- **What fits the handgun slot** `(inference)`: the 40 mm launcher's frame, barrel, grip and hinge at their real size, 45 mm barrel and all, without stock and foregrip; the grapnel launcher's place for the rope, with a spool for the container, a motor on its axle as an ascender has (section 4), and the line led through a ring under the muzzle to the grapnel's tail; and sights on a rail in line with the barrel, where a weapon held as a pistol needs them. A spool that size, 84 mm across and 42 mm wide, would hold about 7 m of 5 mm line; the game's line is as long as GUN-06 sets.
+
+The photographs are references to look at: none is in the repository, and the model carries no maker's name or mark. A search for a model of such a launcher under a licence that fits the GPL (`research/12-rules-and-licenses.md`) found none worth using: the detailed ones are sold or under custom licences, and the one CC0 pack found holds simple shapes for an old style of game `(unconfirmed)`. The model is made new.
+
 ## 4. Powered rope ascenders
 
 | Ascender | Speed | Max load | Weight | Battery and reach per charge | Source |
@@ -192,7 +215,7 @@ Values the spec could adopt as defaults. "Quality" says what backs each one.
 - **THR-02**: The rope's length, not the throw, limits the thrown hook in most cases `(inference)`.
 - **ROPE-02**: Fixed rope lengths per version match how ropes are issued: in fixed lengths, 45 to 50 m for the issued military ropes[^fm39761].
 - **GL-01**: No real 40 mm grapple round exists; the closest real systems (rifle-launched grapnel, rifle line thrower) reach 78 to 100 m horizontally with a light line[^lgh][^navylt]. The round's numbers are a design choice.
-- **GUN-01**: A real hand-held grapple launcher is a 4.4 to 7.2 kg pneumatic device[^rebscl][^al50ns].
+- **GUN-01**: A real hand-held grapple launcher is a 4.4 to 7.2 kg pneumatic device[^rebscl][^al50ns]. In the handgun slot it takes the shape of a stand-alone 40 mm launcher with the line's spool under its barrel (section 3) `(inference)`.
 - **GUN-02**: Real powered ascenders move 0.4 to 1.1 m/s[^apa2][^apa4][^icx], two to five times the light-load hand climb pass speed[^mcrp] `(inference)`.
 - **GUN-06**: A real launcher with climbing rope reaches 30 to 50 m vertically and 70 to 110 m horizontally[^al50ns][^rebspl]; a server default of 40 m vertical / 75 m line fits.
 - **GUN-07**: Real ascenders hold one speed range up to a rated load of 158 to 272 kg, so "load does not slow it" matches reality for one soldier with kit[^apa2][^apa5].
@@ -237,3 +260,10 @@ Values the spec could adopt as defaults. "Quality" says what backs each one.
 [^singingrock]: https://es.singingrock.com/data/downloads/pdf4/Technical_parameters_ropes_2023.pdf
 [^rebshooks]: https://hhenriksen.com/rebs-hooks-range/
 [^mrhook]: https://botach.com/mr-grappling-hook/
+[^m320]: https://en.wikipedia.org/wiki/M320_Grenade_Launcher_Module
+[^m320photo]: https://commons.wikimedia.org/wiki/File:PEO_M320_Grenade_Launcher.jpg (US Army photograph)
+[^m320sights]: https://commons.wikimedia.org/wiki/File:M320_Sights.jpg (US Army photograph)
+[^m320peo]: https://peo360portfolio.com/product-details/product/211 (M320/M320A1, US Army programme office)
+[^ag36]: https://en.wikipedia.org/wiki/Heckler_%26_Koch_AG36
+[^lmts]: https://www.defense-technology.com/wp-content/uploads/2020/04/40mm-Tactical-Single-Launcher-04.23.pdf
+[^rebsclp]: https://hhenriksen.com/rebs-launcher-compact-launcher/
