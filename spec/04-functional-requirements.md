@@ -88,7 +88,7 @@ These are needed for checks. They follow from arm's reach, network lag and how a
 - **ITM-01** The mod adds: the thrown hook (short, long), the 40mm grapple round (short, long), the placed hook (short, long), and the grapple gun.
 - **ITM-02** The long version of each rope-leaving item has the long rope length and the long weight; the short version the short ones.
 - **ITM-03** Each item has its weight from section 1, shows in the Arsenal (the thrown hooks among throwables, the rounds among the magazines of every launcher that takes them, the placed hooks among items, the gun among weapons), can be added to an editor crate's equipment storage and to a loadout, and shows in Zeus's equipment. Its display name says what it is and which version ("Grappling hook (15 m)"), and its picture shows a hook, a round or a gun. The gun's one-hook magazine shows in none of these.
-- **ITM-04** The grapple gun needs nothing to fire but its own hook. While the hook is out (HOOK_OUT, ON_LINE, REELING), pulling the trigger launches nothing and plays the dry click. No spare hook can be loaded into it, from the inventory or by any reload.
+- **ITM-04** The grapple gun needs nothing to fire but its own hook. While the hook is out (HOOK_OUT, ON_LINE, REELING), pulling the trigger launches nothing and plays the dry click, and the gun shows no hook in its muzzle. No spare hook can be loaded into it, from the inventory or by any reload.
 
 ## 4. Thrown hook
 

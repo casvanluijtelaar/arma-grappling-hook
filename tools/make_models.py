@@ -4,13 +4,15 @@
 # NO WARRANTY; see the LICENSE file at the root of the repository.
 """Makes the models, textures and inventory pictures of the hooks and the grapple gun (ITM-03, docs/assets.md).
 
-    blender --background --python tools/make_models.py -- [--from-blend] [hook] [gun]
+    blender --background --python tools/make_models.py -- [--from-blend] [--look <folder>] [hook] [gun]
 
-Each model is built in Blender from the shapes below, with its LODs as the Arma 3 Object Builder add-on
-knows them, and saved as its Blender source, addons/<addon>/source/<model>.blend. The add-on exports it to
-addons/<addon>/data/<model>.p3d, which the build binarizes. Its texture is painted here, written as a PNG
-and made a PAA by HEMTT (`hemtt utils paa convert`), and its pictures are rendered from the model. With
---from-blend the script builds nothing and exports the .blend as it is, after a person has changed it.
+Each model is built in Blender from the parts of model_items.py, with its LODs as the Arma 3 Object Builder
+add-on knows them, and saved as its Blender source, addons/<addon>/source/<model>.blend. The add-on exports it
+to addons/<addon>/data/<model>.p3d, which the build binarizes. Its maps are baked from its surfaces
+(model_textures.py) and converted by Arma 3 Tools, and its pictures are rendered from the model. With
+--from-blend the script builds nothing, and bakes, exports and renders the .blend as it is, after a person has
+changed it. With --look it only builds and bakes, and renders the model from all sides into a folder, to look
+at while working on it: it writes nothing into addons/.
 """
 
 import math
@@ -20,119 +22,35 @@ import tempfile
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Vector
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a3_blender as a3  # noqa: E402
+import model_items as items  # noqa: E402
+import model_shapes as ms  # noqa: E402
+import model_textures as mt  # noqa: E402
 
 # LOD types of the add-on (utilities/data.py, class LOD).
 VISUAL, SHADOW, GEOMETRY, MEMORY = 0, 4, 6, 9
-TEX = 256
-# Faces that meet at more than this angle meet at a hard edge.
-SHARP = math.radians(40)
+PICTURE = 512
+# The share of its faces a model's hard parts keep in each visual LOD.
+SHARES = {1: 1.0, 2: 0.42, 3: 0.16, 4: 0.09}
 
-# The texture's regions, in UV space: (u0, v0, u1, v1).
-R_STEEL = (0.0, 0.0, 0.5, 0.5)
-R_ROPE = (0.5, 0.0, 1.0, 0.5)
-R_GRIP = (0.0, 0.5, 0.5, 1.0)
-R_ORANGE = (0.5, 0.5, 1.0, 1.0)
+MODELS = {
+    # name: (addon, texture size, weight in kg, hard parts, rope parts, shadow, geometry box in mm, memory points)
+    "hook": ("items", 1024, 1.6, items.hook_hard, items.hook_rope, items.hook_shadow, ((-40, -40, -40), (40, 40, 40)), None),
+    "gun": ("gun", 2048, 5.0, items.gun_hard, items.gun_rope, items.gun_shadow, ((-31, -96, -127), (74, 306, 90)), items.GUN_POINTS),
+}
 
+# Where a model stands in its game model, when that is not where its parts are laid out.
+PLACES = {"gun": items.GUN_PLACE}
 
-# --- Shapes ----------------------------------------------------------------------------------------------------
-
-class Shape:
-    """A mesh built of parts, each with the region of the texture it takes."""
-
-    def __init__(self):
-        self.bm = bmesh.new()
-        self.uv = self.bm.loops.layers.uv.new("UVMap")
-
-    def ring_faces(self, rings, region, closed_u=True, caps=True):
-        bm = self.bm
-        verts = [[bm.verts.new(p) for p in ring] for ring in rings]
-        sides = len(rings[0])
-        u0, v0, u1, v1 = region
-        for i in range(len(rings) - 1):
-            for k in range(sides if closed_u else sides - 1):
-                m = (k + 1) % sides
-                f = bm.faces.new((verts[i][k], verts[i][m], verts[i + 1][m], verts[i + 1][k]))
-                for loop, (a, b) in zip(f.loops, ((k, i), (k + 1, i), (k + 1, i + 1), (k, i + 1))):
-                    loop[self.uv].uv = (u0 + (u1 - u0) * a / sides, v0 + (v1 - v0) * b / (len(rings) - 1))
-        if caps:
-            for ring, rev in ((verts[0], True), (verts[-1], False)):
-                f = bm.faces.new(list(reversed(ring)) if rev else ring)
-                c = Vector(((u0 + u1) / 2, (v0 + v1) / 2))
-                for j, loop in enumerate(f.loops):
-                    a = 2 * math.pi * j / len(ring)
-                    loop[self.uv].uv = c + Vector((math.cos(a), math.sin(a))) * (u1 - u0) * 0.2
-
-    def path(self, pts, radii, sides, region, caps=True):
-        """A tube along pts, of the radius at each point."""
-        rings = []
-        for i, p in enumerate(pts):
-            d = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
-            a = d.orthogonal().normalized()
-            b = d.cross(a)
-            rings.append([p + (a * math.cos(2 * math.pi * k / sides) + b * math.sin(2 * math.pi * k / sides)) * radii[i] for k in range(sides)])
-        self.ring_faces(rings, region, caps=caps)
-
-    def tube(self, p0, p1, r0, r1, sides, region, caps=True):
-        self.path([Vector(p0), Vector(p1)], [r0, r1], sides, region, caps)
-
-    def box(self, lo, hi, region):
-        lo, hi = Vector(lo), Vector(hi)
-        c = [Vector((x, y, z)) for z in (lo.z, hi.z) for y in (lo.y, hi.y) for x in (lo.x, hi.x)]
-        bm = self.bm
-        v = [bm.verts.new(p) for p in c]
-        u0, v0, u1, v1 = region
-        for q in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
-            f = bm.faces.new([v[i] for i in q])
-            for loop, uv in zip(f.loops, ((u0, v0), (u1, v0), (u1, v1), (u0, v1))):
-                loop[self.uv].uv = uv
-
-    def torus(self, centre, axis, big, small, segs, sides, region):
-        centre, axis = Vector(centre), Vector(axis).normalized()
-        a = axis.orthogonal().normalized()
-        b = axis.cross(a)
-        rings = []
-        for i in range(segs + 1):
-            t = 2 * math.pi * i / segs
-            radial = a * math.cos(t) + b * math.sin(t)
-            c = centre + radial * big
-            rings.append([c + (radial * math.cos(2 * math.pi * k / sides) + axis * math.sin(2 * math.pi * k / sides)) * small for k in range(sides)])
-        self.ring_faces(rings, region, caps=False)
-
-    def point(self, name, p, groups):
-        v = self.bm.verts.new(Vector(p))
-        groups.setdefault(name, []).append(v)
-
-    def to_object(self, name, groups=None, triangles=False):
-        me = bpy.data.meshes.new(name)
-        bmesh.ops.remove_doubles(self.bm, verts=self.bm.verts, dist=1e-6)
-        # A model's face has three or four corners; a shadow's and a geometry's three.
-        faces = [f for f in self.bm.faces if len(f.verts) > (3 if triangles else 4)]
-        if faces:
-            bmesh.ops.triangulate(self.bm, faces=faces, quad_method="BEAUTY", ngon_method="BEAUTY")
-        # Round parts shade smooth and every edge sharper than SHARP stays a hard edge. The faces are smooth so
-        # that the add-on writes the hard edges in the mesh's own order: of a mesh shaded flat it writes them
-        # from a set, in another order on every run, and the model would differ from build to build.
-        for f in self.bm.faces:
-            f.smooth = True
-        # A shadow's edges are all hard, as the game's shadow volumes need.
-        for e in self.bm.edges:
-            e.smooth = not triangles and e.is_manifold and e.calc_face_angle(math.pi) < SHARP
-        self.bm.verts.index_update()
-        self.bm.to_mesh(me)
-        obj = bpy.data.objects.new(name, me)
-        bpy.context.scene.collection.objects.link(obj)
-        if groups:
-            for gname, verts in groups.items():
-                vg = obj.vertex_groups.new(name=gname)
-                vg.add([v.index for v in verts], 1.0, "REPLACE")
-        return obj
+ROPE_FOLDER = "z\\agh\\addons\\items\\data\\"
 
 
-def lod(obj, kind, resolution, texture=None, props=()):
+# --- Building --------------------------------------------------------------------------------------------------
+
+def lod(obj, kind, resolution, props=()):
     p = obj.a3ob_properties_object
     p.is_a3_lod = True
     p.lod = str(kind)
@@ -141,109 +59,87 @@ def lod(obj, kind, resolution, texture=None, props=()):
         item = p.properties.add()
         item.name = name
         item.value = value
-    if texture:
-        mat = bpy.data.materials.get(texture) or bpy.data.materials.new(texture)
-        mp = mat.a3ob_properties_material
-        mp.texture_type = "CUSTOM"
-        mp.color_raw = texture
-        obj.data.materials.append(mat)
     return obj
 
 
-# --- The hook --------------------------------------------------------------------------------------------------
-# Blender's axes as the add-on maps them to the model's: x right, y forward, z up.
-
-def grapnel(s, sides, base=Vector((0, 0, -0.2)), prong_steps=6):
-    top = base + Vector((0, 0, 0.34))
-    s.tube(base, top, 0.016, 0.014, sides, R_STEEL)
-    s.torus(top + Vector((0, 0, 0.03)), (0, 1, 0), 0.028, 0.007, max(sides, 6), max(sides // 2, 4), R_STEEL)
-    for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
-        d = Vector((math.cos(a), math.sin(a), 0))
-        pts = []
-        for i in range(prong_steps):
-            t = i / (prong_steps - 1) * (math.pi * 0.62)
-            pts.append(base + d * (0.11 * math.sin(t)) + Vector((0, 0, 0.11 * (1 - math.cos(t)) - 0.01)))
-        s.path(pts, [0.012 - 0.002 * i / (prong_steps - 1) for i in range(prong_steps)], max(sides - 2, 4), R_STEEL)
-        tip = pts[-1]
-        s.tube(tip, tip + d * 0.012 + Vector((0, 0, 0.035)), 0.01, 0.002, max(sides - 2, 4), R_STEEL)
+def run_on(obj, op, **args):
+    for o in bpy.data.objects:
+        o.select_set(o is obj)
+    bpy.context.view_layer.objects.active = obj
+    return op(**args)
 
 
-def coil(s, z, sides, segs):
-    s.torus((0, 0, z), (0, 0, 1), 0.075, 0.022, segs, sides, R_ROPE)
+def unwrap(obj):
+    """Lays the hard parts out on the model's one texture."""
+    run_on(obj, bpy.ops.object.mode_set, mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.uv.smart_project(angle_limit=math.radians(60), island_margin=0.0025, area_weight=0.0, correct_aspect=True, scale_to_bounds=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
 
 
-def hook_objects(tex):
-    objs = []
-    for res, sides, segs, steps in ((1, 10, 20, 7), (2, 6, 12, 4)):
-        s = Shape()
-        grapnel(s, sides, prong_steps=steps)
-        coil(s, -0.06, sides - 2, segs)
-        coil(s, -0.02, sides - 2, segs)
-        objs.append(lod(s.to_object("hook_lod%d" % res), VISUAL, res, tex))
-    # The shadow: a closed shape of each part, coarse.
-    s = Shape()
-    s.tube((0, 0, -0.2), (0, 0, 0.17), 0.016, 0.014, 4, R_STEEL)
-    s.tube((0, 0, -0.08), (0, 0, 0.0), 0.095, 0.095, 6, R_ROPE)
-    for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
-        d = Vector((math.cos(a), math.sin(a), 0))
-        s.tube(Vector((0, 0, -0.21)), d * 0.11 + Vector((0, 0, -0.08)), 0.012, 0.01, 4, R_STEEL)
-    objs.append(lod(s.to_object("hook_shadow", triangles=True), SHADOW, 0))
-    # The geometry: a box 0.08 m across at the origin, about the game's hand grenade's, with the hook's mass,
-    # kept where it is modelled. A thrown hook meets a surface by its geometry, and the edge finder reads the
-    # touch as where the hook's centre came to the surface (ROPE-03): a box round the whole hook reports a
-    # touch up to 0.2 m short of it.
-    s = Shape()
-    s.box((-0.04, -0.04, -0.04), (0.04, 0.04, 0.04), R_STEEL)
-    g = s.to_object("hook_geometry", triangles=True)
-    objs.append(lod(g, GEOMETRY, 0, props=(("autocenter", "0"),)))
-    set_mass(g, 1.6)
-    return objs
+def weigh_normals(obj):
+    ms.mark_sharp(obj)
+    mod = obj.modifiers.new("normals", "WEIGHTED_NORMAL")
+    mod.weight = 50
+    mod.keep_sharp = True
+    run_on(obj, bpy.ops.object.modifier_apply, modifier=mod.name)
 
 
-# --- The gun ---------------------------------------------------------------------------------------------------
-# In the add-on's axes: x right, y along the barrel, z up; the grip at the P07's.
-
-def gun_shape(s, sides):
-    s.box((-0.016, -0.07, -0.115), (0.016, -0.035, -0.02), R_GRIP)
-    s.box((-0.022, -0.08, -0.02), (0.022, 0.16, 0.03), R_STEEL)
-    s.tube((0, 0.16, 0.005), (0, 0.30, 0.005), 0.021, 0.021, sides, R_STEEL)
-    s.tube((-0.03, 0.09, -0.04), (0.03, 0.09, -0.04), 0.035, 0.035, sides + 2, R_ROPE)
-    s.tube((0, 0.30, 0.005), (0, 0.35, 0.005), 0.018, 0.004, sides, R_ORANGE)
-    for k in range(4):
-        a = math.pi / 4 + k * math.pi / 2
-        d = Vector((math.cos(a) * 0.026, 0, math.sin(a) * 0.026))
-        s.tube(Vector((0, 0.31, 0.005)), Vector((0, 0.29, 0.005)) + d, 0.004, 0.003, max(sides // 2, 4), R_ORANGE)
-    s.box((-0.01, -0.07, 0.03), (0.01, -0.055, 0.045), R_STEEL)
-    s.box((-0.003, 0.15, 0.03), (0.003, 0.157, 0.045), R_STEEL)
+def game_material(name, texture, rvmat):
+    mat = bpy.data.materials.get(name) or bpy.data.materials.new(name)
+    mp = mat.a3ob_properties_material
+    mp.texture_type = "CUSTOM"
+    mp.color_raw = texture
+    mp.material_path = rvmat
+    return mat
 
 
-def gun_objects(tex):
-    objs = []
-    for res, sides in ((1, 10), (2, 6)):
-        s = Shape()
-        gun_shape(s, sides)
-        objs.append(lod(s.to_object("gun_lod%d" % res), VISUAL, res, tex))
-    s = Shape()
-    s.box((-0.016, -0.07, -0.115), (0.016, -0.035, -0.02), R_GRIP)
-    s.box((-0.022, -0.08, -0.02), (0.022, 0.16, 0.03), R_STEEL)
-    s.tube((0, 0.16, 0.005), (0, 0.35, 0.005), 0.021, 0.018, 4, R_STEEL)
-    s.tube((-0.03, 0.09, -0.04), (0.03, 0.09, -0.04), 0.035, 0.035, 6, R_ROPE)
-    objs.append(lod(s.to_object("gun_shadow", triangles=True), SHADOW, 0))
-    s = Shape()
-    s.box((-0.03, -0.08, -0.115), (0.03, 0.35, 0.045), R_STEEL)
-    g = s.to_object("gun_geometry", triangles=True)
-    objs.append(lod(g, GEOMETRY, 0, props=(("autocenter", "0"),)))
-    set_mass(g, 5.0)
-    s = Shape()
-    groups = {}
-    for name, p in (("usti hlavne", (0, 0.35, 0.005)), ("konec hlavne", (0, 0.16, 0.005)),
-                    ("eye", (0, -0.065, 0.045)), ("nabojnicestart", (0, 0.05, 0.02)),
-                    ("nabojniceend", (0.05, 0.05, 0.03))):
-        s.point(name, p, groups)
-    objs.append(lod(s.to_object("gun_memory", groups), MEMORY, 0))
-    return objs
+def game_materials(name):
+    addon = MODELS[name][0]
+    base = "z\\agh\\addons\\%s\\data\\" % addon
+    return (game_material("agh_" + name, base + name + "_co.paa", base + name + ".rvmat"),
+            game_material("agh_rope", ROPE_FOLDER + "rope_co.paa", ROPE_FOLDER + "rope.rvmat"))
+
+
+def one_material(obj, mats, index):
+    obj.data.materials.clear()
+    for m in mats:
+        obj.data.materials.append(m)
+    for p in obj.data.polygons:
+        p.material_index = index
+
+
+def joined(objs, name):
+    for o in bpy.data.objects:
+        o.select_set(o in objs)
+    bpy.context.view_layer.objects.active = objs[0]
+    bpy.ops.object.join()
+    objs[0].name = name
+    objs[0].data.name = name
+    return objs[0]
+
+
+def visual_lod(name, hard, level):
+    """A visual LOD: the hard parts thinned out to their share, and the rope as that LOD draws it."""
+    _, _, _, _, rope, _, _, _ = MODELS[name]
+    mats = game_materials(name)
+    obj = hard.copy()
+    obj.data = hard.data.copy()
+    bpy.context.scene.collection.objects.link(obj)
+    if SHARES[level] < 1:
+        mod = obj.modifiers.new("thin", "DECIMATE")
+        mod.ratio = SHARES[level]
+        mod.use_collapse_triangulate = True
+        run_on(obj, bpy.ops.object.modifier_apply, modifier=mod.name)
+    one_material(obj, mats, 0)
+    m = ms.Model(["rope"])
+    rope(m, level)
+    line = m.mesh(m.rope, name + "_line")
+    one_material(line, mats, 1)
+    obj = joined([obj, line], "%s_lod%d" % (name, level))
+    weigh_normals(obj)
+    print("tools: %s LOD %d has %d faces" % (name, level, sum(len(p.vertices) - 2 for p in obj.data.polygons)))
+    return lod(obj, VISUAL, level)
 
 
 def set_mass(obj, kg):
@@ -256,95 +152,35 @@ def set_mass(obj, kg):
     bm.free()
 
 
-# --- Textures --------------------------------------------------------------------------------------------------
-
-def noise(x, y, seed):
-    """A repeatable value in 0..1 for a pixel: no random module, so every run paints the same texture."""
-    n = (x * 374761393 + y * 668265263 + seed * 2147483647) & 0xFFFFFFFF
-    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
-    return ((n ^ (n >> 16)) & 0xFFFF) / 65535.0
-
-
-def paint_texture(path):
-    """The texture of both models: dark worn steel, a sand braided rope, black grip and safety orange."""
-    px = []
-    for y in range(TEX):
-        for x in range(TEX):
-            u, v = x / TEX, y / TEX
-            n = noise(x, y, 1)
-            if v < 0.5 and u < 0.5:
-                g = 0.20 + 0.05 * n + 0.04 * math.sin(y * 0.9)
-                col = (g, g * 1.02, g * 1.06)
-            elif v < 0.5:
-                braid = 0.5 + 0.5 * math.sin((x + y) * 0.55) * math.sin((x - y) * 0.55)
-                k = 0.55 + 0.25 * braid + 0.08 * n
-                col = (0.78 * k, 0.70 * k, 0.52 * k)
-            elif u < 0.5:
-                g = 0.07 + 0.03 * n + (0.03 if (x // 4 + y // 4) % 2 else 0)
-                col = (g, g, g)
-            else:
-                k = 0.9 + 0.1 * n
-                col = (0.95 * k, 0.42 * k, 0.08 * k)
-            px.extend((col[0], col[1], col[2], 1.0))
-    img = bpy.data.images.new("agh_tex", TEX, TEX, alpha=True)
-    img.pixels.foreach_set(px)
-    img.filepath_raw = path
-    img.file_format = "PNG"
-    img.save()
-    bpy.data.images.remove(img)
+def build(name):
+    """Builds every LOD of a model, and the two meshes its textures are baked from."""
+    _, _, kg, hard, rope, shadow, box, memory = MODELS[name]
+    m = ms.Model(items.HARD)
+    hard(m)
+    body = m.mesh(m.hard, name + "_surfaces")
+    unwrap(body)
+    for level in SHARES:
+        visual_lod(name, body, level)
+    weigh_normals(body)
+    m = ms.Model(["rope"])
+    rope(m, 1)
+    m.mesh(m.rope, name + "_surfaces_rope")
+    lod(ms.coarse(name + "_shadow", shadow()), SHADOW, 0)
+    # The geometry: one box with the model's weight, kept where it is modelled. The hook's is 0.08 m across at the
+    # origin, about the game's hand grenade's: a thrown hook meets a surface by its geometry, and the edge
+    # finder reads the touch as where the hook's centre came to the surface (ROPE-03), so a box round the whole
+    # hook would report a touch up to 0.2 m short of it.
+    g = lod(ms.coarse(name + "_geometry", [ms._box(*box)]), GEOMETRY, 0, (("autocenter", "0"),))
+    set_mass(g, kg)
+    if memory:
+        lod(ms.points(name + "_memory", memory), MEMORY, 0)
+    if name in PLACES:
+        for o in lods():
+            o.data.transform(PLACES[name])
 
 
-# --- Pictures --------------------------------------------------------------------------------------------------
-
-def render_picture(objs, png, view, scale):
-    """Renders the visual LOD of objs from view onto a clear ground, as the game's gear pictures are drawn."""
-    sc = bpy.context.scene
-    sc.render.engine = "BLENDER_WORKBENCH"
-    sc.render.film_transparent = True
-    sc.render.resolution_x = TEX
-    sc.render.resolution_y = TEX
-    sc.render.image_settings.file_format = "PNG"
-    sc.render.image_settings.color_mode = "RGBA"
-    sc.display.shading.light = "STUDIO"
-    sc.display.shading.color_type = "TEXTURE"
-    for o in bpy.data.objects:
-        o.hide_render = o not in objs
-    cam = bpy.data.objects.get("agh_cam")
-    if cam is None:
-        cam = bpy.data.objects.new("agh_cam", bpy.data.cameras.new("agh_cam"))
-        sc.collection.objects.link(cam)
-    cam.data.type = "ORTHO"
-    cam.data.ortho_scale = scale
-    sc.camera = cam
-    cam.location = Vector(view)
-    cam.rotation_euler = (-Vector(view)).to_track_quat("-Z", "Y").to_euler()
-    sc.render.filepath = png
-    bpy.ops.render.render(write_still=True)
-
-
-def preview_material(objs, png_tex):
-    """Gives the visual LODs a Blender material with the painted texture, for the pictures alone."""
-    img = bpy.data.images.load(png_tex)
-    for o in objs:
-        for slot in o.material_slots:
-            m = slot.material
-            m.use_nodes = True
-            nodes = m.node_tree.nodes
-            texn = nodes.get("agh_tex") or nodes.new("ShaderNodeTexImage")
-            texn.name = "agh_tex"
-            texn.image = img
-            bsdf = nodes.get("Principled BSDF")
-            if bsdf:
-                m.node_tree.links.new(texn.outputs["Color"], bsdf.inputs["Base Color"])
-
-
-# --- Main ------------------------------------------------------------------------------------------------------
-
-MODELS = {
-    # name: (addon, builder, texture, pictures)
-    "hook": ("items", hook_objects, r"z\agh\addons\items\data\hook_co.paa"),
-    "gun": ("gun", gun_objects, r"z\agh\addons\gun\data\gun_co.paa"),
-}
+def lods():
+    return [o for o in bpy.data.objects if o.type == "MESH" and o.a3ob_properties_object.is_a3_lod]
 
 
 def export_p3d(path, objs):
@@ -358,62 +194,197 @@ def export_p3d(path, objs):
         a3.fail("the export of %s failed." % path)
 
 
+# --- Pictures --------------------------------------------------------------------------------------------------
+
+def studio():
+    """A lit, empty scene: a key light, a fill, a rim and a soft sky."""
+    sc = mt.cycles(48)
+    sc.render.film_transparent = True
+    sc.render.image_settings.file_format = "PNG"
+    sc.render.image_settings.color_mode = "RGBA"
+    sc.view_settings.view_transform = "Standard"
+    world = bpy.data.worlds.get("agh_world") or bpy.data.worlds.new("agh_world")
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (0.75, 0.82, 0.92, 1)
+    world.node_tree.nodes["Background"].inputs[1].default_value = 1.6
+    sc.world = world
+    for name, at, size, power in (("key", (0.8, -0.7, 1.1), 0.5, 34), ("fill", (-1.0, -0.8, 0.3), 1.0, 16), ("rim", (-0.5, 1.0, 0.9), 0.5, 26),
+                                  ("side", (1.2, 0.5, 0.1), 0.8, 14)):
+        light = bpy.data.objects.get("agh_" + name)
+        if light is None:
+            light = bpy.data.objects.new("agh_" + name, bpy.data.lights.new("agh_" + name, "AREA"))
+            sc.collection.objects.link(light)
+        light.data.size = size
+        light.data.energy = power
+        light.location = at
+        light.rotation_euler = (-Vector(at)).to_track_quat("-Z", "Y").to_euler()
+    return sc
+
+
+def shown_material(name, pngs):
+    """A Blender material of the baked maps, for the pictures alone."""
+    mat = bpy.data.materials.new("shown_" + name)
+    n = mt.Nodes(mat)
+    out = n.node("ShaderNodeOutputMaterial")
+    bsdf = n.node("ShaderNodeBsdfPrincipled")
+    n.link(bsdf.outputs[0], out.inputs[0])
+
+    def image(kind):
+        t = n.node("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(pngs[kind])
+        t.image.colorspace_settings.name = "sRGB" if kind == "co" else "Non-Color"
+        return t.outputs["Color"]
+    n.link(image("co"), bsdf.inputs["Base Color"])
+    parts = n.node("ShaderNodeSeparateColor")
+    n.link(image("smdi"), parts.inputs[0])
+    n.link(n.math("MULTIPLY", parts.outputs[1], 0.8), bsdf.inputs["Metallic"])
+    n.link(n.math("SUBTRACT", 0.95, n.math("MULTIPLY", parts.outputs[2], 0.85)), bsdf.inputs["Roughness"])
+    flip = n.node("ShaderNodeSeparateColor")
+    n.link(image("nohq"), flip.inputs[0])
+    join = n.node("ShaderNodeCombineColor")
+    n.link(flip.outputs[0], join.inputs[0])
+    n.link(n.math("SUBTRACT", 1.0, flip.outputs[1]) if mt.NORMAL_GREEN == "NEG_Y" else flip.outputs[1], join.inputs[1])
+    n.link(flip.outputs[2], join.inputs[2])
+    nm = n.node("ShaderNodeNormalMap")
+    n.link(join.outputs[0], nm.inputs["Color"])
+    n.link(nm.outputs[0], bsdf.inputs["Normal"])
+    return mat
+
+
+def shown(name, pngs, rope_pngs, level=1, parts=None):
+    """A copy of a visual LOD with the materials of the pictures."""
+    src = parts or next(o for o in lods() if o.a3ob_properties_object.lod == str(VISUAL) and o.a3ob_properties_object.resolution == level)
+    obj = src.copy()
+    obj.data = src.data.copy()
+    obj.a3ob_properties_object.is_a3_lod = False
+    bpy.context.scene.collection.objects.link(obj)
+    if parts is None and name in PLACES:
+        # The views are given along the axes the parts are laid out on.
+        obj.matrix_world = PLACES[name].inverted()
+    mats = [shown_material(name, pngs), shown_material("rope", rope_pngs)]
+    for i in range(len(obj.material_slots)):
+        obj.material_slots[i].material = mats[i] if len(obj.material_slots) > 1 else mats[1]
+    return obj
+
+
+def render(objs, png, view, scale, at=(0, 0, 0), size=(PICTURE, PICTURE), up="Y"):
+    """Renders objs from the direction view onto a clear ground."""
+    sc = studio()
+    sc.render.resolution_x, sc.render.resolution_y = size
+    for o in bpy.data.objects:
+        o.hide_render = o.type == "MESH" and o not in objs
+    cam = bpy.data.objects.get("agh_cam")
+    if cam is None:
+        cam = bpy.data.objects.new("agh_cam", bpy.data.cameras.new("agh_cam"))
+        sc.collection.objects.link(cam)
+    cam.data.type = "ORTHO"
+    cam.data.ortho_scale = scale
+    cam.data.clip_start = 0.01
+    sc.camera = cam
+    view = Vector(view).normalized() * 1.5
+    cam.location = Vector(at) + view
+    cam.rotation_euler = (-view).to_track_quat("-Z", up).to_euler()
+    sc.render.filepath = png
+    bpy.ops.render.render(write_still=True)
+
+
+def pictures(name, pngs, rope_pngs, tmp):
+    """Renders a model's inventory pictures and gives them as (name, png)."""
+    obj = shown(name, pngs, rope_pngs)
+    if name == "gun":
+        shots = [("gear_gun_x_ca", (1.0, -0.12, 0.10), 0.47, (0, 0.104, -0.018), [])]
+    else:
+        m = ms.Model(["rope"])
+        items.hook_rope(m, 1, extra=1)
+        more = shown("rope", pngs, rope_pngs, parts=m.mesh(m.rope, "long_rope"))
+        top, side = (0.55, -0.9, 0.45), (0.9, -0.6, -0.2)
+        shots = [("gear_hook_short_ca", top, 0.47, (0, 0, 0), []), ("gear_hook_long_ca", top, 0.47, (0, 0, 0), [more]),
+                 ("gear_placed_short_ca", side, 0.47, (0, 0, 0), []), ("gear_placed_long_ca", side, 0.47, (0, 0, 0), [more])]
+    out = []
+    for pic, view, scale, at, extra in shots:
+        png = os.path.join(tmp, pic + ".png")
+        render([obj] + extra, png, view, scale, at)
+        out.append((pic, png))
+    return out
+
+
+def look(name, pngs, rope_pngs, folder):
+    """Renders a model from all sides and each LOD of it, for the eye of who works on it."""
+    obj = shown(name, pngs, rope_pngs)
+    size = (1400, 1000)
+    at = (0.01, 0.104, -0.02) if name == "gun" else (0, 0, 0)
+    for tag, view, scale, centre in (
+            ("right", (1, 0, 0), 0.5, at), ("left", (-1, 0, 0), 0.5, at), ("rear_left", (-0.7, -1, 0.5), 0.46, at), ("front_right", (0.9, 1, 0.35), 0.46, at),
+            ("top", (0.02, 0, 1), 0.5, at), ("below", (-0.5, 0.5, -0.9), 0.46, at),
+            ("near_left", (-0.9, -0.5, 0.35), 0.2, (0, 0.03, 0) if name == "gun" else (0, 0, -0.03)),
+            ("near_spool", (-0.9, 0.6, -0.2), 0.2, (0, 0.13, -0.03) if name == "gun" else (0, 0, 0.1))):
+        render([obj], os.path.join(folder, "%s_%s.png" % (name, tag)), view, scale, centre, size)
+    for level in (2, 3, 4):
+        render([shown(name, pngs, rope_pngs, level)], os.path.join(folder, "%s_lod%d.png" % (name, level)), (-0.7, -1, 0.5), 0.46, at, (700, 500))
+
+
+# --- Main ------------------------------------------------------------------------------------------------------
+
+def bake_all(name, tmp):
+    """Bakes a model's maps with nothing else in the scene to shade it, and paints the rope's."""
+    body = bpy.data.objects.get(name + "_surfaces")
+    line = bpy.data.objects.get(name + "_surfaces_rope")
+    if body is None or line is None:
+        a3.fail("the source of %s has no %s_surfaces and %s_surfaces_rope to bake from." % (name, name, name))
+    for o in bpy.data.objects:
+        o.hide_render = o not in (body, line)
+    return mt.bake(body, MODELS[name][1], tmp, name), mt.paint_rope(tmp)
+
+
 def make(name, from_blend, tmp):
-    addon, builder, tex = MODELS[name]
+    addon = MODELS[name][0]
     folder = os.path.join(a3.ROOT, "addons", addon)
+    data = os.path.join(folder, "data")
     blend = os.path.join(folder, "source", name + ".blend")
     if from_blend:
         bpy.ops.wm.open_mainfile(filepath=blend)
-        objs = [o for o in bpy.data.objects if o.type == "MESH" and o.a3ob_properties_object.is_a3_lod]
     else:
         a3.empty_scene()
-        objs = builder(tex)
+        build(name)
         os.makedirs(os.path.dirname(blend), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
-    p3d = os.path.join(folder, "data", name + ".p3d")
-    export_p3d(p3d, objs)
-    print("tools: made %s" % os.path.relpath(p3d, a3.ROOT))
-    png = os.path.join(tmp, name + "_co.png")
-    paint_texture(png)
-    a3.hemtt_paa(png, os.path.join(folder, "data", name + "_co.paa"))
-    print("tools: made %s" % os.path.relpath(os.path.join(folder, "data", name + "_co.paa"), a3.ROOT))
-    visual = [o for o in objs if o.a3ob_properties_object.lod == str(VISUAL) and o.a3ob_properties_object.resolution == 1]
-    preview_material(visual, png)
-    ui = os.path.join(folder, "data", "ui")
-    os.makedirs(ui, exist_ok=True)
-    pictures = []
+    export_p3d(os.path.join(data, name + ".p3d"), lods())
+    pngs, rope_pngs = bake_all(name, tmp)
+    mt.put_textures(pngs, data, name)
+    base = "z\\agh\\addons\\%s\\data\\%s" % (addon, name)
+    mt.write_rvmat(os.path.join(data, name + ".rvmat"), 0.7, 90, "1.4,0.8", base + "_nohq.paa", base + "_smdi.paa", base + "_as.paa")
     if name == "hook":
-        pictures = [("gear_hook_short_ca", (0.55, -0.9, 0.45), 0.62), ("gear_hook_long_ca", (0.55, -0.9, 0.45), 0.62),
-                    ("gear_placed_short_ca", (0.9, -0.6, -0.2), 0.62), ("gear_placed_long_ca", (0.9, -0.6, -0.2), 0.62)]
-    else:
-        pictures = [("gear_gun_x_ca", (1.0, 0.05, 0.08), 0.5)]
-    for pic, view, scale in pictures:
-        png_pic = os.path.join(tmp, pic + ".png")
-        extra = []
-        if pic.endswith("long_ca") and pic.startswith("gear_hook"):
-            s = Shape()
-            coil(s, 0.02, 8, 20)
-            extra = [s.to_object("pic_coil")]
-            preview_material(extra, png) if extra[0].material_slots else None
-            lod(extra[0], VISUAL, 99, tex)
-            preview_material(extra, png)
-        render_picture(visual + extra, png_pic, view, scale)
-        for o in extra:
-            bpy.data.objects.remove(o)
-        a3.hemtt_paa(png_pic, os.path.join(ui, pic + ".paa"))
-        print("tools: made %s" % os.path.relpath(os.path.join(ui, pic + ".paa"), a3.ROOT))
+        mt.put_textures(rope_pngs, data, "rope")
+        mt.write_rvmat(os.path.join(data, "rope.rvmat"), 0.3, 15, "1.3,0.1", ROPE_FOLDER + "rope_nohq.paa", ROPE_FOLDER + "rope_smdi.paa")
+    ui = os.path.join(data, "ui")
+    os.makedirs(ui, exist_ok=True)
+    for pic, png in pictures(name, pngs, rope_pngs, tmp):
+        a3.hemtt_paa(png, os.path.join(ui, pic + ".paa"))
+    print("tools: made %s, its textures and its pictures" % name)
 
 
 def main():
     a3.check_versions()
     argv = a3.args()
     from_blend = "--from-blend" in argv
+    folder = None
+    if "--look" in argv:
+        i = argv.index("--look")
+        folder = argv[i + 1]
+        del argv[i:i + 2]
     names = [a for a in argv if not a.startswith("--")] or list(MODELS)
+    for name in names:
+        if name not in MODELS:
+            a3.fail("no model %s; the models are %s." % (name, ", ".join(MODELS)))
     with tempfile.TemporaryDirectory() as tmp:
         for name in names:
-            if name not in MODELS:
-                a3.fail("no model %s; the models are %s." % (name, ", ".join(MODELS)))
-            make(name, from_blend, tmp)
+            if folder:
+                a3.empty_scene()
+                build(name)
+                pngs, rope_pngs = bake_all(name, folder)
+                look(name, pngs, rope_pngs, folder)
+            else:
+                make(name, from_blend, tmp)
 
 
 main()

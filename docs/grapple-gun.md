@@ -52,7 +52,7 @@ The line reels in when its rider climbs over, lets go, reaches the ground going 
 
 The gun fires nothing but its own hook (ITM-04):
 
-- Fired, the gun holds no round until the server loads it, so while the hook is out, on the line or reeling in, the trigger launches nothing and the engine plays the gun's dry click. On the line, where the riding pose fires no weapon, the mod plays the dry click itself when the trigger is pulled with the gun in hand.
+- Fired, the gun holds no round until the server loads it, so while the hook is out, on the line or reeling in, the trigger launches nothing and the engine plays the gun's dry click. The model hides the grapnel in its muzzle for as long (`addons/gun/data/model.cfg`, source `isEmpty`). On the line, where the riding pose fires no weapon, the mod plays the dry click itself when the trigger is pulled with the gun in hand.
 - A spare of `agh_gun_hook` in the inventory goes within half a second, and a reload while the server does not have the gun `LOADED` leaves it empty.
 - On the line the inventory does not open, so the gun cannot be dropped or handed over.
 - A gun dropped or handed over off the line while its hook is out is that hook's gun: whoever takes it up has it `REELING` until the hook is back, and then `LOADED` with the server's word, so they can fire it.
