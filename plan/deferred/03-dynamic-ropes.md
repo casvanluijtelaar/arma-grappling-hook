@@ -1,47 +1,62 @@
 ---
 type: Deferred
-title: A rope that sways
-description: "Drawing the rope as a dynamic rope that hangs, swings and sways with the climber and lies over every lip below its anchor, alike on every machine within the 1 m bar of MP-01, at a cost every machine can carry; planned as M17, with the held rope over the lips below its anchor in M14."
+title: The rope's physics
+description: "A rope with physics of the mod's own, SPK-09's, that swings and settles, lies over every lip below its anchor and flies as a thrown rope behind its hook, alike on every machine within the 1 m bar of MP-01, at a cost every machine can carry; SPK-10 found it 4 to 13 times over PERF-02's budget in SQF, so release 0.1.0 ships the posed rope and the user discusses the physics before it is planned."
 id: DEF-03
-state: planned
-milestone: M17
+state: open
+milestone: null
 generated: { by: "claude-code/backend", at: 2026-11-04T00:30:00+01:00 }
 ---
 
-# A rope that sways
+# The rope's physics
 
 ## Summary
 
-The user prefers a dynamic rope that moves over a fixed one (2026-11-03). The rope is drawn by every machine with a player, posed from the rope's state: straight down the face, its spare length a fixed coil at the bottom, and through the climber's hip (ROPE-01, C4). It moves with the climber but does not sway or swing. It also runs straight through anything that sticks out below the lip, such as a lower roof or a balcony. On 2026-11-04, after M00's in-game check, the user decided that the posed rope is not the rope to keep and that a dynamic rope milestone comes at the end, and that a rope must hang over each edge it meets below its anchor, which they expect rope physics to give ("this is where I would expect dynamic rope physics to automatically handle that"). On 2026-12-18, when SPK-09 passed, the user asked to bring the prototype in now (`human:casvanluijtelaar`): the work is planned as M17 (`plan/milestones/m17.md`), after SPK-10 (`plan/implementation-plan.md`, section 4), with ROPE-09, and ROPE-10 for a rope nobody is on, as its requirements; a held rope over the lips below its anchor, with CLB-13, stays in M14 after SPK-07 (`plan/milestones/m14.md`).
+The user prefers a dynamic rope that moves over a fixed one (2026-11-03), decided after M00's in-game check that the posed rope is not the rope to keep and that a rope must hang over each edge it meets below its anchor, which they expect rope physics to give ("this is where I would expect dynamic rope physics to automatically handle that", 2026-11-04). SPK-09 tried a rope with physics of the mod's own in the browser (`prototypes/rope/`), and the user passed it on 2026-12-18: "the rope physics from the 3js animation is actually really good, both throwing and climbing", allowing 1.30 ms a frame for a held rope and about 2 ms for a rope in flight, and asked to "bring prototype in now" (`human:casvanluijtelaar`). SPK-10 ported it to SQF before M17 and found it several times over that budget (`docs/milestones/m17.md`). On 2026-12-18 the user (`human:casvanluijtelaar`) took option 1 of SPK-10's "Options for the user" for release 0.1.0: M17 is built on the posed rope, and the rope's physics comes after 0.1.0 as work of its own, which the user discusses before it is planned. This deferral holds that work: ROPE-09 and US-068, ROPE-10 for a rope nobody is on, and a loose rope (ROPE-11) that moves as a thrown rope does. M14, a held rope over the lips below its anchor with CLB-13, builds on it after SPK-07 (`plan/milestones/m14.md`), and the question of the prototype's climber is answered with it (OQ-01).
 
 ## Current behaviour
 
-- Every machine with a player draws each rope as local simple objects of the game's rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d`, one for every 0.3 m, from the points of `agh_fnc_ropePose` (`docs/placed-rope.md`).
-- A free rope is still and costs no per-frame script. A held rope is posed again through the holder's hip once it has moved 2 cm, in any frame near the player's view and at most 20 times a second further off.
+- Every machine with a player draws each rope as local simple objects of the game's rope segment model, `\A3\Data_F\proxies\Rope\rope.p3d`, one for every 0.3 m, posed from the rope's state: straight down the face from the lip, its spare length a fixed coil at the bottom, and through the holder's hip (ROPE-01, C4; `docs/placed-rope.md`). It moves with the climber but does not sway or swing, and runs straight through anything that sticks out below the lip, such as a lower roof or a balcony.
+- A free rope is still and costs no per-frame script. A held rope is posed again through the holder's hip once it has moved 2 cm, in any frame near the player's view and at most 20 times a second further off; posing a held 30 m rope again costs 0.96 ms (`docs/milestones/m05.md`).
 - In SPK-01's follow-up the posed rope stayed within 0.061 m of the server's on every client, the late joiner and a client joining while the rope moved included, with no point at the map origin (`docs/milestones/m00.md`).
+- M17's loose rope is posed along the path its hook flew, each part falling from where the hook passed it to the surface below it (ROPE-11; `docs/thrown-hook.md`); it does not swing or curl.
+- SPK-10's port of the physics, `fn_phys*.sqf` and `fn_sim*.sqf` of `addons/rope` behind the variable `agh_physLive`, with its checks `tests/backend/spk/SPK-10-port`, `-loose`, `-held` and the look `tests/backend/g7/SPK-10-rope-physics`, is kept in git at commit `0da0f37` and is not in the build. Taken back from there, the port passes its check against the prototype as it did.
 
 ## The gap
 
-The rope does not hang as gravity pulls it beyond its pose, does not swing when the climber moves or stops, and its coil is the same coil whatever happens to the rope. Where something sticks out below the anchor, the rope runs through it instead of lying over its lip; an engine rope would not help there, since it collides with terrain and not with buildings (`research/04-engine-ropes.md`, section 3). A rope that swings has to do so the same way on every machine, which no tried approach does at a cost every machine can carry.
+The rope does not hang as gravity pulls it beyond its pose, does not swing when the climber moves or stops, and its coil is the same coil whatever happens to the rope. Where something sticks out below the anchor, the rope runs through it instead of lying over its lip; an engine rope would not help there, since it collides with terrain and not with buildings (`research/04-engine-ropes.md`, section 3). A thrown hook's rope falls behind it but does not fly as a rope does. A rope that swings has to do so the same way on every machine, which no tried approach does at a cost every machine can carry.
 
-## Options, with the readings that ruled each out
+## What SPK-10 read
 
-Readings are from SPK-01 (2026-11-02) and its follow-up (2026-11-03), game 2.22.154089, on a local dedicated server with two clients and a late joiner; its test mission, `tests/spk-01-rope-both-ends/`, is in git at `0709033`.
+Run on 2026-12-18 in `sp-cba` and once in `dedicated-hc-cba`, Shakedown 0.2.1, at the user's settings of SPK-09: 1.5 points a metre, 30 steps a second, two passes (`docs/milestones/m17.md` has every run id):
 
-1. **An engine rope the server makes, held at both ends** (SPK-01). Clients drew a 15 m rope as a straight line from the lip to the foot, 3.8 m off the server's, which hung it down the face with its spare length on the ground; a late joiner drew every rope of an attached anchor at the map origin for the whole run; a rope from a free anchor came 0.9 m to 11.7 m off. Moving the drawn point with `ropeUnwind` changed segment counts and put segments at the map origin on the server itself.
-2. **An engine rope every machine makes for itself from local helpers** (follow-up, run 1). `ropeCreate` from objects made with `createVehicleLocal` is still global: each player added a copy of all 8 ropes to every machine, 32 on the server after p3 joined twice. No client simulated its own rope as the server did: every client rope stayed a straight line while the server's 30-segment rope hung and laid 21 segments on the ground, 2.2 m to 2.6 m off. A rope unwound after it was made, and the split ropes that followed a moving point with `ropeUnwind`, put points at the map origin on the server and the clients, up to 1,480 m off.
-3. **A scripted chain that swings: a Verlet chain every machine steps** (follow-up, run 3). Points 0.3 m apart from the posed rope, stepped at a fixed 50 Hz with gravity, three passes of the length constraints, pins at the top and at the hands, a floor with friction. Within the bar: 0.833 m and 0.795 m worst for 15 m and 30 m ropes while the hands moved at 0.5 m/s, worst just after a client joined while they moved, spare length within 0.054 m. Ruled out by its margin and its cost: 17 cm of margin with a scripted marker, where a real climber's hands as each machine sees them, and the 3 m/s slide of M02, differ more; and 2.0 ms a frame for each held rope on every machine with a player that draws it, which two climbers make about a quarter of a frame at 60 frames a second, against P4 and PERF-05's 15 %.
-4. **The Verlet chain made cheaper**, not run: fewer points (1 m apart, drawn with the game's `rope_1m.p3d`), stepping only while held and within some distance of the player's camera, and stepping at 20 Hz. Cuts the cost to an estimated 0.3 ms to 0.6 ms a frame, at the price of a coarser coil and a chain that may jitter at the larger step; the margin on the bar is untested.
-5. **The posed rope with a scripted swing**, not run: the posed rope's hanging part below the hands swung as a damped pendulum driven by the hands' movement, which every machine computes from the same inputs. Cheap and the same everywhere if the inputs are; it swings but does not sag or settle.
+- **The port** held every point within 0.085 mm to 0.18 mm of the prototype's over 10 s, against a bar of 5 cm.
+- **A step costs about 0.2 ms a point in SQF**, four times the prototype's count: 4.97 ms for 24 points in an empty world, 9.6 ms for 46, 12.0 ms for 46 with the game's world to collide with.
+- **A held rope** costs the climber's machine 4.4 ms to 4.7 ms a frame for 15 m and 12.3 ms to 13.6 ms for 30 m, and the server 4.1 ms to 12.5 ms, against 1.30 ms; it never rests while the climber holds still, and is still 3 s to 4 s after they let go.
+- **A rope in flight** costs 5.2 ms to 7.0 ms a frame for 15 m thrown and 22 ms to 52 ms for 30 m, and fired from the gun at 80 m/s up to 137 ms, under 10 frames a second, against 2.0 ms.
+- **The world in 0.1 m columns**, found by rays, missed walls thinner than a column and read window openings as solid: the loose rope passed through the shop's walls at its door and hung off its roof.
+- **On the dedicated server** the client's held rope lay 9.1 m (15 m) and 18.6 m (30 m) from the server's, against 0.5 m, the server knowing the hip only from the shared height.
+- **The held rope's fallback**, 1 point a metre at 20 steps a second, cost 2.5 ms to 2.9 ms (15 m) and 5.3 ms to 6.1 ms (30 m), still over the bar.
+- **The gun's magazines** passed, and are in the build (C9).
+
+## Options
+
+Those of SPK-10's report, with what each costs (`docs/milestones/m17.md`, "Options for the user"):
+
+1. **Keep the posed rope, and look for a rope that moves in another way.** What the user chose for release 0.1.0. A rope that swings could be the posed rope's hanging part below the hip swung as a damped pendulum every machine computes from the same inputs: cheap and alike everywhere, but it does not sag, settle or lie over a lip.
+2. **Lower the cost bar.** At the user's settings a held 15 m rope costs about 4.5 ms a frame on the machine that holds it and on the server, 30 m about 12 ms, and a 15 m hook in flight about 6 ms; with two climbers that breaks PERF-05's 15 %.
+3. **Fewer points and steps than the fallbacks,** such as 0.5 points a metre at 15 steps a second: about a sixth of the readings, and coarser than the prototype the user passed.
+4. **Run the physics on the holder's machine alone** and share the rope's points at PERF-03's rate, so the server and the other machines draw it: one machine pays, and MP-01 holds by sharing rather than by stepping alike.
+5. **The engine's own ropes** (`ropeCreate`), PhysX in the engine at no SQF cost, which SPK-01 found apart on each machine and hanging through roofs; with a shared state they may hold MP-01's bar.
+
+Whichever is taken, the world found in columns needs a finer or a different collision before a rope lies on real buildings.
 
 ## Recommendation
 
-Option 4, at the settings SPK-09 passed, with collision against the surfaces below the anchor found once per rope, in SPK-10 before M17, and option 5 only as SPK-10's fallback for a held rope that costs too much, with the follow-up's mission as the measure: the 1 m bar of MP-01, still and moving, the late client joining once the rope is up and joining again while the rope moves, no point at the map origin, plus the cost on a client with two held ropes against PERF-05. SPK-07 also asks for half the bar as margin, a real climber's hands and the rope lying over the lips below the anchor. SPK-10 holds the client's rope to half the bar of the server's on a dedicated server; the watcher and the late client on other machines wait on DEF-07.
-
-The physics of option 4 is tried first in the browser, in SPK-09 (`prototypes/rope/`; `plan/implementation-plan.md`, section 4), where its feel is tuned without starting the game. Its chain solves the pulls of all its lengths at once, so it carries a climber of 85 kg with two passes; the Verlet chain of option 3 was pinned at the hands and carried nobody. SPK-09 passed on 2026-12-18 at the user's settings, kept in `prototypes/rope/rope-settings.json`: points 1.5 a metre, 30 steps a second, two passes, and feet that grip at 2.8 times what presses them to the wall. A step costs more for each point than the Verlet chain's: at those settings the prototype's count of commands, good to a factor of two, puts a held 15 m rope at 1.3 ms to 1.5 ms a frame, and a hook in flight at about 2.0 ms. The user allows 1.30 ms a frame for each held rope, the budget PERF-02 and SPK-10 hold option 4 to.
+None yet: the user discusses the rope's physics before it is planned, which is their decision of 2026-12-18 (`human:casvanluijtelaar`). The readings point at option 4 or 3, or both, as the first to try, each in a spike with SPK-10's checks as its measure, since option 2 cannot fit two climbers in PERF-05 and option 5 failed MP-01 once already. The plan takes the work up as a milestone once the user has chosen.
 
 ## Acceptance criteria
 
 - On a dedicated server, on a client that watches the climber and on a late joiner, each in the setup of its shape (`spec/07-tech-stack.md`, section 6.7, "Three games at most"), every point of the rope on every client lies within 1 m of the server's rope, it hangs the same way, over the same lips below its anchor, still and while a climber moves on it and slides down it at 3 m/s, the late joiner included, and no point is ever at the map origin (MP-01).
-- The rope visibly swings when the climber moves and settles when they stop, and lies over a lower roof, a balcony and a ledge below its anchor instead of running through them (ROPE-09, ROPE-10); the user signs the look off in G7.
-- With 20 ropes up and two players climbing, the frame rate of the server and of a client stays within 15 % of the same mission with no ropes (PERF-05); a rope nobody is on costs no per-frame script (PERF-01).
+- The rope visibly swings when the climber moves and settles within 5 s when they stop, and a rope nobody is on lies over a lower roof, a balcony and a ledge below its anchor instead of running through them (ROPE-09, ROPE-10, US-068); a thrown hook's rope flies as a rope does and lies on what it falls on without passing through it (ROPE-11, US-076); the user signs the look off in G7 against the prototype.
+- A held rope costs each machine under 1.30 ms a frame and a rope in flight under 2.0 ms, or the budgets the user sets when they choose an option (PERF-02); with 20 ropes up and two players climbing, the frame rate of the server and of a client stays within 15 % of the same mission with no ropes (PERF-05); a rope nobody is on costs no per-frame script once at rest (PERF-01).

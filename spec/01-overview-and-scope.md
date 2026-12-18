@@ -31,7 +31,6 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 - The four items, all but the grapple gun in a short and a long version (ITM-01, ITM-02); the gun fires the thrown hooks (ITM-04).
 - Ropes that hang from an edge and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at the top, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
 - Hooks that trail their rope in flight and lie with it after a miss (ROPE-11).
-- Ropes with physics of the mod's own: a rope swings and settles, and lies on what it meets without passing through it (ROPE-01, ROPE-09, ROPE-10).
 - The grapple gun, the thrown hooks as its ammunition, a rope that holds back and catches the player it attaches, and its motor on any rope (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
@@ -45,7 +44,8 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 
 - RHS, CUP and 3CB launchers and buildings (CMP-03, DEF-01).
 - Climbing that drains ACE's advanced fatigue reserves (DEF-02).
-- A rope with a player on it that lies over every edge below its anchor, and is climbed past them (ROPE-10, CLB-13), in M14 with release 1.1.0.
+- Ropes with physics of the mod's own: a rope that swings and settles, lies on what it meets without passing through it, and flies as a thrown rope behind its hook (ROPE-09, ROPE-10, DEF-03). Release 0.1.0 ships the posed rope, the user's decision of 2026-12-18 (`human:casvanluijtelaar`) after SPK-10 measured the physics at several times its budget; the user discusses the physics before it is planned.
+- A rope with a player on it that lies over every edge below its anchor, and is climbed past them (ROPE-10, CLB-13), in M14 with release 1.1.0, after the rope's physics.
 - A rope that falls when its anchor is destroyed.
 - Climbing over into a standing, crouching or prone end pose, chosen by the room above the edge.
 - AI that notices hooks and ropes and reacts to them.
