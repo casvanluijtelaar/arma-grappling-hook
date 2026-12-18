@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-17T21:02:10Z
     note: "US-072 criterion 1 stands as it is and the mod keeps to it: as the climber's feet come to the wall, from hanging or from a push off, and as they leave it, the climber is drawn 6 cm further out for 0.4 s, and 2 cm as they go from one move on the wall to another, so no boot goes into it. docs/climbing.md, \"The feet on the wall\", and docs/milestones/m05.md say so. backend/climb/US-072-drawn-body-off-the-face reads every joint of the drawn body from the toes to the head, less what the body reaches round it, each frame: no more than 2 cm in the face, the depth of a boot's tread, at rest, climbing, through a push off and its swing back, and through a wall walk and its swing back (sp-cba, r-20261217-203841-18). The checks named: both passed in sp-cba (r-20261217-205924-21)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-18T11:00:00+01:00
 ---
 
 # M05-002 docs/climbing.md lets a boot go into the wall where US-072 lets no part of the climber through it
@@ -38,3 +40,7 @@ So no check shows a boot in the wall; the defect is what the docs themselves rep
 **What it costs the player.** For a tenth of a second the tip of a boot is not seen, by the climber looking down or a watcher close by. The user looked at the climber on the evening of 2026-12-17 and named no part of the body in the wall.
 
 **What would close it.** Either the boot stays out of the wall, and the docs say so, or the story or CLB-01 says how far and how long a boot may go in while the legs come up, as the user decides. The checks named hold the rest of the body out of the wall either way.
+
+## The verify of 2026-12-18
+
+The answer keeps US-072 criterion 1 as it stands and changes no check. `docs/climbing.md`, "The feet on the wall", now says the climber is drawn 6 cm further out for 0.4 s as the feet come to the wall and leave it, and 2 cm from one move to the next, "so no boot goes into it on the way (US-072)", and `docs/milestones/m05.md` says the same; neither lets a boot into the wall, so the contract and the story agree. The checks named need no change, since they held the story all along. In `sp-cba`, on the mod of `main` at `7ac71ac`, both passed in `r-20261218-090929-1` and again in the full run `r-20261218-091350-3`. Closed.

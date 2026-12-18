@@ -1,5 +1,5 @@
 // @check US-025-4 A hook thrown at a railed flat roof or a tower platform within reach catches, from every side it can arrive
-// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02 M01-004
+// @tags acceptance acceptance-m01 US-025 ROPE-03 THR-02 M01-004 M01-007
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 1200
 //

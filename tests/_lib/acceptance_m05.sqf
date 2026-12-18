@@ -80,12 +80,20 @@ _m set ["switchOn", {
 }];
 
 // (body) p1 looks through the sights of the weapon in hand, as its sights key does (switchCamera
-// "GUNNER", the script's stand-in), and back. Holds that the game lets it: within 3 s the view
-// is the sights'. Returns [view, state, weapon, climb state] while it looked through them.
+// "GUNNER", the script's stand-in, asked again each 0.5 s), and back. Holds that the game lets
+// it: within 3 s the view is the sights'. Returns [view, state, weapon, climb state] while it looked through them.
 _m set ["sights", {
     params ["_what"];
-    ["p1", { player switchCamera "GUNNER"; true }] call skd_fnc_on;
-    private _ok = ["p1", { cameraView isEqualTo "GUNNER" }, "p1 looks through the sights", 3] call skd_fnc_tryWaitUntil;
+    // As a key pressed while the last move or gesture plays out, the order can be passed over: it
+    // is asked again each 0.5 s, at most 6 times, 3 s in all.
+    private _ok = false;
+    private _asks = 0;
+    while { !_ok && { _asks < 6 } } do {
+        ["p1", { player switchCamera "GUNNER"; true }] call skd_fnc_on;
+        _asks = _asks + 1;
+        _ok = ["p1", { cameraView isEqualTo "GUNNER" }, "p1 looks through the sights", 0.5] call skd_fnc_tryWaitUntil;
+    };
+    [format ["the sights (%1): orders until the view was the sights'", _what], _asks] call skd_fnc_evidence;
     private _r = ["p1", { private _r = [cameraView, animationState player, currentWeapon player, player getVariable ["agh_climbState", "OFF"]]; player switchCamera "INTERNAL"; _r }] call skd_fnc_on;
     [format ["the sights (%1): [view, state, weapon, climb state]", _what], _r] call skd_fnc_evidence;
     [_ok, "==", true, format ["p1 looks through the sights of the weapon in hand (%1)", _what]] call skd_fnc_expect;
@@ -204,6 +212,19 @@ _m set ["expectUp", {
         private _w = [player, _kind] call ((call skd_lib_acceptance_m05) get "weaponOf");
         [currentWeapon player isEqualTo _w, animationState player, [player] call agh_fnc_weaponKind, call ((call skd_lib_acceptance_m05) get "onRope")]
     }, "==", [true, _state, _kind, true], format ["p1 holds its %1 up on the rope, in %3 (%2): [weapon in hand, state, kind, on the rope]", _kind, _what, _state], _secs, [_kind]] call skd_fnc_expectOn;
+}];
+
+// (body) p1, on the rope at M00's face, has its feet on the wall (US-008 criterion 2, CLB-01):
+// each foot's drawn joint lies within 0.3 m out from the face and no more than 0.02 m in it, the
+// depth of a boot's tread. At rest facing the face they lie some 5 to 11 cm out.
+_m set ["expectFeetOn", {
+    params ["_what"];
+    private _f = ["p1", {
+        private _o = (call skd_lib_acceptance_m02) get "FY";
+        ["leftfoot", "rightfoot"] apply { _o - ((player modelToWorldVisualWorld (player selectionPosition _x)) select 1) }
+    }] call skd_fnc_on;
+    [format ["the feet out from the face, m (%1): [left, right]", _what], _f] call skd_fnc_evidence;
+    [(_f findIf { _x > 0.3 || { _x < -0.02 } }), "==", -1, format ["p1's feet are on the wall (%1): %2 m out", _what, _f]] call skd_fnc_expect;
 }];
 
 // (body) p1, off the rope after a leave of kind _how, holds the weapon of kind _kind: it is the

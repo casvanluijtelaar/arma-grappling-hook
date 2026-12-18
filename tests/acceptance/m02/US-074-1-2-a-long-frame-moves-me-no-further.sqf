@@ -10,8 +10,8 @@
 //    before it times 0.05 s, with 0.03 m for the frame steps around it; it comes back onto the
 //    wall and stays on the rope.
 // 2. A push off at the machine's own frame rate, then one with every frame held to at least
-//    0.05 s (20 frames a second): the second goes out as far as the first within 0.1 m and comes
-//    back within 0.2 s of it, each read from the frame p1 starts PUSHING_OFF. The machines here run at 25 to 60 frames a second; 60 is the
+//    0.05 s (20 frames a second): the second goes as far out from the face as the first within
+//    0.1 m and comes back within 0.2 s of it, each read from the frame p1 starts PUSHING_OFF. The machines here run at 25 to 60 frames a second; 60 is the
 //    user's to see in G7 where the machine reaches it.
 // Criterion 3, the watchers' view of the hitched swing, is
 // acceptance/m02/US-074-a-long-frame-does-not-fling-me, which waits on DEF-08.
@@ -98,6 +98,8 @@ private _unit = ["p1"] call skd_fnc_player;
     ["push off [.., farthest out, s to it, s back, ..] from its start, and frames a second: at the machine's rate; held to 20", [_own, _fps0, _capped, _fps1]] call skd_fnc_evidence;
     [_late0 >= 0 && { _late1 >= 0 }, "==", true, "both push offs start"] call skd_fnc_expect;
     [_fps1, "<=", 21, "the second push off ran at 20 frames a second"] call skd_fnc_expect;
-    [abs ((_capped select 1) - (_own select 1)), "<=", 0.1, "at 20 frames a second p1 goes out as far"] call skd_fnc_expect;
+    // How far out is read from the face, the start plus the farthest beyond it: the first frame
+    // in PUSHING_OFF at 20 frames a second is already a longer step out than at the machine's rate.
+    [abs (((_capped select 0) + (_capped select 1)) - ((_own select 0) + (_own select 1))), "<=", 0.1, "at 20 frames a second p1 goes out as far from the face"] call skd_fnc_expect;
     [abs ((_capped select 3) - (_own select 3)), "<=", 0.2, "at 20 frames a second p1 comes back as soon"] call skd_fnc_expect;
 }] call skd_fnc_step;

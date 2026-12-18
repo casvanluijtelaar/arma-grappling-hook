@@ -7,7 +7,9 @@
 // any climb speed, tuned or slowed by load. docs/animations.md, "The states" and "The pace of the
 // walk": one loop of a climbing state is two steps and 0.6 m, one of a walk to a side 0.4 m, and no
 // pace is more than a fifth off the speed. The check reads the pace the game plays from the state's
-// `speed` in the game's config (loops a second), and the speed from the unit's origin over the
+// `speed` in the game's config: loops a second, or for a walk, whose animation holds a loop for
+// every turn on the wall (`agh_turns` 2), 33.25 loops in all, its `speed` times 33.25, which the
+// state's name, its pace in hundredths, must agree with. It reads the speed from the unit's origin over the
 // steady part of a 1.5 m climb or of 2 s of walking to the right, and holds the wall the state's
 // steps cover to within a fifth of it:
 //
@@ -65,20 +67,30 @@ private _pace = {
             _x params ["_t", "_s"];
             private _next = if (_forEachIndex + 1 < count _states) then { (_states select (_forEachIndex + 1)) select 0 } else { 1e12 };
             if (_next > _t0 && { _t < _t1 }) then {
-                private _sp = getNumber (configFile >> "CfgMovesMaleSdr" >> "States" >> _s >> "speed");
-                private _loops = if (_sp < 0) then { 1 / (abs _sp) } else { _sp };
-                _played pushBackUnique [_s, _loops];
+                private _c = configFile >> "CfgMovesMaleSdr" >> "States" >> _s;
+                private _sp = getNumber (_c >> "speed");
+                private _turns = getNumber (_c >> "agh_turns");
+                private _plays = if (_sp < 0) then { 1 / (abs _sp) } else { _sp };
+                // A walk's animation holds a loop for every turn on the wall, 33.25 loops in all.
+                private _loops = [_plays, _plays * 33.25] select (_turns == 2);
+                _played pushBackUnique [_s, _loops, _turns];
             };
         } forEach _states;
         [_speed, (_b select 0) - (_a select 0), _played, count _rows, load player]
     }, [_how]] call skd_fnc_on;
-    [format ["%1: [speed on the rope m/s, over s, [state, loops a second] played, frames, load]", _what], _r] call skd_fnc_evidence;
+    [format ["%1: [speed on the rope m/s, over s, [state, loops a second, agh_turns] played, frames, load]", _what], _r] call skd_fnc_evidence;
     _r params ["_speed", "_over", "_played"];
     [_speed, ">", 0.03, format ["%1: p1 climbs", _what]] call skd_fnc_expect;
     [count _played, ">", 0, format ["%1: p1 plays a climbing state", _what]] call skd_fnc_expect;
     {
-        _x params ["_s", "_loops"];
+        _x params ["_s", "_loops", "_turns"];
         [(_s select [0, 9]), "==", "agh_rope_", format ["%1: %2 is a rope state of the mod's own", _what, _s]] call skd_fnc_expect;
+        // The state's name ends in its pace, the loops a second in hundredths (docs/animations.md).
+        private _parts = _s splitString "_";
+        private _tail = _parts select (count _parts - 1);
+        if ((toArray _tail) findIf { _x < 48 || { _x > 57 } } == -1) then {
+            [abs (_loops - (parseNumber _tail) / 100), "<", 0.01 + 0.02 * _loops, format ["%1: %2 plays the pace of its name, %3 loops a second from its speed and agh_turns %4", _what, _s, _loops, _turns]] call skd_fnc_expect;
+        };
         private _steps = ([0.6, 0.4] select (_how isEqualTo "right")) * _loops;
         [_steps >= 0.8 * _speed && { _steps <= 1.25 * _speed }, "==", true, format ["%1: %2 steps %3 m/s along the wall, within a fifth of the climber's %4 m/s", _what, _s, _steps, _speed]] call skd_fnc_expect;
     } forEach _played;

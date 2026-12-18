@@ -235,13 +235,18 @@ _m set ["cleanup", {
     [{
         if !((player getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF") then { [player] call agh_fnc_letGo };
         call ((call skd_lib_acceptance_m00) get "recStop");
-        [] spawn {
+        // Only the ropes up as the check ends: the spawned wait can run into the next check,
+        // whose ropes and p1 it must leave alone.
+        [allMissionObjects "agh_anchor"] spawn {
+            params ["_ropes"];
             private _t = diag_tickTime;
             waitUntil { isNull (player getVariable ["agh_onRope", objNull]) || { diag_tickTime - _t > 5 } };
             {
-                player setPosASL [100, 123.5, getTerrainHeightASL [100, 123.5]];
-                [player, _x] call agh_fnc_retrieve;
-            } forEach (allMissionObjects "agh_anchor");
+                if (!isNull _x) then {
+                    player setPosASL [100, 123.5, getTerrainHeightASL [100, 123.5]];
+                    [player, _x] call agh_fnc_retrieve;
+                };
+            } forEach _ropes;
         };
     }, [], "p1"] call skd_fnc_cleanup;
 }];

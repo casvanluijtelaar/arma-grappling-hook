@@ -32,9 +32,13 @@ A script cannot press a key of the game or move its mouse. Each check uses the e
 
 "As standing still allows" is read against standing: each weapon is reloaded on the top before p1 gets on, and on the rope the same reload may take at most 1 s longer. A round must leave within 15 degrees of the way p1 faces; the turns are read from `getDir` within 5 degrees.
 
+## The turn at the wall
+
+US-008-2 turns p1 at rest against the face by 60 each way, and by 180 to each side, which with the feet on a wall ends at the limit: between 105 and 120 degrees from facing the face, as `agh_fnc_ropeTurn` takes a turn whole up to 105 and gives less over the last 15 (`docs/climbing.md`, "The turn on the wall"; CLB-03). At the limit a turn on by 30 neither springs back nor passes 120, and a turn back by 60 is taken whole. At every turn the feet stay on the wall, read two ways: p1 stays in the weapon-up state at the wall, `agh_rope_rfl` or `agh_rope_pst`, which the climber plays at every turn there (`docs/animations.md`, "The turn on the wall"), and each foot's drawn joint lies within 0.3 m out from the face and no more than 0.02 m in it (`expectFeetOn`). Swung clear of any face, US-008-2-2 turns p1 all the way round.
+
 ## The climb's pace
 
-CLB-01 is read from the game, not from the state's name: the loops a second of the state played are its `speed` in the game's config, each loop is 0.6 m of wall up or down and 0.4 m to a side (`docs/animations.md`), and the speed is the unit's origin over the steady part of a 1.5 m climb or 2 s of walking, from 0.4 s after the move starts. The two must agree within a fifth. The soldier's own kit loads him 0.38 and with only his weapons 0.29, so the default climb-up runs at 0.43 m/s and plays the pace 0.71; the fast climb of exactly 0.6 m/s needs a soldier with no weapon, which US-008's checks do not have.
+CLB-01 is read from the game: the loops a second of the state played are its `speed` in the game's config, or for a walk, whose animation holds a loop for every turn on the wall (`agh_turns` 2), 33.25 loops in all, its `speed` times 33.25 (`docs/animations.md`, "The pace of the walk"); the pace in the state's name, the loops a second in hundredths, must agree with it. Each loop is 0.6 m of wall up or down and 0.4 m to a side (`docs/animations.md`), and the speed is the unit's origin over the steady part of a 1.5 m climb or 2 s of walking, from 0.4 s after the move starts. The two must agree within a fifth. The soldier's own kit loads him 0.38 and with only his weapons 0.29, so the default climb-up runs at 0.43 m/s and plays the pace 0.71; the fast climb of exactly 0.6 m/s needs a soldier with no weapon, which US-008's checks do not have.
 
 ## The rope
 

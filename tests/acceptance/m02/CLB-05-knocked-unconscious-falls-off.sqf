@@ -1,5 +1,5 @@
 // @check CLB-05 Knocked unconscious on a rope, p1 is released at once and falls, the server frees the rope, and p1 wakes where it fell
-// @tags acceptance acceptance-m02 CLB-05 CMP-01 US-032 M02-001 M02-010
+// @tags acceptance acceptance-m02 CLB-05 CMP-01 US-032 M02-001 M02-010 M02-013
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 150
 //
@@ -59,9 +59,16 @@ private _unit = ["p1"] call skd_fnc_player;
         params ["_p0"];
         call ((call skd_lib_acceptance_m00) get "recStop");
         call ((call skd_lib_acceptance_m02) get "logStop");
+        // The fall, for evidence: [s from the knock out, feet ASL, on the rope] every 0.1 s.
+        private _t0 = acc_m02_log select 0 select 0;
+        private _next = 0;
+        acc_m05_fall = [];
+        { if ((_x select 0) >= _next) then { acc_m05_fall pushBack [(_x select 0) - _t0, _x select 2, _x select 5]; _next = (_x select 0) + 0.1 } } forEach acc_m02_log;
         [getPosASL player, lifeState player, player getVariable ["agh_climbState", "OFF"], isNull (player getVariable ["agh_onRope", objNull]), call ((call skd_lib_acceptance_m00) get "hits")]
     }, [_p0]] call skd_fnc_on;
     ["awake: feet, life state, climb state, off rope, the fall's hits (read, not dealt)", _r] call skd_fnc_evidence;
+    ["where p1 hung, feet ASL", _p0] call skd_fnc_evidence;
+    ["the fall: [s from the log's start, feet ASL, on the rope] every 0.1 s", ["p1", { acc_m05_fall }] call skd_fnc_on] call skd_fnc_evidence;
     [[_r select 2, _r select 3], "==", ["OFF", true], "awake, p1 is off any rope"] call skd_fnc_expect;
     [((_r select 0) select [0, 2]) distance2D (_p0 select [0, 2]), "<", 1, "p1 is where it fell"] call skd_fnc_expect;
 }, [_anchor, _ace, _dedicated, _unit]] call skd_fnc_step;

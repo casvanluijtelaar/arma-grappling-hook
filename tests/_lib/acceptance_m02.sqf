@@ -141,19 +141,24 @@ _m set ["cleanupAt", {
     [{
         params ["_pos"];
         // M00's cleanup puts p1 at the foot of the face in the same moment; this one goes after
-        // it, and tries again until the ropes are down, at most five times.
-        [_pos] spawn {
-            params ["_pos"];
+        // it, and tries again until the ropes are down, at most five times. It takes down only
+        // the ropes up as the check ends: it runs on for seconds, into the next check, whose
+        // ropes and p1 it must leave alone.
+        [_pos, allMissionObjects "agh_anchor"] spawn {
+            params ["_pos", "_ropes"];
             private _t = diag_tickTime;
             waitUntil { isNull (player getVariable ["agh_onRope", objNull]) || { diag_tickTime - _t > 6 } };
             for "_i" from 1 to 5 do {
-                if (allMissionObjects "agh_anchor" isNotEqualTo []) then {
+                _ropes = _ropes select { !isNull _x };
+                if (_ropes isNotEqualTo []) then {
                     private _w = diag_tickTime;
                     waitUntil { diag_tickTime - _w > 0.6 };
                     {
-                        player setPosASL _pos;
-                        [player, _x] call agh_fnc_retrieve;
-                    } forEach (allMissionObjects "agh_anchor");
+                        if (!isNull _x) then {
+                            player setPosASL _pos;
+                            [player, _x] call agh_fnc_retrieve;
+                        };
+                    } forEach _ropes;
                 };
             };
         };
