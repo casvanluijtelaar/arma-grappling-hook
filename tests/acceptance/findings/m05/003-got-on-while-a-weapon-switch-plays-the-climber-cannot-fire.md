@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m05/US-008-2-4-get-on-while-a-weapon-switch-plays-and-the-weapon-fires]
 stories: [US-008]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-18T15:05:00Z
+    note: "On the rope a weapon switch left over from the ground in the gesture layer is ended each frame, so the weapon in hand fires (CLB-03; docs/climbing.md, Weapons on the rope). backend/climb/US-008-2-get-on-while-a-weapon-switch-plays fails without it (r-20261218-144047-11) and passes with it (r-20261218-144003-9); the check passed in sp-cba (r-20261218-144127-13)."
 verified: []
 ---
 

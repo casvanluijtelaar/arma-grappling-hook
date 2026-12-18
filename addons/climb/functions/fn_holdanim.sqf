@@ -65,6 +65,11 @@ private _want = switch (true) do {
 };
 
 private _now = animationState _unit;
+// The game plays a weapon switch on the ground in the gesture layer, as a standing state's move ("amov..."). A
+// unit put in a rope state while it plays keeps that gesture's last state, which never ends and holds the
+// trigger dead (M05-003); the rope's own switch plays in the mod's states, so a standing gesture on the rope is
+// always such a leftover and is ended (CLB-03).
+if ((gestureState _unit select [0, 4]) isEqualTo "amov") then { _unit switchGesture ["<none>"] };
 private _turn = _m getOrDefault ["turn", 0];
 // Where the state starts: at the climber's turn, and from one walk to another with the feet where they are.
 private _start = {
