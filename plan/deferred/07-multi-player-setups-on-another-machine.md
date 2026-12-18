@@ -4,7 +4,7 @@ title: The setups with two players, on another machine
 description: "Running the setups with two players, dedicated-two-* and dedicated-late-*, in G4 and G6 on a machine that can carry them, so the promises only they show are checked; this machine runs sp-* and dedicated-hc-* only."
 id: DEF-07
 state: open
-milestone: null
+milestone: M06
 generated: { by: "claude-code/writer", at: 2026-12-10T07:45:38+01:00 }
 ---
 
@@ -16,7 +16,7 @@ The user decided on 2026-12-10 (`human:casvanluijtelaar`) that the setups with m
 
 ## Current behaviour
 
-G3 runs `sp-cba` and `sp-cba-ace`; G4 runs `dedicated-hc-cba` and `dedicated-hc-cba-ace`; G6 runs all four; each with one `shakedown run --setup <setup>` per setup (`docs/testing.md`, "The gates"). A check that names none of a run's setup ends `not run`. No round starts `dedicated-two-*` or `dedicated-late-*` on this machine, so a check that names only those setups does not run at all, and a check that names them beside others runs only in the others. Among them:
+G3 and G6 run each check once, in `sp-cba`, and in `sp-cba-ace` where it needs ACE; G4, G5 and G6's runs in `dedicated-hc-cba` and `dedicated-hc-cba-ace` run when the user asks for them (`spec/07-tech-stack.md`, section 5, "Once, in singleplayer"; `docs/testing.md`, "The gates"). A check that names none of a run's setup ends `not run`. No round starts `dedicated-two-*` or `dedicated-late-*` on this machine, so a check that names only those setups does not run at all, and a check that names them beside others runs only in the others. Among them:
 
 - the backend's `backend/rope/AUTH-03-forged-requests` and `backend/rope/US-031-placer-leaves` (`dedicated-two-*` only) and `backend/rope/PR-12-late-joiner` (`dedicated-late-*` only); `backend/rope/PR-10-retrieve` and `backend/climb/PR-07-get-on-climb-let-go` run in singleplayer alone, where no second player retrieves the rope or is refused it (`docs/testing.md`, "The backend's checks");
 - M03's backend checks `backend/rope/US-036-two-players-grab-at-once` (`dedicated-two-*`), two players' machines asking for one rope at the same server time, the other refused get on and retrieve, and `backend/climb/US-057-late-joiner-sees-a-smooth-climb` (`dedicated-late-*`), a player who joins late watching a climb and using the rope from the scroll menu; and M03's G7 hand overs `backend/g7/US-057-watch-a-climber` (`dedicated-two-cba`) and `backend/g7/US-057-watch-a-climber-after-joining-late` (`dedicated-late-cba`) (`docs/milestones/m03.md`);
@@ -47,7 +47,16 @@ The plan's later work leans on the same setups: M02's watcher and late joiner wh
 
 ## Recommendation
 
-Option 1, for the G4 and G6 runs at the close of every milestone whose criteria name a second player or a late joiner (M02, M03, M04 and on), and at least before G8 cuts release 0.1.0 at M06, since M06's demo promises two players climbing on one server. Until the other machine is there, the milestones that need it are left open on those runs alone, as a milestone is left open on G7.
+Option 1, at the latest before G8 cuts release 0.1.0 at M06, since M06's demo promises two players climbing on one server and its G8 runs the acceptance suite of M00 to M06 on the dedicated setups. M06 owns this item (`milestone: M06`).
+
+A milestone before M06 does not wait on it. Its gates run on the setups ORD-09 names, which leave out `dedicated-two-*` and `dedicated-late-*`, the stand-in of `plan/implementation-plan.md`, section 5 (ORD-03), and its runs and looks in those setups are carried here, by the user's decision of 2026-12-16 that every test and check runs once and in singleplayer. So M00 to M05 closed on 2026-12-18 with these carried here (`plan/milestones/m00.md` to `m05.md`):
+
+- **Runs.** Every backend and acceptance check of M00 to M05 that names `dedicated-two-*` or `dedicated-late-*`, those listed under "Current behaviour" and in each milestone's report under "What waits on another machine" among them.
+- **M01's look:** the catch and miss sounds heard from a second client about 50 m away (FB-02, `plan/milestones/m01.md`, "G7 results").
+- **M02's look:** the swing, walking the wall, pushing off, swinging to a balcony, letting go into a doorway and jumping off the wall from a watcher's seat (MP-06, `plan/milestones/m02.md`, "G7 results").
+- **M03's looks:** `backend/g7/US-057-watch-a-climber` and `backend/g7/US-057-watch-a-climber-after-joining-late` (US-057, MP-06), and the crash of a player who put a rope up, which stays for another player (US-031 criterion 1, DEF-05).
+- **M04's look:** the grapple gun's shot heard by a second player (SIG-01, US-013).
+- **M05's look:** every rope state, the hip and the turn on the wall seen from a second player's seat, which other machines draw from the states the server relays (PLAT-04, CLB-03, `docs/animations.md`, "Every machine shows the climber's state"); the placeholder states of M00 to M04 were never seen from a second player's seat on a dedicated server after the relay was built.
 
 ## Acceptance criteria
 
@@ -55,3 +64,4 @@ Option 1, for the G4 and G6 runs at the close of every milestone whose criteria 
 - The run records the machine's cores and memory, the lowest free memory in each setup, the run ids and the summary lines in the milestone's report or coverage file.
 - MP-01 and MP-06 between two players, AUTH-04, AUTH-09, AUTH-02 and AUTH-03 for another player's unit, MP-03, PLAT-09, PLAT-08 and C5 are each held by a check that passed in those runs.
 - `spec/07-tech-stack.md`, section 5's rows of G4 and G6 and section 6.7, `docs/testing.md` and ORD-09 name the other machine and how its runs reach a milestone.
+- The user has done the looks of M01 to M05 carried here (Recommendation) with a second player, on that machine or by hand on a dedicated server with two game clients, and each milestone's "G7 results" records them.

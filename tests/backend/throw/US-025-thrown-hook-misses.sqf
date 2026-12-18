@@ -12,7 +12,8 @@
 // the targets around it and throws the short hook with the game's throw, steered onto: a single container's
 // face 1 m up, a car's roof, a soldier, a wire fence, a tree, and open ground 20 m away, beyond the short
 // rope's reach; and once onto open ground as thrown. Each misses: agh_decided [p1, item, miss, reason], with
-// outOfReach for the far one and noEdge for the rest; one missed hook with the item that comes to rest; no
+// outOfReach for the far one, noEdge for the rest, and for the throw as thrown, which goes where p1 aims,
+// noEdge within the short rope's length of its origin and outOfReach beyond; one missed hook with the item that comes to rest; no
 // rope; one agh_snd_miss within 1.5 m of the touched point. A hook may pass through a wire fence's wires or a
 // tree's leaves, so those throws come down at 30 degrees and land within reach either way; the server's edge
 // check on landings that touch them is backend/throw/ROPE-03-edge-finder-targets. The throw as thrown leaves at the speed
@@ -60,6 +61,14 @@ private _miss = {
     private _count0 = agh_ropeCount;
     (["agh_hook_short", _target, _angle] call (bk_throw get "decideP1")) params ["_t", "_dec", "_anchors", "_new", "_snd"];
     [_name + ": the hook's report and last position", [_t get "report", _t get "last"]] call skd_fnc_evidence;
+    // A throw as the game throws it goes where p1 aims, which a check before this one can leave raised: on open
+    // ground it is noEdge within the short rope's 15 m of the throw's origin and outOfReach beyond, in PR-04's order.
+    if (_reason isEqualTo "byReach") then {
+        private _r = _t get "report";
+        private _d = (_r param [3, _t get "last"]) distance (_r param [2, _t get "at"]);
+        _reason = ["noEdge", "outOfReach"] select (_d > agh_ropeLengthShort);
+        [_name + ": the touch's distance from the throw's origin, and the reason it gives", [_d, _reason]] call skd_fnc_evidence;
+    };
     [_dec, "==", [_p1, "agh_hook_short", "miss", _reason], format ["%1: agh_decided names p1, the short hook, a miss and %2", _name, _reason]] call skd_fnc_expect;
     [count _anchors, "==", 0, format ["%1: no rope", _name]] call skd_fnc_expect;
     [agh_ropeCount, "==", _count0, format ["%1: the rope count is unchanged", _name]] call skd_fnc_expect;
@@ -94,7 +103,7 @@ private _miss = {
 }] call skd_fnc_step;
 
 private _ground1 = ["a hook thrown onto open ground as the game throws it misses with noEdge, at the speed of THR-01", {
-    private _t = ["ground", [], 45, 225, "noEdge"] call _miss;
+    private _t = ["ground", [], 45, 225, "byReach"] call _miss;
     private _want = [_t get "sin"] call agh_fnc_throwSpeed;
     [_t get "speed", "~=", [_want, 0.5], "the hook leaves at agh_fnc_throwSpeed's speed for its elevation (THR-01)"] call skd_fnc_expect;
     // With no air friction it lands where that speed carries it from where it was when the speed was read.

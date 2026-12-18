@@ -55,9 +55,14 @@ private _judge = {
 
 private _report = ["a real throw onto open ground is decided once, and its own report sent again twice leaves nothing", {
     private _o = [_throw, ["agh_hook_short"]] call (bk_throw get "outcome");
-    ["a real throw", _o, [[_p1, "agh_hook_short", "miss", "noEdge"]], [["agh_hook_short"]], 0] call _judge;
     private _report = (_o select 0) get "report";
     [count _report, "==", 7, "the hook's own report is read"] call skd_fnc_expect;
+    // The throw goes where p1 aims, which a check before this one can leave raised: on open ground it is noEdge
+    // within the short rope's 15 m of the throw's origin and outOfReach beyond, in PR-04's order.
+    private _d = (_report select 3) distance (_report select 2);
+    private _why = ["noEdge", "outOfReach"] select (_d > agh_ropeLengthShort);
+    ["a real throw: the touch's distance from its origin, and the reason it gives", [_d, _why]] call skd_fnc_evidence;
+    ["a real throw", _o, [[_p1, "agh_hook_short", "miss", _why]], [["agh_hook_short"]], 0] call _judge;
     _o = [{ _this call _send; _this call _send }, _report] call (bk_throw get "outcome");
     ["the report repeated", _o, [], [], 0] call _judge;
     _report
