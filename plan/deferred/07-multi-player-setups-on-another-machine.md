@@ -49,13 +49,14 @@ The plan's later work leans on the same setups: M02's watcher and late joiner wh
 
 Option 1, at the latest before G8 cuts release 0.1.0 at M06, since M06's demo promises two players climbing on one server and its G8 runs the acceptance suite of M00 to M06 on the dedicated setups. M06 owns this item (`milestone: M06`).
 
-A milestone before M06 does not wait on it. Its gates run on the setups ORD-09 names, which leave out `dedicated-two-*` and `dedicated-late-*`, the stand-in of `plan/implementation-plan.md`, section 5 (ORD-03), and its runs and looks in those setups are carried here, by the user's decision of 2026-12-16 that every test and check runs once and in singleplayer. So M00 to M05 closed on 2026-12-18 with these carried here (`plan/milestones/m00.md` to `m05.md`):
+A milestone before M06 does not wait on it. Its gates run on the setups ORD-09 names, which leave out `dedicated-two-*` and `dedicated-late-*`, the stand-in of `plan/implementation-plan.md`, section 5 (ORD-03), and its runs and looks in those setups are carried here, by the user's decision of 2026-12-16 that every test and check runs once and in singleplayer. So M00 to M05 closed on 2026-12-18 with these carried here (`plan/milestones/m00.md` to `m05.md`), and M17, which comes before M06, closes the same way:
 
 - **Runs.** Every backend and acceptance check of M00 to M05 that names `dedicated-two-*` or `dedicated-late-*`, those listed under "Current behaviour" and in each milestone's report under "What waits on another machine" among them.
 - **M01's look:** the catch and miss sounds heard from a second client about 50 m away (FB-02, `plan/milestones/m01.md`, "G7 results").
 - **M02's look:** the swing, walking the wall, pushing off, swinging to a balcony, letting go into a doorway and jumping off the wall from a watcher's seat (MP-06, `plan/milestones/m02.md`, "G7 results").
 - **M03's looks:** `backend/g7/US-057-watch-a-climber` and `backend/g7/US-057-watch-a-climber-after-joining-late` (US-057, MP-06), and the crash of a player who put a rope up, which stays for another player (US-031 criterion 1, DEF-05).
 - **M04's look:** the grapple gun's shot heard by a second player (SIG-01, US-013).
+- **M17's runs and looks**, when it closes: those its plan names under "What only more machines show", a second player who watches a hook fly with its rope, a rope swing, a shooter walk attached and be caught, a climber stand up tied on a balcony and a climb by motor, and a late joiner who joins while a rope swings (`plan/milestones/m17.md`).
 - **M05's look:** every rope state, the hip and the turn on the wall seen from a second player's seat, which other machines draw from the states the server relays (PLAT-04, CLB-03, `docs/animations.md`, "Every machine shows the climber's state"); the placeholder states of M00 to M04 were never seen from a second player's seat on a dedicated server after the relay was built.
 
 ## Acceptance criteria
@@ -64,4 +65,4 @@ A milestone before M06 does not wait on it. Its gates run on the setups ORD-09 n
 - The run records the machine's cores and memory, the lowest free memory in each setup, the run ids and the summary lines in the milestone's report or coverage file.
 - MP-01 and MP-06 between two players, AUTH-04, AUTH-09, AUTH-02 and AUTH-03 for another player's unit, MP-03, PLAT-09, PLAT-08 and C5 are each held by a check that passed in those runs.
 - `spec/07-tech-stack.md`, section 5's rows of G4 and G6 and section 6.7, `docs/testing.md` and ORD-09 name the other machine and how its runs reach a milestone.
-- The user has done the looks of M01 to M05 carried here (Recommendation) with a second player, on that machine or by hand on a dedicated server with two game clients, and each milestone's "G7 results" records them.
+- The user has done the looks of M01 to M05 and M17 carried here (Recommendation) with a second player, on that machine or by hand on a dedicated server with two game clients, and each milestone's "G7 results" records them.
