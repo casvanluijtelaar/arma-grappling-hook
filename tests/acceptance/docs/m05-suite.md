@@ -30,6 +30,8 @@ A script cannot press a key of the game or move its mouse. Each check uses the e
 | reload key | the game's `LoadMagazine` action with a spare magazine of the one in the weapon, asked again each second until the reload gesture plays | the game's reload gesture of the weapon in hand. The engine's `reload` is not used: it reloads every weapon that is not full, the rifle while the pistol is in hand |
 | mouse, turning | `agh_fnc_ropeTurn [unit, degrees]` (`docs/climbing.md`) | turns the climber by that many degrees about the rope, as a mouse turn does, and returns where the climber ends, from facing the face |
 
+A switch plays on the ground as a gesture of the game's (`gestureState` reads its name, the switch's two states joined). `takeOff` waits until no gesture named for a move (`amov...`) plays, the game's idle gestures (`aidl...`) aside, so p1 never gets on in the middle of a switch the reset between checks left playing. US-008-2-4 gets on in the middle of one on purpose (M05-003), and ends the gesture it leaves with a nod (`GestureNod`) in its cleanup, since `switchGesture ""` leaves it.
+
 "As standing still allows" is read against standing: each weapon is reloaded on the top before p1 gets on, and on the rope the same reload may take at most 1 s longer. A round must leave within 15 degrees of the way p1 faces; the turns are read from `getDir` within 5 degrees.
 
 ## The turn at the wall
@@ -54,7 +56,7 @@ The game's state a climber is left in is read by its name, `amov` + `perc` or `p
 
 - `sp-*` and `dedicated-hc-*` for US-008: the climber's own machine, singleplayer and a client of a dedicated server.
 - `dedicated-hc-*` alone for CLB-03's other machines: the server and the headless client show p1 in the state p1's machine has it in.
-- `sp-*` for US-008-2-3, US-072-1's boots, ROPE-01, ROPE-05, CLB-01's pace and CTL-02's menu, which are the climber's machine's alone; `sp-cba` for ITM-03, which reads the config.
+- `sp-*` for US-008-2-3, US-008-2-4, US-072-1's boots, ROPE-01, ROPE-05, CLB-01's pace and CTL-02's menu, which are the climber's machine's alone; `sp-cba` for ITM-03, which reads the config.
 - Another player's game client watching, and a player who joins late, wait on DEF-07.
 
 ## What goes to G7

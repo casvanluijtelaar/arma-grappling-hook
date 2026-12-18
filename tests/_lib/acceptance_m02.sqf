@@ -205,8 +205,51 @@ _m set ["getOnAt", {
     ["p1", { call ((call skd_lib_acceptance_m00) get "heal") }] call skd_fnc_on;
     ["p1", { call ((call skd_lib_acceptance_m00) get "standing") && { vectorMagnitude velocity player < 0.05 } }, "p1 stands still before it is put at the rope", 15] call skd_fnc_waitUntil;
     ["p1", _pos, _dir] call skd_fnc_place;
+    // The menu works out the rope in reach at most five times a second (docs/placed-rope.md). Put
+    // there from another rope in one frame, as no player moves, p1 waits out that 0.2 s and more,
+    // so the menu asks for the rope p1 stands at: asked within it, the menu asked for the rope p1
+    // was put away from, 30 m off, and was refused outOfReach (r-20261218-140214-27).
+    private _t = ["p1", { diag_tickTime }] call skd_fnc_on;
+    ["p1", { diag_tickTime > (_this select 0) + 0.5 }, "the menu has worked out the rope in reach since p1 was put there", 3, [_t]] call skd_fnc_waitUntil;
+    // Each change of p1's climb state, rope, state and place from the action on, and the mod's
+    // refusals and holder changes, for the evidence when p1 does not get on.
+    ["p1", {
+        acc_m02_getOn = [];
+        if (!isNil "acc_m02_getOnEvs") then { { _x call CBA_fnc_removeEventHandler } forEach acc_m02_getOnEvs };
+        acc_m02_getOnEvs = ["agh_refused", "agh_holderChanged"] apply { [_x, [_x, compile format ["acc_m02_getOn pushBack [diag_tickTime, '%1', _this]", _x]] call CBA_fnc_addEventHandler] };
+        if (!isNil "acc_m02_getOnEh") then { removeMissionEventHandler ["EachFrame", acc_m02_getOnEh] };
+        acc_m02_getOnEh = addMissionEventHandler ["EachFrame", {
+            private _r = [player getVariable ["agh_climbState", "OFF"], !isNull (player getVariable ["agh_onRope", objNull]), animationState player];
+            if (count acc_m02_getOn < 200 && { acc_m02_getOn isEqualTo [] || { ((acc_m02_getOn select (count acc_m02_getOn - 1)) select 1) isNotEqualTo _r } }) then { acc_m02_getOn pushBack [diag_tickTime, _r, getPosASL player] };
+        }];
+        true
+    }] call skd_fnc_on;
     ["p1", _unit, "Get on rope", 10] call skd_fnc_useAction;
-    ["p1", { player getVariable ["agh_climbState", "OFF"] }, "!=", "OFF", "p1 is on the rope", 10] call skd_fnc_expectOn;
+    private _on = ["p1", { (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo "OFF" }, "p1 is on the rope", 10] call skd_fnc_tryWaitUntil;
+    private _log = ["p1", {
+        removeMissionEventHandler ["EachFrame", acc_m02_getOnEh];
+        acc_m02_getOnEh = nil;
+        { _x call CBA_fnc_removeEventHandler } forEach acc_m02_getOnEvs;
+        acc_m02_getOnEvs = nil;
+        acc_m02_getOn
+    }] call skd_fnc_on;
+    if (!_on) then {
+        ["get on: from the action on, [tick, [climb state, on a rope, state], feet ASL] at each change, and [tick, event, arguments] for each agh_refused and agh_holderChanged", _log] call skd_fnc_evidence;
+        ["get on: the ropes up, [anchor ASL, holder]", ["server", { (allMissionObjects "agh_anchor") apply { [getPosASL _x, _x getVariable "agh_holder"] } }] call skd_fnc_on] call skd_fnc_evidence;
+        // The same ask made by the function the action calls (6.5), for the rope nearest p1: whether
+        // the server refuses the rope p1 stands at, or the action asked for another.
+        ["p1", {
+            acc_m02_direct = [];
+            acc_m02_directEv = ["agh_refused", { acc_m02_direct pushBack _this }] call CBA_fnc_addEventHandler;
+            private _a = (allMissionObjects "agh_anchor") apply { [(getPosASL _x) distance (getPosASL player), _x] };
+            _a sort true;
+            [player, (_a select 0) select 1] call agh_fnc_getOn;
+            true
+        }] call skd_fnc_on;
+        private _d = ["p1", { (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo "OFF" }, "p1 is on the rope by agh_fnc_getOn", 5] call skd_fnc_tryWaitUntil;
+        ["get on: asked by agh_fnc_getOn for the nearest rope, [on it within 5 s, refusals]", [_d, ["p1", { ["agh_refused", acc_m02_directEv] call CBA_fnc_removeEventHandler; acc_m02_direct }] call skd_fnc_on]] call skd_fnc_evidence;
+    };
+    [_on, "==", true, "p1 is on the rope within 10 s of choosing Get on rope"] call skd_fnc_expect;
 }];
 
 // (body) p1 pushes off with the push off key (agh_pushOff, pressed by its mod and action names)

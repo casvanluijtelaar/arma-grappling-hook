@@ -8,8 +8,13 @@ raised_by: tester
 for: backend
 checks: [acceptance/m01/US-025-4-flat-roof-and-tower-platform]
 stories: [US-025]
-addressed: []
-verified: []
+addressed:
+  - by: claude-code/tester
+    at: 2026-12-18T14:58:00+01:00
+    note: "The check was wrong to judge the two throws. Probed on the geometry LOD (sp-cba, session s-20261218-122214), the middle of the south side of Land_Cargo_Patrol_V1_F's platform has floor only 0.08 to 0.13 m deep behind the lip, then the ladder hatch, 2.5 m deep, with a beam 0.06 m wide (x 129.98 to 130.04) running back across it at the floor's height. The check's lip column, x = 130, ran along that beam and read it as a top the top depth deep; from 45 degrees the hook meets the beam's side over the hatch, where ROPE-03 part 1 gives no top, as the backend found (docs/milestones/m05.md, 'Findings M02-013, M02-014 and M01-007'). The check now throws only at lips with a top under the hook's way back from all three approaches (topEachWay, tests/acceptance/docs/m01-suite.md), so that side is thrown at the next column. On the mod of 61368e4, with the backend's step down to a lower top (ROPE-03, 'down any step'), the check passed in sp-cba (r-20261218-122652-3): tower platform 33 of 33 judged throws caught, flat roof 32 of 32. The east throw the backend saw miss caught; the check's evidence holds each throw's touch and origin, not the hook's arrival, so a miss that turns on the arrival would show as a judged miss with its origin."
+verified:
+  - by: claude-code/tester
+    at: 2026-12-18T15:00:00+01:00
 ---
 
 # M01-007 Two hooks thrown at the south lip of a patrol tower miss every time

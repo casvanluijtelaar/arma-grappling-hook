@@ -28,14 +28,18 @@ _m set ["weaponOf", {
 }];
 
 // (body) p1, off the rope, takes the weapon of kind _kind in hand, as its weapon key does
-// (selectWeapon, the script's stand-in for the key), and stands still with it.
+// (selectWeapon, the script's stand-in for the key), and stands still with it, the game's switch
+// gesture played out: no gesture named for a move ("amov...") plays, while the game's own idle
+// gestures ("aidl...") may. The reset between checks can leave a switch playing, and a climber
+// who gets on while it plays cannot fire on the rope (M05-003; US-008-2-4 gets on during it on
+// purpose).
 _m set ["takeOff", {
     params ["_kind"];
     ["p1", { player selectWeapon ([player, _this select 0] call ((call skd_lib_acceptance_m05) get "weaponOf")); true }, [_kind]] call skd_fnc_on;
     ["p1", {
         private _w = [player, _this select 0] call ((call skd_lib_acceptance_m05) get "weaponOf");
-        currentWeapon player isEqualTo _w && { ((animationState player) select [0, 4]) isEqualTo "amov" } && { vectorMagnitude velocity player < 0.05 }
-    }, format ["p1 stands with its %1 in hand", _kind], 15, [_kind]] call skd_fnc_waitUntil;
+        currentWeapon player isEqualTo _w && { ((animationState player) select [0, 4]) isEqualTo "amov" } && { vectorMagnitude velocity player < 0.05 } && { ((toLower gestureState player) select [0, 4]) isNotEqualTo "amov" }
+    }, format ["p1 stands with its %1 in hand, its switch played out", _kind], 15, [_kind]] call skd_fnc_waitUntil;
 }];
 
 // (p1) Starts logging each state p1 passes through and the weapon in its hands: acc_m05_states
@@ -115,6 +119,7 @@ _m set ["fire", {
             acc_m05_shots pushBack [(_v select 0) atan2 (_v select 1), diag_tickTime, player getVariable ["agh_climbState", "OFF"], animationState player];
         }];
         acc_m05_ammo0 = player ammo currentWeapon player;
+        acc_m05_asks = [];
         true
     }] call skd_fnc_on;
     for "_i" from 1 to _n do {
@@ -124,6 +129,7 @@ _m set ["fire", {
                 private _w = currentWeapon player;
                 private _modes = getArray (configFile >> "CfgWeapons" >> _w >> "modes");
                 private _mode = if (_modes isEqualTo [] || { (_modes select 0) isEqualTo "this" }) then { _w } else { _modes select 0 };
+                acc_m05_asks pushBack [diag_tickTime, weaponState player, animationState player, player getVariable ["agh_climbState", "OFF"], gestureState player, weaponLowered player];
                 player forceWeaponFire [_w, _mode];
                 true
             }] call skd_fnc_on;
@@ -137,6 +143,9 @@ _m set ["fire", {
         [count acc_m05_shots, acc_m05_shots apply { ((_x select 0) + 360) % 360 }, acc_m05_ammo0, player ammo currentWeapon player, acc_m05_shots apply { [_x select 2, _x select 3] }]
     }] call skd_fnc_on;
     [format ["fire %1 (%2): [rounds, headings, ammo before, ammo after, [climb state, state] at each]", _n, _what], _r] call skd_fnc_evidence;
+    if ((_r select 0) < _n) then {
+        [format ["fire %1 (%2): at each ask, [tick, weapon state, state, climb state, gesture, weapon lowered]", _n, _what], ["p1", { acc_m05_asks }] call skd_fnc_on] call skd_fnc_evidence;
+    };
     [_r select 0, "==", _n, format ["p1 fires %1 rounds (%2)", _n, _what]] call skd_fnc_expect;
     _r
 }];

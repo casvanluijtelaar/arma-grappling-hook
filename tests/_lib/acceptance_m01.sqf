@@ -634,6 +634,41 @@ _m set ["noEdge", {
     ["", "runs on"] select _on
 }];
 
+// (any) Whether the top of a lip "lips" found, _entry, the hook travelling the way _dir, lies
+// under a hook thrown at it whichever of the check's three approaches it comes from: on the way
+// it is pulled back, from where it is aimed to the lip, straight on and 45 degrees either way, a
+// ray down every 0.05 m, from 1 m above the lip to 0.3 m below it, meets _obj, but for one ray in
+// a row, a gap narrower than 0.1 m (ROPE-03). A column that runs along a beam over an opening, as
+// the middle of the south side of Land_Cargo_Patrol_V1_F's platform runs along the 0.06 m beam
+// beside its ladder hatch, is a top only straight on: from 45 degrees the hook meets the beam's
+// side over the hatch, with no top below it (M01-007). A top lower than the lip, the floor behind
+// a railing, parapet or sill, holds. US-025-4 keeps by it; the rock cliff keeps by "realLip",
+// whose narrow tops a hook from 45 degrees can leave at a corner and still touch where aimed.
+_m set ["topEachWay", {
+    params ["_obj", "_entry", "_dir"];
+    private _acc = call skd_lib_acceptance_m01;
+    _entry params ["_lip", "_top"];
+    if (_top isEqualTo [] || { (_top select 2) < (_lip select 2) - 0.1 }) exitWith { true };
+    private _zl = _lip select 2;
+    private _d = [sin _dir, cos _dir, 0];
+    private _back = ((_top vectorDiff _lip) vectorDotProduct _d) max 0;
+    private _ok = true;
+    {
+        private _way = [sin (_dir + _x), cos (_dir + _x), 0];
+        private _len = (_back / cos _x) - 0.02;
+        private _gap = 0;
+        for "_t" from 0 to _len step 0.05 do {
+            if (_ok) then {
+                private _p = _top vectorAdd (_way vectorMultiply -_t);
+                private _h = [[_p select 0, _p select 1, _zl + 1], [_p select 0, _p select 1, _zl - 0.3], _obj] call (_acc get "rayOn");
+                if (_h isNotEqualTo []) then { _gap = 0 } else { _gap = _gap + 1 };
+                if (_gap > 1) then { _ok = false };
+            };
+        };
+    } forEach [0, 45, -45];
+    _ok
+}];
+
 // (body) Throws the short hook at a lip of _obj that "lips" finds, the way each of _dirs
 // (degrees, the way the hook travels), between _z0 and _z1 ASL: the lowest lip that _keep
 // ([obj, lip, dir] call _keep, true by default) holds, in the first of the columns _sides that
