@@ -226,6 +226,13 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - Climbing on from there climbs the next section.
   Open with the user: whether the climber who gets off there is free of the rope or tied on foot as CLB-16 has it.
   The user on the rope below the climber (2026-12-18): part 3 of the example is not set. Where it hangs free in a line to the ground, simple physics or the engine's rope is fine. Where it lies over an edge below the climber, for example a balcony they climbed on from, it stays where it lies and no engine physics moves it. The round finds a solution for both.
+  The user's answers on the rope's physics (2026-12-18):
+  1. Every player sees close to the same thing, without the server carrying work a player's machine can do. A loose rope from a point to the floor may differ between players. A rope that passes through buildings differently on each machine is unacceptable.
+  2. What felt off in the original climbing was walking sideways along a wall much too far. Push off was fine. A roughly realistic gravity is enough; it need not be a simulation.
+  3. Passing through a thin railing or a fence is fine. Never through roofs, walls, buildings, rocks or other solid objects.
+  4. Aim for as low a cost as possible. Lowering the limits back to the originals is fine, and so is keeping them.
+  5. Detail by distance is acceptable, but the user doubts it is worth complex code: the player and the rope they move should be real wherever they are seen, and a loose rope to the floor is whatever physics it has at any distance. The round adds it only if a measurement needs it.
+  6. A sharp step, such as a balcony (vertical to horizontal), ends the climb. The player climbs over by the scroll menu's climb up and is free of the rope, which stays exactly as it lay. To climb on, they walk to where it rises and climb up there. A slight kink, about 10° over a ledge, is climbed straight past, still on the rope. The round decides the rule: an angle threshold, or something smarter.
   Other candidates the coordinator named:
   - Measure stepping, collision and drawing apart before optimizing.
   - Freeze parts at rest.
