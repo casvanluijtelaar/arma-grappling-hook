@@ -220,6 +220,11 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   3. The rope is split at the climber. The part below the hip hangs loose, by the engine's rope or a cheap chain, with Advanced Grappling looked at as an example.
   4. The original swing code stays and is tuned to feel and look more like the prototype. This answers OQ-01: the prototype's climber does not replace CLB-14.
   The coordinator added: the rope in flight follows the hook's own recorded path behind it, then lies where it lands; the user chose this for the rope in flight ("that will also look the most natural"). The coordinator also suggested that a slack rope on foot sag along a fixed curve, which is still only a suggestion.
+  The user on CLB-13 (2026-12-18), a decision with its threshold left to the round:
+  - Where the rope runs taut and nearly straight from the hook over a lower edge, the climber climbs over that edge and on up.
+  - Where the rope lies along a surface before rising again, for example 2 m on a balcony, the climb ends at that section: the climber gets off there and the rope stays in place.
+  - Climbing on from there climbs the next section.
+  Open with the user: whether the climber who gets off there is free of the rope or tied on foot as CLB-16 has it.
   Other candidates the coordinator named:
   - Measure stepping, collision and drawing apart before optimizing.
   - Freeze parts at rest.
