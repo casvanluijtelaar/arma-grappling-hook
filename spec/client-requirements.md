@@ -103,6 +103,7 @@ These are the user's decisions of 2026-12-17 (human:casvanluijtelaar): the gun's
 - **CLB-12** A player on a rope with their feet against the wall can push off it, straight out or to one side, swing out and come back, bound down the wall that way, and jump off the wall by letting go mid-swing.
 - **CLB-14** A player on a rope hangs from it as a weight hangs from a rope fixed at the top: the rope is taut from the top to the player and slack from the player down, the player can move around, and gravity keeps pulling them back to hang straight below the top. They swing, and the swing dies away. They never pass through a wall. This is the user's decision (human:casvanluijtelaar, 2026-11-04).
 - **CLB-15** A player on a rope who swings or climbs to a balcony, a ledge, a lower roof or a window sill beside or below them can step off the rope onto it, when there is room for them there, as the user asked for: "swinging through a window, reaching a balcony to the side mid climb" (human:casvanluijtelaar, 2026-11-04).
+- **CLB-16** A player on a rope whose swing or climb puts solid ground under their feet, such as a balcony they swing onto, stands up on it, still tied to the rope, as a player tied to the grapple gun's rope is (GUN-02). From there they walk, climb on again at the edge, or let go; the rope holds them back and catches them as it does the gun's shooter. Every rope does this. The user's words: "when solid ground, I should switch to normal standing" (human:casvanluijtelaar, 2026-12-18).
 
 ## Retrieving a rope
 
