@@ -214,10 +214,21 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - On foot (step 4) not built.
   The physics is in main behind `agh_physLive`, off, so the posed rope still runs; the G7 check `tests/backend/g7/SPK-10-rope-physics.sqf` turns it on. Nothing of M17 is built. Waiting for the user to choose among the report's options before M17 builds on the rope. Open for the M17 build: the bare hook's orientation (entry above), and M04's code reloading the gun's own hook.
 - 2026-12-18, evening: the user took option 1 for 0.1.0: M17 is built on the posed rope (the gun fires the thrown hooks, on foot, held back and caught, CLB-16, the bare hook with its orientation, the motor on any rope), and the rope's physics goes after 0.1.0 as work of its own. The user wants to discuss the rope's physics in more detail before that work is planned. A backend round writes the decision into spec and plan, then builds M17.
-- 2026-12-18, evening: the user's direction for the rope's physics after 0.1.0, details left to the backend's estimate:
+- 2026-12-18, evening: the user's example for making the rope's physics affordable after 0.1.0. The user stressed it is an example, not the plan. The round looks for optimizations itself and recommends with measurements. Their example:
   1. A landed rope lies on a height profile from rays cast straight down along the throw's line, found once, drawn alike on every machine.
   2. A held rope runs straight from the last edge it hangs over to the climber's hip. That edge is where the climber swings from and climbs onto. Nothing above it is stepped. Going further means throwing again, with a tolerance for bumpy edges such as rocks. This replaces CLB-13's climb past a lower lip and shrinks M14.
   3. The rope is split at the climber. The part below the hip hangs loose, by the engine's rope or a cheap chain, with Advanced Grappling looked at as an example.
   4. The original swing code stays and is tuned to feel and look more like the prototype. This answers OQ-01: the prototype's climber does not replace CLB-14.
   The coordinator added: the rope in flight follows the hook's own path, then lies on the profile; a slack rope on foot sags along a fixed curve.
-  Next, after the M17 round's spec part merges: a backend round writes this into spec and plan, and a spike measures the profile scan and the engine rope below the hip (20 ropes).
+  Other candidates the coordinator named:
+  - Measure stepping, collision and drawing apart before optimizing.
+  - Freeze parts at rest.
+  - Analytic shapes: a line when taut, a catenary when slack, a two- or three-mass pendulum below the hip.
+  - A fixed point count for the moving part.
+  - Tethers to the anchor for stiffness with few passes.
+  - The server keeps only the rope's state that affects play and steps no looks; MP-01 is then the question.
+  - Detail by distance and visibility.
+  - Fewer steps with drawing smoothed between them.
+  - Collision by a few planes and lips (C4) or the profile.
+  - Engine ropes for the loose parts.
+  Next, after the M17 round has merged: a backend round builds quick variants, times them on SPK-10's cases, and brings the user a recommendation with numbers and what each gives up in looks. Nothing goes into spec until the user chooses.
