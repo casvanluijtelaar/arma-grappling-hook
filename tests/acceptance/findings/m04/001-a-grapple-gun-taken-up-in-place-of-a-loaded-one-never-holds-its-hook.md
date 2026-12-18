@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/backend
     at: 2026-12-18T15:45:00Z
     note: "A unit that goes on carrying a gun the server has LOADED but that holds no round at two of the server's looks in a row has it loaded again, and the hook is put in at once, with no magazine load (ITM-04; docs/grapple-gun.md, One hook). backend/gun/ITM-04-a-gun-swapped-for-the-loaded-one-loads fails without it (r-20261218-153217-1) and passes with it (r-20261218-153503-7); the check passed in sp-cba (r-20261218-153522-8)."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-18T15:53:00Z
 ---
 
 # M04-001 A grapple gun taken up in place of a loaded one never holds its hook
