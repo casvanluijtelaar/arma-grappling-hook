@@ -15,7 +15,7 @@ As a player, I want a rope to lie over a lower roof, a ledge or a balcony that s
 
 ## Acceptance criteria
 
-1. Given a hook catches on a roof edge with a lower roof sticking out below it, then the rope hangs down to the lower roof, lies across it, and hangs on down over its edge to the ground, with its coil there; it never runs through the lower roof.
+1. Given a hook catches on a roof edge with a lower roof sticking out below it, then the rope hangs down to the lower roof, lies across it, and hangs on down over its edge to the ground, its spare length lying there; it never runs through the lower roof.
 2. The same holds for a balcony, a ledge and a step in the face below the anchor, and for a thrown, fired and placed hook alike.
 3. Every machine, a player who joined in progress included, draws the rope over the same edges, every point within 1 m of the server's rope, and no point is ever at the map origin.
 4. When I climb down to a lower roof the rope lies across, I stand on it and leave the rope; climbing up from below, I stop at the lower roof's edge and climb over onto it as at the top, refused with the "no room" hint where there is no room.

@@ -15,7 +15,7 @@ As a player, I want to fire the grapple gun at an edge, walk to the wall and go 
 
 ## Acceptance criteria
 
-1. Given a hook is in the gun, when I fire it at an edge within its range and it catches, then its rope hangs from the edge down the wall as any rope does, I am attached to it where I stand, and the key hint shows.
+1. Given a thrown hook, short or long, is in the gun, when I fire it at an edge within its rope's length and it catches, then its rope hangs from the edge down the wall as any rope does, I am attached to it where I stand, and the key hint shows.
 2. When I walk to the wall and press climb up, I go up the rope at the motor speed while I hold it, and releasing it holds me still at any point.
 3. Climbing up and down with the gun in my hand changes my stamina by nothing, a full load moves me as fast as an empty one, and I go up with no stamina left.
 4. When I put the gun away halfway up, I climb on as by hand, at the hand speed and at the cost of stamina; when I draw it again, its motor takes me on.

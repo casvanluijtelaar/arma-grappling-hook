@@ -16,6 +16,6 @@ As a player, I want my grapple gun's rope to stay up for the squad and to take i
 ## Acceptance criteria
 
 1. When I climb over, let go, reach the ground or leave the rope in any other way, the gun's rope stays up, and any player can climb it, one at a time.
-2. When somebody retrieves it, they get the gun's hook; I load mine with it and fire again.
-3. With spare hooks on me I can load the gun and fire again while its first rope is still up.
+2. When somebody retrieves it, they get the thrown hook I fired, the same version; I load the gun with it and fire again, or throw it.
+3. With more hooks on me I can load the gun and fire again while its first rope is still up.
 4. The server's rope count is one higher with the gun's rope up and one lower once it is retrieved, as with every rope.

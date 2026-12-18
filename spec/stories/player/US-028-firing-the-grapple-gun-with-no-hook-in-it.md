@@ -16,6 +16,6 @@ As a player, I want to know at once when the grapple gun cannot fire, so that I 
 ## Acceptance criteria
 
 1. Given no hook is in the gun, when I pull the trigger, then nothing launches and I hear the dry click, and the gun shows no hook in its muzzle.
-2. When I reload with a spare hook in my inventory, the gun takes it as any weapon takes a magazine, and fires.
-3. The gun takes no other item than its own hook, and its hook can be neither thrown nor placed.
+2. When I reload with a thrown hook in my inventory, short or long, the gun takes it as any weapon takes a magazine, and fires.
+3. The gun takes no placed hook and no 40mm round, and a hook I take out of it I can throw.
 4. I can drop the gun or hand it over at any moment, attached to its rope or not; the rope stays as it is.

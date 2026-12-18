@@ -73,7 +73,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | CLB-11 | US-014, US-066, US-071 |
 | CLB-12 | US-014, US-067, US-070, US-071 |
 | CLB-13 | US-069 |
-| CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074 |
+| CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074, US-077 |
 | CLB-15 | US-070, US-071, US-073 |
 | RET-01 | US-010, US-078 |
 | RET-02 | US-026, US-034 |
