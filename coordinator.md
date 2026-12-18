@@ -225,6 +225,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - Where the rope lies along a surface before rising again, for example 2 m on a balcony, the climb ends at that section: the climber gets off there and the rope stays in place.
   - Climbing on from there climbs the next section.
   Open with the user: whether the climber who gets off there is free of the rope or tied on foot as CLB-16 has it.
+  The user on the rope below the climber (2026-12-18): part 3 of the example is not set. Where it hangs free in a line to the ground, simple physics or the engine's rope is fine. Where it lies over an edge below the climber, for example a balcony they climbed on from, it stays where it lies and no engine physics moves it. The round finds a solution for both.
   Other candidates the coordinator named:
   - Measure stepping, collision and drawing apart before optimizing.
   - Freeze parts at rest.
