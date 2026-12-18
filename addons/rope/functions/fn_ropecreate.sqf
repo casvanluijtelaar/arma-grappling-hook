@@ -41,5 +41,7 @@ _anchor addEventHandler ["Killed", {
 agh_ropeCount = agh_ropeCount + 1;
 publicVariable "agh_ropeCount";
 
+// The server steps the rope too: its rope is the one MP-01 measures every machine's against (C4).
+if (agh_physLive) then { [_anchor] call agh_fnc_simAnchor };
 [_anchor] remoteExecCall ["agh_fnc_clRopeAppeared", 0, _anchor];
 _anchor

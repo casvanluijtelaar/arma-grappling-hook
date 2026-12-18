@@ -8,6 +8,12 @@
 
 params ["_anchor"];
 if (!hasInterface) exitWith {};
+// The rope's physics (agh_physLive, SPK-10): stop stepping it and delete what it drew.
+{
+    if ((_y get "kind") isEqualTo "anchor" && { (_y get "obj") isEqualTo _anchor || { isNull (_y get "obj") } }) then {
+        [_x] call agh_fnc_simRemove;
+    };
+} forEach +agh_sim;
 {
     private _key = _x;
     _y params ["_a", "_hangObjs", "_coilObjs"];

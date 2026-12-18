@@ -8,11 +8,16 @@
 // C4). The coil's objects are laid once and shown as far as the coil reaches; the hanging part is drawn again
 // once the hip has moved 2 cm: in any frame within AGH_ROPE_NEAR of the player's view, where a rope beside the hip
 // of a swinging climber would show, and at most 20 times a second further off. Keeps the points it drew in the anchor's local
-// variable agh_ropeDrawn.
+// variable agh_ropeDrawn. With the rope's physics live (agh_physLive, SPK-10) it makes sure this machine steps
+// and draws the rope with it instead (agh_fnc_simAnchor), and sets it moving.
 #include "..\script_component.hpp"
 
 params ["_anchor"];
 if (!hasInterface || {isNull _anchor} || {_anchor getVariable ["agh_rope_removed", false]}) exitWith {};
+if (agh_physLive) exitWith {
+    [_anchor] call agh_fnc_simAnchor;
+    [_anchor] call agh_fnc_simWake;
+};
 
 private _hip = [_anchor] call agh_fnc_ropeHands;
 private _key = netId _anchor;

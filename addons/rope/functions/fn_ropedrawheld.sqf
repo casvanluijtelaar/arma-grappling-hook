@@ -20,7 +20,8 @@ if (agh_rope_drawEh < 0) then {
         private _own = (missionNamespace getVariable ["agh_climb_hold", createHashMap]) getOrDefault ["anchor", objNull];
         {
             if (_x isNotEqualTo _own) then {
-                [_x] call agh_fnc_ropeDraw;
+                // With the physics live the rope steps itself (agh_fnc_simTick).
+                if (!agh_physLive) then { [_x] call agh_fnc_ropeDraw };
                 // The climber's feet stay on the wall as this machine sees them turn (CLB-03, agh_fnc_turnPose).
                 private _u = _x getVariable "agh_holder";
                 private _d = vectorDirVisual _u;

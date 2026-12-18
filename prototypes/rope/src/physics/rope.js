@@ -403,7 +403,8 @@ function between(r, i, a, b, t) {
 // step while nobody holds the rope; once it is at rest the caller can stop stepping it (ROPE-09, PERF-01).
 export function ropeAtRest(r, dt) {
   r.restFor += dt;
-  if (r.restFor < REST_TIME) return r.asleep;
+  // Within a microsecond, so that 15 steps of 1/30 s are half a second in 64-bit and 32-bit numbers alike.
+  if (r.restFor < REST_TIME - 0.000001) return r.asleep;
   r.restFor = 0;
   let still = r.restPos.length > 0;
   for (let i = 0; i < r.pos.length && still; i++) {

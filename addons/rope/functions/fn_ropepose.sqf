@@ -11,6 +11,8 @@
 params ["_anchor", ["_hip", []]];
 // A grapple gun's line: its own pose (agh_fnc_linePose).
 if (_anchor isKindOf "agh_line_anchor") exitWith { [_anchor, _hip] call agh_fnc_linePose };
+// With the rope's physics live (agh_physLive, SPK-10), the points of the rope this machine steps (C4).
+if (agh_physLive && { netId _anchor in agh_sim }) exitWith { +(((agh_sim get (netId _anchor)) get "rope") get "pos") };
 ([_anchor, _hip] call agh_fnc_ropeParts) params ["_hang", "_coil"];
 if (_coil == 0) exitWith { _hang };
 _hang + (([_anchor] call agh_fnc_ropeCoil) select [1, _coil])

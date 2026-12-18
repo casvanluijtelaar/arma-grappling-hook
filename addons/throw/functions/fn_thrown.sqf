@@ -9,7 +9,7 @@
 // settings (THR-01, agh_fnc_throwSpeed), and follows the hook to its first contact (agh_fnc_hookContact).
 #include "..\script_component.hpp"
 
-params ["_unit", "", "", "", "_ammo", "_magazine", "_projectile"];
+params ["_unit", "_weapon", "", "", "_ammo", "_magazine", "_projectile"];
 if (_ammo != "agh_ammo_hook") exitWith {};
 
 // The server notes the throw whether or not it has the hook: for a remote thrower whose hook touches within a
@@ -19,10 +19,20 @@ if (isServer) then {
     _seen pushBack [time, getPosASL _unit, _magazine];
     _unit setVariable ["agh_throw_seen", _seen];
 };
-if (!local _unit || { isNull _projectile }) exitWith {};
+if (isNull _projectile) exitWith {};
+// Every machine with a player that sees the hook leave steps its own loose rope at it (ROPE-11, C18).
+if (agh_physLive) then { [_projectile, _magazine, getPosASL _projectile] call agh_fnc_simLoose };
+if (!local _unit) exitWith {};
 
-private _dir = vectorNormalized (velocity _projectile);
-_projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
+// A throw takes its speed from the reach settings; the grapple gun fires the hook at the gun's own speed (C9).
+if (_weapon isEqualTo "Throw") then {
+    private _dir = vectorNormalized (velocity _projectile);
+    _projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
+} else {
+    // The engine fires a magazine at its own speed, the throw's; the gun's is its own hook's.
+    private _dir = vectorNormalized (velocity _projectile);
+    _projectile setVelocity (_dir vectorMultiply getNumber (configFile >> "CfgMagazines" >> "agh_gun_hook" >> "initSpeed"));
+};
 _projectile setVariable ["agh_throw", [_unit, _magazine, getPosASL _projectile]];
 _projectile addEventHandler ["HitPart", {
     params ["_projectile", "_object", "", "_pos", "_velocity", "_normal"];

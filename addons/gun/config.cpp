@@ -107,7 +107,8 @@ class CfgWeapons {
         model = QPATHTOF(data\gun.p3d);
         // Named as the game names a weapon's picture, ending in _x_ca, which the game's weapon info looks for.
         picture = QPATHTOF(data\ui\gear_gun_x_ca.paa);
-        magazines[] = {"agh_gun_hook"};
+        // The thrown hooks load into it too (ITM-04, C9); agh_fnc_thrown fires them at its own hook's speed.
+        magazines[] = {"agh_gun_hook", "agh_hook_short", "agh_hook_long"};
         magazineWell[] = {};
         autoReload = 0;
         modes[] = {"agh_single"};
