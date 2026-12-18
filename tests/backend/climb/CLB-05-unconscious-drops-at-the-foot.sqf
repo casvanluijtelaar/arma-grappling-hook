@@ -10,8 +10,9 @@
 // CLB-05, US-032 2, findings M02-001 and M02-010. p1 gets on the long rope A from the foot of the stack's face
 // and climbs until its feet hang 3 m above the ground, at rest against the face. It is knocked unconscious, by
 // ACE's own state where ACE is loaded, else the game's. Within 0.5 s it is off the rope, in the first frame off
-// it no more than 0.1 m across the ground from where it hung (a unit that goes down is not moved toward the
-// face, whose body the engine would throw out of it), within 2 s the server has freed the rope, and its body
+// it no more than 0.3 m across the ground from where it hung and not nearer the face (a unit that goes down is
+// put a little out from the face, never toward it, since the engine throws a body out of a face it starts in:
+// M02-010, M02-013), within 2 s the server has freed the rope, and its body
 // comes to rest within 1 m across the ground of below where it hung. Woken, it stands.
 
 call skd_lib_backend_rope;
@@ -54,8 +55,12 @@ private _hung = [];
     ["p1", { isNil "agh_climb_hold" && { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "OFF" } }, "p1 is off the rope", 0.5, [_p1]] call skd_fnc_waitUntil;
     private _off = ["p1", { bk_offAt }] call skd_fnc_on;
     private _moved = if (_off isEqualTo []) then { -1 } else { [_off select 0, _off select 1, 0] distance [_hung select 0, _hung select 1, 0] };
-    ["where p1 is in its first frame off the rope, and how far across the ground from where it hung", [_off, _moved]] call skd_fnc_evidence;
-    [_moved >= 0 && { _moved <= 0.1 }, "==", true, "in its first frame off the rope p1 is within 0.1 m across the ground of where it hung"] call skd_fnc_expect;
+    // Out from the face is the rope's facing; a negative share is toward the face.
+    private _facing = ["server", { (_this select 0) getVariable ["agh_facing", 0] }, [_a]] call skd_fnc_on;
+    private _outward = if (_off isEqualTo []) then { -1 } else { (_off vectorDiff _hung) vectorDotProduct [sin _facing, cos _facing, 0] };
+    ["where p1 is in its first frame off the rope, how far across the ground from where it hung, and how far of that out from the face", [_off, _moved, _outward]] call skd_fnc_evidence;
+    // A climber with their feet on the wall is put 0.25 m out from it as they go down (CLB-05, M02-013), never toward it.
+    [_moved >= 0 && { _moved <= 0.3 } && { _outward >= -0.02 }, "==", true, "in its first frame off the rope p1 is within 0.3 m across the ground of where it hung, and not nearer the face"] call skd_fnc_expect;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the server frees the rope", 2, [_a]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 

@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/CLB-05-knocked-unconscious-falls-off]
 stories: [US-032, US-020]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-18T12:57:00+01:00
+    note: "With the feet on the wall the soles rest on the face, and the body the engine takes for a climber who goes down starts in that pose; against the face of a VR block the engine threw it out, which the backend's own scene of stacked containers did not show. A climber with their feet on the wall who goes down is now put 0.25 m out from it as they leave the rope, never toward it (CLB-05): on the VR block's face 0.1 m out still threw the body at 3.5 m/s, 0.15 m at 1 m/s, and from 0.2 m it dropped straight down. New backend test backend/climb/CLB-05-unconscious-after-a-slide builds a face of two Land_VR_Block_04_F, slides down to hang 3 m up and knocks p1 out: it failed without the change, the feet at 8.8 m/s (r-20261218-110652-6), and passes in sp-cba (r-20261218-115435-23) and sp-cba-ace (r-20261218-115403-22), the body and the woken player within 0.3 m (sp-cba) and 0.68 m (sp-cba-ace) of below where p1 hung. This finding's check passed in sp-cba (r-20261218-111329-15) and sp-cba-ace (r-20261218-115259-21, woken 0.68 m out). It was not run on a dedicated server. docs/climbing.md; docs/milestones/m05.md, 'Findings M02-013, M02-014 and M01-007'."
 verified: []
 ---
 

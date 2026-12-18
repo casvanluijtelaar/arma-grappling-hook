@@ -8,7 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-072-5-climb-through-a-ledge-the-rope-runs-through]
 stories: [US-072]
-addressed: []
+addressed:
+  - by: claude-code/backend
+    at: 2026-12-18T12:57:00+01:00
+    note: "With the feet on the wall a climber is drawn out from the face as far as their soles need, up to 0.3 m; the ledge's front, 0.2 m before the hip, read as that face, so the climber was drawn the whole 0.3 m out to stand on it. A face nearer the hip than the keep-out holds it (0.7 m) by more than 0.1 m is one the body is already in, and the climber is no longer drawn out of it (CLB-14). Backend test backend/climb/US-072-slide-through-a-ledge now holds the feet within 0.1 m across the ground of where they were, sliding down and climbing back up through the cube: it failed at 0.29 m without the change (r-20261218-110335-2) and passes with it. This finding's check, sp-cba, passed (r-20261218-111329-15), the climb back up through the ledge included. G1, G2 and G3 of the climb area pass (r-20261218-113311-20). docs/climbing.md, 'The feet on the wall'; docs/milestones/m05.md, 'Findings M02-013, M02-014 and M01-007'."
 verified: []
 ---
 

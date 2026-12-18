@@ -35,6 +35,10 @@
 // How far a unit that leaves the grapple gun's line stands its origin off anything toward the face
 // (agh_fnc_holdEnd), clear of its rims and sills (CLB-02).
 #define AGH_LEAVE_ROOM 0.45
+// How far out from the face a climber with their feet on the wall is put as they go down, unconscious or dead, so the
+// body the engine takes starts with its soles off the face (agh_fnc_holdEnd, CLB-05). Against a VR block, 0.1 m still
+// threw the body off at 3.5 m/s and 0.15 m at 1 m/s; from 0.2 m it dropped straight down (M02-013).
+#define AGH_DOWN_CLEAR 0.25
 // A rope animation state the game has not reached this many seconds after the hold asked for it is put at once
 // (agh_fnc_holdAnim).
 #define AGH_ANIM_SETTLE 0.6
@@ -78,6 +82,11 @@
 // And this much as a climber on the wall goes from one move to another, for a foot in the middle of its step.
 #define AGH_LAND_STEP 0.02
 #define AGH_SOLES_OUT_PUSH 0.87
+// A face nearer the hip than the keep-out holds it, AGH_BODY_REACH + AGH_KEEP_OUT, by more than this, in metres, is one
+// the body is already in, such as a ledge the posed rope runs through, and the climber is not drawn out of it
+// (agh_fnc_wallPose, CLB-14). The margin takes up what the wall's two rays read nearer than the keep-out's on a face
+// that is not upright.
+#define AGH_IN_FACE 0.1
 #define AGH_SOLES_LEFT 0.12
 #define AGH_SOLES_RIGHT 0.38
 // Degrees the climber turns on the rope for one unit of the game's mouse aim input, as a standing player turns
