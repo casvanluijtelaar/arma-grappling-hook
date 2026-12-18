@@ -219,7 +219,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   2. A held rope runs straight from the last edge it hangs over to the climber's hip. That edge is where the climber swings from and climbs onto. Nothing above it is stepped. Going further means throwing again, with a tolerance for bumpy edges such as rocks. This replaces CLB-13's climb past a lower lip and shrinks M14.
   3. The rope is split at the climber. The part below the hip hangs loose, by the engine's rope or a cheap chain, with Advanced Grappling looked at as an example.
   4. The original swing code stays and is tuned to feel and look more like the prototype. This answers OQ-01: the prototype's climber does not replace CLB-14.
-  The coordinator added: the rope in flight follows the hook's own path, then lies on the profile; a slack rope on foot sags along a fixed curve.
+  The coordinator added: the rope in flight follows the hook's own recorded path behind it, then lies where it lands; the user chose this for the rope in flight ("that will also look the most natural"). The coordinator also suggested that a slack rope on foot sag along a fixed curve, which is still only a suggestion.
   Other candidates the coordinator named:
   - Measure stepping, collision and drawing apart before optimizing.
   - Freeze parts at rest.
