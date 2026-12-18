@@ -16,7 +16,8 @@
 // sill. On a face, which may face up to 30 degrees below level, the
 // finder looks up the face, out along it where it leans out, to where it ends, up to the catch height; the hook
 // goes over it onto the first surface 0.05 m, 0.4 m or 1 m behind where it ended, and is dragged back
-// out from there. agh_fnc_edgeWalk and agh_fnc_edgeJudge decide the lip (docs/thrown-hook.md).
+// out from there, down any step it comes to. agh_fnc_edgeWalk and agh_fnc_edgeJudge decide the lip
+// (docs/thrown-hook.md).
 #include "..\script_component.hpp"
 
 params ["_p", "_a", "_origin", ["_ignore", objNull], ["_touchedObj", objNull]];
@@ -84,7 +85,7 @@ private _res = call {
     if (_nz < -0.5) exitWith { [false, "underside", [], 0, objNull] };
     private _r = [];
     if (_nz >= agh_edgeTopNormal) then {
-        _r = [_hp, _u, agh_edgeCatchDepth, true] call agh_fnc_edgeWalk;
+        _r = [_hp, _u, agh_edgeCatchDepth, true, 0, true] call agh_fnc_edgeWalk;
         // Behind a railing, parapet or sill the hook is dragged on to twice the catch depth: level rays along the
         // walk, 0.35 m and 0.9 m above the floor, find what rises from it there; the floor up to it is followed
         // every 0.3 m, and the walk goes on from 0.25 m before it, taking only a lip that is its top.
@@ -138,7 +139,7 @@ private _res = call {
                 if (_t isNotEqualTo [] && { ((_t select 1) select 2) > 0 }) then {
                     // Back out past the face, and on down a top that rounds over to its lip, 1.2 m more
                     // (ROPE-03 part 1).
-                    private _w = [_t select 0, _u, _x + 1.7, ((_t select 1) select 2) >= agh_edgeTopNormal] call agh_fnc_edgeWalk;
+                    private _w = [_t select 0, _u, _x + 1.7, ((_t select 1) select 2) >= agh_edgeTopNormal, 0, true] call agh_fnc_edgeWalk;
                     if ((_w select 0) || { !(_r select 0) && { (_r select 1) == "no top within reach" } }) then { _r = _w };
                 };
                 if (_r select 0) exitWith {};

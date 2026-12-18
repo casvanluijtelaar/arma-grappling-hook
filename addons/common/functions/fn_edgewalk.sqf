@@ -2,11 +2,13 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [startASL, toward, maxWalk, floorLevel, further] call agh_fnc_edgeWalk: from a point on a surface, walks
+// [startASL, toward, maxWalk, floorLevel, further, steps] call agh_fnc_edgeWalk: from a point on a surface, walks
 // toward the rope's side (horizontal) the way a hook is dragged when the rope is pulled, and judges each place
 // the surface falls away (agh_fnc_edgeJudge), until one is an edge or the walk has gone maxWalk, or maxWalk
 // plus further for the top of a railing, parapet or sill (ROPE-03). floorLevel is whether the start lies on a
-// top as level as the top-normal setting. Returns [found, reason, lipASL, host].
+// top as level as the top-normal setting. steps is whether a hook's drag goes on down a step whose top the walk's
+// own probe misses, as across a gap between the lip and the top below it (a landing, ROPE-03: "down any step").
+// Returns [found, reason, lipASL, host].
 //
 // Steps of 0.1 m. Each probe starts the catch height above the surface, so the hook is dragged up and over what
 // rises in its way (a railing, a parapet, a sill), and reaches the drop setting below it. The surface falls
@@ -18,7 +20,7 @@
 // is there.
 #include "..\script_component.hpp"
 
-params ["_t", "_u", "_max", "_floorLevel", ["_further", 0]];
+params ["_t", "_u", "_max", "_floorLevel", ["_further", 0], ["_steps", false]];
 // Beyond maxWalk, up to maxWalk plus further, the walk goes on across the floor and takes only a lip that is the
 // top of a railing, parapet or sill: more than 0.3 m and no more than the catch height above where it started.
 private _z0 = _t select 2;
@@ -125,6 +127,12 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
         _judgedAt = _s;
         _res = [_j select 0, _j select 1, [[], _l] select (_j select 0), _j select 2];
         if (_beyond && { !(_j select 0) }) then { _done = true; _res = [false, "no lip within reach", [], objNull] };
+        // The lip is a step whose top the probe missed: the hook is dragged down onto it and on from there.
+        private _stepAt = _j param [3, []];
+        if (_steps && { !_beyond } && { !(_j select 0) } && { _stepAt isNotEqualTo [] } && { _h isEqualTo [] || { _hz < (_stepAt select 2) - 0.05 } }) then {
+            _h = [_stepAt, [0, 0, 1]];
+            _hz = _stepAt select 2;
+        };
     };
     if (!_climbed) then {
         if ((_res select 0) || { _h isEqualTo [] } || { (_res select 1) in ["host", "lip closed"] }) then { _done = true } else {

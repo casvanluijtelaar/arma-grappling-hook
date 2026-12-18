@@ -7,7 +7,8 @@
 // whether the hook came there across a level floor the top-depth setting deep before it rose onto a railing,
 // parapet or sill. roundOk is whether the walk came down to the lip from a level top that rounds over to it
 // (part 1); scan is whether to look back from the lip for such a top, when the walk crossed none. Returns
-// [found, reason, host].
+// [found, reason, host], and where the lip is a step, a level top the top-depth setting deep within the drop
+// setting below it, the point on that top below the lip as a fourth element.
 #include "..\script_component.hpp"
 
 params ["_l", "_u", "_floorOk", ["_roundOk", false], ["_scan", true]];
@@ -53,6 +54,7 @@ private _bottom = (_l select 2) - agh_edgeDrop;
 private _p = _l vectorAdd (_u vectorMultiply 0.05);
 private _drop = false;
 private _step = false;
+private _stepAt = [];
 for "_i" from 1 to 40 do {
     private _pb = [_p select 0, _p select 1, _bottom];
     private _d = EDGE_RAY(_p,_pb);
@@ -63,12 +65,14 @@ for "_i" from 1 to 40 do {
         private _q = _dp vectorAdd (_u vectorMultiply agh_edgeTopDepth);
         private _t = [_q vectorAdd [0, 0, 0.1], _q vectorAdd [0, 0, -0.1]] call agh_fnc_edgeRay;
         _step = _t isNotEqualTo [] && { ((_t select 1) select 2) >= agh_edgeTopNormal };
+        if (_step) then { _stepAt = _dp };
         _next = _q vectorAdd (_u vectorMultiply 0.05);
     };
     if (_step) exitWith {};
     _p = [_next select 0, _next select 1, (_dp select 2) + 0.01];
 };
-if (!_drop) exitWith { [false, "drop too short", _host] };
+// A step: the hook is dragged down onto the top below it, and the walk goes on from there (ROPE-03).
+if (!_drop) exitWith { [false, "drop too short", _host, _stepAt] };
 // Open: the rope comes over the lip from its side, so nothing stands in front of it at the hook's height.
 private _q = _l vectorAdd [0, 0, 0.12];
 if (([_q vectorAdd (_u vectorMultiply 1.0), _q vectorAdd (_u vectorMultiply -0.05)] call agh_fnc_edgeRay) isNotEqualTo []) exitWith {
