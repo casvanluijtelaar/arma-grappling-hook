@@ -20,9 +20,9 @@ The grapple gun fires its own hook on a line. The shooter's machine follows the 
 
 ## The gun's state
 
-The server keeps each gun's state in the unit's public variable `agh_gunState` (`spec/02-domain-model.md`, section 5): `LOADED`, `HOOK_OUT`, `ON_LINE`, `REELING`. The server's word alone loads the hook: on `LOADED` it calls `agh_fnc_clGunLoad` on the carrier's machine, which puts the hook in the gun with one round (`setAmmo`), and nothing else ever fills it.
+The server keeps each gun's state in the unit's public variable `agh_gunState` (`spec/02-domain-model.md`, section 5): `LOADED`, `HOOK_OUT`, `ON_LINE`, `REELING`. The server's word alone loads the hook: on `LOADED` it calls `agh_fnc_clGunLoad` on the carrier's machine, which puts the hook in the gun with one round (`setAmmo`), and nothing else ever fills it. A gun with no magazine gets `agh_gun_hook` put in at once (`addWeaponItem` with its instant flag), so it fires straight away rather than after the 1.6 s magazine load an item added the game's way plays.
 
-- Twice a second the server looks at who carries the gun (`agh_fnc_gunWatch`). A unit that takes one up whose own hook is not out has it `LOADED`, so a gun from the arsenal, a crate or the editor is loaded within half a second.
+- Twice a second the server looks at who carries the gun (`agh_fnc_gunWatch`). A unit that takes one up whose own hook is not out has it `LOADED`, so a gun from the arsenal, a crate or the editor is loaded within half a second. A unit that goes on carrying a gun the server has `LOADED` but that holds no round, at two looks in a row, took another gun up in place of the loaded one between two looks, from a crate or by a script in one frame, and it is loaded again, within a second of the swap (finding M04-001). A shot makes the gun `HOOK_OUT` as the server hears it, so a gun just fired is never loaded again.
 - A shot from a gun the server has `LOADED` is noted for the report that answers it, as a throw is (`agh_fnc_claimShot`, AUTH-03), and the gun is `HOOK_OUT`. A shot from a gun the server has out is none of the mod's: it makes no line and no miss. A hook the server hears nothing of within 10 s is a miss beyond the range, so a lost report never leaves the gun out.
 - A catch makes the gun `ON_LINE`; getting off the line or a miss makes it `REELING`; the hook back makes it `LOADED`.
 

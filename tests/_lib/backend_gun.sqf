@@ -123,8 +123,9 @@ bk_gun = createHashMapFromArray [
     ["armP1", {
         params [["_m", "p1"]];
         private _u = [_m] call skd_fnc_player;
-        // A gun taken away and given back within the server's half-second look is the same gun to it, and a
-        // new gun would stay empty: the gun goes first, until the server sees it gone.
+        // A gun taken away and given back within the server's half-second look is the same gun to it, loaded
+        // only after two more looks (backend/gun/ITM-04-a-gun-swapped-for-the-loaded-one-loads): the gun goes
+        // first, until the server sees it gone, so the new one is a gun taken up.
         [_m, { if (handgunWeapon (_this select 0) isNotEqualTo "") then { (_this select 0) removeWeapon handgunWeapon (_this select 0) }; true }, [_u]] call skd_fnc_on;
         ["server", { !((_this select 0) in agh_gun_carrying) }, format ["the server sees %1 without the gun", _m], 5, [_u]] call skd_fnc_waitUntil;
         [_m, { [_this select 0] call (call skd_lib_backend_gun get "arm") }, [_u]] call skd_fnc_on;

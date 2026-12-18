@@ -7,7 +7,10 @@
 // out has it LOADED, with the server's word to load it, as a gun's hook is in it unless it is out. A gun taken up
 // while another unit's hook is out and that unit no longer carries its gun is that gun: it was dropped or handed
 // over with its hook out, it reels in as on a miss, and its new carrier has it REELING until the hook is back
-// and can fire it then (GUN-03, agh_fnc_gunReelEnd).
+// and can fire it then (GUN-03, agh_fnc_gunReelEnd). A unit that keeps carrying a gun the server has LOADED but
+// that holds no round, at two watches in a row with no shot heard between, took up another gun in place of the
+// loaded one between two watches, from a crate or by a script: it is loaded again (ITM-04, M04-001). A shot
+// sets HOOK_OUT as the server hears it, so a gun just fired is not loaded again.
 #include "..\script_component.hpp"
 
 private _carrying = allUnits select { handgunWeapon _x isEqualTo "agh_gun" };
@@ -25,6 +28,13 @@ private _carrying = allUnits select { handgunWeapon _x isEqualTo "agh_gun" };
                 [_u, "LOADED"] call agh_fnc_gunSetState;
             };
         };
+    } else {
+        if ((_u getVariable ["agh_gunState", ""]) isEqualTo "LOADED" && { (_u ammo "agh_gun") == 0 }) then {
+            if (_u getVariable ["agh_gun_emptySeen", false]) then {
+                _u setVariable ["agh_gun_emptySeen", false];
+                [_u, "LOADED"] call agh_fnc_gunSetState;
+            } else { _u setVariable ["agh_gun_emptySeen", true] };
+        } else { _u setVariable ["agh_gun_emptySeen", false] };
     };
 } forEach _carrying;
 agh_gun_carrying = _carrying;

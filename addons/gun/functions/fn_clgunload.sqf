@@ -11,5 +11,6 @@
 if !(call agh_fnc_fromServer) exitWith {};
 params [["_unit", objNull, [objNull]]];
 if (isNull _unit || {!local _unit} || {handgunWeapon _unit isNotEqualTo "agh_gun"}) exitWith {};
-if ((handgunMagazine _unit) isEqualTo []) then { _unit addHandgunItem "agh_gun_hook" };
+// Put in at once: a magazine added as an item plays the gun's 1.6 s magazine load, in which it does not fire.
+if ((handgunMagazine _unit) isEqualTo []) then { _unit addWeaponItem ["agh_gun", ["agh_gun_hook", 1], true] };
 _unit setAmmo ["agh_gun", 1];
