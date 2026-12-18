@@ -29,6 +29,10 @@ It installs three.js and Vite the first time and opens http://127.0.0.1:5199, wh
 
 The sliders on the right are every value the physics has, with where its default comes from. "Save settings" downloads them as JSON, "Load settings" reads them back; a value out of range is brought into it.
 
+## The settings SPK-09 passed at
+
+The defaults are the settings the user saved when they passed SPK-09 on 2026-12-18, and `rope-settings.json` in this folder is that file, for "Load settings" and for SPK-07 to start from. A test holds the defaults to it. Three of them are the user's own choice: 1.5 points a metre, 30 steps a second and a grip of the feet of 2.8; the others come from the sources the sliders name.
+
 ## How the physics works, and how it goes to SQF
 
 `src/physics/` is plain numbers, arrays and loops, imports nothing from outside, and has no randomness. Axes are the game's: z is up, metres, kilograms, newtons. `src/app/` draws and reads keys, and stays here.
@@ -49,16 +53,17 @@ SQF has 32-bit numbers; a test runs the physics in them and ends within 5 cm of 
 
 ## What a step costs
 
-The readout shows the measured time of a step in the browser, and a guess of what it costs in SQF: the commands of a step, counted by hand, at the 0.5 µs a command that SPK-01's chain measured in the game. The guess is good to about a factor of two and leaves out drawing. SPK-07 allows a held rope 0.4 ms a frame. For a 15 m rope held half way down a 12 m wall, with two passes, at 60 frames a second:
+The readout shows the measured time of a step in the browser, and a guess of what it costs in SQF: the commands of a step, counted by hand, at the 0.5 µs a command that SPK-01's chain measured in the game. The guess is good to about a factor of two and leaves out drawing. SPK-07 allows a held rope 1.30 ms a frame, the user's budget when SPK-09 passed, and the readout marks a guess over it. For a 15 m rope held half way down a 12 m wall, with two passes, at 60 frames a second:
 
 | Points a metre | Steps a second | Climber, ms a frame | Hook in flight, ms a frame |
 |---|---|---|---|
-| 2 | 50 | 3.0 | 4.0 |
-| 1 | 50 | 1.7 | 2.3 |
-| 1 | 20 | 0.7 | 0.8 |
+| 2 | 50 | 3.0 to 3.3 | 4.5 |
+| 1.5 | 30, the defaults | 1.3 to 1.5 | 2.0 |
+| 1 | 50 | 1.7 to 1.8 | 2.3 |
+| 1 | 20 | 0.7 | 0.9 |
 | 0.5 | 20 | 0.4 | 0.5 |
 
-So the defaults are for judging the feel, and the mod needs coarser settings, a cheaper step, or both.
+The climber's cost moves as they climb, by how much of the rope lies on the ground. At the defaults a held rope sits at the budget by this guess and a hook in flight over it; SPK-07 measures both in the game.
 
 ## What it leaves out
 

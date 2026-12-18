@@ -176,7 +176,7 @@ function readout() {
   const cost = [
     ["One step, in this browser", `${stepMs.toFixed(2)} ms`],
     ["Points × passes × steps a second", `${sc.rope.pos.length} × ${set.passes} × ${set.stepRate}`],
-    [`In SQF, a guess; ${BUDGET} ms allowed`, `${guess.toFixed(2)} ms a frame`, guess > BUDGET],
+    [`In SQF, a guess; ${BUDGET.toFixed(2)} ms allowed`, `${guess.toFixed(2)} ms a frame`, guess > BUDGET],
   ];
   if (!climbing()) {
     const hook = sc.rope.pos[0];

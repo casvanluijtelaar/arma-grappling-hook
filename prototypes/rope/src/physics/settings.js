@@ -13,7 +13,7 @@ export const SETTINGS = [
   ["pushOff", "Push off", "m/s", 0.5, 5, 0.1, 3, "Climber", "mod: AGH_PUSH_OFF"],
   ["legForce", "Strongest push of the legs", "N", 800, 3000, 50, 1700, "Climber", "About twice body weight, as in a standing jump."],
   ["wallPush", "Most a walk pushes along the wall", "m/s²", 0.5, 9, 0.1, 4.9, "Climber", "mod: AGH_WALL_PUSH"],
-  ["feetGrip", "Grip of the feet on the wall", "×", 0.2, 8, 0.1, 0.9, "Climber", "Friction of rubber on concrete. The mod has no such limit; 8 is close to it."],
+  ["feetGrip", "Grip of the feet on the wall", "×", 0.2, 8, 0.1, 2.8, "Climber", "The user's setting (SPK-09). Rubber on concrete is 0.9; the mod has no such limit, and 8 is close to it."],
   ["standOff", "Hip from the wall", "m", 0.5, 0.95, 0.01, 0.71, "Climber", "mod: AGH_HANG_OUT"],
   ["damping", "Damping of the swing", "1/s", 0, 2, 0.05, 0.6, "Climber", "mod: AGH_DAMPING"],
   ["rhythm", "Surge of each step up", "×", 0, 0.8, 0.05, 0.35, "Climber", "No source; 0 is an even pull."],
@@ -24,8 +24,8 @@ export const SETTINGS = [
   ["ropeStretch", "Rope stretch under 85 kg", "%", 0, 2, 0.1, 0.5, "Rope", "Static rope stretches 1 to 2 % (FM 3-97.61, research/11)."],
   ["ropeDamping", "Damping of the rope", "1/s", 0, 5, 0.1, 1.5, "Rope", "Tuned to ROPE-09: still within 5 s."],
 
-  ["pointsPerMetre", "Points per metre", "1/m", 0.5, 4, 0.5, 2, "Cost", "DEF-03 measured 3.3; its option 4 is 1."],
-  ["stepRate", "Steps a second", "Hz", 20, 120, 5, 50, "Cost", "DEF-03 measured 50; its option 4 is 20."],
+  ["pointsPerMetre", "Points per metre", "1/m", 0.5, 4, 0.5, 1.5, "Cost", "The user's setting (SPK-09). DEF-03 measured 3.3; its option 4 is 1."],
+  ["stepRate", "Steps a second", "Hz", 20, 120, 5, 30, "Cost", "The user's setting (SPK-09). DEF-03 measured 50; its option 4 is 20."],
   ["passes", "Passes a step", "", 2, 6, 1, 2, "Cost", "Each pass solves the whole rope at once; with one, a rope of many points shakes itself apart at few steps a second."],
 
   ["throwSpeed", "Throw speed", "m/s", 5, 25, 0.5, 20, "Throw", "What takes a 0.75 kg hook and its rope up to a 5 m roof."],

@@ -2,6 +2,7 @@
 // The physics without a screen, against what is known from physics.  node --test
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { SETTINGS, defaults, readSettings } from "../src/physics/settings.js";
 import { vectorDiff, vectorMagnitude, setSinglePrecision } from "../src/physics/vec.js";
 import { ropeEnergy, ROPE_RADIUS } from "../src/physics/rope.js";
@@ -129,7 +130,7 @@ test("the climber's weight stretches the rope no more than its setting", () => {
 });
 
 test("a climber at rest does not shake", () => {
-  for (const [pointsPerMetre, stepRate] of [[0.5, 20], [2, 50], [4, 20], [4, 120]]) {
+  for (const [pointsPerMetre, stepRate] of [[0.5, 20], [1.5, 30], [2, 50], [4, 20], [4, 120]]) {
     const sc = run(makeClimb(readSettings({ pointsPerMetre, stepRate })), [[2, {}]]);
     const at = sc.climber.pos;
     let worst = 0;
@@ -231,7 +232,7 @@ test("a rope nobody is on comes to rest and then costs nothing", () => {
 
 test("a thrown hook trails its rope, lands and lies still, on the ground and over a roof's edge", () => {
   for (const target of ["ground", "roof"]) {
-    for (const [pointsPerMetre, stepRate] of [[1, 20], [1, 50], [2, 50], [4, 120]]) {
+    for (const [pointsPerMetre, stepRate] of [[1, 20], [1.5, 30], [1, 50], [2, 50], [4, 120]]) {
       const sc = makeThrow(readSettings({ pointsPerMetre, stepRate, throwSpeed: 23 }), target);
       let worst = 0;
       while (sc.time < 14 && !sc.rope.asleep) {
@@ -273,4 +274,9 @@ test("settings read from a file are brought into range, and what is no setting i
   assert.equal(s.passes, 3);
   assert.equal("other" in s, false);
   assert.deepEqual(readSettings(null), defaults());
+});
+
+test("the prototype opens with the settings the user passed SPK-09 at", () => {
+  const saved = JSON.parse(readFileSync(new URL("../rope-settings.json", import.meta.url), "utf8"));
+  assert.deepEqual(saved, defaults());
 });

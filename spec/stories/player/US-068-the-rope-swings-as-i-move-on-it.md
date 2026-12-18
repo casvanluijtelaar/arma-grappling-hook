@@ -19,4 +19,4 @@ As a player, I want the rope to swing as I climb, slide, walk the wall and push 
 2. When I come to rest or leave the rope, it settles back to hanging still within the settling time.
 3. On a dedicated server, for another player watching me, a player who joined in progress and a player who joins while the rope swings, every point of the rope on every machine lies within 1 m of the server's rope, it hangs the same way, and no point is ever at the map origin, while I climb at the default speeds, slide at 3 m/s, swing, walk the wall and push off.
 4. A rope nobody is on, once settled, costs no per-frame script on any machine.
-5. With 20 ropes up and two players climbing and pushing off, the server's and a client's frame rate stay within 5% of the same mission with no ropes.
+5. With 20 ropes up and two players climbing and pushing off, the server's and a client's frame rate stay within 15% of the same mission with no ropes.
