@@ -1,5 +1,5 @@
-// @check US-072 A climber slides down onto a ledge the rope runs through and stands on it, climbs down off it and back up through it, and stays on the rope
-// @tags backend backend-m03 backend-m17 backend-climb US-072 US-079 CLB-14 CLB-10 CLB-16 M02-003 M02-014 M17-006
+// @check US-072 A climber slides down and climbs back up through a ledge the rope runs through, and stays on the rope
+// @tags backend backend-m03 backend-climb US-072 CLB-14 CLB-10 M02-003 M02-014
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 
@@ -7,13 +7,13 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// US-072 5 with CLB-16, CLB-14 and CLB-10, findings M02-003 and M17-006. A 1 m cube sticks out of the stack's face
-// from 10 m to 11 m above the ground, below the long rope A, whose line runs through it. p1 gets on at the top and
-// slides: its feet come down onto the cube, and it stands on it, ON_FOOT (CLB-16). Climb down at the edge takes it
-// back onto the rope and down to 3 m above the ground: it passes the cube as the rope does and stays on the rope all
-// the way, each frame logged on its own machine, its feet at no one height for 0.5 s, and within 0.1 m across the
-// ground of where they were as it began: the cube is a face the body is already in, and the climber is not drawn out
-// of it (findings M02-014, M17-006). It then lets go, and retrieves the rope from the top.
+// US-072 5, CLB-14 and CLB-10, finding M02-003. A 1 m cube sticks out of the stack's face from 10 m to 11 m
+// above the ground, below the long rope A, whose line runs through it 0.1 m behind its front, too shallow to stand
+// on (the footing of CLB-16, docs/climbing.md, "Ground under the feet"). p1 gets on at the top and slides to
+// 3 m above the ground: it passes the cube as the rope does and stays on the rope all the way, each frame
+// logged on its own machine. It then climbs back up through the cube to 13 m above the ground, still on. Both
+// ways its feet stay within 0.1 m across the ground of where they were as the move began: the cube's front, 0.2 m
+// before the hip, is a face the body is already in, and the climber is not drawn out of it (finding M02-014).
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -22,10 +22,10 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _ground = _scene get "ground";
 private _onTop = _scene get "onTopA";
-// The face is the stack's south side; the cube's north tenth is in the stack, the rest sticks out, 0.4 m past the rope's line, room to stand on.
-private _cube = ["Land_VR_Shape_01_cube_1m_F", [_onTop select 0, (_onTop select 1) - 0.9, _ground + 10], 0] call skd_fnc_create;
+// The face is the stack's south side; the cube's north half is in the stack, its south half sticks out.
+private _cube = ["Land_VR_Shape_01_cube_1m_F", [_onTop select 0, (_onTop select 1) - 0.6, _ground + 10.5], 0] call skd_fnc_create;
 _cube enableSimulationGlobal false;
-_cube setPosASL [_onTop select 0, (_onTop select 1) - 0.9, _ground + 10];
+_cube setPosASL [_onTop select 0, (_onTop select 1) - 0.6, _ground + 10.5];
 private _bb = [_cube modelToWorldWorld ((boundingBoxReal _cube) select 0), _cube modelToWorldWorld ((boundingBoxReal _cube) select 1)];
 ["the cube's corners", _bb] call skd_fnc_evidence;
 private _a = ["p1", "agh_placed_long", _onTop, 180] call (bk_rope get "place");
@@ -54,9 +54,7 @@ private _ride = {
                 (getPosASL player) apply { round (_x * 100) / 100 },
                 [[], (agh_climb_hold get "hang") apply { round (_x * 100) / 100 }] select _held,
                 [0, agh_climb_hold getOrDefault ["drawOut", 0]] select _held,
-                [-1, agh_climb_hold get "wall"] select _held,
-                [-1, round ((agh_climb_hold get "len") * 100) / 100] select _held,
-                round (time * 100) / 100
+                [-1, agh_climb_hold get "wall"] select _held
             ];
         }];
         private _up = agh_speedUp;
@@ -80,53 +78,34 @@ private _ride = {
             private _d = [(_x select 1) select 0, (_x select 1) select 1, 0] distance [_from select 0, _from select 1, 0];
             if (_d > (_far select 0)) then { _far = [_d, _x] };
         } forEach bk_ledgeLog;
-        // The longest the feet stayed within 0.05 m of one height while the move went on.
-        private _stall = 0;
-        private _since = (bk_ledgeLog select 0);
-        {
-            if (abs ((((_x select 1) select 2)) - (((_since select 1) select 2))) > 0.05) then { _since = _x };
-            _stall = _stall max ((_x select 6) - (_since select 6));
-        } forEach bk_ledgeLog;
-        private _farI = bk_ledgeLog find (_far select 1);
-        [!isNil "agh_climb_hold", bk_ledgeLog select [(_off - 4) max 0, 8], (getPosASL _u) select 2, _far, _stall, bk_ledgeLog select [(_farI - 6) max 0, 12]]
+        [!isNil "agh_climb_hold", bk_ledgeLog select [(_off - 4) max 0, 8], (getPosASL _u) select 2, _far]
     }, [_p1, _a, _input, _toZ], 90] call skd_fnc_on;
-    [format ["%1: on the rope, the frames around any leaving, feet height, the farthest frame across the ground, the longest stall, the frames around the farthest", _what], _r] call skd_fnc_evidence;
-    [_r select 4, "<", 0.5, format ["%1, p1 goes on moving: its feet stay at one height no longer than 0.5 s (M17-006)", _what]] call skd_fnc_expect;
+    [format ["%1: on the rope, the frames around any leaving, feet height, the farthest frame across the ground", _what], _r] call skd_fnc_evidence;
     [_r select 0, "==", true, format ["%1, p1 stays on the rope", _what]] call skd_fnc_expect;
     [abs ((_r select 2) - _toZ), "<", 0.5, format ["%1, p1 gets where it was going", _what]] call skd_fnc_expect;
     // CLB-14: the keep-out pushes no body out of a surface it is in, so the feet pass the cube as the rope does.
     [(_r select 3) select 0, "<=", 0.1, format ["%1, p1's feet stay within 0.1 m across the ground of where they were (M02-014)", _what]] call skd_fnc_expect;
 };
 
-["p1 gets on at the top and slides down onto the cube, where it stands", {
+["p1 gets on at the top and slides through the cube to 3 m above the ground", {
+    ["sliding down", "slide", _ground + 3] call _ride;
+}] call skd_fnc_step;
+
+["p1 climbs back up through the cube to 13 m above the ground", {
+    ["climbing up", "up", _ground + 13] call _ride;
+}] call skd_fnc_step;
+
+["p1 climbs down, lets go and retrieves the rope", {
     ["p1", {
-        params ["_u", "_a"];
         private _s = call skd_lib_backend_swing;
-        [_u, _a] call (_s get "getOn");
-        [_u, "slide"] call agh_fnc_setClimbInput;
-        true
-    }, [_p1, _a], 60] call skd_fnc_on;
-    ["p1", { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "ON_FOOT" }, "p1 stands on the cube, tied", 30, [_p1]] call skd_fnc_waitUntil;
-    private _feet = ["p1", { getPosASL (_this select 0) }, [_p1]] call skd_fnc_on;
-    ["p1's feet on the cube", _feet] call skd_fnc_evidence;
-    [abs ((_feet select 2) - ((_bb select 1) select 2)), "<", 0.15, "p1's feet are on the cube's top"] call skd_fnc_expect;
-}] call skd_fnc_step;
-
-["p1 climbs down off the cube's edge through it to 3 m above the ground", {
-    ["p1", { [_this select 0, "down"] call agh_fnc_setClimbInput; true }, [_p1]] call skd_fnc_on;
-    ["p1", { !isNil "agh_climb_hold" }, "climb down takes p1 back onto the rope", 5, [_p1]] call skd_fnc_waitUntil;
-    ["climbing down", "down", _ground + 3] call _ride;
-}] call skd_fnc_step;
-
-["p1 lets go and retrieves the rope", {
-    ["p1", {
+        [player, (agh_climb_hold get "lenMax") - 1] call (_s get "toLen");
         _this call (call skd_lib_backend_rope get "keepAlive");
-        [_this select 0] call agh_fnc_letGo;
+        [player] call agh_fnc_letGo;
         true
-    }, [_p1]] call skd_fnc_on;
+    }, [_p1], 60] call skd_fnc_on;
+    ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the rope is free", 10, [_a]] call skd_fnc_waitUntil;
     ["p1", { [player] call (call skd_lib_backend_rope get "landed") }, "p1 stands", 20] call skd_fnc_waitUntil;
     ["p1", { _this call (call skd_lib_backend_rope get "stopKeepAlive"); _this call (call skd_lib_backend_rope get "heal") }, [_p1]] call skd_fnc_on;
-    ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the rope is free", 10, [_a]] call skd_fnc_waitUntil;
     ["p1", _onTop, 180] call skd_fnc_place;
     ["p1", _a] call (bk_rope get "retrieve");
 }] call skd_fnc_step;

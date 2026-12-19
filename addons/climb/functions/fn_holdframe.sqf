@@ -150,14 +150,15 @@ if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slid
 // off a ledge and back down onto it stands them on it again (M17-004), and climbing down off it passes it.
 private _skip = _m getOrDefault ["feetSkip", []];
 if (_skip isNotEqualTo [] && { abs ((_feet select 2) - (_skip select 0)) >= 0.5 }) then { _m set ["feetSkip", []] };
-if ((_rate > 0 || { !(_m get "atRest") }) && { _len > _lenTop + 0.01 }) then {
+// Climbing up is neither: a climber who climbs up through a ledge the rope runs through passes it as the rope does.
+if ((_rate > 0 || { _rate == 0 && { !(_m get "atRest") } }) && { _len > _lenTop + 0.01 }) then {
     ([_m, _feet] call agh_fnc_feetGround) params ["_found", ["_at", []], ["_crouch", false]];
     if (_found) then { _m set ["footAt", [_at, _crouch]] };
 };
 if (!isNil { _m get "footAt" }) exitWith {
     (_m get "footAt") params ["_at", "_crouch"];
     [_unit, _at, _dir, [0, 0, 0]] call agh_fnc_holdMove;
-    [_unit, "foot", _crouch] call agh_fnc_holdEnd;
+    [_unit, "foot", _crouch, _at] call agh_fnc_holdEnd;
 };
 
 // Push off lasts until the climber is back within the wall reach, moving toward the face (CLB-12).

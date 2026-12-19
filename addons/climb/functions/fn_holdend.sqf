@@ -2,15 +2,16 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [unit, reason, crouch] call agh_fnc_holdEnd, on the climber's machine: ends the hold. "letGo" and "removed" (the
+// [unit, reason, crouch, feetASL] call agh_fnc_holdEnd, on the climber's machine: ends the hold. "letGo" and "removed" (the
 // rope came down) release the unit where it hangs with the swing's velocity, mid-swing included, and the engine's fall takes
 // it from there (CLB-02); "ground" leaves it standing; "down" lets go where the unit hangs, a little out from a face
 // its feet were on, so the engine takes the body (CLB-05); "over" leaves the unit to the climb over (agh_fnc_climbOverMove). The server is told, except
 // when it removed the rope itself or granted the climb over, which freed the rope. "foot" puts the climber on their
-// feet on solid ground, crouched with crouch, still holding the rope on foot (CLB-16, agh_fnc_footStart).
+// feet on solid ground, crouched with crouch, still holding the rope on foot (CLB-16, agh_fnc_footStart), with their
+// feet at feetASL, where the ground was found.
 #include "..\script_component.hpp"
 
-params ["_unit", "_reason", ["_crouch", false]];
+params ["_unit", "_reason", ["_crouch", false], ["_feetAt", []]];
 if (isNil "agh_climb_hold") exitWith {};
 private _m = agh_climb_hold;
 agh_climb_hold = nil;
@@ -20,8 +21,10 @@ _unit setVariable ["agh_climbState", switch (_reason) do { case "over": { "CLIMB
 // The next rope state this unit reaches is sent again, whatever it last sent: a hold that ends going down sends
 // no leave state, and the server has dropped the one it kept (agh_fnc_animSend, agh_fnc_setHolder).
 _unit setVariable ["agh_anim_sent", nil];
-// The unit leaves the rope where it hangs (C3).
-private _at = getPosASL _unit;
+// The unit leaves the rope where it hangs (C3), and one who goes onto their feet where the ground was found under the
+// feet of the hang: the unit's own position is where the last frame drew it, out from the face by as much as its feet
+// needed to rest on the wall, and on the edge of a ledge that is off it (CLB-16).
+private _at = [getPosASL _unit, _feetAt] select (_reason isEqualTo "foot" && { _feetAt isNotEqualTo [] });
 // On a rope the body hangs round the unit's origin, by the hip, and stays where it is. A unit that goes down is
 // never moved toward the face: the unconscious or dead body the engine takes lies around the origin, and an origin
 // nearer the face puts that body in the face, which the engine throws it out of (CLB-05, M02-010).
