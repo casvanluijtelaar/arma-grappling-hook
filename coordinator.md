@@ -304,3 +304,13 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - CLB-03 fails 9 of 9 times after `backend/anims/PLAT-04-own-states` in one session. Once a rope walk has played outside a hold, a turned side walk put back to its loop's start draws the wrong pose. It is recorded as DEF-12, with a possible watcher risk in MP through `agh_fnc_srvAnim` and `agh_fnc_clAnim`.
   The same backend agent was sent back for one more round on DEF-12: its own recommendation (change state instead of a same-state `switchMove`), proved by CLB-03 after PLAT-04. If no fix holds, DEF-12 stays open and the milestone goes on. Then G7.
 - 2026-12-19: The DEF-12 round (05d5915, pushed): three state changes tried (run ids in DEF-12). None holds, so DEF-12 stays open with the mod unchanged. It now recommends one looped state per row of each walk, which needs planning and a tool change. CLB-03 still fails in G3 after PLAT-04 in one session. The milestone goes on. Now stopped for the user's G7 looks: `tests/backend/g7/US-076-hooks-thrown-and-fired-with-their-rope.sqf` and `US-077-on-foot-the-balcony-and-the-motor.sqf`, each handed over by a backend round while the user is at the machine. OQ-01 (the swing; the user said keep it and tune it) is to be recorded at the close.
+- 2026-12-19: G7, US-076 looked at by the user (r-20261219-154850-1, mod 8349dd2). They stopped at step 6 because the gun could not reach the stack's top; US-077 was not looked at. The user saw:
+  1. on a catch, the rope starts about 0.4 m beside the hook, at the lip (screenshot in the coordinator's scratchpad);
+  2. after a miss on open ground, the rope disappears about a second after landing, leaving the hook alone;
+  3. on Take, the hook flips upright for a second before it goes;
+  4. grenade cycling shows "hook 15m" twice, 1x and 2x;
+  5. an impact shakes the screen like an explosion, with no visual (whether a sound plays is unsettled);
+  6. firing the gun plays the throw animation;
+  7. a wish: the gun's reload should look like pushing the hook into the barrel, not a pistol magazine;
+  8. a gun shot goes no more than about 10 m up, as if hitting an invisible wall.
+  The user chose a fix round before looking again. The same backend agent took all eight (`backend/m17-g7fix`), with the wish to go into spec. Next: hand over US-076 again, then US-077. A screenshot is taken through Windows (System.Drawing CopyFromScreen): the game's `screenshot` command saved nothing. The hand-over session stays up after `run_stop` and needs `shakedown session stop`.
