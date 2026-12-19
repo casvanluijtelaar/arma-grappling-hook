@@ -261,3 +261,14 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - a retrieved thrown hook returned as a magazine;
   - G7 checks tagged only `G7 G7-mNN`, enforced by G2 and written in spec 6.7.
   Left to run there: those four tests, plus US-025. When the tester frees the machine, resume that agent. p1 read about 28 fps from 22 s of mission time on, before anything of the mod was up, so the low frame rate is probably not rope cost; PERF-01 decides.
+- 2026-12-19: The M17 tester's first round (162183b, pushed) wrote 24 checks: 16 passed and 7 failed in `sp-cba`, and GUN-07 passed in `sp-cba-ace`. It deleted the 29 checks of M04's gun line, brought the `agh_fnc_ropePose` callers to the one-argument form, rewrote M02 US-072-5 for CLB-16, and fixed the M01 throw arm. Findings M17-001 to M17-009:
+  - M17-001: the loose rope trails 1.5 to 6.8 m behind the hook.
+  - M17-002: held at 14.0 m of 15, and a catch pulls the shooter 0.8 m.
+  - M17-003: a step along a ledge flips ON_FOOT to HOLDING.
+  - M17-004: climbing back down goes through the ledge.
+  - M17-005: tower platforms catch 31 of 33, under ROPE-03's bar.
+  - M17-006: climbing down off a ledge pushes the climber 0.17 m and stalls 2 s.
+  - M17-007, for the writer: US-072 criterion 5 against CLB-16.
+  - M17-008: the loose end starts 1.4 to 1.8 m below the hand.
+  - M17-009: a lying loose rope goes into the ground and the wall.
+  Open for the next tester round: its own flaky US-025-3, and M02 US-071 failing once. Running: the backend agent (rest tests, then the batch M17-001 to 006, 008 and 009) and a writer round on M17-007.
