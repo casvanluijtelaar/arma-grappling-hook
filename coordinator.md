@@ -256,3 +256,8 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   G1, G2 and the touched areas' tests pass in `sp-*`. G7 checks prepared: `US-076-hooks-thrown-and-fired-with-their-rope` and `US-077-on-foot-the-balcony-and-the-motor`. Running at once:
   - the same backend agent on what it left open: tests for US-028 dry click, US-078 retrieval and loading, a holder on foot who disconnects or goes unconscious; G7 tags kept out of tag runs (one tag run started a hand over); p1 read 26.7 fps on a run, so it checks PERF-01;
   - the M17 tester's first round.
+- 2026-12-19: The backend's rest round stopped on the 2-hour rule with nothing run, because the tester held the machine. Its work is kept unrun and unmerged on `backend/m17-rest` (3c7159c) in `.worktrees/backend-m17-rest`:
+  - tests for US-028, US-078, GUN-02 down or gone, and PERF-01 at rest;
+  - a retrieved thrown hook returned as a magazine;
+  - G7 checks tagged only `G7 G7-mNN`, enforced by G2 and written in spec 6.7.
+  Left to run there: those four tests, plus US-025. When the tester frees the machine, resume that agent. p1 read about 28 fps from 22 s of mission time on, before anything of the mod was up, so the low frame rate is probably not rope cost; PERF-01 decides.
