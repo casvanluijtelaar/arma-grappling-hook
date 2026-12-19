@@ -25,7 +25,7 @@ private _readings = {
     params ["_anchor", "_unit"];
     private _apart = []; private _off = [];
     for "_i" from 1 to 10 do {
-        private _pose = ["server", { [_this select 0, [_this select 0] call agh_fnc_ropeHands] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
+        private _pose = ["server", { [_this select 0] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
         _apart pushBack (["p2", { _this call ((call skd_lib_acceptance_m02) get "apart") }, [_anchor, _pose]] call skd_fnc_on);
         private _own = ["p1", { getPosASLVisual player }] call skd_fnc_on;
         _off pushBack (["p2", { (getPosASLVisual (_this select 0)) distance (_this select 1) }, [_unit, _own]] call skd_fnc_on);

@@ -42,7 +42,7 @@ private _anchor = ["server", { allMissionObjects "agh_anchor" select 0 }] call s
 ["every player draws it straight down its whole length, alike", {
     params ["_anchor", "_lip", "_players"];
     [_players, { [_this select 0, _this select 1] call ((call skd_lib_acceptance_m01) get "hangs") }, "==", [], "the rope hangs its whole length straight down from the lip (ROPE-01)", 5, [_anchor, _lip]] call skd_fnc_expectEach;
-    private _pose = ["server", { [_this select 0, []] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
+    private _pose = ["server", { [_this select 0] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
     {
         private _apart = [_x, { [_this select 0, _this select 1] call ((call skd_lib_acceptance_m01) get "apart") }, [_anchor, _pose]] call skd_fnc_on;
         [format ["%1: points drawn, points posed, farthest apart m", _x], _apart] call skd_fnc_evidence;

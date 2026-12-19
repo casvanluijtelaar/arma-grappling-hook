@@ -5,7 +5,7 @@
 //
 // US-013 criterion 2 and SIG-01. The game's hearing of a shot is its ammunition's audibleFire
 // times the muzzle device's (docs/grapple-gun.md, "Sound"): on the server's config the gun's hook,
-// agh_ammo_gun, is heard less than the 6.5 mm rifle round, B_65x39_Caseless, through the vanilla
+// agh_ammo_hook, is heard less than the 6.5 mm rifle round, B_65x39_Caseless, through the vanilla
 // suppressor muzzle_snds_H (its ItemInfo >> AmmoCoef >> audibleFire), and the gun fits no muzzle
 // device at all (no compatible items in its muzzle slot), so nothing can make it louder. The hook
 // lands with no harm and no danger to AI (hit 0, dangerRadiusHit -1).
@@ -17,12 +17,12 @@
 // soldier's behaviour leaves SAFE or it learns of p1, so the soldier can hear.
 
 private _cfg = ["server", {
-    private _hook = getNumber (configFile >> "CfgAmmo" >> "agh_ammo_gun" >> "audibleFire");
+    private _hook = getNumber (configFile >> "CfgAmmo" >> "agh_ammo_hook" >> "audibleFire");
     private _rifle = getNumber (configFile >> "CfgAmmo" >> "B_65x39_Caseless" >> "audibleFire");
     private _coef = getNumber (configFile >> "CfgWeapons" >> "muzzle_snds_H" >> "ItemInfo" >> "AmmoCoef" >> "audibleFire");
     private _muzzle = getArray (configFile >> "CfgWeapons" >> "agh_gun" >> "WeaponSlotsInfo" >> "MuzzleSlot" >> "compatibleItems");
     private _muzzleClass = configProperties [configFile >> "CfgWeapons" >> "agh_gun" >> "WeaponSlotsInfo" >> "MuzzleSlot" >> "compatibleItems", "getNumber _x > 0", true];
-    [_hook, _rifle, _coef, _muzzle + (_muzzleClass apply { configName _x }), compatibleItems ["agh_gun", "MuzzleSlot"], getNumber (configFile >> "CfgAmmo" >> "agh_ammo_gun" >> "hit"), getNumber (configFile >> "CfgAmmo" >> "agh_ammo_gun" >> "dangerRadiusHit")]
+    [_hook, _rifle, _coef, _muzzle + (_muzzleClass apply { configName _x }), compatibleItems ["agh_gun", "MuzzleSlot"], getNumber (configFile >> "CfgAmmo" >> "agh_ammo_hook" >> "hit"), getNumber (configFile >> "CfgAmmo" >> "agh_ammo_hook" >> "dangerRadiusHit")]
 }] call skd_fnc_on;
 _cfg params ["_hook", "_rifle", "_coef", "_muzzle", "_compat", "_hit", "_danger"];
 

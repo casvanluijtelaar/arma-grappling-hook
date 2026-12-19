@@ -37,7 +37,7 @@ _r params ["_anchor", "_shot", "_lip", "_obj", "_dec"];
     ["p2"] call skd_fnc_join;
     ["p2", { (_this select 0) getVariable ["agh_length", -1] }, "==", 15, "p2 has the rope's state", 30, [_anchor]] call skd_fnc_expectOn;
     ["p2", { [_this select 0, _this select 1] call ((call skd_lib_acceptance_m01) get "hangs") }, "==", [], "p2 draws the rope hanging from the lip as ROPE-01 says", 15, [_anchor, _lip]] call skd_fnc_expectOn;
-    private _pose = ["server", { [_this select 0, []] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
+    private _pose = ["server", { [_this select 0] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
     private _apart = ["p2", { [_this select 0, _this select 1] call ((call skd_lib_acceptance_m01) get "apart") }, [_anchor, _pose]] call skd_fnc_on;
     ["p2: points drawn, points posed, farthest apart m", _apart] call skd_fnc_evidence;
     [_apart select 2, "<", 1, "p2 draws the rope within 1 m of the server's rope"] call skd_fnc_expect;

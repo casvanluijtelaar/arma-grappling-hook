@@ -327,7 +327,7 @@ _m set ["everyKey", {
 // and reads the server's holder: [[machine, apart m, holder as it reads it], ...].
 _m set ["seenAlike", {
     params ["_anchor", "_machines"];
-    private _pose = ["server", { [_this select 0, [_this select 0] call agh_fnc_ropeHands] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
+    private _pose = ["server", { [_this select 0] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
     _machines apply {
         [_x, [_x, { _this call ((call skd_lib_acceptance_m02) get "apart") }, [_anchor, _pose]] call skd_fnc_on, [_x, { (_this select 0) getVariable ["agh_holder", objNull] }, [_anchor]] call skd_fnc_on]
     }

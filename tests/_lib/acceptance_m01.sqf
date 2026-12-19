@@ -41,9 +41,11 @@ _m set ["muzzle", {
 // [tick, kind, position ASL, normal, object, velocity] by the hook's own HitPart, Deflected or
 // Deleted event, whichever comes first.
 // With a target, the throw is aimed at it: the check stands in for the player's mouse and gives
-// the hook, as it leaves the hand, the direction of the low arc through the target at the speed
-// THR-01 gives a throw up to 45 degrees, sqrt (g x agh_throwReachHorizontal). A check cannot
-// move the player's aim (tests/acceptance/docs/m01-suite.md, "Aiming").
+// the hook, in the first frame after it leaves the hand, the direction of the low arc through
+// the target at the speed THR-01 gives a throw up to 45 degrees, sqrt (g x agh_throwReachHorizontal);
+// in that frame and not in the fired event, as the mod sets the hook's speed in its own fired
+// event, which may run after this one. A check cannot move the player's aim
+// (tests/acceptance/docs/m01-suite.md, "Aiming").
 // With _forge, SQF as a String (code does not travel between machines), compiled and run on
 // this machine with [projectile, origin] at the frame the hook passes the top of its flight,
 // which a malicious-intent check uses to send a forged report.
@@ -60,18 +62,7 @@ _m set ["arm", {
         acc_m01_firedEh = nil;
         private _p0 = getPosASL _proj;
         acc_m01_shot set ["fire", [diag_tickTime, _p0, velocity _proj, _mag]];
-        if (acc_m01_target isNotEqualTo []) then {
-            private _g = 9.81;
-            private _v = sqrt (_g * agh_throwReachHorizontal);
-            private _d = acc_m01_target vectorDiff _p0;
-            private _dx = sqrt (((_d select 0) ^ 2) + ((_d select 1) ^ 2));
-            private _dz = _d select 2;
-            private _disc = (_v ^ 4) - _g * (_g * (_dx ^ 2) + 2 * _dz * (_v ^ 2));
-            private _th = atan (((_v ^ 2) - sqrt (_disc max 0)) / (_g * (_dx max 0.01)));
-            private _az = (_d select 0) atan2 (_d select 1);
-            _proj setVelocity [_v * (cos _th) * (sin _az), _v * (cos _th) * (cos _az), _v * (sin _th)];
-            acc_m01_shot set ["aim", [_th, _disc >= 0, velocity _proj]];
-        };
+        acc_m01_shot set ["aimed", acc_m01_target isEqualTo []];
         acc_m01_shot set ["track", []];
         acc_m01_shot set ["proj", _proj];
         _proj addEventHandler ["HitPart", {
@@ -90,6 +81,21 @@ _m set ["arm", {
             private _p = acc_m01_shot getOrDefault ["proj", objNull];
             private _track = acc_m01_shot get "track";
             if (isNull _p || { count _track > 600 }) exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler] };
+            if !(acc_m01_shot get "aimed") then {
+                acc_m01_shot set ["aimed", true];
+                private _proj = _p;
+                private _p0 = getPosASL _p;
+                private _g = 9.81;
+                private _v = sqrt (_g * agh_throwReachHorizontal);
+                private _d = acc_m01_target vectorDiff _p0;
+                private _dx = sqrt (((_d select 0) ^ 2) + ((_d select 1) ^ 2));
+                private _dz = _d select 2;
+                private _disc = (_v ^ 4) - _g * (_g * (_dx ^ 2) + 2 * _dz * (_v ^ 2));
+                private _th = atan (((_v ^ 2) - sqrt (_disc max 0)) / (_g * (_dx max 0.01)));
+                private _az = (_d select 0) atan2 (_d select 1);
+                _proj setVelocity [_v * (cos _th) * (sin _az), _v * (cos _th) * (cos _az), _v * (sin _th)];
+                acc_m01_shot set ["aim", [_th, _disc >= 0, velocity _proj]];
+            };
             private _v = velocity _p;
             if ((_v select 2) < 0 && { isNil { acc_m01_shot get "apex" } }) then {
                 acc_m01_shot set ["apex", diag_tickTime];

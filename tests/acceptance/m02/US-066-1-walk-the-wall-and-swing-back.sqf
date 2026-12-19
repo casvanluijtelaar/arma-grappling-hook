@@ -43,7 +43,7 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
         private _apart = [];
         if (_dedicated) then {
             for "_i" from 1 to 10 do {
-                private _pose = ["server", { [_this select 0, [_this select 0] call agh_fnc_ropeHands] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
+                private _pose = ["server", { [_this select 0] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
                 _apart pushBack (["p1", { _this call ((call skd_lib_acceptance_m02) get "apart") }, [_anchor, _pose]] call skd_fnc_on);
             };
         };

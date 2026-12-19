@@ -42,7 +42,7 @@ _r params ["_anchor", "_shot", "_lip", "_obj", "_dec"];
 
 ["every player draws the rope where the server's rope is, within 1 m", {
     params ["_anchor", "_players"];
-    private _pose = ["server", { [_this select 0, []] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
+    private _pose = ["server", { [_this select 0] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
     {
         private _apart = [_x, { [_this select 0, _this select 1] call ((call skd_lib_acceptance_m01) get "apart") }, [_anchor, _pose]] call skd_fnc_on;
         [format ["%1: points drawn, points posed, farthest apart m", _x], _apart] call skd_fnc_evidence;
