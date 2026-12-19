@@ -41,16 +41,26 @@ Once started it holds for the rest of the session, whichever unit played the wal
 
 A rope walk state is played on a unit with no hold on its machine, from the start of the state, wherever `PLAT-04-own-states` plays the states and wherever `agh_fnc_srvAnim` and `agh_fnc_clAnim` show a remote climber's state on another machine with `switchMove [move]`. If that first play is what starts it, a machine that has seen another climber walk the wall may draw its own turned walks, and the remote climber's, with the feet off the wall after a loop. The setups this machine runs show none of that: `PLAT-04-own-states` is the only test that plays a walk with no hold, and the two-player setups run on another machine (DEF-07).
 
+A change of state does not hold it either. Each of these was tried on 2026-12-19, in `sp-cba` after `PLAT-04-own-states`, on the mod as built otherwise:
+
+| Change in the mod | The test |
+|---|---|
+| `agh_fnc_turnPose` puts the walk back a loop, or into another row, through `agh_rope_hold` in the same frame: `switchMove ["agh_rope_hold"]`, then the walk at its place | the turns to the right pass; turned −60° the feet are 0.53 m and 0.63 m off, turned −113.69° 1.22 m and 1.28 m (`r-20261219-142831-1`, again `r-20261219-144146-1`) |
+| `agh_fnc_turnPose` puts it back in the same state, blended, the third value of `switchMove` 0 | the climb down turned 60° has the feet 0.72 m off (`r-20261219-143509-1`) |
+| The first, and `agh_fnc_holdAnim` also changes from one rope state to the next through `agh_rope_hold` | turned 60° to the right 0.43 m; turned −60° and −113.69° as the first (`r-20261219-144542-3`, in the session of the run before, after a mission restart) |
+
+With the first change, a frame-by-frame record of the walk turned −60° shows the loops put back drawn right, and the feet off in the frames as the walk starts: `agh_fnc_holdAnim` changes from `agh_rope_down_rfl_050` at place 0.7876 to `agh_rope_side_left_rfl_050` at 0.7882, and the drawn left toe is at x −0.39 in model space, the pose of a turn to the right, where the row's pose has it at +0.53. A state the mod puts at a place, by a change of state or in the same state, is drawn at another place of it in some frames once a walk was played with no hold; which frames differs with the way it is put. None of the changes was kept, and `agh_fnc_srvAnim` and `agh_fnc_clAnim` were left as they are, as no change on the climber's own machine held.
+
 ## Options
 
-1. Put the walk back a loop without `switchMove` to the same state: switch between two states of the same walk, or between paces, so each loop starts as a change of state, which the tests show draws the place it is put at.
+1. Put the walk back a loop without `switchMove` to the same state: switch between two states of the same walk, or between paces, so each loop starts as a change of state. Tried through `agh_rope_hold` and with a blend, as above: neither holds; a change between two paces of the same walk is untried.
 2. Lay each walk out as a looped state per row, so no loop is put back by the mod.
 3. Find in the engine what the first play of a state with no hold keeps, and play each rope state once at load in the way that keeps the right pose.
 4. Play the states of `PLAT-04-own-states` on a machine or session of their own.
 
 ## Recommendation
 
-Option 1, after a test on a two-player setup shows whether a watcher's machine starts it: it keeps the animation files and needs no knowledge of the engine's inside. Option 4 only hides it.
+Option 2. Option 1's changes of state through another state and with a blend do not hold, which leaves the walk with no place the mod puts it at once it loops: a looped state per row of each walk, laid out by `tools/anim_poses.py` as it lays out the rows (`docs/animations.md`), plays its loop by itself, and the mod puts a walk at a place only as it starts. A test on a two-player setup (DEF-07) then shows whether a watcher's machine starts it through `agh_fnc_srvAnim` and `agh_fnc_clAnim`; that test waits on the machine that runs those setups. Option 4 only hides it.
 
 ## Acceptance criteria
 
