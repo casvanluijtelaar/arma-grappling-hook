@@ -10,7 +10,8 @@
 // GUN-02 and GUN-05 (docs/grapple-gun.md, "On foot"). p1 stands 8 m below lip A with the long hook in the gun
 // and fires at the face: the hook catches, the rope shows the bare hook on its lip hanging down the face, p1 is
 // its holder ON_FOOT, the anchor's agh_onFoot is true on the server, and no loose rope is left. p1 is pushed
-// away from the face, 1 m/s for 30 s: the hip stays within the rope's length plus 0.1 m of its top. p1 lets go:
+// away from the face, 1 m/s for 30 s: tied at the rope's whole length (M17-002), the hip reaches it and stays within
+// it plus 0.1 m of its top. p1 lets go:
 // OFF, the rope free. p1 fires again and walks to the face: climb up gets them on the rope, HOLDING.
 
 call skd_lib_backend_rope;
@@ -54,6 +55,8 @@ private _scene = call (bk_rope get "scene");
     }, [_p1, _a], 60] call skd_fnc_on;
     ["the hold's length, the hip's furthest from the top, still held", _r] call skd_fnc_evidence;
     [_r select 2, "==", true, "p1 still holds the rope"] call skd_fnc_expect;
+    [_r select 0, "==", ["server", { agh_ropeLengthLong }] call skd_fnc_on, "p1 is tied at the long rope's whole length (M17-002)"] call skd_fnc_expect;
+    [_r select 1, ">=", (_r select 0) - 0.3, "pushed away, the hip reaches the rope's whole length"] call skd_fnc_expect;
     [_r select 1, "<=", (_r select 0) + 0.1, "the hip stays within the rope's length plus 0.1 m of its top"] call skd_fnc_expect;
 
     ["p1", { [_this select 0] call agh_fnc_letGo; true }, [_p1]] call skd_fnc_on;

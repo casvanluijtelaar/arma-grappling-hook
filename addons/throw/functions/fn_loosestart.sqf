@@ -7,7 +7,8 @@
 // C18). The projectile itself is hidden on this machine; a local simple object of the bare hook follows it. The
 // rope is tied to the hook's eye and trails along the path this machine sees the hook fly, recorded as stations
 // AGH_ROPE_SEG apart from where it left, each with the time the hook passed it and the surface below it, found
-// once (agh_fnc_looseFloor); the length not yet pulled out lies coiled where it left. One EachFrame handler draws
+// once (agh_fnc_looseFloor); the length not yet pulled out is coiled where it left, and falls from there onto the
+// surface below. One EachFrame handler draws
 // every loose rope this machine has while any moves (agh_fnc_looseFrame). Tells nobody of it.
 #include "..\script_component.hpp"
 
@@ -18,8 +19,9 @@ private _origin = getPosASLVisual _projectile;
 _projectile hideObject true;
 private _hook = createSimpleObject [AGH_BARE_HOOK_DRAWN, _origin, true];
 
-// The coil where the hook left: a flat spiral on the surface below, from the rope's loose end outward, laid once
-// and shown as far as the length not yet pulled out reaches.
+// The coil where the hook left: a flat spiral, from the rope's loose end outward, laid out once on the surface below
+// and drawn at the height the hook left from, from which it falls (agh_fnc_loosePose), shown as far as the length not
+// yet pulled out reaches.
 private _floor = [_origin] call agh_fnc_looseFloor;
 private _coil = [];
 private _centre = [_origin select 0, _origin select 1, _floor];
@@ -39,6 +41,7 @@ private _coilObjs = [];
 for "_i" from 0 to (count _coil - 2) do {
     private _o = [_coil select _i] call agh_fnc_ropeObject;
     [_o, _coil select _i, _coil select (_i + 1)] call agh_fnc_ropeSegment;
+    _o setPosWorld [(_coil select _i) select 0, (_coil select _i) select 1, (_origin select 2) max _floor];
     _coilObjs pushBack _o;
 };
 
@@ -47,7 +50,7 @@ private _key = agh_loose_next;
 private _l = createHashMapFromArray [
     ["key", _key], ["proj", _projectile], ["holder", objNull], ["hook", _hook], ["len", _len], ["origin", _origin],
     ["st", [[_origin, time, _floor]]], ["eye", _origin], ["state", "flying"], ["landAt", -1],
-    ["coil", _coil], ["coilObjs", _coilObjs], ["coilShown", count _coilObjs], ["pool", createHashMap],
+    ["coil", _coil], ["coilZ", (_origin select 2) max _floor], ["coilObjs", _coilObjs], ["coilShown", count _coilObjs], ["pool", createHashMap],
     ["restSince", -1], ["moving", true]
 ];
 agh_loose set [_key, _l];

@@ -17,7 +17,7 @@
 //   4. The rope count is below the limit. There is no limit until M08.
 // A catch puts the rope up from the lip with the source (agh_fnc_ropeCreate) and plays agh_snd_catch at the anchor.
 // A hook the grapple gun fired makes its shooter the rope's holder on foot in the same step, tied at the rope's
-// whole length less AGH_HIP_UP, the length a hold has at the rope's end, when they are alive, awake, on foot and on no other rope; otherwise the rope goes up free (GUN-02).
+// whole length, its loose end clipped to their hip (section 1 of 04, "The length on foot"), when they are alive, awake, on foot and on no other rope; otherwise the rope goes up free (GUN-02).
 // A miss plays agh_snd_miss at the touched point and leaves the hook there in a holder that falls, with the origin
 // for the loose rope a joining player lays (agh_fnc_missedHook, GUN-04). Raises agh_decided on the server: [unit,
 // itemClass, "catch" | "miss", reason], reason "" on a catch.
@@ -45,8 +45,8 @@ if (_outcome == "catch") then {
     if (_source isEqualTo "gun" && { alive _unit } && { lifeState _unit in ["HEALTHY", "INJURED"] } && { vehicle _unit isEqualTo _unit }
         && { isNull (_unit getVariable ["agh_onRope", objNull]) }) then {
         // Tied at the whole rope, measured as a hold measures a rope's end, at the feet (section 1 of 04).
-        [_anchor, _unit, _length - AGH_HIP_UP] call agh_fnc_setHolder;
-        [_unit, "onFoot", [_anchor, _length - AGH_HIP_UP]] call agh_fnc_answer;
+        [_anchor, _unit, _length] call agh_fnc_setHolder;
+        [_unit, "onFoot", [_anchor, _length]] call agh_fnc_answer;
     };
 } else {
     private _holder = [_item, _touched, _normal] call agh_fnc_missedHook;

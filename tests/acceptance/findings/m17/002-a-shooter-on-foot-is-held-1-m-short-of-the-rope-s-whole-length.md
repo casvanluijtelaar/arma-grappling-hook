@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m17/US-077-4-the-rope-s-whole-length-holds-me-back-without-throwing-me, acceptance/m17/US-003-1-a-catch-ties-me-on-foot-where-i-stand]
 stories: [US-077, US-003]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-19T05:55:00+01:00, note: "The shooter is tied at the rope's whole length, its loose end at the hip (docs/grapple-gun.md, 'On foot'). Test backend/gun/GUN-02-a-catch-ties-the-shooter-on-foot holds the length. Both checks passed in sp-cba, r-20261219-034326-6 and r-20261219-043713-23." }
 verified: []
 ---
 

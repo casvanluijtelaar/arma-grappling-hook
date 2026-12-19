@@ -18,7 +18,7 @@ private _notOurs = {
     private _o = _x select 2;
     isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { ((getModelInfo _o) select 0) isNotEqualTo "rope.p3d" } && { !(((getModelInfo _o) select 0) in ["hook_bare.p3d", "hook_bare_fly.p3d"]) } }
 };
-private _hits = (lineIntersectsSurfaces [_feet vectorAdd [0, 0, 0.3], _feet vectorAdd [0, 0, -AGH_FEET_GROUND], _unit, objNull, true, 4, "GEOM", "VIEW"]) select _notOurs;
+private _hits = (lineIntersectsSurfaces [_feet vectorAdd [0, 0, 0.3], _feet vectorAdd [0, 0, -AGH_FEET_GROUND], _unit, objNull, true, 16, "GEOM", "VIEW"]) select _notOurs;
 if (_hits isEqualTo []) exitWith { [false] };
 (_hits select 0) params ["_at", "_normal", "_obj"];
 if ((_normal select 2) < agh_edgeTopNormal) exitWith { [false] };
@@ -35,7 +35,7 @@ private _out = _m get "out";
 // rib of a wall a foot passes is not ground to stand on.
 private _deep = [0.25, -0.25] findIf {
     private _p = _at vectorAdd (_out vectorMultiply _x);
-    private _h = (lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.05], _p vectorAdd [0, 0, -0.05], _unit, objNull, true, 4, "GEOM", "VIEW"]) select _notOurs;
+    private _h = (lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.05], _p vectorAdd [0, 0, -0.05], _unit, objNull, true, 16, "GEOM", "VIEW"]) select _notOurs;
     _h isNotEqualTo [] && { (((_h select 0) select 1) select 2) >= agh_edgeTopNormal }
 };
 if (_deep < 0) exitWith { [false] };
@@ -48,7 +48,7 @@ private _clear = {
     params ["_height"];
     ([[0, 0, 0], _side vectorMultiply 0.3, _side vectorMultiply -0.3] findIf {
         private _p = _at vectorAdd _x;
-        ((lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.15], _p vectorAdd [0, 0, _height], _unit, objNull, true, 4, "GEOM", "VIEW"]) select _notOurs) isNotEqualTo []
+        ((lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.15], _p vectorAdd [0, 0, _height], _unit, objNull, true, 16, "GEOM", "VIEW"]) select _notOurs) isNotEqualTo []
     }) < 0
 };
 private _room = if !([agh_roomHeight] call _clear) then { -1 } else { [1, 0] select ([AGH_STAND_HEIGHT] call _clear) };

@@ -53,7 +53,7 @@ private _key = agh_loose_next;
 private _l = createHashMapFromArray [
     ["key", _key], ["proj", objNull], ["holder", _holder], ["hook", objNull], ["len", _len], ["origin", _origin],
     ["st", _st], ["eye", _eye], ["state", "lying"], ["landAt", -1],
-    ["coil", _coil], ["coilObjs", _coilObjs], ["coilShown", count _coilObjs], ["pool", createHashMap],
+    ["coil", _coil], ["coilZ", (_coil select 0) select 2], ["coilObjs", _coilObjs], ["coilShown", count _coilObjs], ["pool", createHashMap],
     ["restSince", -1], ["moving", false]
 ];
 agh_loose set [_key, _l];

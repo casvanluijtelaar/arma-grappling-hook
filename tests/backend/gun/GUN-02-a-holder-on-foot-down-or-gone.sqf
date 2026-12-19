@@ -22,6 +22,8 @@ call (bk_rope get "cleanup");
 call (bk_gun get "cleanup");
 private _p1 = ["p1"] call skd_fnc_player;
 private _scene = call (bk_rope get "scene");
+["server", "agh_decided"] call skd_fnc_record;
+["server", "agh_soundPlayed"] call skd_fnc_record;
 ["p1", "agh_onFootEnd"] call skd_fnc_record;
 // p1 wakes as the check ends, whatever step it stopped at.
 [{ private _r = call skd_lib_backend_rope; [player] call (_r get "stopKeepAlive"); [player] call (_r get "heal") }, [], "p1"] call skd_fnc_cleanup;
@@ -52,10 +54,11 @@ private _scene = call (bk_rope get "scene");
     (["p1", _scene] call (bk_gun get "onFoot")) params ["_a"];
     // The hold is more than 2 s old, so p1 reads the rope freed by the server as soon as the server writes it.
     ["p1", { time - (agh_foot_hold get "at") > 2 }, "p1 has held the rope for 2 s", 5] call skd_fnc_waitUntil;
+    private _e0 = count (["p1", "agh_onFootEnd"] call skd_fnc_events);
     ["server", { [_this select 0] call agh_fnc_onDisconnect; true }, [_p1]] call skd_fnc_on;
     [["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, [_a]] call skd_fnc_on, "==", true, "the server frees the rope at once"] call skd_fnc_expect;
     ["p1", { isNil "agh_foot_hold" && { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "OFF" } }, "p1's hold on foot ends and p1 is OFF", 2, [_p1]] call skd_fnc_waitUntil;
-    private _end = ["p1", "agh_onFootEnd", 2] call skd_fnc_waitEvent;
+    private _end = ["p1", "agh_onFootEnd", 2, _e0] call skd_fnc_waitEvent;
     [_end select 2, "==", "freed", "the hold ends as the server freed the rope"] call skd_fnc_expect;
     private _gone = ["server", { isNull (_this select 0) || { agh_ropeCount != 1 } || { !isNull ((_this select 0) getVariable ["agh_holder", objNull]) } }, "the rope changed", 5, [_a]] call skd_fnc_tryWaitUntil;
     [_gone, "==", false, "the rope stays up, free and counted, for 5 s"] call skd_fnc_expect;

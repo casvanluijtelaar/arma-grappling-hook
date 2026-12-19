@@ -33,7 +33,7 @@ private _v = velocity _unit;
 // Off the ground: no surface lies within 0.3 m below the feet but the rope drawn from the hip to them. The engine's
 // own touch is no guide while the rope holds the unit: it flickers for a walker held back, and holds for one the
 // rope holds up in the air.
-private _off = ((lineIntersectsSurfaces [_pos vectorAdd [0, 0, 0.5], _pos vectorAdd [0, 0, -0.3], _unit, objNull, true, 4, "GEOM", "VIEW"])
+private _off = ((lineIntersectsSurfaces [_pos vectorAdd [0, 0, 0.5], _pos vectorAdd [0, 0, -0.3], _unit, objNull, true, 16, "GEOM", "VIEW"])
     findIf { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) < 0;
 if (!_off) then { _f set ["air", -1] } else { if ((_f getOrDefault ["air", -1]) < 0) then { _f set ["air", time] } };
 if (_off && { (_v select 2) < -AGH_CATCH_SPEED || { time - (_f get "air") >= AGH_CATCH_AIR } }) exitWith {

@@ -146,6 +146,10 @@ if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slid
 
 // Solid ground under the feet other than the ground at the rope's foot, in a frame the climber moves down or swings,
 // puts them on their feet on it, standing or crouched, still tied at the length of rope above their hip (CLB-16).
+// The ground they got on the rope from is skipped until their feet have been 0.5 m above or below it, so climbing up
+// off a ledge and back down onto it stands them on it again (M17-004), and climbing down off it passes it.
+private _skip = _m getOrDefault ["feetSkip", []];
+if (_skip isNotEqualTo [] && { abs ((_feet select 2) - (_skip select 0)) >= 0.5 }) then { _m set ["feetSkip", []] };
 if ((_rate > 0 || { !(_m get "atRest") }) && { _len > _lenTop + 0.01 }) then {
     ([_m, _feet] call agh_fnc_feetGround) params ["_found", ["_at", []], ["_crouch", false]];
     if (_found) then { _m set ["footAt", [_at, _crouch]] };

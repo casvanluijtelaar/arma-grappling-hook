@@ -7,8 +7,9 @@
 // the height it falls to from where the hook passed it, as a body falls from rest, z0 - g t^2 / 2, but no lower than
 // the surface found below it and below the stations beside it, so that a rope crossing the edge of a roof stays on
 // the roof up to the edge and drops beside it; as long as the rope measures along it, its loose end cut there, and
-// the rest coiled where the hook left. Each piece between two points is drawn with as many of the game's rope
-// segments as its length needs, and only a piece that moved is drawn again. Keeps the points, from the hook to the
+// the rest coiled where the hook left, the coil falling from there as a body falls from rest until it lies on the
+// surface below. Each piece between two points is drawn with as many of the game's rope segments as its length needs,
+// from its end toward the hook back along the rope, and only a piece that moved is drawn again. Keeps the points, from the hook to the
 // loose end and on round the coil, in agh_looseRope on the hook in flight or the missed hook. Returns whether every
 // part lies on what is below it.
 #include "..\script_component.hpp"
@@ -19,18 +20,24 @@ private _st = _l get "st";
 private _n = count _st;
 private _len = _l get "len";
 private _settled = true;
-// The points from the hook back, and the station each piece leads to. In flight the drawn rope starts at the first
-// station 0.6 m behind the hook's eye and as far again as the hook goes in a frame, so the projectile, which meets
-// the game's rope segments, never sweeps through one drawn the frame before, the game's segment reaching up to 0.3 m
-// past the point it is set to.
-private _eye = _l get "eye";
-private _from = _n - 1;
-if ((_l get "state") isEqualTo "flying") then {
-    private _gap = 0.6 + (vectorMagnitude velocity (_l get "proj")) * (diag_deltaTime min 0.1);
-    while { _from > 0 && { (((_st select _from) select 0) distance _eye) < _gap } } do { _from = _from - 1 };
-    _eye = (_st select _from) select 0;
-    _from = _from - 1;
+// The points from the hook's eye back, and the station each piece leads to. The rope is tied at the eye (ROPE-11).
+// A hook that lies may have its eye in what it lies on or against, where the hook's model sinks into it: its end of
+// the rope is taken back from the eye toward the holder to the first surface between them, and lies no lower than the
+// surface found below the holder (section 1 of 04, "The loose rope as a check reads it", M17-009).
+private _eye = +(_l get "eye");
+if ((_l get "state") isEqualTo "lying") then {
+    private _h = getPosASL (_l get "holder");
+    private _in = (lineIntersectsSurfaces [_h, _eye, _l get "holder", objNull, true, 8, "GEOM", "VIEW"]) select {
+        private _o = _x select 2;
+        isNull _o || { !(_o isKindOf "AllVehicles") && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } }
+    };
+    if (_in isNotEqualTo []) then {
+        private _at = (_in select 0) select 0;
+        _eye = _at vectorAdd ((_h vectorDiff _at) vectorMultiply (0.03 / ((_h distance _at) max 0.03)));
+    };
+    _eye set [2, (_eye select 2) max ([_h] call agh_fnc_looseFloor)];
 };
+private _from = _n - 1;
 private _pts = [_eye];
 private _keys = [];
 private _used = 0;
@@ -62,6 +69,25 @@ if (_coilN != (_l get "coilShown")) then {
     { _x hideObject (_forEachIndex >= _coilN) } forEach (_l get "coilObjs");
     _l set ["coilShown", _coilN];
 };
+// The coil falls from where the hook left as a body falls from rest, all of it at once, flat, until it lies on the
+// surface below; each of its shown objects is moved down with it.
+private _coil = _l get "coil";
+private _cz = _l get "coilZ";
+private _cFloor = (_coil select 0) select 2;
+if (_cz > _cFloor) then {
+    private _t = _now - (((_st select 0) select 1));
+    private _z = (((_l get "origin") select 2) - 0.5 * AGH_GRAVITY * _t * _t) max _cFloor;
+    if (_z > _cFloor) then { _settled = false };
+    if (_cz - _z > 0.005 || { _z <= _cFloor }) then {
+        {
+            if (_forEachIndex >= _coilN) exitWith {};
+            private _c = _coil select _forEachIndex;
+            _x setPosWorld [_c select 0, _c select 1, _z];
+        } forEach (_l get "coilObjs");
+        _l set ["coilZ", _z];
+        _cz = _z;
+    };
+};
 
 // Each piece, from the station end toward the hook, with its own objects: drawn again only where it moved, and in
 // one frame no more than AGH_LOOSE_DRAW_MAX of the game's segments, those that moved furthest first, which keeps the
@@ -71,8 +97,12 @@ private _live = [];
 private _moved = [];
 {
     private _key = _x;
-    private _a = _pts select (_forEachIndex + 1);
-    private _b = _pts select _forEachIndex;
+    // From the end of the piece nearer the hook back along the rope: the game's segment reaches up to 0.3 m past the
+    // point it is set toward, so no segment reaches ahead of the hook's eye, where the projectile, which meets the
+    // game's rope segments, flies next. The piece at the eye starts 0.1 m behind it, out of the projectile's way.
+    private _a = _pts select _forEachIndex;
+    private _b = _pts select (_forEachIndex + 1);
+    if (_forEachIndex == 0 && { (_l get "state") isEqualTo "flying" }) then { _a = _a vectorAdd ((_b vectorDiff _a) vectorMultiply ((0.1 / ((_a distance _b) max 0.001)) min 0.5)) };
     if ((_a distance _b) < 0.01) then { continue };
     _live pushBack _key;
     (_pool getOrDefault [_key, [[], [], []]]) params ["", "_ea", "_eb"];
@@ -104,7 +134,7 @@ private _drawn = 0;
     };
 } forEach +_pool;
 
-private _all = _pts + ((_l get "coil") select [1, _coilN]);
+private _all = _pts + (((_l get "coil") select [1, _coilN]) apply { [_x select 0, _x select 1, _cz] });
 private _on = [_l get "holder", _l get "proj"] select ((_l get "state") isEqualTo "flying");
 if (!isNull _on) then { _on setVariable ["agh_looseRope", _all] };
 _l set ["points", _all];

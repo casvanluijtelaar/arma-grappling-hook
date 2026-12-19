@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m17/US-017-1-3-a-shot-that-does-not-catch-falls-and-lies-with-its-rope, acceptance/m17/US-076-1-6-a-thrown-hook-flies-bare-with-its-rope-as-far-as-ever-and-lies-on-the-ground]
 stories: [US-017, US-076]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-19T05:55:00+01:00, note: "The coil starts at the height the hook left from and falls from there as a body falls from rest onto the surface below (docs/thrown-hook.md, 'The loose rope'). Test backend/gun/ROPE-11-the-loose-rope-is-tied-at-the-hook-and-leaves-the-hand. Both checks passed in sp-cba, r-20261219-035808-16." }
 verified: []
 ---
 

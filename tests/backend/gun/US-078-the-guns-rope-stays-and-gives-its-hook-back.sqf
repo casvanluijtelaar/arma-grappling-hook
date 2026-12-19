@@ -20,6 +20,8 @@ call (bk_rope get "cleanup");
 call (bk_gun get "cleanup");
 private _p1 = ["p1"] call skd_fnc_player;
 private _scene = call (bk_rope get "scene");
+["server", "agh_decided"] call skd_fnc_record;
+["server", "agh_soundPlayed"] call skd_fnc_record;
 // p1's kit as the check starts comes back at its end, the uniform, vest and backpack the last step takes off with it.
 ["p1", { bk_us078Kit = getUnitLoadout player; true }] call skd_fnc_on;
 [{ if (!isNil "bk_us078Kit") then { player setUnitLoadout bk_us078Kit; bk_us078Kit = nil } }, [], "p1"] call skd_fnc_cleanup;
@@ -62,8 +64,11 @@ private _a2 = objNull;
 
 ["p1 retrieves the first rope: the long hook back as a magazine, which loads into the gun", {
     ["p1", (_scene get "belowA") vectorAdd [0, 0.3, 0], 0] call skd_fnc_place;
-    ["p1", _a] call (bk_rope get "retrieve");
-    [["server", { agh_ropeCount }] call skd_fnc_on, "==", 1, "one rope is left up"] call skd_fnc_expect;
+    private _pos = ["p1", { getPosASL (_this select 0) }, [_p1]] call skd_fnc_on;
+    ["server", { ((getPosASL (_this select 0)) distance (_this select 1)) < 1 }, "the server has p1 where p1 stands", 10, [_p1, _pos]] call skd_fnc_waitUntil;
+    ["p1", { _this call agh_fnc_retrieve; true }, [_p1, _a]] call skd_fnc_on;
+    ["p1", { "agh_hook_long" in magazines (_this select 0) }, "p1 has the long hook back as a magazine", 10, [_p1]] call skd_fnc_waitUntil;
+    ["server", { isNull (_this select 0) && { agh_ropeCount == 1 } }, "the first rope comes down and one rope is left up", 10, [_a]] call skd_fnc_waitUntil;
     ["p1", { [_this select 0, "agh_hook_long"] call (call skd_lib_backend_gun get "load") }, [_p1]] call skd_fnc_on;
     ["p1", { handgunMagazine (_this select 0) isEqualTo ["agh_hook_long"] && { ((_this select 0) ammo "agh_gun") == 1 } }, "the hook given back loads into the gun", 15, [_p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;

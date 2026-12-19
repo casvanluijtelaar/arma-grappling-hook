@@ -22,6 +22,8 @@ call (bk_rope get "cleanup");
 call (bk_gun get "cleanup");
 private _p1 = ["p1"] call skd_fnc_player;
 private _scene = call (bk_rope get "scene");
+["server", "agh_decided"] call skd_fnc_record;
+["server", "agh_soundPlayed"] call skd_fnc_record;
 
 // [seconds] on p1: the mean frame rate over that time, and the worst frame, in ms.
 private _fps = {

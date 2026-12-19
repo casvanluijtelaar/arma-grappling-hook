@@ -23,6 +23,7 @@ call (bk_rope get "cleanup");
 call (bk_gun get "cleanup");
 private _p1 = ["p1"] call skd_fnc_player;
 private _scene = call (bk_rope get "scene");
+["server", "agh_soundPlayed"] call skd_fnc_record;
 ["server", "agh_decided"] call skd_fnc_record;
 
 ["the empty gun: the trigger launches nothing, the gun clicks dry and the mod loads nothing", {
