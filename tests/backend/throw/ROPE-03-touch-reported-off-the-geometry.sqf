@@ -15,14 +15,17 @@
 //   engine reports on the fire geometry flush with the wall above the ledge, inside the geometry LOD's ledge
 //   (a touch the verify reported 0.004 m above the ledge, on the wall behind it, is checked as a touch only: a
 //   throw aimed at the narrow ledge itself meets that wall higher up, a face that runs on, with no edge);
-// - the post on the east side of Land_Cargo_Patrol_V1_F, 0.2 m below its roof, whose geometry has a 0.04 m
-//   seam between two roof panels right there;
+// - the post on the east side of Land_Cargo_Patrol_V1_F, 0.35 m below its roof, whose geometry has a 0.04 m
+//   seam between two roof panels right there (the verify touched it 0.2 m below the roof; the game's level throw
+//   from 7 m flies about 0.25 m above its aim there, which from 0.2 m below carries it over the roof);
 // - the roof of Land_Cargo_HQ_V1_F 0.35 m behind its west lip, where a 0.05 m slot runs between the roof and the
 //   awning below it; and the face of its east rim, a 1 m parapet that leans out, standing 1.003 m above the roof;
 // - the lips of Land_SharpRock_monolith, whose fire geometry stands 0.2 m to 0.4 m out from its geometry LOD,
 //   sunk 10 m so its lips are within the short rope's reach of a thrower on the ground;
 // - the east lip of Land_BluntRock_spike, pulled at 45 degrees across its 66-degree face.
-// Each must catch: agh_decided [p1, item, catch, ""]. The evidence holds each throw's report and decision.
+// Each must catch: agh_decided [p1, item, catch, ""]. A throw the game's throw carries over the target, reported just
+// above its top with an arrival that meets no surface of the geometry LOD within 1 m, misses by ROPE-03 and is thrown
+// again, up to three times. The evidence holds each throw's report and decision.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_throw;
@@ -98,7 +101,7 @@ private _objs = createHashMap;
 // 9 m: from 7 m at 45 degrees the rising hook meets the spike's lower flank beside the thrower first.
 private _cases = [
     ["Patrol north ledge, face 0.3 m below", "Land_Cargo_Patrol_V1_F", "face", [0, 3.5, 4.965], [0, 1, 0], [0, -45, 45], 0],
-    ["Patrol east post, 0.2 m below the roof", "Land_Cargo_Patrol_V1_F", "face", [4, 0, 6.46], [1, 0, 0], [0, -45, 45], 0],
+    ["Patrol east post, 0.35 m below the roof", "Land_Cargo_Patrol_V1_F", "face", [4, 0, 6.31], [1, 0, 0], [0, -45, 45], 0],
     ["Cargo HQ west roof, 0.35 m in", "Land_Cargo_HQ_V1_F", "top", [-5.15, 0, 0], [-1, 0, 0], [0], 45],
     ["Cargo HQ east rim, face", "Land_Cargo_HQ_V1_F", "face", [8.5, 0, 3.6], [1, 0, 0], [0, -45, 45], 0],
     ["monolith west lip, top", "Land_SharpRock_monolith", "top", [-6.12, 0, 0], [-1, 0, 0], [0], 45],
@@ -132,12 +135,35 @@ private _results = [];
             private _st = _aim vectorAdd (_w vectorMultiply _standoff);
             _st set [2, getTerrainHeightASL _st];
             [_st, ((-(_w select 0)) atan2 (-(_w select 1)) + 360) mod 360] call (bk_throw get "stand");
-            ["p1", { params ["_u"]; _u removeMagazines "agh_hook_short"; _u addMagazine "agh_hook_short" }, [_p1]] call skd_fnc_on;
-            (["agh_hook_short", _aim, _angle] call (bk_throw get "decideP1")) params ["_t", "_dec"];
-            private _rep = _t get "report";
-            private _row = [_label, _yaw, _aim apply { round (_x * 1000) / 1000 }, if (_rep isEqualTo []) then { [] } else { [(_rep select 3) apply { round (_x * 1000) / 1000 }, (_rep select 4) apply { round (_x * 100) / 100 }, (_rep select 6) apply { round (_x * 100) / 100 }] }, _dec select [2, 2]];
-            _results pushBack _row;
-            [format ["%1, %2: aim, [touched, normal, arrival], decision", _label, _yaw], _row] call skd_fnc_evidence;
+            // The game's throw varies: a hook can fly a little high and graze over the target's top, reported
+            // just above it with an arrival that meets no surface of the geometry LOD within 1 m. By ROPE-03 that
+            // hook flies on and misses, and it has not touched the lip this test is about, so it must miss and is
+            // thrown again, up to three times; the throw that touches the target must catch.
+            private _dec = [];
+            private _onTarget = false;
+            for "_try" from 1 to 3 do {
+                if (_onTarget) exitWith {};
+                ["p1", { params ["_u"]; _u removeMagazines "agh_hook_short"; _u addMagazine "agh_hook_short" }, [_p1]] call skd_fnc_on;
+                (["agh_hook_short", _aim, _angle] call (bk_throw get "decideP1")) params ["_t", "_d"];
+                _dec = _d;
+                private _rep = _t get "report";
+                _onTarget = _rep isNotEqualTo [] && { ["server", {
+                    params ["_p", "_a"];
+                    _a = vectorNormalized _a;
+                    // The drawn ropes and hooks and the thrower are no surface the hook touches.
+                    ((lineIntersectsSurfaces [_p vectorAdd (_a vectorMultiply -0.5), _p vectorAdd _a, objNull, objNull, true, 16, "GEOM", "VIEW"]) select {
+                        private _o = _x select 2;
+                        isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } }
+                    }) isNotEqualTo []
+                }, [_rep select 3, _rep select 6]] call skd_fnc_on };
+                private _row = [_label, _yaw, _try, _onTarget, _aim apply { round (_x * 1000) / 1000 }, if (_rep isEqualTo []) then { [] } else { [(_rep select 3) apply { round (_x * 1000) / 1000 }, (_rep select 4) apply { round (_x * 100) / 100 }, (_rep select 6) apply { round (_x * 100) / 100 }] }, _dec select [2, 2]];
+                _results pushBack _row;
+                [format ["%1, %2, throw %3: aim, [touched, normal, arrival], decision", _label, _yaw, _try], _row] call skd_fnc_evidence;
+                if (!_onTarget) then {
+                    [_dec select [2, 2], "==", ["miss", "noEdge"], format ["%1, %2 degrees, throw %3: a hook whose arrival meets no surface within 1 m misses (ROPE-03)", _label, _yaw, _try]] call skd_fnc_expect;
+                };
+            };
+            [_onTarget, "==", true, format ["%1, %2 degrees: a throw of three touches the target", _label, _yaw]] call skd_fnc_expect;
             [_dec select [2, 2], "==", ["catch", ""], format ["%1, %2 degrees: the server decides a catch (ROPE-03)", _label, _yaw]] call skd_fnc_expect;
         }] call skd_fnc_step;
     } forEach _yaws;
