@@ -43,6 +43,16 @@ class CfgAmmo {
         visibleFireTime = 1;
         soundFly[] = {"", 1, 1};
         whistleDist = 0;
+        // No explosion to hear or feel where it lands: the 40mm grenade's explosion sounds and camera shakes are its
+        // parent's, and a hook that hits plays only the game's drop sounds and the mod's catch or miss (SIG-01).
+        SoundSetExplosion[] = {};
+        explosionSoundEffect = "";
+        soundHit[] = {"", 1, 1};
+        multiSoundHit[] = {};
+        class CamShakeExplode { power = 0; duration = 0; frequency = 20; distance = 0; };
+        class CamShakeHit { power = 0; duration = 0; frequency = 20; distance = 0; };
+        class CamShakeFire { power = 0; duration = 0; frequency = 20; distance = 0; };
+        class CamShakePlayerFire { power = 0; duration = 0; frequency = 20; distance = 0; };
     };
 };
 

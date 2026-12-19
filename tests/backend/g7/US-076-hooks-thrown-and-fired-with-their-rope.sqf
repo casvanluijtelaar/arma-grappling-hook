@@ -41,7 +41,7 @@ private _p1 = ["p1"] call skd_fnc_player;
     "3. Throw a long hook onto the single container's roof so it lands short of the far edge and misses: the hook lies on the roof, and its rope runs back over the roof's edge and down beside it.",
     "4. Throw a long hook so it catches the edge of that roof: the rope on the edge takes the loose rope's place with no gap and no double, and the bare hook sits on the lip, its prongs over the edge and its rope going down the face.",
     "5. Throw a short hook at open ground far beyond 15 m: the rope runs out at its length, the hook falls there and lies flat with its rope, and the rest of the rope is not left coiled where you threw from.",
-    "6. Load a long hook into the gun: drag it onto the gun in the inventory, and once with the reload key after a shot. Fire it at the open ground, then at the stack's top edge, and at the roof's: the same bare hook and rope at the gun's speed.",
+    "6. Load a long hook into the gun: drag it onto the gun in the inventory, and once with the reload key after a shot. The gun's weapon info shows Grappling hook (30 m); a short hook runs out of rope at 15 m and falls. Fire it at the open ground, then at the stack's top edge, and at the roof's: the same bare hook and rope at the gun's speed.",
     "7. Retrieve a rope the gun put up and load the hook you get back into the gun.",
     "8. Tell the round what you see, the frame rate while a rope flies included."
 ]] call skd_fnc_handOver;

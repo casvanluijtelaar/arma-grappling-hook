@@ -20,11 +20,10 @@ private _entry = agh_rope_drawn getOrDefault [_key, []];
 if (_entry isEqualTo []) then {
     // The bare hook on the lip, its prongs over the edge and its shank hanging down the face, the way the rope goes
     // (ROPE-05, the user's decision of 2026-12-18): laid once. Its crown, AGH_HOOK_CROWN down its shank from the
-    // model's origin, rests on the lip.
+    // model's origin, rests on the lip (agh_fnc_lipHook), and the rope leaves it at its eye (agh_fnc_ropeParts).
     private _facing = _anchor getVariable ["agh_facing", 0];
     private _out = [sin _facing, cos _facing, 0];
-    private _up = vectorNormalized ((_out vectorMultiply 0.2) vectorAdd [0, 0, -1]);
-    private _crown = (getPosASL _anchor) vectorAdd (_out vectorMultiply 0.06) vectorAdd [0, 0, 0.02];
+    ([_anchor] call agh_fnc_lipHook) params ["_crown", "_up"];
     private _hook = createSimpleObject [AGH_BARE_HOOK_DRAWN, _crown, true];
     _hook setVectorDirAndUp [[_out select 1, -(_out select 0), 0], _up];
     _hook setPosASL (_crown vectorAdd (_up vectorMultiply AGH_HOOK_CROWN));

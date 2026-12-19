@@ -65,6 +65,7 @@ The players of Advanced Grappling reported these failures. Each one is a require
 - **GUN-04** When a hook the gun fired does not catch, it falls to the ground with its rope and lies there as a thrown hook that misses does (THR-03). Picked up, it loads the gun again.
 - **GUN-06** There is one grapple gun. A hook fired from it reaches as far as its rope is long, so the long hook reaches further. A hook aimed at an edge beyond it does not catch.
 - **GUN-07** A player with the grapple gun in hand, loaded or empty, climbs up and down by its motor: faster than by hand, at no cost in stamina, and no slower under a heavier load. It works on every rope, whoever put it up. With another weapon in hand they climb as anyone does.
+- **GUN-08** Reloading the grapple gun looks like sticking the grappling hook into its barrel, not like a pistol's magazine change. This is the user's wish of 2026-12-19 (human:casvanluijtelaar), from their look at the gun in US-076, where the reload played a pistol's magazine change.
 
 These are the user's decisions of 2026-12-17 (human:casvanluijtelaar): the gun's rope has "more or less the same functionality as a normal rope", the shooter is "attached, walk to wall", the gun "should take ammo, meaning the rope would stay until you pick it up, after which you can reload", and the "speedup should work on any rope, keep it simple". On 2026-12-18 the user decided that the gun fires the thrown hooks, that the rope holds back and catches the player attached to it, and that others wait while a player is attached.
 

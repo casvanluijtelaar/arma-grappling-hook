@@ -6,7 +6,7 @@
 // grapple gun's muzzle: draws the hook as the bare hook pointing along its travel, and its loose rope (ROPE-11,
 // C18). The projectile itself is hidden on this machine; a local simple object of the bare hook follows it. The
 // rope is tied to the hook's eye and trails along the path this machine sees the hook fly, recorded as stations
-// AGH_ROPE_SEG apart from where it left, each with the time the hook passed it and the surface below it, found
+// AGH_LOOSE_STEP apart from where it left, each with the time the hook passed it and the surface below it, found
 // once (agh_fnc_looseFloor); the length not yet pulled out is coiled where it left, and falls from there onto the
 // surface below. One EachFrame handler draws
 // every loose rope this machine has while any moves (agh_fnc_looseFrame). Tells nobody of it.

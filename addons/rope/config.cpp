@@ -46,6 +46,7 @@ class CfgFunctions {
     class agh {
         class rope {
             AGH_CFGFUNC(placeHook,placehook);
+            AGH_CFGFUNC(lipHook,liphook);
             AGH_CFGFUNC(srvPlace,srvplace);
             AGH_CFGFUNC(srvLanding,srvlanding);
             AGH_CFGFUNC(claimShot,claimshot);

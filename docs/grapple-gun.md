@@ -62,3 +62,5 @@ The shot plays `agh_snd_gun`, whose shader carries 50 m, and the catch and the m
 ## Not built yet
 
 - The admin's switch for the gun and the `DISABLED` state with its hint: M08.
+- Firing plays the hand grenade's throw over the pistol (`gesturethrowgrenadepistol`) and the hook leaves at its end, about 0.55 s after the trigger, and the throwables on screen count the hook loaded in the gun, as its magazines are throwables: DEF-13.
+- The reload is the P07's magazine change, `GestureReloadPistol`; GUN-08's own reload, sticking the hook into the barrel, is DEF-14.

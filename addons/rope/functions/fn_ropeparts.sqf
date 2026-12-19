@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [anchor, hip] call agh_fnc_ropeParts: the rope's pose in parts, [hanging, coil, coilOffset]. The hanging part
-// runs from the top of the rope's line straight to its bottom, or, when held, through the holder's hip (an ASL point,
+// runs from the eye of the bare hook on the lip (agh_fnc_lipHook, ROPE-05) straight to the bottom of the rope's line, or, when held, through the holder's hip (an ASL point,
 // or [] for none) and from it straight down, along the ground to the bottom where it reaches the ground
 // (ROPE-01), in pieces of at most AGH_ROPE_SEG. A rope that reaches its bottom lays the rest of its
 // length there as the first `coil` points of agh_fnc_ropeCoil after the bottom; one that ends above the
@@ -14,13 +14,16 @@
 params ["_anchor", ["_hip", []]];
 
 ([_anchor] call agh_fnc_ropeLine) params ["_top", "_bottom"];
+// The rope is drawn from where it is tied, the hook's eye down the face below the lip, not from the line's top out
+// over the drop that a climber moves along.
+private _eye = ([_anchor] call agh_fnc_lipHook) select 2;
 private _length = _anchor getVariable ["agh_length", 0];
 
 // A holder on foot (GUN-02, CLB-16): the rope runs straight from the top to the hip and down to the feet, and the
 // length they do not need lies at their feet, the coil moved there by the offset returned.
 if (_hip isNotEqualTo [] && { _anchor getVariable ["agh_onFoot", false] }) exitWith {
     private _feet = [_hip select 0, _hip select 1, (_hip select 2) - AGH_HIP_UP + 0.02];
-    private _hang = [_top];
+    private _hang = [_eye];
     private _used = 0;
     {
         private _a = _hang select -1;
@@ -35,7 +38,7 @@ if (_hip isNotEqualTo [] && { _anchor getVariable ["agh_onFoot", false] }) exitW
 };
 private _ground = ((_top select 2) - _length) < (_bottom select 2) + 0.01;
 
-private _line = [_top];
+private _line = [_eye];
 if (_hip isNotEqualTo []) then {
     _line pushBack [_hip select 0, _hip select 1, ((_hip select 2) min ((_top select 2) - 0.05)) max ((_bottom select 2) + 0.05)];
 };
@@ -57,7 +60,7 @@ if (_ground) then {
     _used = _length;
 };
 
-private _hang = [_top];
+private _hang = [_eye];
 for "_i" from 1 to (count _line - 1) do {
     private _a = _line select (_i - 1);
     private _ab = (_line select _i) vectorDiff _a;

@@ -55,3 +55,5 @@
 #define AGH_BARE_HOOK_DRAWN "\z\agh\addons\items\data\hook_bare_fly.p3d"
 // The bare hook's crown, where its prongs meet, this far down its shank from the model's origin, m.
 #define AGH_HOOK_CROWN 0.21
+// The bare hook's eye, where the rope is tied, this far up its shank from the model's origin, m.
+#define AGH_HOOK_EYE 0.17

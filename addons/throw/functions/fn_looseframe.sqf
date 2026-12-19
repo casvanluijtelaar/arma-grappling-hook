@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // One frame of the loose ropes this machine draws (ROPE-11, C18), or of the one given. A hook in flight: its bare
-// hook follows it, pointing along its travel, and a station is recorded each AGH_ROPE_SEG of its path. A hook that
+// hook follows it, pointing along its travel, and a station is recorded each AGH_LOOSE_STEP of its path. A hook that
 // touched waits for what the server decides: a rope that goes up takes the loose rope's place (agh_ropeUp, in
 // xeh_postinit), a missed hook the server makes there takes the hook's (the ground holder, drawn as the bare hook),
 // and with neither within AGH_LOOSE_WAIT the loose rope goes. A missed hook's rope follows it as it falls. Each
@@ -24,6 +24,8 @@ private _now = time;
                 _l set ["state", "landed"];
                 _l set ["landAt", _now];
             } else {
+                // Where the projectile is simulated, not where the frame shows it: the frame's position runs ahead of
+                // it between simulation steps, and a rope drawn there stands where the projectile flies next.
                 private _eye = getPosASL _p;
                 private _v = velocity _p;
                 // The bare hook points along its travel, its crown first and the rope tied at its eye behind it.
@@ -32,14 +34,14 @@ private _now = time;
                 private _hook = _l get "hook";
                 _hook setVectorDirAndUp [vectorNormalized (_back vectorCrossProduct _side), _back];
                 _hook setPosASL (_eye vectorAdd (_back vectorMultiply -AGH_HOOK_EYE));
-                // A station each AGH_ROPE_SEG along the path from the last one.
+                // A station each AGH_LOOSE_STEP along the path from the last one.
                 private _st = _l get "st";
                 private _last = (_st select -1) select 0;
                 private _d = _eye distance _last;
-                if (_d >= AGH_ROPE_SEG) then {
+                if (_d >= AGH_LOOSE_STEP) then {
                     private _dir = (_eye vectorDiff _last) vectorMultiply (1 / _d);
-                    for "_k" from 1 to floor (_d / AGH_ROPE_SEG) do {
-                        private _s = _last vectorAdd (_dir vectorMultiply (_k * AGH_ROPE_SEG));
+                    for "_k" from 1 to floor (_d / AGH_LOOSE_STEP) do {
+                        private _s = _last vectorAdd (_dir vectorMultiply (_k * AGH_LOOSE_STEP));
                         _st pushBack [_s, _now, [_s] call agh_fnc_looseFloor];
                     };
                 };

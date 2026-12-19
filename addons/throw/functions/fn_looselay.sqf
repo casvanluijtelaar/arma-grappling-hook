@@ -21,9 +21,9 @@ private _way = (vectorMagnitude _across) min _len;
 private _dir = if (vectorMagnitude _across > 0.01) then { vectorNormalized _across } else { [0, 1, 0] };
 // Stations from the far end toward the hook, as a hook that flew from there records them, all at rest.
 private _st = [];
-private _count = floor (_way / AGH_ROPE_SEG);
+private _count = floor (_way / AGH_LOOSE_STEP);
 for "_i" from _count to 1 step -1 do {
-    private _p = _eye vectorAdd (_dir vectorMultiply (_i * AGH_ROPE_SEG));
+    private _p = _eye vectorAdd (_dir vectorMultiply (_i * AGH_LOOSE_STEP));
     _p set [2, (_eye select 2) + 0.5];
     private _f = [_p] call agh_fnc_looseFloor;
     _st pushBack [[_p select 0, _p select 1, _f], -1e6, _f];
