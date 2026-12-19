@@ -244,4 +244,15 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - Fewer steps with drawing smoothed between them.
   - Collision by a few planes and lips (C4) or the profile.
   - Engine ropes for the loose parts.
-  Next, after the M17 round has merged: a backend round builds quick variants, times them on SPK-10's cases, and brings the user a recommendation with numbers and what each gives up in looks. Nothing goes into spec until the user chooses.
+  The user (2026-12-18): no custom drawing for distance; the game's own rope at its own size and draw distance, as ROPE-05 already says.
+  Next, once M17's rounds free the machine: a backend round builds quick variants, times them on SPK-10's cases, and brings the user a recommendation with numbers and what each gives up in looks. Nothing goes into spec until the user chooses.
+- 2026-12-19: M17 is built on the posed rope (spec 0469d81, build bdd4d0e, pushed). Built:
+  - the bare hook, in flight, on the lip and laid flat;
+  - the loose rope following the hook's recorded path, 1.55 ms for a falling 15 m rope;
+  - the gun firing the thrown hooks, M04's line removed, reload by the reload key;
+  - on foot: tied, held back and caught;
+  - CLB-16;
+  - the motor on any rope.
+  G1, G2 and the touched areas' tests pass in `sp-*`. G7 checks prepared: `US-076-hooks-thrown-and-fired-with-their-rope` and `US-077-on-foot-the-balcony-and-the-motor`. Running at once:
+  - the same backend agent on what it left open: tests for US-028 dry click, US-078 retrieval and loading, a holder on foot who disconnects or goes unconscious; G7 tags kept out of tag runs (one tag run started a hand over); p1 read 26.7 fps on a run, so it checks PERF-01;
+  - the M17 tester's first round.
