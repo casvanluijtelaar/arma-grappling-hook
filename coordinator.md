@@ -272,3 +272,10 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - M17-008: the loose end starts 1.4 to 1.8 m below the hand.
   - M17-009: a lying loose rope goes into the ground and the wall.
   Open for the next tester round: its own flaky US-025-3, and M02 US-071 failing once. Running: the backend agent (rest tests, then the batch M17-001 to 006, 008 and 009) and a writer round on M17-007.
+- 2026-12-19: The writer answered M17-007 (509721b): US-072 criterion 5 now passes only a sill or step too shallow to stand on. The backend merged the rest tests and the first fix round (f18402f, 66e218d, pushed):
+  - The four rest tests pass. PERF-01 holds: 28.8 fps with nothing up against 28.3 with everything at rest (422 rope objects), so this machine runs the test world at 25 to 29 fps.
+  - Addressed: M17-001, 002, 003, 004 and 008.
+  - Open: M17-005, a hook on a 0.12 m rim, a ROPE-03 reading; M17-006, not reproduced by the backend; and the roof half of M17-009, which the backend says is the check reading the mod's own rope.
+  The backend reported two defects it saw and did not fix: climbing up through a standable ledge ends HOLDING inside it, and standing 0.1 m out drops a climber off a ledge's edge. It moved its test ledge to avoid the second. Running together:
+  - the same backend agent, second round (`backend/m17-fix2`): those two defects, M17-005 grounded, and the ROPE-03 `noEdge` flake;
+  - a fresh verify tester: 001 to 004, 007 and 008, the backend's readings on 006 and 009, and its own US-025-3 and US-071 flakes.
