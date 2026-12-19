@@ -1,5 +1,5 @@
 // @check US-072-5 Sliding down onto a ledge the rope runs through, p1 stands on it, is not pushed out of it sideways, and climbing down from its edge and back up p1 passes it as the rope does
-// @tags acceptance acceptance-m02 US-072 CLB-14 CLB-10 CLB-16 M02-003 M02-014
+// @tags acceptance acceptance-m02 US-072 CLB-14 CLB-10 CLB-16 M02-003 M02-014 M17-006
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //

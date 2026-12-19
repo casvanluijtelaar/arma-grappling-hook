@@ -1,5 +1,5 @@
 // @check US-076-3 A thrown hook that misses on a roof lies there with its rope, which lies across the roof and over its edge, never through the roof or the wall
-// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-03
+// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-03 M17-009
 // @setups sp-cba
 // @timeout 180
 //

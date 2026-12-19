@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-079-5-2-on-a-ledge-climb-up-and-back-down-onto-it-i-s
 stories: [US-079]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-19T05:55:00+01:00, note: "The surface a climber got on from is skipped only until their feet have been 0.5 m above or below it, in any frame (docs/climbing.md, 'Ground under the feet'). Test backend/climb/CLB-16-on-a-ledge-walk-and-climb-up-and-back. The check passed in sp-cba, r-20261219-034326-6 and r-20261219-043713-23." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-19T06:14:00+01:00 }
 ---
 
 # M17-004 A climber who climbs up from a ledge climbs back down through it

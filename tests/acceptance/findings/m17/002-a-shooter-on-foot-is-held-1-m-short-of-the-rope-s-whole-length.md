@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-077-4-the-rope-s-whole-length-holds-me-back-without-t
 stories: [US-077, US-003]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-19T05:55:00+01:00, note: "The shooter is tied at the rope's whole length, its loose end at the hip (docs/grapple-gun.md, 'On foot'). Test backend/gun/GUN-02-a-catch-ties-the-shooter-on-foot holds the length. Both checks passed in sp-cba, r-20261219-034326-6 and r-20261219-043713-23." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-19T06:14:00+01:00 }
 ---
 
 # M17-002 A shooter on foot is held 1 m short of the rope's whole length
@@ -40,3 +41,7 @@ A shooter who fires from as far as the rope reaches is dragged a step toward the
 
 - `acceptance/m17/US-077-4-the-rope-s-whole-length-holds-me-back-without-throwing-me` fails with "p1 is held at the rope's whole length, 15 m, within 0.1 m".
 - `acceptance/m17/US-003-1-a-catch-ties-me-on-foot-where-i-stand` fails with "p1 is tied where it stood when it fired (short, 13 m)": expected < 0.3, got 0.80.
+
+## The verify
+
+On the mod at 66e218d, in `sp-cba`, `US-003-1` passed (`r-20261219-045936-2`), and p1 walking away is held at 15.000 m, least and most in the last 3 s, ON_FOOT. In that run `US-077-4` failed with "p1 is never thrown back toward the wall": 0.111 m. That was the check's error: it measured each frame's move away from the wall, south, as a move toward it, so a fast frame of the walk failed it. The check now measures the move north, toward the wall, and keeps the frames around the largest; it passed with no move toward the wall in any frame (`r-20261219-050747-7`).

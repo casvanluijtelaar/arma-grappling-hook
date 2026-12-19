@@ -1,5 +1,5 @@
 // @check US-079-4 Standing tied on a ledge, the climber walks along it on their feet and the rope holds them back at the length they had above their hip
-// @tags acceptance acceptance-m17 US-079 CLB-16 GUN-02 AUTH-06
+// @tags acceptance acceptance-m17 US-079 CLB-16 GUN-02 AUTH-06 M17-003
 // @setups sp-cba
 // @timeout 180
 //

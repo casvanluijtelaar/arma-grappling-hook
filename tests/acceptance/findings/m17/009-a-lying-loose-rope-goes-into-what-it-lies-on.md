@@ -33,3 +33,10 @@ The rope that lies with a missed hook is drawn sunk into the ground at the hook 
 
 - `acceptance/m17/US-076-1-6-a-thrown-hook-flies-bare-with-its-rope-as-far-as-ever-and-lies-on-the-ground` fails with "the loose rope lies on the ground, as long as the short rope": got "point 0 lies 0.120111 m under the surface below it".
 - `acceptance/m17/US-076-3-a-hook-that-misses-on-a-roof-lies-with-its-rope-over-the-edge` fails with "the loose rope lies on the top and over its edge, never through it": got "point 21 lies 0.322002 m under the surface below it".
+
+## The verify of 2026-12-19
+
+- **On open ground** it holds on the mod at 66e218d: `US-076-1-6` passed in `sp-cba` (`r-20261219-045853-1`, `r-20261219-050303-4`).
+- **Over a roof's edge** the reading was the check's error. Section 1 reads a lying rope against "the surface it lies on", which is the world's, not the rope's own. The check's ray down took the first thing it met, and the mod's own drawn rope is a surface on the geometry LOD (spec/07, section 6.1: local simple objects of `rope.p3d`): a rope that hangs down a face and turns onto the ground has its own piece above its first point on the ground, which the ray met 0.32 m above that point. The check now passes through the rope's drawn pieces and the bare hook and keeps, per point, the models it passed through; in its run every point's ray passed through `rope.p3d`, and the rope lies on the top at 14.02 over a top at 14, then on the ground at 5.02 over ground at 5. `US-076-3` passed (`r-20261219-050648-6`). In the run before the fix it failed the same way, 0.318 m (`r-20261219-050303-4`).
+
+Both halves hold. The finding has no `addressed` entry, so it stays open by the rule of CLAUDE.md, "Findings", until the backend records the fix of the open-ground half, which these runs then verify.

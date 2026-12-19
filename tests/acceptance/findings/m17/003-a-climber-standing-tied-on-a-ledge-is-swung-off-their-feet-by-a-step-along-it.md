@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-079-4-walking-on-a-ledge-the-rope-holds-me-back-on-my
 stories: [US-079]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-19T05:55:00+01:00, note: "The off-ground ray of the hold on foot looks past up to 16 of the drawn rope's segments, the climber's own rope running down the same line (docs/grapple-gun.md, 'On foot'). Test backend/climb/CLB-16-on-a-ledge-walk-and-climb-up-and-back. The check passed in sp-cba, r-20261219-034326-6 and r-20261219-043713-23." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-19T06:14:00+01:00 }
 ---
 
 # M17-003 A climber standing tied on a ledge is swung off their feet by a step along it

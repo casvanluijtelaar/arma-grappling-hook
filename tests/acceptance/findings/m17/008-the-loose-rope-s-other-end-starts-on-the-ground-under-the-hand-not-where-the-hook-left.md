@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-017-1-3-a-shot-that-does-not-catch-falls-and-lies-wit
 stories: [US-017, US-076]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-19T05:55:00+01:00, note: "The coil starts at the height the hook left from and falls from there as a body falls from rest onto the surface below (docs/thrown-hook.md, 'The loose rope'). Test backend/gun/ROPE-11-the-loose-rope-is-tied-at-the-hook-and-leaves-the-hand. Both checks passed in sp-cba, r-20261219-035808-16." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-19T06:14:00+01:00 }
 ---
 
 # M17-008 The loose rope's other end starts on the ground under the hand, not where the hook left

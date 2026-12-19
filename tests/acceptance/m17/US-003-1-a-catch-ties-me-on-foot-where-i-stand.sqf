@@ -1,5 +1,5 @@
 // @check US-003-1 Fired from the ground at an edge within its rope's length, short or long, the hook catches, its rope hangs from the edge as any rope does, and the shooter is tied to it on foot where they stand within a second of the touch
-// @tags acceptance acceptance-m17 US-003 GUN-01 GUN-02 GUN-06 ROPE-01 FB-01
+// @tags acceptance acceptance-m17 US-003 GUN-01 GUN-02 GUN-06 ROPE-01 FB-01 M17-002
 // @setups sp-cba
 // @timeout 240
 //

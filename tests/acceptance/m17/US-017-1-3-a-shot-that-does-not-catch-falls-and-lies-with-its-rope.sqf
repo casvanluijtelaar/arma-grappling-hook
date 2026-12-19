@@ -1,5 +1,5 @@
 // @check US-017-1 A grapple gun shot that does not catch falls with its loose rope trailing from where it was fired and lies with it at the foot of the wall, the miss sound plays once, and the shooter is not moved
-// @tags acceptance acceptance-m17 US-017 US-076 GUN-04 ROPE-11 FB-01 FB-02 THR-03
+// @tags acceptance acceptance-m17 US-017 US-076 GUN-04 ROPE-11 FB-01 FB-02 THR-03 M17-001 M17-008
 // @setups sp-cba
 // @timeout 180
 //

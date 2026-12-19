@@ -1,5 +1,5 @@
 // @check US-079-5 Standing tied on a ledge, climb up at the edge puts the climber back on the rope and takes them up, and climbing back down onto the ledge stands them on it again
-// @tags acceptance acceptance-m17 US-079 CLB-16
+// @tags acceptance acceptance-m17 US-079 CLB-16 M17-004
 // @setups sp-cba
 // @timeout 180
 //

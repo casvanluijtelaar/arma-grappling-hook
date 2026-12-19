@@ -1,5 +1,5 @@
 // @check US-077-4 Tied on foot, the shooter who walks out the rope's whole length is held there as by a wall, without being thrown back, can still go any way that keeps within it, and stays tied
-// @tags acceptance acceptance-m17 US-077 GUN-02 CLB-14 AUTH-06
+// @tags acceptance acceptance-m17 US-077 GUN-02 CLB-14 AUTH-06 M17-002
 // @setups sp-cba
 // @timeout 240
 //
@@ -29,11 +29,20 @@ private _len = ["server", { (_this select 0) getVariable ["agh_length", -1] }, [
         private _t1 = (_log select (count _log - 1)) select 0;
         private _late = (_d select { (_x select 0) >= _t1 - 3 }) apply { _x select 1 };
         private _back = 0;
-        for "_i" from 1 to (count _log - 1) do { _back = _back max ((((_log select (_i - 1)) select 1) select 1) - (((_log select _i) select 1) select 1)) };
+        private _at = 1;
+        // The wall is to the north, so a move toward it is a gain in y.
+        for "_i" from 1 to (count _log - 1) do {
+            private _b = (((_log select _i) select 1) select 1) - (((_log select (_i - 1)) select 1) select 1);
+            if (_b > _back) then { _back = _b; _at = _i };
+        };
         private _states = _log apply { _x select 2 };
-        [selectMax (_d apply { _x select 1 }), selectMin _late, selectMax _late, _back, _states arrayIntersect _states, (_log select (count _log - 1)) select 1]
+        private _around = [];
+        for "_i" from ((_at - 3) max 0) to ((_at + 3) min (count _log - 1)) do {
+            _around pushBack [(_log select _i) select 0, (_log select _i) select 1, (_d select _i) select 1, (_log select _i) select 2];
+        };
+        [selectMax (_d apply { _x select 1 }), selectMin _late, selectMax _late, _back, _states arrayIntersect _states, (_log select (count _log - 1)) select 1, (_log select _at) select 0, (_log select 0) select 0, _around]
     }, [_a, _log]] call skd_fnc_on;
-    ["walking away: [most hip-to-top m, least and most in the last 3 s, most moved toward the wall in a frame, climb states, feet at the end]; the rope's length", [_r, _len]] call skd_fnc_evidence;
+    ["walking away: [most hip-to-top m, least and most in the last 3 s, most moved toward the wall in a frame, climb states, feet at the end, time of that frame, time of the first frame, the frames around it as [time, feet, hip-to-top, state]]; the rope's length", [_r, _len]] call skd_fnc_evidence;
     [_r select 0, "<=", _len + 0.1, format ["p1 gets no further than the rope's length, %1 m, and 0.1 m", _len]] call skd_fnc_expect;
     [_r select 3, "<=", 0.1, "p1 is never thrown back toward the wall"] call skd_fnc_expect;
     [_r select 4, "==", ["ON_FOOT"], "p1 stays tied on foot"] call skd_fnc_expect;

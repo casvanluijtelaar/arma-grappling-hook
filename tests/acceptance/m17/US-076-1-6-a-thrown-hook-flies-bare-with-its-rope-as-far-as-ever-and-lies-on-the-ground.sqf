@@ -1,5 +1,5 @@
 // @check US-076-1 A thrown hook flies as the bare hook with a loose rope trailing from where it was thrown, goes as far as the reach settings say, and when it misses on the ground lies there with its rope
-// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-01 THR-03
+// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-01 THR-03 M17-001 M17-008 M17-009
 // @setups sp-cba
 // @timeout 240
 //

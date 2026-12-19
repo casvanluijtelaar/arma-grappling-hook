@@ -551,21 +551,37 @@ _m set ["toHip", {
 // "The loose rope as a check reads it"): no point more than 0.1 m under the surface below it nor
 // more than 0.3 m above it, but where it crosses an edge, a point whose surface below lies more
 // than 0.3 m below its neighbour's; and as long as _len within 5 %. The surface below a point is
-// found by a ray down on the geometry LOD from 0.5 m above it, as the edge check looks. [] when
-// nothing is wrong. Also returns, in acc_m17_lieRows, [point, surface z] per point.
+// found by a ray down on the geometry LOD from 0.5 m above it, as the edge check looks. The surface
+// a rope lies on is the world's, so the ray passes through the rope's own drawn pieces (the game's
+// rope segment, rope.p3d, spec/07, section 6.1) and the bare hook the machine draws: a rope that
+// hangs down a face and turns onto the ground has its own piece above its first point on the ground.
+// [] when nothing is wrong. Also returns, in acc_m17_lieRows, [point, surface z, models passed
+// through] per point.
 _m set ["lies", {
     params ["_pts", "_len", ["_skip", objNull]];
     private _bad = [];
     if (count _pts < 2) exitWith { [format ["%1 points", count _pts]] };
+    private _own = {
+        params ["_o"];
+        if (isNull _o) exitWith { false };
+        private _model = toLower ((getModelInfo _o) select 1);
+        ("rope.p3d" in _model) || { "hook_bare" in _model }
+    };
+    private _passed = [];
     private _surf = _pts apply {
-        private _h = lineIntersectsSurfaces [_x vectorAdd [0, 0, 0.5], _x vectorAdd [0, 0, -30], _skip, objNull, true, 1, "GEOM", "VIEW"];
-        if (_h isEqualTo []) then { getTerrainHeightASL _x } else { ((_h select 0) select 0) select 2 }
+        private _p = _x;
+        private _hits = lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.5], _p vectorAdd [0, 0, -30], _skip, objNull, true, 16, "GEOM", "VIEW"];
+        private _mine = [];
+        private _h = [];
+        { if ([_x select 2] call _own) then { _mine pushBackUnique ((getModelInfo (_x select 2)) select 0) } else { if (_h isEqualTo []) then { _h = _x } } } forEach _hits;
+        _passed pushBack _mine;
+        if (_h isEqualTo []) then { getTerrainHeightASL _p } else { (_h select 0) select 2 }
     };
     acc_m17_lieRows = [];
     private _total = 0;
     {
         private _z = _surf select _forEachIndex;
-        acc_m17_lieRows pushBack [_x, _z];
+        acc_m17_lieRows pushBack [_x, _z, _passed select _forEachIndex];
         if (_forEachIndex > 0) then { _total = _total + (_x distance (_pts select (_forEachIndex - 1))) };
         private _d = (_x select 2) - _z;
         private _edge = false;

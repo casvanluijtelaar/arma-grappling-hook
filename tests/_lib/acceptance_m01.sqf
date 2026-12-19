@@ -608,7 +608,8 @@ _m set ["realLip", {
 // hook travelling the way _dir: "underside" for a surface that faces more than 30 degrees below
 // level, "runs on" for a face that runs on higher than the catch height above the touched point,
 // which ROPE-03 counts the flat wall face, a miss target; "" otherwise. The touch is on a top
-// when a ray down 0.03 m out from it meets a level surface within 0.05 m of it. It is on an
+// when a ray down 0.03 m out from it meets a level surface from 0.2 m under it to 0.05 m above
+// it. It is on an
 // underside when a ray up and in from 0.3 m below and 0.3 m out meets, within 0.05 m of it, a
 // surface whose normal z is under -0.5. A face runs on when level rays toward it 0.3 m, 0.6 m
 // and the catch height plus 0.15 m above the touch each meet a face (normal z under the
@@ -622,7 +623,10 @@ _m set ["noEdge", {
     private _ch = missionNamespace getVariable ["agh_edgeCatchHeight", 1];
     private _o = _c vectorAdd (_d vectorMultiply -0.03);
     private _down = [[_o select 0, _o select 1, (_c select 2) + 0.3], [_o select 0, _o select 1, (_c select 2) - 0.3], _obj] call (_acc get "rayOn");
-    if (_down isNotEqualTo [] && { ((_down select 1) select 2) >= _nz } && { abs (((_down select 0) select 2) - (_c select 2)) < 0.05 }) exitWith { "" };
+    // The game gives a touch on the fire geometry, which can lie up to some 0.2 m off the geometry
+    // LOD's surface (below), so a touch up to 0.2 m above a level top, or 0.05 m under it, is on it;
+    // a touch on an underside has its own top above it, further than that.
+    if (_down isNotEqualTo [] && { ((_down select 1) select 2) >= _nz } && { ((_c select 2) - ((_down select 0) select 2)) < 0.2 } && { ((_c select 2) - ((_down select 0) select 2)) > -0.05 }) exitWith { "" };
     private _up = [(_c vectorAdd (_d vectorMultiply -0.3)) vectorAdd [0, 0, -0.3], (_c vectorAdd (_d vectorMultiply 0.1)) vectorAdd [0, 0, 0.1], _obj] call (_acc get "rayOn");
     if (_up isNotEqualTo [] && { ((_up select 1) select 2) < -0.5 } && { ((_up select 0) distance _c) < 0.05 }) exitWith { "underside" };
     // The face touched, on the geometry LOD: the game gives a touch on the fire geometry, which
