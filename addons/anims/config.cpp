@@ -114,10 +114,13 @@ class CfgMovesBasic {
         AGH_ACTIONS_WALK(agh_rope_down_pst,PistolStandActions);
         AGH_ACTIONS_SIDE(agh_rope_side_left_pst,PistolStandActions);
         AGH_ACTIONS_SIDE(agh_rope_side_right_pst,PistolStandActions);
-        // Over the lip, and riding the grapple gun's line, which takes no weapon (GUN-02).
+        // Climbing up and down by the grapple gun's motor, the gun in hand (GUN-07).
+        AGH_ACTIONS(agh_rope_swing_climb_gun,PistolStandActions);
+        AGH_ACTIONS_WALK(agh_rope_up_gun,PistolStandActions);
+        AGH_ACTIONS_WALK(agh_rope_down_gun,PistolStandActions);
+        // Over the lip.
         AGH_ACTIONS_BARE(agh_rope_over,LadderCivilActions);
         AGH_ACTIONS_BARE(agh_rope_over_rfl,LadderRifleActions);
-        AGH_ACTIONS_BARE(agh_rope_line,LadderCivilActions);
     };
 };
 
@@ -128,7 +131,6 @@ class CfgMovesBasic {
 // between its states as it starts, and links from every state to every other made each start take minutes.
 #define AGH_LINKS_COMMON \
     "Unconscious", 0.02, \
-    "agh_rope_line", 0.1, \
     "agh_rope_over", 0.1, \
     "agh_rope_over_rfl", 0.1, \
     "agh_rope_hold", 0.1
@@ -221,6 +223,27 @@ class CfgMovesBasic {
     "agh_rope_side_right_rfl_200", 0.1
 #define AGH_LINKS_PST \
     AGH_LINKS_COMMON, \
+    "agh_rope_swing_climb_gun", 0.1, \
+    "agh_rope_up_gun_013", 0.1, \
+    "agh_rope_up_gun_018", 0.1, \
+    "agh_rope_up_gun_025", 0.1, \
+    "agh_rope_up_gun_035", 0.1, \
+    "agh_rope_up_gun_050", 0.1, \
+    "agh_rope_up_gun_071", 0.1, \
+    "agh_rope_up_gun_100", 0.1, \
+    "agh_rope_up_gun_141", 0.1, \
+    "agh_rope_up_gun_200", 0.1, \
+    "agh_rope_up_gun_283", 0.1, \
+    "agh_rope_down_gun_013", 0.1, \
+    "agh_rope_down_gun_018", 0.1, \
+    "agh_rope_down_gun_025", 0.1, \
+    "agh_rope_down_gun_035", 0.1, \
+    "agh_rope_down_gun_050", 0.1, \
+    "agh_rope_down_gun_071", 0.1, \
+    "agh_rope_down_gun_100", 0.1, \
+    "agh_rope_down_gun_141", 0.1, \
+    "agh_rope_down_gun_200", 0.1, \
+    "agh_rope_down_gun_283", 0.1, \
     "agh_rope_pst", 0.1, \
     "agh_rope_swing_pst", 0.1, \
     "agh_rope_swing_climb_pst", 0.1, \
@@ -267,8 +290,8 @@ class CfgMovesBasic {
 // (CLB-04, research/05-engine-player-on-rope.md, section 6): a negative value drains, a positive one recovers,
 // 0 keeps it. Climbing up and down, walking the wall and a push off drain at half the rate of the game's sprint
 // (AmovPercMevaSrasWrflDf, -1), the user's decision of 2026-12-16; holding on, still or swinging, with or
-// without a weapon up, recovers as standing still does (1); sliding, the climb over and the grapple gun's line
-// keep it (GUN-07). The game applies its load to these as it does to every state.
+// without a weapon up, recovers as standing still does (1); sliding, the climb over and climbing up and down by
+// the grapple gun's motor keep it (GUN-07). The game applies its load to these as it does to every state.
 #define AGH_STAMINA_CLIMB -0.5
 #define AGH_STAMINA_REST 1
 #define AGH_STAMINA_KEEP 0
@@ -338,6 +361,18 @@ class CfgMovesBasic {
     AGH_MOVE(DOUBLES(walk,100),hold,walk,0.030075,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
     AGH_MOVE(DOUBLES(walk,141),hold,walk,0.042532,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
     AGH_MOVE(DOUBLES(walk,200),hold,walk,0.060150,AGH_STAMINA_CLIMB,AGH_TURNS_WALK)
+// The motor's paces (GUN-07): the sidearm's walk up or down the wall, at the motor's pace, with no stamina.
+#define AGH_WALK_GUN(walk,hold,anim) \
+    AGH_MOVE(DOUBLES(walk,013),hold,anim,0.003759,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,018),hold,anim,0.005317,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,025),hold,anim,0.007519,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,035),hold,anim,0.010635,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,050),hold,anim,0.015038,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,071),hold,anim,0.021266,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,100),hold,anim,0.030075,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,141),hold,anim,0.042532,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,200),hold,anim,0.060150,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,283),hold,anim,0.085064,AGH_STAMINA_KEEP,AGH_TURNS_WALK)
 // What a climber does on the rope with one kind of weapon in hand, from how they hold still with it:
 //   swing: hanging with no wall at the feet, the legs loose, a 2 s sway; _climb and _slide: the same while the
 //   climber moves up or down, or slides, which takes the stamina of those moves (CLB-04);
@@ -411,13 +446,10 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_WALK_SIDE(agh_rope_side_left_pst,agh_rope_pst);
         AGH_WALK_SIDE(agh_rope_side_right_pst,agh_rope_pst);
 
-        // On the grapple gun's line, still or carried by its motor, which takes no weapon (GUN-02).
-        class agh_rope_line: LadderCivilStatic {
-            AGH_ROPE_STATE(agh_rope_line,agh_rope_line,AGH_TURNS_NONE);
-            stamina = AGH_STAMINA_KEEP;
-            ConnectTo[] = {};
-            InterpolateTo[] = {AGH_LINKS_COMMON};
-        };
+        // Climbing up and down by the grapple gun's motor, the gun in hand: the sidearm's climb, with no stamina (GUN-07).
+        AGH_MOVE(agh_rope_swing_climb_gun,agh_rope_pst,agh_rope_swing_pst,0.5,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
+        AGH_WALK_GUN(agh_rope_up_gun,agh_rope_pst,agh_rope_up_pst);
+        AGH_WALK_GUN(agh_rope_down_gun,agh_rope_pst,agh_rope_down_pst);
         // CLIMBING_OVER: up over the lip into a crouch, as long as the mod's move over the lip, 1.2 s; it holds
         // its last frame until the move puts the climber in the game's crouch (agh_fnc_climbOverMove). Both hands
         // are on the lip, the rifle slung across the back.

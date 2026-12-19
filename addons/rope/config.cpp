@@ -29,13 +29,16 @@ class CfgVehicles {
 
     class WeaponHolderSimulated;
     // A missed hook (THR-03, C10): a ground holder the server makes at the touched point, with the hook in it,
-    // that falls under the engine's physics and lies where it comes to rest. Any player takes the hook with the
-    // game's "Take"; an emptied holder goes.
+    // that falls under the engine's physics and lies where it comes to rest, flat on what it rests on
+    // (agh_fnc_hookRest). It shows the bare hook, its model having no proxy to draw what it holds, and every machine
+    // with a player draws its loose rope (ROPE-11). Any player takes the hook with the game's "Take"; an emptied
+    // holder goes.
     class agh_hook_holder: WeaponHolderSimulated {
         author = "arma-grappling-hook authors";
         scope = 1;
         scopeCurator = 0;
         displayName = CSTRING(hookHolder);
+        model = AGH_BARE_HOOK_MODEL;
     };
 };
 
@@ -48,6 +51,7 @@ class CfgFunctions {
             AGH_CFGFUNC(claimShot,claimshot);
             AGH_CFGFUNC(landingDecide,landingdecide);
             AGH_CFGFUNC(missedHook,missedhook);
+            AGH_CFGFUNC(hookRest,hookrest);
             AGH_CFGFUNC(getOn,geton);
             AGH_CFGFUNC(srvGetOn,srvgeton);
             AGH_CFGFUNC(retrieve,retrieve);
@@ -74,21 +78,6 @@ class CfgFunctions {
             AGH_CFGFUNC(setHolder,setholder);
             AGH_CFGFUNC(ropeInReach,ropeinreach);
             AGH_CFGFUNC(addActions,addactions);
-            AGH_CFGFUNC(physStep,physstep);
-            AGH_CFGFUNC(physBand,physband);
-            AGH_CFGFUNC(physMake,physmake);
-            AGH_CFGFUNC(physRest,physrest);
-            AGH_CFGFUNC(physBlocks,physblocks);
-            AGH_CFGFUNC(physCells,physcells);
-            AGH_CFGFUNC(physFeed,physfeed);
-            AGH_CFGFUNC(simAnchor,simanchor);
-            AGH_CFGFUNC(simLoose,simloose);
-            AGH_CFGFUNC(simStep,simstep);
-            AGH_CFGFUNC(simDraw,simdraw);
-            AGH_CFGFUNC(simTick,simtick);
-            AGH_CFGFUNC(simWake,simwake);
-            AGH_CFGFUNC(simRemove,simremove);
-            AGH_CFGFUNC(simFollow,simfollow);
         };
     };
 };

@@ -35,12 +35,14 @@ bk_swing = createHashMapFromArray [
         bk_swingLen = _len;
         private _dirUp = (agh_climb_hold get "len") > _len;
         bk_swingLenEh = addMissionEventHandler ["EachFrame", {
-            if (isNil "agh_climb_hold") exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler] };
+            if (isNil "agh_climb_hold") exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler]; bk_swingLenEh = nil };
             private _l = agh_climb_hold get "len";
             private _in = agh_climb_hold get "input";
             if ((_in isEqualTo "up" && { _l <= bk_swingLen }) || { _in isEqualTo "down" && { _l >= bk_swingLen } }) then {
                 [agh_climb_hold get "unit", "none"] call agh_fnc_setClimbInput;
                 removeMissionEventHandler ["EachFrame", _thisEventHandler];
+                // A handler gone by itself is forgotten, so cleanup removes no other handler given its number again.
+                bk_swingLenEh = nil;
             };
         }];
         [_u, ["down", "up"] select _dirUp] call agh_fnc_setClimbInput;

@@ -35,11 +35,13 @@ private _stamina = getStamina _unit;
 if (_fatigue && { _stamina <= 0 }) then {
     if !(_m get "tired") then {
         _m set ["tired", true];
-        if ((_m get "input") isEqualTo "up" || { (_m get "side") isNotEqualTo "none" }) then {
+        // The grapple gun's motor climbs up at zero stamina (GUN-07).
+        private _up = (_m get "input") isEqualTo "up" && { currentWeapon _unit isNotEqualTo "agh_gun" };
+        if (_up || { (_m get "side") isNotEqualTo "none" }) then {
             ["agh_refused", [_unit, "noStamina"]] call CBA_fnc_localEvent;
             if (_unit isEqualTo player) then { ["noStamina"] call agh_fnc_hint };
         };
-        if ((_m get "input") isEqualTo "up") then { _m set ["input", "none"]; _m set ["menuLen", -1] };
+        if (_up) then { _m set ["input", "none"]; _m set ["menuLen", -1] };
         _m set ["side", "none"];
         _m set ["menuSide", []];
     };
@@ -57,10 +59,14 @@ if (_menuLen >= 0 && { (_input isEqualTo "up" && { _len <= _menuLen }) || { _inp
     _m set ["menuLen", -1];
 };
 if (_m get "menuSlide") then { _input = "slide" };
-if (_input isEqualTo "up" && { _tired }) then { _input = "none" };
+// With the grapple gun in hand, loaded or empty, its motor climbs up and down: at the motor speed, with no load
+// factor, and at zero stamina too, starting and stopping as the gun comes into and leaves the hand (GUN-07).
+private _motor = currentWeapon _unit isEqualTo "agh_gun";
+_m set ["motor", _motor];
+if (_input isEqualTo "up" && { _tired } && { !_motor }) then { _input = "none" };
 private _rate = switch (_input) do {
-    case "up": { -agh_speedUp * _load };
-    case "down": { agh_speedDown * _load };
+    case "up": { [-agh_speedUp * _load, -agh_speedMotor] select _motor };
+    case "down": { [agh_speedDown * _load, agh_speedMotor] select _motor };
     case "slide": { agh_speedSlide };
     default { 0 };
 };
@@ -136,6 +142,18 @@ if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slid
     if (_hit isNotEqualTo []) then { _feet = (_hit select 0) select 0 };
     [_unit, _feet, _dir, [0, 0, 0]] call agh_fnc_holdMove;
     [_unit, "ground"] call agh_fnc_holdEnd;
+};
+
+// Solid ground under the feet other than the ground at the rope's foot, in a frame the climber moves down or swings,
+// puts them on their feet on it, standing or crouched, still tied at the length of rope above their hip (CLB-16).
+if ((_rate > 0 || { !(_m get "atRest") }) && { _len > _lenTop + 0.01 }) then {
+    ([_m, _feet] call agh_fnc_feetGround) params ["_found", ["_at", []], ["_crouch", false]];
+    if (_found) then { _m set ["footAt", [_at, _crouch]] };
+};
+if (!isNil { _m get "footAt" }) exitWith {
+    (_m get "footAt") params ["_at", "_crouch"];
+    [_unit, _at, _dir, [0, 0, 0]] call agh_fnc_holdMove;
+    [_unit, "foot", _crouch] call agh_fnc_holdEnd;
 };
 
 // Push off lasts until the climber is back within the wall reach, moving toward the face (CLB-12).

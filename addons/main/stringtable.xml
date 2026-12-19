@@ -55,23 +55,11 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_main_edgeTopNormalTip">
             <English>How level a top must be for a hook to hold on it: 1 is level.</English>
         </Key>
-        <Key ID="STR_agh_main_gunRange">
-            <English>Grapple gun: maximum range (m)</English>
-        </Key>
-        <Key ID="STR_agh_main_gunRangeTip">
-            <English>A grapple gun hook further than this from the muzzle misses, and reels back.</English>
-        </Key>
         <Key ID="STR_agh_main_loadFloor">
             <English>Load factor floor</English>
         </Key>
         <Key ID="STR_agh_main_loadFloorTip">
             <English>Hand climbing and walking the wall are slowed by load, never below this share of their speed.</English>
-        </Key>
-        <Key ID="STR_agh_main_reelSpeed">
-            <English>Grapple gun: reel-in speed (m/s)</English>
-        </Key>
-        <Key ID="STR_agh_main_reelSpeedTip">
-            <English>How fast the grapple gun reels its line back in: the reel takes the line's length out divided by this speed.</English>
         </Key>
         <Key ID="STR_agh_main_roomDepth">
             <English>Room to climb over: depth (m)</English>
@@ -113,7 +101,7 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
             <English>Grapple gun: motor speed (m/s)</English>
         </Key>
         <Key ID="STR_agh_main_speedMotorTip">
-            <English>How fast the grapple gun's line moves its rider up and down, whatever the rider carries.</English>
+            <English>How fast the grapple gun's motor takes a climber up and down a rope, whatever the climber carries.</English>
         </Key>
         <Key ID="STR_agh_main_speedSide">
             <English>Sideways speed along the face (m/s)</English>

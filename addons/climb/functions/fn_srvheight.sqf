@@ -16,10 +16,6 @@ params ["_unit", "_height"];
 
 private _anchor = _unit getVariable ["agh_onRope", objNull];
 if (isNull _anchor || {(_anchor getVariable ["agh_holder", objNull]) isNotEqualTo _unit}) exitWith {};
-// A rider of the grapple gun's line reports no height: the server reads the rider where it has them (GUN-02).
-if (_anchor isKindOf "agh_line_anchor") exitWith {
-    diag_log text format ["AGH|refused|agh_fnc_srvHeight|%1", [remoteExecutedOwner, "local"] select !isRemoteExecuted];
-};
 ([_anchor] call agh_fnc_ropeLenRange) params ["_lenTop", "_lenMax"];
 if (!finite _height || {_height < -0.05} || {_height > _lenMax - _lenTop + 0.05}) exitWith {
     diag_log text format ["AGH|refused|agh_fnc_srvHeight|%1", [remoteExecutedOwner, "local"] select !isRemoteExecuted];

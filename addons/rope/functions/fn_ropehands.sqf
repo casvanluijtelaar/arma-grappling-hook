@@ -12,8 +12,6 @@
 #include "..\script_component.hpp"
 
 params ["_anchor"];
-// A grapple gun's line: its rider's hands (agh_fnc_lineHands).
-if (_anchor isKindOf "agh_line_anchor") exitWith { [_anchor] call agh_fnc_lineHands };
 
 private _holder = _anchor getVariable ["agh_holder", objNull];
 if (isNull _holder || {!alive _holder} || {(_holder getVariable ["agh_onRope", objNull]) isNotEqualTo _anchor}) exitWith { [] };
@@ -24,5 +22,6 @@ private _hip = (getPosASLVisual _holder) vectorAdd [0, 0, AGH_HIP_UP];
 private _max = (_anchor getVariable ["agh_rope_above", _anchor getVariable ["agh_length", 0]]) + 1.5;
 private _r = _hip vectorDiff _top;
 if (vectorMagnitude _r > _max) then { _hip = _top vectorAdd ((vectorNormalized _r) vectorMultiply _max) };
-if ((_hip select 2) > (_top select 2) - _lenTop) then { _hip set [2, (_top select 2) - _lenTop] };
+// A holder on foot may stand as high as the top or higher, on the roof they fired from (GUN-02).
+if (!(_anchor getVariable ["agh_onFoot", false]) && { (_hip select 2) > (_top select 2) - _lenTop }) then { _hip set [2, (_top select 2) - _lenTop] };
 _hip

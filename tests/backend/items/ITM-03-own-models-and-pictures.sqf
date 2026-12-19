@@ -16,7 +16,7 @@
 private _classes = [
     ["CfgMagazines", "agh_hook_short", "hook"], ["CfgMagazines", "agh_hook_long", "hook"],
     ["CfgWeapons", "agh_placed_short", "hook"], ["CfgWeapons", "agh_placed_long", "hook"],
-    ["CfgWeapons", "agh_gun", "gun"], ["CfgAmmo", "agh_ammo_hook", "hook"], ["CfgAmmo", "agh_ammo_gun", "hook"]
+    ["CfgWeapons", "agh_gun", "gun"], ["CfgAmmo", "agh_ammo_hook", "hook"]
 ];
 
 ["each item names the mod's own model and picture, and each file is there, on every machine", {

@@ -15,19 +15,9 @@ agh_rope_drawn = createHashMap;
 // How many drawn objects the engine refused as a feature (agh_fnc_ropeObject).
 agh_rope_nearOnly = 0;
 agh_rope_drawEh = -1;
-// The ropes and loose ropes this machine steps with the rope's physics, by key (agh_fnc_simAnchor,
-// agh_fnc_simLoose), and the EachFrame handler that steps them while any moves, or -1 (agh_fnc_simTick).
-agh_sim = createHashMap;
-agh_sim_eh = -1;
-agh_sim_count = 0;
-// Whether ropes and hooks in flight run on the rope's physics. Off: SPK-10 measured it over PERF-02 and left
-// the fallbacks to the user (plan/implementation-plan.md, section 4), so the posed rope stays. A check that
-// measures the physics turns it on before its ropes are made.
-if (isNil "agh_physLive") then { agh_physLive = false };
 
 ["agh_rope_holder", {
-    // The rope this machine steps runs through its new holder's hip, or is let go, from this frame on (C4).
-    if (agh_physLive) then { [_this select 0] call agh_fnc_simWake };
+    // The rope this machine draws runs through its new holder's hip, or hangs free, from this frame on (C4).
     if (hasInterface) then {
         call agh_fnc_ropeDrawHeld;
         // The holder's public variable can reach this machine after the event; look again once it has.

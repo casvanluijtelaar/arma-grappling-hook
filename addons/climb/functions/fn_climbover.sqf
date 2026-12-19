@@ -11,6 +11,5 @@
 params [["_unit", objNull, [objNull]]];
 if (isNil "agh_climb_hold" || {(agh_climb_hold get "unit") isNotEqualTo _unit}) exitWith {};
 private _m = agh_climb_hold;
-// On the grapple gun's line, only at the top (GUN-02).
-if !((_m get "state") isEqualTo "AT_TOP" || { !(_m getOrDefault ["line", false]) && { ([_unit] call agh_fnc_findStepTop) select 0 } }) exitWith {};
+if !((_m get "state") isEqualTo "AT_TOP" || { ([_unit] call agh_fnc_findStepTop) select 0 }) exitWith {};
 [_unit] remoteExecCall ["agh_fnc_srvClimbOver", 2];

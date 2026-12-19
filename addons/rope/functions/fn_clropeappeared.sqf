@@ -10,8 +10,6 @@
 if (!hasInterface || {!(call agh_fnc_fromServer)}) exitWith {};
 params [["_anchor", objNull, [objNull]]];
 if (isNull _anchor) exitWith {};
-// A grapple gun's line is drawn with its rider and never listed for the rope actions (GUN-05, PLAT-08).
-if (_anchor isKindOf "agh_line_anchor") exitWith { [_anchor] call agh_fnc_lineAppeared };
 
 [
     { !isNil { (_this select 0) getVariable "agh_facing" } || { isNull (_this select 0) } },

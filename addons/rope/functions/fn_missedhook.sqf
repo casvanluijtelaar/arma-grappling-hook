@@ -5,7 +5,7 @@
 // [itemClass, touchedASL, surfaceNormal] call agh_fnc_missedHook, on the server: a missed hook (PR-04 step 4,
 // THR-03, C10), or the hook of a broken rope (ROPE-07). Makes an agh_hook_holder with the item 0.15 m out
 // from the touched surface, which falls under the engine's physics and lies where it comes to rest, the same
-// on every machine and for a player who joins later. Where a missed hook lies below within 1.5 m across the
+// on every machine and for a player who joins later, flat on what it rests on (agh_fnc_hookRest). Where a missed hook lies below within 1.5 m across the
 // ground, the new one is laid on the ground instead, 1.5 m to either side along the surface or 1.2 m further
 // out from it, the first of those 1.5 m clear of every missed hook there. Returns the holder.
 #include "..\script_component.hpp"
@@ -39,4 +39,5 @@ if (isClass (configFile >> "CfgMagazines" >> _item)) then {
 };
 // A still simulated holder can stay asleep in the air; a small push starts its fall.
 _holder setVelocity [0, 0, -0.1];
+[_holder] call agh_fnc_hookRest;
 _holder

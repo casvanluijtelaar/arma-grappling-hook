@@ -12,14 +12,16 @@ The thrown and placed hooks, the hooks in flight, the missed hook and the grappl
 
 | File | What | Used by |
 |---|---|---|
-| `addons/items/data/hook.p3d` | A four-pronged grapnel with its rope in a tied coil round the shank, its end made fast below the eye, about 0.4 m tall, centred on its origin | the thrown hooks `agh_hook_short` and `agh_hook_long`, the placed hooks `agh_placed_short` and `agh_placed_long`, the hooks in flight `agh_ammo_hook` and `agh_ammo_gun`, and so the missed hook `agh_hook_holder` on the ground |
+| `addons/items/data/hook.p3d` | A four-pronged grapnel with its rope in a tied coil round the shank, its end made fast below the eye, about 0.4 m tall, centred on its origin | the thrown hooks `agh_hook_short` and `agh_hook_long`, the placed hooks `agh_placed_short` and `agh_placed_long`, a hook a player drops, and the config model of the hook in flight `agh_ammo_hook`, which no machine with a player shows |
+| `addons/items/data/hook_bare.p3d` | The bare hook: the hook's own grapnel without the coil, with the rope's end made fast to the eye, from which the drawn rope runs on, 1 kg (ROPE-11, ROPE-05, THR-03) | the missed hook `agh_hook_holder`, which the server lays flat where it comes to rest |
+| `addons/items/data/hook_bare_fly.p3d` | The bare hook without its geometry LOD, on the bare hook's textures, so that no projectile meets it | the hook in flight, drawn at the projectile, and the hook on the lip of a thrown or fired hook's rope (`docs/thrown-hook.md`, "The loose rope") |
 | `addons/gun/data/gun.p3d` | The grapple gun, about 0.41 m long (below) | `agh_gun`, held in the P07's hand pose (`handAnim`), its grip at the P07's |
-| `addons/gun/data/model.cfg` | The gun's one animation: the selection `hook`, the grapnel in the muzzle and the line at its tail, is hidden while the gun holds no hook (ITM-04) | the build, which binarizes the gun with it |
-| `hook_co.paa`, `hook_nohq.paa`, `hook_smdi.paa`, `hook_as.paa`, `hook.rvmat` in `addons/items/data`, and the same of `gun` in `addons/gun/data` | Each model's colour, normal, specular and ambient shadow maps and its material: the gun's 2048 × 2048 pixels and the hook's 1024 × 1024, the specular and shadow maps half that | the visual LODs' hard parts |
+| `addons/gun/data/model.cfg` | The gun's one animation: the selection `hook`, the grapnel in the muzzle and the line at its tail, is hidden while the gun is empty (ITM-04) | the build, which binarizes the gun with it |
+| `hook_co.paa`, `hook_nohq.paa`, `hook_smdi.paa`, `hook_as.paa`, `hook.rvmat` in `addons/items/data`, the same of `hook_bare` there, and of `gun` in `addons/gun/data` | Each model's colour, normal, specular and ambient shadow maps and its material: the gun's 2048 × 2048 pixels and the hook's 1024 × 1024, the specular and shadow maps half that | the visual LODs' hard parts |
 | `rope_co.paa`, `rope_nohq.paa`, `rope_smdi.paa`, `rope.rvmat` in `addons/items/data` | One tile of a braided rope, sand with a dark tracer, 512 × 512, which repeats along and round a rope | the rope of both models |
 | `addons/items/data/ui/gear_hook_short_ca.paa`, `gear_hook_long_ca.paa` | The grapnel and its coil from above and in front, the long one with a second coil | the thrown hooks |
 | `addons/items/data/ui/gear_placed_short_ca.paa`, `gear_placed_long_ca.paa` | The grapnel side on from below, as it hangs, the long one with a second coil | the placed hooks |
-| `addons/gun/data/ui/gear_gun_x_ca.paa` | The gun side on | `agh_gun`, and its magazine `agh_gun_hook` |
+| `addons/gun/data/ui/gear_gun_x_ca.paa` | The gun side on | `agh_gun` |
 
 The pictures are 512 × 512 pixels with an alpha channel, rendered from the textured model on a clear ground.
 
@@ -63,11 +65,12 @@ From the repository root, with HEMTT on the path and Arma 3 Tools installed:
 ```
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- gun
+"C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- --from-blend hook_bare
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- --from-blend
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- --look <folder> gun
 ```
 
-The first builds every model from its parts, saves its Blender source, exports it, bakes its textures and renders its pictures; the second does so for the model named, `hook` or `gun`, and the rope's tile is made with the hook. The third builds nothing: it bakes, exports and renders the `.blend` files as they are, after a person has changed them in Blender; a changed shape is changed in the LODs and in `<model>_surfaces` both. The fourth writes nothing into `addons/`: it builds and bakes the model and renders it from all sides, and each LOD, into the folder, to look at while working on it. The script checks Blender 4.2 and the add-on v2.5.1 and stops on another version.
+The first builds every model from its parts, saves its Blender source, exports it, bakes its textures and renders its pictures; the second does so for the model named, `hook`, `hook_bare` or `gun`, and the rope's tile is made with the hook; `hook_bare` writes `hook_bare_fly.p3d` beside `hook_bare.p3d` and has no pictures, as it is never an item. The third line shows the third form for one model. The third builds nothing: it bakes, exports and renders the `.blend` files as they are, after a person has changed them in Blender; a changed shape is changed in the LODs and in `<model>_surfaces` both. The fourth writes nothing into `addons/`: it builds and bakes the model and renders it from all sides, and each LOD, into the folder, to look at while working on it. The script checks Blender 4.2 and the add-on v2.5.1 and stops on another version.
 
 Baking takes minutes, about seven for the gun on the project's machine, and uses every core, so it is not run beside a Shakedown session: a game that starts beside it does not reach its start in time.
 

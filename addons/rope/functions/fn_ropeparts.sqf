@@ -2,18 +2,37 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [anchor, hip] call agh_fnc_ropeParts: the rope's pose in two parts, [hanging, coil]. The hanging part
+// [anchor, hip] call agh_fnc_ropeParts: the rope's pose in parts, [hanging, coil, coilOffset]. The hanging part
 // runs from the top of the rope's line straight to its bottom, or, when held, through the holder's hip (an ASL point,
 // or [] for none) and from it straight down, along the ground to the bottom where it reaches the ground
 // (ROPE-01), in pieces of at most AGH_ROPE_SEG. A rope that reaches its bottom lays the rest of its
 // length there as the first `coil` points of agh_fnc_ropeCoil after the bottom; one that ends above the
-// ground hangs its whole length, from the hip when held, and has a coil of 0.
+// ground hangs its whole length, from the hip when held, and has a coil of 0. The coil lies at agh_fnc_ropeCoil's points
+// moved by coilOffset, [0, 0, 0] but for a holder on foot.
 #include "..\script_component.hpp"
 
 params ["_anchor", ["_hip", []]];
 
 ([_anchor] call agh_fnc_ropeLine) params ["_top", "_bottom"];
 private _length = _anchor getVariable ["agh_length", 0];
+
+// A holder on foot (GUN-02, CLB-16): the rope runs straight from the top to the hip and down to the feet, and the
+// length they do not need lies at their feet, the coil moved there by the offset returned.
+if (_hip isNotEqualTo [] && { _anchor getVariable ["agh_onFoot", false] }) exitWith {
+    private _feet = [_hip select 0, _hip select 1, (_hip select 2) - AGH_HIP_UP + 0.02];
+    private _hang = [_top];
+    private _used = 0;
+    {
+        private _a = _hang select -1;
+        private _ab = _x vectorDiff _a;
+        _used = _used + vectorMagnitude _ab;
+        private _n = ceil ((vectorMagnitude _ab) / AGH_ROPE_SEG) max 1;
+        for "_k" from 1 to _n do { _hang pushBack (_a vectorAdd (_ab vectorMultiply (_k / _n))) };
+    } forEach [_hip, _feet];
+    private _coilPts = [_anchor] call agh_fnc_ropeCoil;
+    private _coil = (floor ((_length - _used) / AGH_ROPE_SEG) max 0) min (count _coilPts - 1);
+    [_hang, _coil, _feet vectorDiff (_coilPts select 0)]
+};
 private _ground = ((_top select 2) - _length) < (_bottom select 2) + 0.01;
 
 private _line = [_top];
@@ -49,4 +68,4 @@ private _coil = 0;
 if (_ground) then {
     _coil = (floor ((_length - _used) / AGH_ROPE_SEG) max 0) min (count ([_anchor] call agh_fnc_ropeCoil) - 1);
 };
-[_hang, _coil]
+[_hang, _coil, [0, 0, 0]]

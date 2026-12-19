@@ -28,6 +28,7 @@ _anchor setVariable ["agh_bottomASL", _bottom, true];
 _anchor setVariable ["agh_item", _item, true];
 _anchor setVariable ["agh_source", _source, true];
 _anchor setVariable ["agh_facing", _facing, true];
+_anchor setVariable ["agh_onFoot", false, true];
 
 // An anchor the engine, a mission script or another mod deletes or destroys takes its rope down as broken
 // (ROPE-07). The mod's own removal marks the anchor first, so these handlers leave it alone.
@@ -41,7 +42,5 @@ _anchor addEventHandler ["Killed", {
 agh_ropeCount = agh_ropeCount + 1;
 publicVariable "agh_ropeCount";
 
-// The server steps the rope too: its rope is the one MP-01 measures every machine's against (C4).
-if (agh_physLive) then { [_anchor] call agh_fnc_simAnchor };
 [_anchor] remoteExecCall ["agh_fnc_clRopeAppeared", 0, _anchor];
 _anchor

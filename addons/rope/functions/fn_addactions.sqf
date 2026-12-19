@@ -27,12 +27,14 @@ _ids = [];
     }, _item, 1.4, false, true, "", format ["%1 && {'%2' in items _target}", _off, _item]]);
 } forEach [["agh_placed_short", "STR_agh_rope_actionPlaceShort"], ["agh_placed_long", "STR_agh_rope_actionPlaceLong"]];
 
+// A holder on foot gets on the rope they hold, wherever PR-06 allows it (GUN-02, CLB-16).
 _ids pushBack (_unit addAction [localize "STR_agh_rope_actionGetOn", {
     params ["_target"];
+    if (!isNil "agh_foot_hold" && { (agh_foot_hold get "unit") isEqualTo _target }) exitWith { [_target, agh_foot_hold get "anchor"] call agh_fnc_getOn };
     private _anchor = [_target, true] call agh_fnc_ropeInReach;
     if (isNull _anchor) then { _anchor = [_target, false] call agh_fnc_ropeInReach };
     if (!isNull _anchor) then { [_target, _anchor] call agh_fnc_getOn };
-}, nil, 1.5, true, true, "", _off + " && {!isNull ([_target, false] call agh_fnc_ropeInReach)}"]);
+}, nil, 1.5, true, true, "", format ["(%1 && {!isNull ([_target, false] call agh_fnc_ropeInReach)}) || {%2 && {([_target, agh_foot_hold get 'anchor'] call agh_fnc_ropeReach) isNotEqualTo ''}}", _off, AGH_FOOT_COND]]);
 
 _ids pushBack (_unit addAction [localize "STR_agh_rope_actionRetrieve", {
     params ["_target"];

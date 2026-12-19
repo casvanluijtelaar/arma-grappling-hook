@@ -6,7 +6,7 @@ description: "Which animation states of the mod's own a climber on a rope is in,
 
 # The animation states
 
-`addons/anims` adds the states a climber on a rope or a line is in (CLB-01, CLB-03, CLB-09, PLAT-04). How the climber's machine picks one is in `docs/climbing.md`, "Weapons on the rope".
+`addons/anims` adds the states a climber on a rope is in (CLB-01, CLB-03, CLB-09, PLAT-04). How the climber's machine picks one is in `docs/climbing.md`, "Weapons on the rope".
 
 ## The states
 
@@ -22,7 +22,7 @@ Each is a new state of `CfgMovesMaleSdr`, named `agh_rope_*`, with an actions cl
 | `agh_rope_side` | held still to the side against gravity, the key still down | the same as holding still, with the stamina of walking the wall |
 | `agh_rope_slide` | sliding | sat back, the feet brushing down the wall |
 | `agh_rope_push` | pushing off, out and back | the legs straight out at the wall |
-| `agh_rope_line` | on the grapple gun's line, still or carried by its motor | both hands close together over the head, the legs hanging |
+| `agh_rope_up_gun_<pace>`, `agh_rope_down_gun_<pace>`, `agh_rope_swing_climb_gun` | climbing up or down by the grapple gun's motor, the gun in hand, with the feet on the wall and with none (GUN-07) | the sidearm's walk up or down the wall and its climb hanging free, `agh_rope_up_pst`, `agh_rope_down_pst` and `agh_rope_swing_pst`, with the game's `stamina` value 0 |
 | `agh_rope_over`, `agh_rope_over_rfl` | climbing over, 1.2 s | the hands onto the top, the body up past them and over the lip, the feet up the face, into a crouch; the rifle slung |
 | `agh_rope_rfl_pst`, `agh_rope_rfl_pst_end`, `agh_rope_pst_rfl`, `agh_rope_pst_rfl_end` | switching between rifle and sidearm | the rifle to the back and the right hand to the holster, then the sidearm up; and back |
 
@@ -42,7 +42,7 @@ The climber turns up to 120° to each side with their feet on the wall (CLB-03).
 
 | `agh_turns` | States | Layout |
 |---|---|---|
-| 0 | hanging, the line, the climb over | one pose or loop for every turn |
+| 0 | hanging, the climb over | one pose or loop for every turn |
 | 1 | holding still, `_side`, `_slide`, `_push` | 50 frames: 0° to 120° every 5°, then −120° to 0°. The state's `speed` is so low that it stays where it is put |
 | 2 | the walks | 25 rows of 16 frames, a row every 10°: 0° to 120°, then −120° to −10°. A row is the loop of 12 frames and 4 that run on into it |
 | 3 | the weapon switches | the same 25 turns, in rows of 13 frames that play half a switch |

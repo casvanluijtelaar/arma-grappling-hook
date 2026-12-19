@@ -4,7 +4,7 @@
 # NO WARRANTY; see the LICENSE file at the root of the repository.
 """Makes the models, textures and inventory pictures of the hooks and the grapple gun (ITM-03, docs/assets.md).
 
-    blender --background --python tools/make_models.py -- [--from-blend] [--look <folder>] [hook] [gun]
+    blender --background --python tools/make_models.py -- [--from-blend] [--look <folder>] [hook] [hook_bare] [gun]
 
 Each model is built in Blender from the parts of model_items.py, with its LODs as the Arma 3 Object Builder
 add-on knows them, and saved as its Blender source, addons/<addon>/source/<model>.blend. The add-on exports it
@@ -39,6 +39,8 @@ SHARES = {1: 1.0, 2: 0.42, 3: 0.16, 4: 0.09}
 MODELS = {
     # name: (addon, texture size, weight in kg, hard parts, rope parts, shadow, geometry box in mm, memory points)
     "hook": ("items", 1024, 1.6, items.hook_hard, items.hook_rope, items.hook_shadow, ((-40, -40, -40), (40, 40, 40)), None),
+    # The bare hook: the hook in flight, on the lip and after a miss, its own parts without the coil (ROPE-11).
+    "hook_bare": ("items", 1024, 1.0, items.hook_hard, items.hook_bare_rope, items.hook_bare_shadow, ((-40, -40, -40), (40, 40, 40)), None),
     "gun": ("gun", 2048, 5.0, items.gun_hard, items.gun_rope, items.gun_shadow, ((-31, -96, -127), (74, 306, 90)), items.GUN_POINTS),
 }
 
@@ -349,6 +351,10 @@ def make(name, from_blend, tmp):
         os.makedirs(os.path.dirname(blend), exist_ok=True)
         bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
     export_p3d(os.path.join(data, name + ".p3d"), lods())
+    if name == "hook_bare":
+        # The bare hook drawn in flight, in front of the projectile it follows, has no geometry for the projectile
+        # to meet (ROPE-11); it shares the bare hook's textures.
+        export_p3d(os.path.join(data, "hook_bare_fly.p3d"), [o for o in lods() if not o.name.endswith("_geometry")])
     pngs, rope_pngs = bake_all(name, tmp)
     mt.put_textures(pngs, data, name)
     base = "z\\agh\\addons\\%s\\data\\%s" % (addon, name)
@@ -358,7 +364,8 @@ def make(name, from_blend, tmp):
         mt.write_rvmat(os.path.join(data, "rope.rvmat"), 0.3, 15, "1.3,0.1", ROPE_FOLDER + "rope_nohq.paa", ROPE_FOLDER + "rope_smdi.paa")
     ui = os.path.join(data, "ui")
     os.makedirs(ui, exist_ok=True)
-    for pic, png in pictures(name, pngs, rope_pngs, tmp):
+    # The bare hook is never an item, so it has no pictures of its own.
+    for pic, png in ([] if name == "hook_bare" else pictures(name, pngs, rope_pngs, tmp)):
         a3.hemtt_paa(png, os.path.join(ui, pic + ".paa"))
     print("tools: made %s, its textures and its pictures" % name)
 

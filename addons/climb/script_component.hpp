@@ -99,3 +99,14 @@
 // The game's own states a climber leaves the rope in (agh_fnc_weaponMove), which the mod shows on other
 // machines with its rope states (agh_fnc_animOk).
 #define AGH_LEAVE_MOVES ["amovpercmstpsraswrfldnon", "amovpercmstpsraswpstdnon", "amovpercmstpsraswlnrdnon", "amovpercmstpsnonwnondnon", "amovpknlmstpsraswrfldnon", "amovpknlmstpsraswpstdnon", "amovpknlmstpsraswlnrdnon", "amovpknlmstpsnonwnondnon"]
+// A holder on foot whose feet have left the ground and who falls faster than this, m/s, once the rope is taut, is
+// caught by it (GUN-02, CLB-16; section 1 of 04, "A fall caught on foot").
+#define AGH_CATCH_SPEED 2
+// A holder on foot whose feet stay off the ground this long, s, with the rope taut holding them up, is caught too:
+// a step down of 0.2 m, a kerb, lands within 0.2 s (section 1 of 04, "A fall caught on foot").
+#define AGH_CATCH_AIR 0.25
+// Ground under a climber's feet is a surface within this of them, below (CLB-16).
+#define AGH_FEET_GROUND 0.1
+// The height of the game's standing soldier, for the room to stand up in (CLB-16), measured in M17
+// (tests/backend/climb/CLB-16-stand-height).
+#define AGH_STAND_HEIGHT 1.9

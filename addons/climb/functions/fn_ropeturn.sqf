@@ -7,12 +7,12 @@
 // they hang. With their feet on the wall they turn as far to each side as a body does over feet that stay where they
 // are, the hold's "turnMax" (agh_fnc_wallPose): over the last AGH_TURN_SOFT degrees before it a turn gives less the
 // nearer it is, so it comes to rest there and stops at nothing hard, and a turn back is taken whole. Off the wall the
-// climber turns all the way round; the keep-out leaves the body the room (agh_fnc_keepOut, CLB-14). Not on the
-// grapple gun's line. Returns the turn now, in degrees from facing the face.
+// climber turns all the way round; the keep-out leaves the body the room (agh_fnc_keepOut, CLB-14).
+// Returns the turn now, in degrees from facing the face.
 #include "..\script_component.hpp"
 
 params ["_unit", "_deg"];
-if (isNil "agh_climb_hold" || { (agh_climb_hold get "unit") isNotEqualTo _unit } || { agh_climb_hold getOrDefault ["line", false] }) exitWith { 0 };
+if (isNil "agh_climb_hold" || { (agh_climb_hold get "unit") isNotEqualTo _unit }) exitWith { 0 };
 private _turn = agh_climb_hold getOrDefault ["turn", 0];
 private _max = agh_climb_hold getOrDefault ["turnMax", 180];
 if (_max >= 180) then {

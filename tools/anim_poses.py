@@ -301,15 +301,6 @@ def top_hand(side, lip_f, lip_u):
             "palm": (0, 0, -1), "grip": 0.2}
 
 
-def line():
-    """On the grapple gun's line: both hands on it close together over the head, the legs hanging free."""
-    p = body(pelvis=(0, 0.36, -0.06), spine=(2, 0, 0))
-    p.update(rarm=grip("r", 1.86), larm=grip("l", 1.75),
-             rleg={"foot": (0.13, 0.30, 0.05), "pole": (0.2, 1, 0), "toes": (0.15, 1, -0.6)},
-             lleg={"foot": (-0.13, 0.28, 0.07), "pole": (-0.2, 1, 0), "toes": (-0.15, 1, -0.6)})
-    return p
-
-
 def loop(fn, frames):
     """frames + 1 poses of a loop, the last the first again, so the game plays it round without a jump."""
     return [fn(i / frames) for i in range(frames)] + [fn(0.0)]
@@ -366,7 +357,6 @@ def actions(rest):
         yield "agh_rope_slide" + tail, turned(slide(kind))
         yield "agh_rope_push" + tail, turned(push(kind))
     yield "agh_rope_over", over(37)
-    yield "agh_rope_line", [line()]
     # The switches, each in the game's two parts: the rifle to the back and the right hand to the holster,
     # then the sidearm up; and back again.
     yield "agh_rope_rfl_pst", mixed(hold("rfl"), drawing())

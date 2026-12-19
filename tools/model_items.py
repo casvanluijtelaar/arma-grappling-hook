@@ -93,6 +93,21 @@ def hook_rope(m, lod, extra=0):
             m.rope_bundle((0, 0, z), (0, 0, 1), COIL_R, [(0, 0)], 22, segs, sides)
 
 
+def hook_bare_rope(m, lod):
+    """The bare hook's rope (ROPE-11, ROPE-05, THR-03): only its end made fast to the eye, from which the drawn rope
+    runs on; no coil."""
+    r = 5.6
+    sides = (7, 5, 4, 4)[lod - 1]
+    m.rope_turns((0, 0, 140), (0, 0, 1), 18, r * 0.9, -14, 14, (14, 8, 6, 4)[lod - 1], sides)
+
+
+def hook_bare_shadow():
+    """The hook's shadow without the coil's."""
+    parts = hook_shadow()
+    del parts[1]
+    return parts
+
+
 def hook_shadow():
     parts = [ms._lathe((0, 0, 0), (0, 0, 1), [(0, -205), (14, -205), (12, 160), (0, 160)], 5),
              ms._lathe((0, 0, 0), (0, 0, 1), [(0, -78), (90, -78), (90, -4), (0, -4)], 8)]

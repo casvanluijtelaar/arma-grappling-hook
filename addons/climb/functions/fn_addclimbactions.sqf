@@ -11,7 +11,8 @@
 // until gravity holds the climber; slide slides until the bottom or a key. Run for each new player unit
 // and once a second (C6). The mark on the unit, agh_climb_actions, is [unit, action ids], as for
 // agh_fnc_addActions: it names the unit itself, because the engine hands a respawned unit the variables of
-// the unit that died, and lists the ids, so actions a mission removed are added again (CTL-03, US-052).
+// the unit that died, and lists the ids, so actions a mission removed are added again (CTL-03, US-052). Let go is
+// offered to a holder on foot too (GUN-02, CLB-16), and "Get on rope" to them by agh_fnc_addActions.
 #include "..\script_component.hpp"
 
 params ["_unit"];
@@ -28,7 +29,7 @@ private _aboveEnd = " && {(agh_climb_hold get 'len') < (agh_climb_hold get 'lenM
 _ids pushBack (_unit addAction [localize "STR_agh_climb_actionLetGo", {
     params ["_target"];
     [_target] call agh_fnc_letGo;
-}, nil, 6, false, true, "", _on]);
+}, nil, 6, false, true, "", format ["(%1) || {%2}", _on, AGH_FOOT_COND]]);
 
 _ids pushBack (_unit addAction [localize "STR_agh_climb_actionClimbOver", {
     params ["_target"];
