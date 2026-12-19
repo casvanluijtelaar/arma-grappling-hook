@@ -607,7 +607,9 @@ _m set ["realLip", {
 // (any) Whether the hook touched _obj at _c where ROPE-03 gives no edge whatever lies near, the
 // hook travelling the way _dir: "underside" for a surface that faces more than 30 degrees below
 // level, "runs on" for a face that runs on higher than the catch height above the touched point,
-// which ROPE-03 counts the flat wall face, a miss target; "" otherwise. The touch is on a top
+// which ROPE-03 counts the flat wall face, a miss target; "flies on" for a touch just above a top
+// whose arrival, given as the hook's velocity _vel, meets nothing within 1 m on (ROPE-03, a miss);
+// "" otherwise. The touch is on a top
 // when a ray down 0.03 m out from it meets a level surface from 0.2 m under it to 0.05 m above
 // it. It is on an
 // underside when a ray up and in from 0.3 m below and 0.3 m out meets, within 0.05 m of it, a
@@ -616,13 +618,29 @@ _m set ["realLip", {
 // top-normal setting) within 0.1 m, along the way the hook travels, of the face a level ray at the
 // touch's height meets: the same face, not one set back behind a top.
 _m set ["noEdge", {
-    params ["_obj", "_c", "_dir"];
+    params ["_obj", "_c", "_dir", ["_vel", []]];
     private _acc = call skd_lib_acceptance_m01;
     private _d = [sin _dir, cos _dir, 0];
     private _nz = missionNamespace getVariable ["agh_edgeTopNormal", 0.8];
     private _ch = missionNamespace getVariable ["agh_edgeCatchHeight", 1];
     private _o = _c vectorAdd (_d vectorMultiply -0.03);
     private _down = [[_o select 0, _o select 1, (_c select 2) + 0.3], [_o select 0, _o select 1, (_c select 2) - 0.3], _obj] call (_acc get "rayOn");
+    // "flies on": a touch reported just above a level top, up to 0.2 m, whose arrival, the hook's
+    // velocity at the touch, runs on from it 1 m and meets nothing on the geometry LOD, is on no
+    // surface (ROPE-03, M17-005): the hook flies on, as over the sill of the open north window of
+    // Land_Cargo_Patrol_V1_F, and it is a miss. The ray passes through the loose rope's drawn
+    // pieces (rope.p3d), the bare hook and the missed hook's holder, which lie along the hook's
+    // own way and are no surface the hook met (spec/07, section 6.1).
+    private _fliesOn = {
+        params ["_from", "_to"];
+        private _own = {
+            private _o = _this;
+            !isNull _o && { (_o isKindOf "agh_hook_holder") || { private _m = toLower ((getModelInfo _o) select 1); ("rope.p3d" in _m) || { "hook_bare" in _m } } }
+        };
+        private _hits = (lineIntersectsSurfaces [_from, _to, objNull, objNull, true, 16, "GEOM", "VIEW"]) select { !((_x select 2) call _own) && { !((_x select 3) call _own) } };
+        _hits isEqualTo [] && { !(terrainIntersectASL [_from, _to]) }
+    };
+    if (count _vel == 3 && { (vectorMagnitude _vel) > 0.1 } && { _down isNotEqualTo [] } && { ((_down select 1) select 2) >= _nz } && { ((_c select 2) - ((_down select 0) select 2)) < 0.2 } && { ((_c select 2) - ((_down select 0) select 2)) > 0 } && { [_c, _c vectorAdd ((vectorNormalized _vel) vectorMultiply 1)] call _fliesOn }) exitWith { "flies on" };
     // The game gives a touch on the fire geometry, which can lie up to some 0.2 m off the geometry
     // LOD's surface (below), so a touch up to 0.2 m above a level top, or 0.05 m under it, is on it;
     // a touch on an underside has its own top above it, further than that.
@@ -736,12 +754,12 @@ _m set ["catchRound", {
                         _made = _made + 1;
                         private _contact = _shot select 1;
                         // Where the hook left the hand, as the report's origin the server pulls toward.
-                        private _row = [_label, _dir, _a, _kind, _target, _contact select [1, 4], _dec, (_shot select 0) select 1];
+                        private _row = [_label, _dir, _a, _kind, _target, _contact select [1, 5], _dec, (_shot select 0) select 1];
                         private _onObj = ((_contact select 2) distance _target) < 0.6;
                         if (!_onObj) then {
                             _off pushBack _row;
                         } else {
-                            private _no = [_obj, _contact select 2, _dir + _a] call (_acc get "noEdge");
+                            private _no = [_obj, _contact select 2, _dir + _a, _contact select 5] call (_acc get "noEdge");
                             if (_no isEqualTo "") then { _judged pushBack _row } else { _wall pushBack (_row + [_no]) };
                         };
                         if ((_dec select 2) isEqualTo "catch") then {
@@ -889,7 +907,7 @@ _m set ["catchTargets", {
         ["per kind of target: [kind, judged throws caught, judged throws]", _rates] call skd_fnc_evidence;
         [(_all select { ((_x select 1) select 0) isEqualTo [] }) apply { _x select 0 }, "==", [], "every target has throws that touch where they are aimed (the check's aim)"] call skd_fnc_expect;
         [_rates select { ((_x select 1) * 100) < ((_x select 2) * 95) }, "==", [], "of each kind's judged throws at least 95 in 100 catch (US-025 criterion 3, ROPE-03), [kind, caught, judged]"] call skd_fnc_expect;
-        [_wall select { ((_x select 6) select 2) isEqualTo "catch" }, "==", [], "no throw that touched an underside or a face running on above the catch height catches (ROPE-03), [target, dir, approach, kind, aimed at, contact, decision, origin, why no edge]"] call skd_fnc_expect;
+        [_wall select { ((_x select 6) select 2) isEqualTo "catch" }, "==", [], "no throw that touched an underside, a face running on above the catch height, or just above a top it flies on over, catches (ROPE-03), [target, dir, approach, kind, aimed at, contact, decision, origin, why no edge]"] call skd_fnc_expect;
     }, [_all]] call skd_fnc_step;
     _all
 }];

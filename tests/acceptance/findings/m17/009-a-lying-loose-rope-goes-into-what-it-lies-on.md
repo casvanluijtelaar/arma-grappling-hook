@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-076-1-6-a-thrown-hook-flies-bare-with-its-rope-as-far
 stories: [US-076]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-19T06:20:00+01:00, note: "Built in 66e218d: a lying hook's end of the loose rope is pulled back from the hook's eye toward the holder to the first surface between them, 0.03 m clear of it, and lies no lower than the floor under the holder, so on open ground and at the foot of a wall it lies on the surface and not in it (docs/thrown-hook.md, 'The loose rope'). The roof half of the check was the check's own reading of the rope's segment, which the tester's verify of 6a6be5e set right. This round also keeps that end no more than 0.25 m above the ground below the holder while the hook still stands on its prongs or its side before the server lays it flat, which held the eye 0.30 m to 0.31 m up in about one run of three of acceptance/m17/US-076-1-6. Both checks pass in sp-cba on the round's build, US-076-1-6 four runs in four, run r-20261219-072851-32." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-19T08:51:00+01:00 }
 ---
 
 # M17-009 A lying loose rope goes into what it lies on
@@ -41,3 +42,7 @@ The rope that lies with a missed hook is drawn sunk into the ground at the hook 
 - **Over a roof's edge** the reading was the check's error. Section 1 reads a lying rope against "the surface it lies on", which is the world's, not the rope's own. The check's ray down took the first thing it met, and the mod's own drawn rope is a surface on the geometry LOD (spec/07, section 6.1: local simple objects of `rope.p3d`): a rope that hangs down a face and turns onto the ground has its own piece above its first point on the ground, which the ray met 0.32 m above that point. The check now passes through the rope's drawn pieces and the bare hook and keeps, per point, the models it passed through; in its run every point's ray passed through `rope.p3d`, and the rope lies on the top at 14.02 over a top at 14, then on the ground at 5.02 over ground at 5. `US-076-3` passed (`r-20261219-050648-6`). In the run before the fix it failed the same way, 0.318 m (`r-20261219-050303-4`).
 
 Both halves hold. The finding has no `addressed` entry, so it stays open by the rule of CLAUDE.md, "Findings", until the backend records the fix of the open-ground half, which these runs then verify.
+
+## The verify of the backend's answer, on the mod at 8349dd2
+
+The answer holds the lying rope within section 1's bars (`docs/thrown-hook.md`, "The loose rope": on the surface, and no more than 0.25 m above the ground while the hook is not yet laid flat, inside the bar of 0.3 m). `US-076-1-6` and `US-076-3` passed in `sp-cba`, run `r-20261219-073637-2`.
