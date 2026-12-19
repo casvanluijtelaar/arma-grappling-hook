@@ -323,3 +323,17 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - `ROPE-03-touch-reported-off-the-geometry` fails again, also on 61209ad's build.
   - The touched acceptance checks passed 19/19, but before the last loose-rope change.
   Coordinator's view: deferring DEF-13 because of the contract change is not a reason the playbook allows (the backend changes spec and docs, and a tester brings the checks in step), so it goes back to a round.
+- 2026-12-19, end of session. The user stopped for the day: "i will look at it tomorrow, save and shut down the computer".
+  Done: M17 is built on the posed rope; every acceptance finding, M17-001 to M17-009, is closed; G6 passed (a525bea); G1 and G2 pass. Main is at de62095's mod, built and mirrored into the game folder (`tests/backend/rebuild.cmd`, exit 0), and pushed. No round runs, no session is up, no lock is held, and no worktree is left.
+  Open:
+  - DEF-13: the gun's hooks are hand-grenade type, so the gun plays the throw gesture and the loaded hook shows as a second "hook 15m" throwable (G7 observations 4 and 6). The coordinator does not accept its deferral; a backend round makes gun-only copies of the hooks and changes spec and docs, then a tester brings the checks in step.
+  - `backend/throw/ROPE-03-touch-reported-off-the-geometry` fails again, also on 61209ad's build: for that same round.
+  - The touched acceptance checks are to be rerun after the last loose-rope change (19/19 passed before it).
+  - DEF-12: CLB-03 fails after PLAT-04 in one session. Its option 2, one looped state per walk row, needs planning.
+  - DEF-14: GUN-08, the user's reload wish (pushing the hook into the barrel), after DEF-13.
+  - After M17: the rope-physics backend round (variants timed on SPK-10's cases, a recommendation with numbers, no spec change until the user chooses).
+  Waits for the user:
+  - the second G7 look at US-076: listen for any impact sound, watch for observation 2 (the rope gone after a miss), and judge the loose rope's jitter;
+  - the first G7 look at US-077.
+  The user asked at 2026-12-19 to look tomorrow; whether DEF-13's round runs before that look was not decided. Recommended next: run the DEF-13 round with the ROPE-03 test, then hand over both looks.
+  After the looks: the close round (OQ-01: keep the swing and tune it, the user's direction).
