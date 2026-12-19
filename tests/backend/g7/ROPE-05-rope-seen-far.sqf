@@ -1,5 +1,5 @@
 // @check ROPE-05 The user sees the long rope as thick as the game's own rope at every distance it shows from
-// @tags backend backend-m00 G7 ROPE-05
+// @tags G7 G7-m00
 // @setups sp-cba
 // @timeout 120
 

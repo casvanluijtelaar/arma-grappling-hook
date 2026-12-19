@@ -1,5 +1,5 @@
 // @check US-008 The user climbs a rope with a rifle and a pistol, switches between them, turns, aims, fires, reloads and climbs over, and judges every rope state from the climber's seat
-// @tags backend backend-m05 G7 US-008 CLB-01 CLB-03 CLB-08 CLB-09 CTL-02 PLAT-04
+// @tags G7 G7-m05
 // @setups sp-cba
 // @timeout 120
 

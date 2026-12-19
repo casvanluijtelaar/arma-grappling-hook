@@ -1,5 +1,5 @@
 // @check US-076 The user throws and fires hooks and judges the loose rope in flight, the catch, the misses on the ground, at a wall and on a roof, and the bare hook in flight, on the lip and lying
-// @tags backend backend-m17 G7 US-076 US-017 US-078 ROPE-05 ROPE-11 THR-03 ITM-04 GUN-04
+// @tags G7 G7-m17
 // @setups sp-cba
 // @timeout 180
 

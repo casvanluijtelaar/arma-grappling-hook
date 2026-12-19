@@ -3,8 +3,9 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, anchor] remoteExecCall ["agh_fnc_srvRetrieve", 2]: the server takes a free rope down and gives the
-// unit the item it came from (PR-10, RET-01). Refusals: outOfReach, taken (RET-02). An item that does not
-// fit lies at the unit's feet.
+// unit the item it came from (PR-10, RET-01): a placed hook, or the thrown hook a throw or the grapple gun put up,
+// which is a magazine (US-078). Refusals: outOfReach, taken (RET-02). An item that does not fit lies at the unit's
+// feet.
 #include "..\script_component.hpp"
 
 if (!isServer) exitWith {};
@@ -26,5 +27,5 @@ if (_unit canAdd _item) then {
 } else {
     private _holder = createVehicle ["GroundWeaponHolder", [0, 0, 0], [], 0, "CAN_COLLIDE"];
     _holder setPosASL getPosASL _unit;
-    _holder addItemCargoGlobal [_item, 1];
+    if (isClass (configFile >> "CfgMagazines" >> _item)) then { _holder addMagazineCargoGlobal [_item, 1] } else { _holder addItemCargoGlobal [_item, 1] };
 };

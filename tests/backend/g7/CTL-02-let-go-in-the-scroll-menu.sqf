@@ -1,5 +1,5 @@
 // @check CTL-02 The user lets go of the rope from the scroll menu while held
-// @tags backend backend-m00 G7 CTL-02 PR-09
+// @tags G7 G7-m00
 // @setups sp-cba
 // @timeout 120
 

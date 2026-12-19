@@ -1,5 +1,5 @@
 // @check US-019 The user reads the hints of a rope someone is on and of a rope out of reach
-// @tags backend backend-m03 G7 US-019 US-026 FB-03
+// @tags G7 G7-m03
 // @setups sp-cba
 // @timeout 120
 

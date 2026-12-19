@@ -1,5 +1,5 @@
 // @check US-057 The user, at a client that joined late, watches a climber climb, swing and stop
-// @tags backend backend-m03 G7 US-057 MP-06 US-030
+// @tags G7 G7-m03
 // @setups dedicated-late-cba
 // @timeout 200
 

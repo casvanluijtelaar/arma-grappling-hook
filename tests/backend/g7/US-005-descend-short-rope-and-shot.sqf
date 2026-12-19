@@ -1,5 +1,5 @@
 // @check US-005 The user places a short rope at the edge they stand on, goes down it to its end, carries a heavy load up, and is shot at on it
-// @tags backend backend-m02 G7 US-005 US-024 US-020 CLB-04 CLB-05 CLB-07 PLC-02
+// @tags G7 G7-m02
 // @setups sp-cba
 // @timeout 120
 

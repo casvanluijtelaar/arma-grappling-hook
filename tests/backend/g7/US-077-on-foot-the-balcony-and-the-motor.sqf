@@ -1,5 +1,5 @@
 // @check US-077 The user fires the grapple gun from a roof 20 m off, walks tied, is held back and caught, rides the motor up, swings onto a balcony and stands on it tied, and climbs by hand and by motor
-// @tags backend backend-m17 G7 US-077 US-079 US-003 GUN-02 GUN-07 CLB-16
+// @tags G7 G7-m17
 // @setups sp-cba
 // @timeout 180
 

@@ -1,5 +1,5 @@
 // @check US-029 The user ends the game of a player who holds the rope they put up; the server frees it once it drops the player, and the rope stays
-// @tags backend backend-m03 G7 US-029 US-031 MP-02 PLAT-09 DEF-05
+// @tags G7 G7-m03
 // @setups dedicated-hc-cba
 // @timeout 150
 

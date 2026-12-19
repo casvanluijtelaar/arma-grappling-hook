@@ -1,5 +1,5 @@
 // @check US-057 The user, at a second client on a dedicated server, watches a climber climb, swing and stop
-// @tags backend backend-m03 G7 US-057 MP-06
+// @tags G7 G7-m03
 // @setups dedicated-two-cba
 // @timeout 150
 

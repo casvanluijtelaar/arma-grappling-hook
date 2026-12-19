@@ -1,5 +1,5 @@
 // @check US-053 The user, respawned after dying on a rope on a dedicated server, finds every rope action in the menu and the keys working
-// @tags backend backend-m03 G7 US-053 US-046 CTL-03
+// @tags G7 G7-m03
 // @setups dedicated-hc-cba
 // @timeout 150
 

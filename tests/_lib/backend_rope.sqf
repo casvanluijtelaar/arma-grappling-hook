@@ -385,7 +385,7 @@ bk_rope = createHashMapFromArray [
 
     // [machine, anchor] call retrieve (body): once the server has the machine's player where the player
     // stands, as the server judges the reach (AUTH-02), the player retrieves the rope, which comes down on
-    // every machine and gives the item back.
+    // every machine and gives the item back, a placed hook as an item and a thrown hook as a magazine.
     ["retrieve", {
         params ["_m", "_a"];
         private _u = [_m] call skd_fnc_player;
@@ -393,7 +393,7 @@ bk_rope = createHashMapFromArray [
         private _pos = [_m, { getPosASL (_this select 0) }, [_u]] call skd_fnc_on;
         ["server", { ((getPosASL (_this select 0)) distance (_this select 1)) < 1 }, format ["the server has %1 where %1 stands", _m], 10, [_u, _pos]] call skd_fnc_waitUntil;
         [_m, { _this call agh_fnc_retrieve; true }, [_u, _a]] call skd_fnc_on;
-        [_m, { (_this select 0) in items (_this select 1) }, format ["%1 has %2 back", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
+        [_m, { (_this select 0) in (items (_this select 1) + magazines (_this select 1)) }, format ["%1 has %2 back", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
         ["server", { isNull (_this select 0) && { agh_ropeCount == 0 } }, "the rope is gone on the server and the count is 0", 10, [_a]] call skd_fnc_waitUntil;
     }]
 ];

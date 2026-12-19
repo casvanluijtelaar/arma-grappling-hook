@@ -1,5 +1,5 @@
 // @check CLB-03 The user watches an AI climber's rope states from beside the rope, sees AI near the rope move as usual, and judges the hook and gun models and pictures
-// @tags backend backend-m05 G7 CLB-03 PLAT-04 ITM-03 THR-03 GUN-01
+// @tags G7 G7-m05
 // @setups sp-cba
 // @timeout 180
 

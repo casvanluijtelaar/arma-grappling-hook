@@ -1,5 +1,5 @@
 // @check CLB-14 The user climbs, slides, swings, walks the wall, pushes off and steps onto a ledge from the climber's seat
-// @tags backend backend-m02 G7 CLB-14 CLB-11 CLB-12 CLB-15 CLB-01 CLB-04 CTL-01 FB-04
+// @tags G7 G7-m02
 // @setups sp-cba
 // @timeout 180
 

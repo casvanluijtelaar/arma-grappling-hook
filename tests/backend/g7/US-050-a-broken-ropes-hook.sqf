@@ -1,5 +1,5 @@
 // @check US-050 The user hangs on a rope whose anchor is deleted, falls, and picks up its hook at the foot of the face
-// @tags backend backend-m03 G7 US-050 ROPE-07
+// @tags G7 G7-m03
 // @setups sp-cba
 // @timeout 120
 

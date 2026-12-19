@@ -12,6 +12,11 @@
 // from the folder listings of the real file system, never by opening a path, so the result is the same on
 // a file system that ignores case as on one that does not. It ends with `fatal` on the first name that
 // fails, and prints the line below when every name holds.
+//
+// It also holds the tags of the backend's in-game checks (spec/07-tech-stack.md, section 6.7, "In-game checks
+// (G7)"): every check under tests/backend/ that hands over (skd_fnc_handOver) lies in tests/backend/g7/ and every
+// check there carries the tags G7 and G7-mNN and no other, so no selection by a tag of the other checks, `backend`,
+// an area, a milestone or an ID, starts a hand over; and no other check carries a G7 tag.
 
 // The exact-case path of `rel` (parts split on \ or /) below `base`, or () when a part matches no name of
 // its folder in case.
@@ -154,4 +159,51 @@ for entry in files {
     }
 }
 
-print("G2: every name under addons is lower case, and each of the " + named + " paths named matches a file in case");
+// The backend's checks: their tags and whether they hand over.
+let g7 = 0;
+let tstack = [[root.join("tests").join("backend"), "tests\\backend"]];
+while tstack.len() > 0 {
+    let top = tstack.pop();
+    for child in top[0].list() {
+        let child_rel = top[1] + "\\" + child.file_name();
+        if child.is_dir() {
+            tstack.push([child, child_rel]);
+            continue;
+        }
+        if child.file_ext().to_lower() != "sqf" {
+            continue;
+        }
+        let in_g7 = child_rel.starts_with("tests\\backend\\g7\\");
+        let tags = [];
+        let hands = false;
+        for raw in child.open_file().read().split("\n") {
+            let line = raw;
+            line.trim();
+            if line.starts_with("// @tags") {
+                for t in line.sub_string(8).split(" ") {
+                    let tag = t;
+                    tag.trim();
+                    if tag != "" {
+                        tags.push(tag);
+                    }
+                }
+            } else if !line.starts_with("//") && line.index_of("skd_fnc_handOver") >= 0 {
+                hands = true;
+            }
+        }
+        let g7_tags = tags.filter(|t| t == "G7" || t.starts_with("G7-"));
+        if hands && !in_g7 {
+            fatal("G2: " + child_rel + " hands over but is not in tests\\backend\\g7");
+        }
+        if in_g7 {
+            g7 += 1;
+            if tags.len() != 2 || !tags.contains("G7") || g7_tags.len() != 2 {
+                fatal("G2: " + child_rel + ": an in-game check carries the tags G7 and G7-mNN and no other, not " + tags);
+            }
+        } else if g7_tags.len() > 0 {
+            fatal("G2: " + child_rel + ": only an in-game check carries a G7 tag");
+        }
+    }
+}
+
+print("G2: every name under addons is lower case, and each of the " + named + " paths named matches a file in case; the " + g7 + " in-game checks carry the G7 tags alone");

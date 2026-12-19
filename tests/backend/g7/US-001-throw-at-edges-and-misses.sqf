@@ -1,5 +1,5 @@
 // @check US-001 The user throws hooks at an edge, at what is no edge and at open ground, and tunes the reach
-// @tags backend backend-m01 G7 US-001 US-025 THR-01 FB-02
+// @tags G7 G7-m01
 // @setups sp-cba
 // @timeout 120
 
