@@ -291,3 +291,7 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - `backend/throw/ROPE-03-touch-reported-off-the-geometry` can still go `noEdge` when the game's throw grazes a roof. That is a flaky test: for the next backend round, make it deterministic.
   - G1 clean, G2 255 paths. Big pass 72 passed, 2 failed (both since handled), 16 dedicated-only not run.
   Running: a fresh verify tester on M17-005, 006 and 009, with G6 in `sp-cba` (and `sp-cba-ace` where needed) if every finding then closes. Still open with the user: remove the stray folder?
+- 2026-12-19: The second verify round (576fb7d, pushed) verified M17-005, 006 and 009, so every M17 finding (001 to 009) is closed.
+  - M17-005: the tester accepted the backend's ROPE-03 sentence (a touch just above a top whose arrival meets nothing on the geometry LOD within 1 m is a miss) as following from ROPE-03 and `research/tests/edge-probe/`. It taught its check that "flies on" reading. US-025-4 caught 17 of 17 judged at the patrol tower.
+  - It added the missing `M17-005` tag to US-025-4.
+  G6 did not run: the tester stopped its start, believing it had been told to hand back. The same tester was continued by message to run G6: `sp-cba` with tags `acceptance-m00` to `-m05` and `-m17`, GUN-07 in `sp-cba-ace`, then the coverage file. Next: gates G1 to G3 on main for what M17 touched (a backend round, which also makes `ROPE-03-touch-reported-off-the-geometry` deterministic), then stop for the user's G7 looks.
