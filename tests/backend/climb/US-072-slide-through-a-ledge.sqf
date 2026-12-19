@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // US-072 5, CLB-14 and CLB-10, finding M02-003. A 1 m cube sticks out of the stack's face from 10 m to 11 m
-// above the ground, below the long rope A, whose line runs through it 0.1 m behind its front, too shallow to stand
-// on (the footing of CLB-16, docs/climbing.md, "Ground under the feet"). p1 gets on at the top and slides to
+// above the ground, below the long rope A, whose line runs through it 0.1 m behind its front. The climber hangs 0.31 m out
+// from that line, 0.21 m out in front of the cube, with no ground under its feet (CLB-16). p1 gets on at the top and slides to
 // 3 m above the ground: it passes the cube as the rope does and stays on the rope all the way, each frame
 // logged on its own machine. It then climbs back up through the cube to 13 m above the ground, still on. Both
 // ways its feet stay within 0.1 m across the ground of where they were as the move began: the cube's front, 0.2 m

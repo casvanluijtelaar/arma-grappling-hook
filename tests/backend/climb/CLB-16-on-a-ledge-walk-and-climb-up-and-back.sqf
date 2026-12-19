@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CLB-16 and US-079 (docs/climbing.md, "Ground under the feet"), findings M17-003 and M17-004. A ledge of three 1 m
-// cubes sticks out of the stack's face 8 m above the ground, under the long rope A, its front 0.09 m past the line the
-// climber hangs on. p1 slides down from the top onto it and stands, ON_FOOT, its feet inside that front edge, where the
+// cubes sticks out of the stack's face 8 m above the ground, under the long rope A, its front 0.29 m out from where the
+// climber hangs. p1 slides down from the top onto it and stands, ON_FOOT, its feet inside that front edge, where the
 // ground was found, not where the hang was drawn out from the face. Pushed east along the ledge at 1.5 m/s for 2 s, past the
 // rope's length, it stays ON_FOOT in every frame, its feet on the ledge. Back under the rope, climb up takes it onto
 // the rope and 1.5 m above the ledge; climb down then stands it on the ledge again, ON_FOOT.
@@ -22,9 +22,9 @@ private _p1 = ["p1"] call skd_fnc_player;
 private _ground = _scene get "ground";
 private _onTop = _scene get "onTopA";
 private _cubes = [-1, 0, 1] apply {
-    private _c = ["Land_VR_Shape_01_cube_1m_F", [(_onTop select 0) + _x, (_onTop select 1) - 0.9, _ground + 7], 0] call skd_fnc_create;
+    private _c = ["Land_VR_Shape_01_cube_1m_F", [(_onTop select 0) + _x, (_onTop select 1) - 1.1, _ground + 7], 0] call skd_fnc_create;
     _c enableSimulationGlobal false;
-    _c setPosASL [(_onTop select 0) + _x, (_onTop select 1) - 0.9, _ground + 7];
+    _c setPosASL [(_onTop select 0) + _x, (_onTop select 1) - 1.1, _ground + 7];
     _c
 };
 private _topZ = ((_cubes select 1) modelToWorldWorld ((boundingBoxReal (_cubes select 1)) select 1)) select 2;

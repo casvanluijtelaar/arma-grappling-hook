@@ -39,6 +39,11 @@ private _deep = [0.25, -0.25] findIf {
     _h isNotEqualTo [] && { (((_h select 0) select 1) select 2) >= agh_edgeTopNormal }
 };
 if (_deep < 0) exitWith { [false] };
+// And it goes on AGH_FOOT_EDGE out from the face from the feet: the game stands a soldier as much as 0.1 m out from
+// where it is put, clear of what it is put against, and one stood at the very front of a ledge steps off it.
+private _e = _at vectorAdd (_out vectorMultiply AGH_FOOT_EDGE);
+private _he = (lineIntersectsSurfaces [_e vectorAdd [0, 0, 0.05], _e vectorAdd [0, 0, -0.05], _unit, objNull, true, 16, "GEOM", "VIEW"]) select _notOurs;
+if (_he isEqualTo [] || { (((_he select 0) select 1) select 2) < agh_edgeTopNormal }) exitWith { [false] };
 // The room above it, once for each surface.
 private _key = [_obj, round ((_at select 2) * 10)];
 private _seen = _m getOrDefault ["feetSeen", []];

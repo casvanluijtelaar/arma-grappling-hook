@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m17/US-076-1-6-a-thrown-hook-flies-bare-with-its-rope-as-far-as-ever-and-lies-on-the-ground, acceptance/m17/US-076-3-a-hook-that-misses-on-a-roof-lies-with-its-rope-over-the-edge]
 stories: [US-076]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-19T06:20:00+01:00, note: "Built in 66e218d: a lying hook's end of the loose rope is pulled back from the hook's eye toward the holder to the first surface between them, 0.03 m clear of it, and lies no lower than the floor under the holder, so on open ground and at the foot of a wall it lies on the surface and not in it (docs/thrown-hook.md, 'The loose rope'). The roof half of the check was the check's own reading of the rope's segment, which the tester's verify of 6a6be5e set right. This round also keeps that end no more than 0.25 m above the ground below the holder while the hook still stands on its prongs or its side before the server lays it flat, which held the eye 0.30 m to 0.31 m up in about one run of three of acceptance/m17/US-076-1-6. Both checks pass in sp-cba on the round's build, US-076-1-6 four runs in four, run r-20261219-072851-32." }
 verified: []
 ---
 

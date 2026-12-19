@@ -19,6 +19,8 @@
 // a climber at rest against a face has room for every turn (CLB-03, CLB-14). With the feet on the wall the legs
 // span the keep-out as well.
 #define AGH_BODY_REACH 0.4
+// Half the width of a soldier's body, for the objects its body is in (agh_fnc_bodyPass).
+#define AGH_BODY_HALF 0.25
 #define AGH_WALL_REACH 1.0
 #define AGH_WALL_PUSH 4.9
 #define AGH_PUSH_OFF 3.0
@@ -110,3 +112,5 @@
 // The height of the game's standing soldier, for the room to stand up in (CLB-16), measured in M17
 // (tests/backend/climb/CLB-16-stand-height).
 #define AGH_STAND_HEIGHT 1.9
+// How far out from the face the ground under a climber's feet goes on for them to stand on it (CLB-16).
+#define AGH_FOOT_EDGE 0.15

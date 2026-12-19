@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m01/US-025-4-flat-roof-and-tower-platform]
 stories: [US-025]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-19T06:40:00+01:00, note: "Grounded in ROPE-03, which has the server decide on the geometry LOD along the hook's arrival (research/tests/edge-probe). 1. The throws from the north (dir 180, straight and 45 degrees, run r-20261219-061206-24, touch [129, 132.459, 10.2857], left the hand at about 10.14 m): on the geometry LOD the north window of Land_Cargo_Patrol_V1_F is open above its sill, whose top stands at 10.265 m from y 132.42 to 132.66, 0.24 m deep, with the cabin floor 1.13 m below behind it; the engine reports the touch on the fire geometry, 0.02 m above the sill's top and 0.04 m before its back edge. A hook thrown that low arrives about level, and along its arrival the geometry LOD has no surface within 1 m: it flies on into the cabin. ROPE-03 gives no edge there, which the mod decides; ROPE-03 now says so in words (a touch reported just above a top, whose arrival runs on over it and meets nothing within 1 m, is a miss). The check's 0.12 m face and its top at 10.165 m are not on the geometry LOD. These two throws are the check's to set to ROPE-03, as M01's west window was. 2. The throw from the west onto the roof 0.09 m behind its lip (the finding's first row): the eave below the roof's lip rises toward its own lip, and the lip was judged at the height of the walk's last probe on it, lower than the eave's end, which then read as something in front of the lip. The lip is now judged at the surface's height where it ends, and the hook catches at the eave's lip (docs/thrown-hook.md; backend/throw/ROPE-03-the-patrol-tower-s-roof-eave-and-window). In run r-20261219-063336-29 on the round's build the tower platform is 32 of 34, the two misses being those of item 1, and so the check still fails until its reading is set." }
 verified: []
 ---
 

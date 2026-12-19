@@ -108,16 +108,19 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
             private _zl = [_z, _levelZ] select _turn;
             private _lo = [_last, _lastLevel] select _turn;
             private _hi = _s;
+            // The lip lies at the height of the surface where it ends: a top that rises toward its lip, as an eave
+            // does, stands higher there than at the last probe, and the lip's own end is not something in front of it.
+            private _lz = _zl;
             for "_i" from 1 to 3 do {
                 private _m = (_lo + _hi) / 2;
                 private _pm = _t vectorAdd (_u vectorMultiply _m);
                 private _ma = [_pm select 0, _pm select 1, _zl + 0.15];
                 private _mb = [_pm select 0, _pm select 1, _zl - 0.3];
                 private _hm = EDGE_RAY(_ma,_mb);
-                if (_hm isEqualTo [] || { _turn && { ((_hm select 1) select 2) < _topN || { ((_hm select 0) select 2) < _zl - 0.05 } } }) then { _hi = _m } else { _lo = _m };
+                if (_hm isEqualTo [] || { _turn && { ((_hm select 1) select 2) < _topN || { ((_hm select 0) select 2) < _zl - 0.05 } } }) then { _hi = _m } else { _lo = _m; _lz = _zl max ((_hm select 0) select 2) };
             };
             _l = _t vectorAdd (_u vectorMultiply _lo);
-            _l set [2, _zl];
+            _l set [2, _lz];
         };
         if (_beyond && { (_l select 2) - _z0 <= 0.3 || { (_l select 2) - _z0 > _faceH } }) exitWith { _done = true };
         _judged = _judged + 1;

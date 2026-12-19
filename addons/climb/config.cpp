@@ -54,6 +54,7 @@ class CfgFunctions {
             AGH_CFGFUNC(footEnd,footend);
             AGH_CFGFUNC(footAtWall,footatwall);
             AGH_CFGFUNC(feetGround,feetground);
+            AGH_CFGFUNC(bodyPass,bodypass);
             AGH_CFGFUNC(srvOnFoot,srvonfoot);
             AGH_CFGFUNC(srvCaught,srvcaught);
         };

@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m02/US-072-5-climb-through-a-ledge-the-rope-runs-through]
 stories: [US-072, US-079]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-19T06:20:00+01:00, note: "The hold put the climber on the rope's line all the way down; it was the game's own collision that pushed the soldier's body out of the ledge it was in, down and to the side, and held it there until the overlap ended. The climber now passes through the static objects their body is in while on the rope, as the rope does: their collision with each is off for the hold and on again as it ends (docs/climbing.md, 'Ground under the feet'; US-072 criterion 5, CLB-14). The check passes in sp-cba, run r-20261219-053943-21, with backend/climb/CLB-16-a-ledge-the-rope-runs-through, which climbs down off a ledge through it and back up." }
 verified: []
 ---
 

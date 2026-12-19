@@ -190,6 +190,8 @@ private _drawOut = [_m, _state, _frame] call agh_fnc_wallPose;
 // further out from the face as its feet need to rest on it.
 _feet = _feet vectorAdd (_out vectorMultiply _drawOut);
 _m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];
+// The objects the body is in are passed through, as the rope does (US-072 criterion 5, M17-006).
+[_m, _feet] call agh_fnc_bodyPass;
 // Their own rope is drawn now, at the hip this frame draws, and not where the last frame left it (ROPE-01).
 [_anchor] call agh_fnc_ropeDraw;
 

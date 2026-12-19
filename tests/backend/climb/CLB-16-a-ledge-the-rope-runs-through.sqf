@@ -25,10 +25,11 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _ground = _scene get "ground";
 private _onTop = _scene get "onTopA";
-// The face is the stack's south side; the cube's north tenth is in the stack, the rest sticks out, 0.4 m past the rope's line, room to stand on.
-private _cube = ["Land_VR_Shape_01_cube_1m_F", [_onTop select 0, (_onTop select 1) - 0.9, _ground + 10], 0] call skd_fnc_create;
+// The face is the stack's south side; the cube stands 0.11 m out from it, its front 0.4 m out from where the climber
+// hangs, 0.31 m out from the rope's line: room to stand on.
+private _cube = ["Land_VR_Shape_01_cube_1m_F", [_onTop select 0, (_onTop select 1) - 1.21, _ground + 10], 0] call skd_fnc_create;
 _cube enableSimulationGlobal false;
-_cube setPosASL [_onTop select 0, (_onTop select 1) - 0.9, _ground + 10];
+_cube setPosASL [_onTop select 0, (_onTop select 1) - 1.21, _ground + 10];
 private _bb = [_cube modelToWorldWorld ((boundingBoxReal _cube) select 0), _cube modelToWorldWorld ((boundingBoxReal _cube) select 1)];
 ["the cube's corners", _bb] call skd_fnc_evidence;
 private _a = ["p1", "agh_placed_long", _onTop, 180] call (bk_rope get "place");

@@ -17,6 +17,8 @@ private _m = agh_climb_hold;
 agh_climb_hold = nil;
 removeMissionEventHandler ["EachFrame", agh_climb_eh];
 agh_climb_eh = nil;
+// The objects the body passed through on the rope collide with it again (agh_fnc_bodyPass).
+{ if (!isNull _x) then { _unit enableCollisionWith _x } } forEach (_m getOrDefault ["passed", []]);
 _unit setVariable ["agh_climbState", switch (_reason) do { case "over": { "CLIMBING_OVER" }; case "foot": { "ON_FOOT" }; default { "OFF" } }];
 // The next rope state this unit reaches is sent again, whatever it last sent: a hold that ends going down sends
 // no leave state, and the server has dropped the one it kept (agh_fnc_animSend, agh_fnc_setHolder).

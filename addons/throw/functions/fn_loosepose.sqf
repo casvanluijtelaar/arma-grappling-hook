@@ -23,7 +23,9 @@ private _settled = true;
 // The points from the hook's eye back, and the station each piece leads to. The rope is tied at the eye (ROPE-11).
 // A hook that lies may have its eye in what it lies on or against, where the hook's model sinks into it: its end of
 // the rope is taken back from the eye toward the holder to the first surface between them, and lies no lower than the
-// surface found below the holder (section 1 of 04, "The loose rope as a check reads it", M17-009).
+// surface found below the holder, nor more than 0.25 m above it: a hook that has come down on its prongs or its side,
+// before the server lays it flat (agh_fnc_hookRest), holds its eye up to 0.3 m off the ground, and the rope's end
+// lies on the ground below it (section 1 of 04, "The loose rope as a check reads it", M17-009).
 private _eye = +(_l get "eye");
 if ((_l get "state") isEqualTo "lying") then {
     private _h = getPosASL (_l get "holder");
@@ -35,7 +37,8 @@ if ((_l get "state") isEqualTo "lying") then {
         private _at = (_in select 0) select 0;
         _eye = _at vectorAdd ((_h vectorDiff _at) vectorMultiply (0.03 / ((_h distance _at) max 0.03)));
     };
-    _eye set [2, (_eye select 2) max ([_h] call agh_fnc_looseFloor)];
+    private _fl = [_h] call agh_fnc_looseFloor;
+    _eye set [2, ((_eye select 2) max _fl) min (_fl + 0.25)];
 };
 private _from = _n - 1;
 private _pts = [_eye];
