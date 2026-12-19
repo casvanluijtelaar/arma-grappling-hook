@@ -279,3 +279,8 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   The backend reported two defects it saw and did not fix: climbing up through a standable ledge ends HOLDING inside it, and standing 0.1 m out drops a climber off a ledge's edge. It moved its test ledge to avoid the second. Running together:
   - the same backend agent, second round (`backend/m17-fix2`): those two defects, M17-005 grounded, and the ROPE-03 `noEdge` flake;
   - a fresh verify tester: 001 to 004, 007 and 008, the backend's readings on 006 and 009, and its own US-025-3 and US-071 flakes.
+- 2026-12-19: The verify round (6a6be5e, pushed):
+  - Verified: M17-001, 002, 003, 004, 007 and 008.
+  - Still open: M17-006, which fails in the product with the ledge's position now in its evidence; and M17-009, whose checks pass (its roof half was the check reading the mod's own rope) but which has no `addressed` entry.
+  - The tester fixed its own checks US-077-4, US-071 (feet at the step-off limit), US-025-3 and US-076-3, and added the finding tags to its M17 checks.
+  Both open findings went to the running backend round by message. A mirror with a bad path left a stray folder, `C:\SteamLibrarysteamappscommonArma` (8 MB, first made 2026-12-09): asked the user whether to remove it. Lesson for prompts: write the game folder path with forward slashes.
