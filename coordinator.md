@@ -314,3 +314,12 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   7. a wish: the gun's reload should look like pushing the hook into the barrel, not a pistol magazine;
   8. a gun shot goes no more than about 10 m up, as if hitting an invisible wall.
   The user chose a fix round before looking again. The same backend agent took all eight (`backend/m17-g7fix`), with the wish to go into spec. Next: hand over US-076 again, then US-077. A screenshot is taken through Windows (System.Drawing CopyFromScreen): the game's `screenshot` command saved nothing. The hand-over session stays up after `run_stop` and needs `shakedown session stop`.
+- 2026-12-19: The G7 fix round (de62095, pushed), plus a ninth observation from the user: the flying rope jitters, and its pieces come apart and spin.
+  - Fixed and tested: 1, the rope leaves the bare hook's eye (ROPE-05); 3, a taken hook is hidden on Take and never seen upright (THR-03), and the server no longer lays a hook on a drawn rope; 5, no explosion sound or shake on a hit (SIG-01); 9, the loose rope stays joined (gap 0, worst turn 0.04°), at 1.3 ms a frame for the short rope and 1.9 ms for the long.
+  - 8: the gun held a short hook, whose 15 m runs out at about 10.6 m up at 45°. G7 step 6 now says to check for the 30 m hook.
+  - 2: not reproduced.
+  - 4 and 6 (the gun's hook counted as a throwable, the throw gesture on firing): deferred as DEF-13. Its fix is gun-only copies of the hooks, which changes the contract.
+  - 7: the user's reload wish is GUN-08, deferred as DEF-14.
+  - `ROPE-03-touch-reported-off-the-geometry` fails again, also on 61209ad's build.
+  - The touched acceptance checks passed 19/19, but before the last loose-rope change.
+  Coordinator's view: deferring DEF-13 because of the contract change is not a reason the playbook allows (the backend changes spec and docs, and a tester brings the checks in step), so it goes back to a round.
