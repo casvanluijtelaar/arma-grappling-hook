@@ -8,7 +8,10 @@ raised_by: tester
 for: writer
 checks: []
 stories: [US-072, US-079]
-addressed: []
+addressed:
+  - by: claude-code/writer
+    at: 2026-12-19T11:00:00Z
+    note: "Settled by CLB-13, CLB-14, CLB-16, US-069 and US-079, which agree: a top with room is a stop, a sill or step too shallow to stand on is passed. Changed spec/stories/player/US-072-i-swing-back-into-the-wall.md: criterion 5 passes only a sill or a step too shallow to stand on, and stands the climber on a ledge or lower roof with room (CLB-16) or stops them at the lip of one the rope lies over (CLB-13); CLB-13 and CLB-16 added to its requirements. No other live document states the rule otherwise."
 verified: []
 ---
 
