@@ -36,13 +36,17 @@ if (_hip isNotEqualTo [] && { _anchor getVariable ["agh_onFoot", false] }) exitW
     private _coil = (floor ((_length - _used) / AGH_ROPE_SEG) max 0) min (count _coilPts - 1);
     [_hang, _coil, _feet vectorDiff (_coilPts select 0)]
 };
-private _ground = ((_top select 2) - _length) < (_bottom select 2) + 0.01;
+// The rope reaches the ground when its bottom lies above the end of its length; one whose bottom is the end
+// of its length (agh_fnc_ropeCreate) hangs free, as agh_fnc_holdStart reads it.
+private _ground = ((_top select 2) - _length) < (_bottom select 2) - 0.01;
 
 private _line = [_eye];
 if (_hip isNotEqualTo []) then {
     _line pushBack [_hip select 0, _hip select 1, ((_hip select 2) min ((_top select 2) - 0.05)) max ((_bottom select 2) + 0.05)];
 };
-private _used = 0;
+// The rope's length is measured from the line's top, as the climber's (agh_bottomASL): the hook takes the drop
+// from the top to its eye, so a rope that hangs free ends at its bottom and lays the coil it would from the top.
+private _used = ((_top select 2) - (_eye select 2)) max 0;
 for "_i" from 1 to (count _line - 1) do { _used = _used + ((_line select (_i - 1)) distance (_line select _i)) };
 if (_ground) then {
     // From the hip straight down to the ground, and along it to the bottom.
