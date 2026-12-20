@@ -12,7 +12,7 @@ generated: { by: "claude-code/backend", at: 2026-12-17T22:00:00+01:00 }
 
 # US-077 Attached to the grapple gun's rope on foot
 
-This story is deprecated. A grapple gun shot ties nobody to its rope: it is a throw from the gun, and the shooter walks to the rope and gets on as on any rope (GUN-02, US-003). This is the user's decision of 2026-12-20 (`human:casvanluijtelaar`): "being far from the wall when shooting the rope and then being stuck to it and having to walk is also too glitchy". Standing tied to a rope on solid ground, held back and caught, is US-079 (CLB-16). The criteria below are kept as the story was written and are tested by nothing.
+This story is deprecated. A grapple gun shot ties nobody to its rope: it is a throw from the gun, and the shooter walks to the rope and gets on as on any rope (GUN-02, US-003). This is the user's decision of 2026-12-20 (`human:casvanluijtelaar`): "being far from the wall when shooting the rope and then being stuck to it and having to walk is also too glitchy". Solid ground under a climber's feet takes them off the rope (CLB-16, US-080). The criteria below are kept as the story was written and are tested by nothing.
 
 As a player, I want to be attached to my grapple gun's rope the moment it catches and still walk and fight, so that I can get to the wall under fire and go straight up.
 

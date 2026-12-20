@@ -63,7 +63,7 @@ class CfgPatches {
     AGH_ACTIONS(DOUBLES(walk,141),base); \
     AGH_ACTIONS(DOUBLES(walk,200),base); \
     AGH_ACTIONS(DOUBLES(walk,283),base)
-// The walk along the face takes the seven in the middle.
+// The walk along the face takes the eight from the third on.
 #define AGH_ACTIONS_SIDE(walk,base) \
     AGH_ACTIONS(DOUBLES(walk,025),base); \
     AGH_ACTIONS(DOUBLES(walk,035),base); \
@@ -71,7 +71,8 @@ class CfgPatches {
     AGH_ACTIONS(DOUBLES(walk,071),base); \
     AGH_ACTIONS(DOUBLES(walk,100),base); \
     AGH_ACTIONS(DOUBLES(walk,141),base); \
-    AGH_ACTIONS(DOUBLES(walk,200),base)
+    AGH_ACTIONS(DOUBLES(walk,200),base); \
+    AGH_ACTIONS(DOUBLES(walk,283),base)
 
 class CfgMovesBasic {
     class Actions {
@@ -170,13 +171,15 @@ class CfgMovesBasic {
     "agh_rope_side_left_100", 0.1, \
     "agh_rope_side_left_141", 0.1, \
     "agh_rope_side_left_200", 0.1, \
+    "agh_rope_side_left_283", 0.1, \
     "agh_rope_side_right_025", 0.1, \
     "agh_rope_side_right_035", 0.1, \
     "agh_rope_side_right_050", 0.1, \
     "agh_rope_side_right_071", 0.1, \
     "agh_rope_side_right_100", 0.1, \
     "agh_rope_side_right_141", 0.1, \
-    "agh_rope_side_right_200", 0.1
+    "agh_rope_side_right_200", 0.1, \
+    "agh_rope_side_right_283", 0.1
 #define AGH_LINKS_RFL \
     AGH_LINKS_COMMON, \
     "agh_rope_rfl", 0.1, \
@@ -213,13 +216,15 @@ class CfgMovesBasic {
     "agh_rope_side_left_rfl_100", 0.1, \
     "agh_rope_side_left_rfl_141", 0.1, \
     "agh_rope_side_left_rfl_200", 0.1, \
+    "agh_rope_side_left_rfl_283", 0.1, \
     "agh_rope_side_right_rfl_025", 0.1, \
     "agh_rope_side_right_rfl_035", 0.1, \
     "agh_rope_side_right_rfl_050", 0.1, \
     "agh_rope_side_right_rfl_071", 0.1, \
     "agh_rope_side_right_rfl_100", 0.1, \
     "agh_rope_side_right_rfl_141", 0.1, \
-    "agh_rope_side_right_rfl_200", 0.1
+    "agh_rope_side_right_rfl_200", 0.1, \
+    "agh_rope_side_right_rfl_283", 0.1
 #define AGH_LINKS_PST \
     AGH_LINKS_COMMON, \
     "agh_rope_swing_climb_gun", 0.1, \
@@ -258,13 +263,15 @@ class CfgMovesBasic {
     "agh_rope_side_left_pst_100", 0.1, \
     "agh_rope_side_left_pst_141", 0.1, \
     "agh_rope_side_left_pst_200", 0.1, \
+    "agh_rope_side_left_pst_283", 0.1, \
     "agh_rope_side_right_pst_025", 0.1, \
     "agh_rope_side_right_pst_035", 0.1, \
     "agh_rope_side_right_pst_050", 0.1, \
     "agh_rope_side_right_pst_071", 0.1, \
     "agh_rope_side_right_pst_100", 0.1, \
     "agh_rope_side_right_pst_141", 0.1, \
-    "agh_rope_side_right_pst_200", 0.1
+    "agh_rope_side_right_pst_200", 0.1, \
+    "agh_rope_side_right_pst_283", 0.1
 
 // Stamina on the rope is the game's own, through each state's stamina value, as on the ground and on a ladder
 // (CLB-04, research/05-engine-player-on-rope.md, section 6): a negative value drains, a positive one recovers,
@@ -340,7 +347,8 @@ class CfgMovesBasic {
     AGH_MOVE(DOUBLES(walk,071),hold,walk,0.021266,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
     AGH_MOVE(DOUBLES(walk,100),hold,walk,0.030075,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
     AGH_MOVE(DOUBLES(walk,141),hold,walk,0.042532,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,200),hold,walk,0.060150,AGH_STAMINA_CLIMB,AGH_TURNS_WALK)
+    AGH_MOVE(DOUBLES(walk,200),hold,walk,0.060150,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
+    AGH_MOVE(DOUBLES(walk,283),hold,walk,0.085064,AGH_STAMINA_CLIMB,AGH_TURNS_WALK)
 // What a climber does on the rope with one kind of weapon in hand, from how they hold still with it:
 //   swing: hanging with no wall at the feet, the legs loose, a 2 s sway; _climb and _slide: the same while the
 //   climber moves up or down, or slides, which takes the stamina of those moves (CLB-04);

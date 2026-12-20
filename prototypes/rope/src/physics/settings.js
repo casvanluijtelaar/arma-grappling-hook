@@ -8,7 +8,7 @@ export const SETTINGS = [
   ["climbUp", "Climb up", "m/s", 0.05, 2, 0.05, 0.6, "Climber", "mod: agh_speedUp"],
   ["climbDown", "Climb down", "m/s", 0.05, 2, 0.05, 0.5, "Climber", "mod: agh_speedDown"],
   ["slide", "Slide", "m/s", 0.5, 6, 0.1, 3, "Climber", "mod: agh_speedSlide"],
-  ["walkSide", "Walk the wall", "m/s", 0.05, 2, 0.05, 0.5, "Climber", "mod: agh_speedSide"],
+  ["walkSide", "Walk the wall", "m/s", 0.05, 2, 0.05, 1.2, "Climber", "mod: agh_speedSide"],
   ["runSide", "Run along the wall (Shift)", "m/s", 0.5, 5, 0.1, 2.5, "Climber", "No source; a run on a rope."],
   ["pushOff", "Push off", "m/s", 0.5, 5, 0.1, 3, "Climber", "mod: AGH_PUSH_OFF"],
   ["legForce", "Strongest push of the legs", "N", 800, 3000, 50, 1700, "Climber", "About twice body weight, as in a standing jump."],

@@ -11,7 +11,7 @@
 // frame rate is read over 10 s with nothing of the mod in the world. p1 fires the gun at the face below lip A and
 // lets go, places the long rope at lip B, and throws the short hook onto open ground, where it misses and lies with
 // its loose rope. Once everything lies still: the mod runs no EachFrame handler on p1 (agh_loose_eh, agh_rope_drawEh,
-// agh_foot_eh and agh_climb_eh unset) and no CBA per-frame handler more than with nothing up, on p1 and on the server;
+// and agh_climb_eh unset) and no CBA per-frame handler more than with nothing up, on p1 and on the server;
 // the rope objects drawn are as many as PERF-01 gives; and p1's frame rate over 10 s is within 10 % of the first
 // reading, or 3 frames a second, whichever is more.
 
@@ -43,7 +43,7 @@ private _fps = {
 };
 private _handlers = {
     [
-        ["p1", { [missionNamespace getVariable ["agh_loose_eh", -1], missionNamespace getVariable ["agh_rope_drawEh", -1], !isNil "agh_foot_eh", !isNil "agh_climb_eh", count (missionNamespace getVariable ["CBA_common_perFrameHandlerArray", []])] }] call skd_fnc_on,
+        ["p1", { [missionNamespace getVariable ["agh_loose_eh", -1], missionNamespace getVariable ["agh_rope_drawEh", -1], !isNil "agh_climb_eh", count (missionNamespace getVariable ["CBA_common_perFrameHandlerArray", []])] }] call skd_fnc_on,
         ["server", { count (missionNamespace getVariable ["CBA_common_perFrameHandlerArray", []]) }] call skd_fnc_on
     ]
 };
@@ -81,8 +81,8 @@ private _baseH = [];
     }] call skd_fnc_on;
     private _now = 10 call _fps;
     ["p1's frames a second and worst frame in ms over 10 s; the handlers; ropes up, rope objects drawn, loose ropes", [_now, _h, _drawn]] call skd_fnc_evidence;
-    [(_h select 0) select [0, 4], "==", [-1, -1, false, false], "p1 runs none of the mod's EachFrame handlers"] call skd_fnc_expect;
-    [[(_h select 0) select 4, _h select 1], "==", [(_baseH select 0) select 4, _baseH select 1], "no CBA per-frame handler more on p1 or the server than with nothing up"] call skd_fnc_expect;
+    [(_h select 0) select [0, 3], "==", [-1, -1, false], "p1 runs none of the mod's EachFrame handlers"] call skd_fnc_expect;
+    [[(_h select 0) select 3, _h select 1], "==", [(_baseH select 0) select 3, _baseH select 1], "no CBA per-frame handler more on p1 or the server than with nothing up"] call skd_fnc_expect;
     [_drawn select 0, "==", 2, "two ropes are up"] call skd_fnc_expect;
     [_now select 0, ">=", ((_base select 0) * 0.9) min ((_base select 0) - 3), "p1's frame rate is within 10 % or 3 frames a second of the first reading"] call skd_fnc_expect;
 }] call skd_fnc_step;

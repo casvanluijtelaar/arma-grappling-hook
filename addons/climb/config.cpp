@@ -49,14 +49,9 @@ class CfgFunctions {
             AGH_CFGFUNC(ropeFace,ropeface);
             AGH_CFGFUNC(turnPlace,turnplace);
             AGH_CFGFUNC(turnPose,turnpose);
-            AGH_CFGFUNC(footStart,footstart);
-            AGH_CFGFUNC(footFrame,footframe);
-            AGH_CFGFUNC(footEnd,footend);
-            AGH_CFGFUNC(footAtWall,footatwall);
             AGH_CFGFUNC(feetGround,feetground);
             AGH_CFGFUNC(bodyPass,bodypass);
-            AGH_CFGFUNC(srvOnFoot,srvonfoot);
-            AGH_CFGFUNC(srvCaught,srvcaught);
+            AGH_CFGFUNC(weaponKey,weaponkey);
         };
     };
 };

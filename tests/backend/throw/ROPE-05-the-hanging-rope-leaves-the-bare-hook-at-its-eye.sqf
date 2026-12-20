@@ -32,7 +32,7 @@ private _s = call (bk_throw get "stack");
         private _d = (values agh_rope_drawn) select ((values agh_rope_drawn) findIf { (_x select 0) isEqualTo _a });
         private _first = (_d select 1) select 0;
         ([_a] call agh_fnc_lipHook) params ["_crown", "_up", "_eye"];
-        [getPosWorld _first, _eye, (getPosWorld _first) distance _eye, (getPosASL (_d select 7)) distance _crown, getPosASL _a]
+        [getPosWorld _first, _eye, (getPosWorld _first) distance _eye, (getPosASL (_d select 6)) distance _crown, getPosASL _a]
     }, [_a]] call skd_fnc_on;
     ["the first hanging segment, the hook's eye, how far apart, the bare hook's origin from its crown, the anchor", _r] call skd_fnc_evidence;
     [_r select 2, "<", 0.05, "the hanging rope starts at the bare hook's eye"] call skd_fnc_expect;

@@ -9,6 +9,6 @@
 #include "..\script_component.hpp"
 
 params ["_anchor", ["_hip", []]];
-([_anchor, _hip] call agh_fnc_ropeParts) params ["_hang", "_coil", "_off"];
+([_anchor, _hip] call agh_fnc_ropeParts) params ["_hang", "_coil"];
 if (_coil == 0) exitWith { _hang };
-_hang + ((([_anchor] call agh_fnc_ropeCoil) select [1, _coil]) apply { _x vectorAdd _off })
+_hang + (([_anchor] call agh_fnc_ropeCoil) select [1, _coil])

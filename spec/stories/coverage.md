@@ -49,7 +49,7 @@ Deprecated stories, US-077, are counted in none of these tables. 44 of 76 storie
 | GUN-07 | US-003 |
 | PLC-01 | US-005, US-027 |
 | PLC-02 | US-005, US-011 |
-| ROPE-01 | US-001, US-079 |
+| ROPE-01 | US-001, US-080 |
 | ROPE-02 | US-015, US-018, US-061 |
 | ROPE-03 | US-025 |
 | ROPE-04 | US-011, US-019, US-034, US-036 |
@@ -66,16 +66,16 @@ Deprecated stories, US-077, are counted in none of these tables. 44 of 76 storie
 | CLB-04 | US-003, US-012, US-022, US-066, US-067 |
 | CLB-05 | US-020, US-021 |
 | CLB-06 | US-007, US-023 |
-| CLB-07 | US-024, US-079 |
-| CLB-08 | US-023, US-071, US-079 |
+| CLB-07 | US-024, US-080 |
+| CLB-08 | US-023, US-071, US-080 |
 | CLB-09 | US-008 |
 | CLB-10 | US-020, US-032, US-048, US-051, US-072, US-074 |
 | CLB-11 | US-014, US-066, US-071 |
 | CLB-12 | US-014, US-067, US-070, US-071 |
 | CLB-13 | US-069 |
-| CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074, US-079 |
-| CLB-15 | US-070, US-071, US-073, US-079 |
-| CLB-16 | US-069, US-079 |
+| CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074, US-080 |
+| CLB-15 | US-070, US-071, US-073, US-080 |
+| CLB-16 | US-069, US-080 |
 | RET-01 | US-010, US-078 |
 | RET-02 | US-026, US-034 |
 | SIG-01 | US-013 |
@@ -111,7 +111,7 @@ Deprecated stories, US-077, are counted in none of these tables. 44 of 76 storie
 | AUTH-03 | US-034, US-061, US-073 |
 | AUTH-04 | US-036 |
 | AUTH-05 | US-045 |
-| AUTH-06 | US-036, US-066, US-073, US-079 |
+| AUTH-06 | US-036, US-066, US-073 |
 | AUTH-07 | US-054 |
 | AUTH-08 | US-035 |
 | AUTH-09 | US-034, US-047 |

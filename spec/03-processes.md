@@ -61,7 +61,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 
 1. [player] Near a rope, chooses "Get on rope" in the interaction menu or ACE interaction (CTL-02). Near the anchor on the top, the same action gets them on from the top.
 2. [client] Sends the server the request with the rope.
-3. [server] In one step that nothing else can interrupt (US-036): checks the player is alive and awake, not on another rope, within reach of the rope, and the rope is free (a null or dead holder counts as free) or held by this player on foot. Refusals: rope taken; out of reach. On success, sets the player as the holder, hanging from the rope.
+3. [server] In one step that nothing else can interrupt (US-036): checks the player is alive and awake, not on another rope, within reach of the rope, and the rope is free (a null or dead holder counts as free). Refusals: rope taken; out of reach. On success, sets the player as the holder, hanging from the rope.
 4. [server] Answers the client. [client] Only then moves the player onto the rope (AUTH-06): HOLDING at the nearest point, or AT_TOP from the top. The weapon in hand stays in hand (CLB-09). The key hint shows (FB-04).
 5. [all] Every player sees who is on the rope (MP-01).
 
@@ -70,7 +70,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 1. [player] Holds climb up, climb down or slide (CTL-01), and move left or move right (CLB-11), or presses push off (CLB-12); or chooses one in the scroll menu. Releasing the key holds on.
 2. [client] Each frame, runs its own player's swing (CLB-14): climb up, climb down and slide shorten or lengthen the rope above the hip at the speed of that movement (CLB-01, CLB-04), climbing up and down at the motor speed with the grapple gun in hand (GUN-07); gravity, the damping, the wall-walk push while move left or move right is held with a face within the wall reach (CLB-11) and a push off's push (CLB-12) change the velocity of the hip; the rope holds them no further from its top than the length above them; the keep-out stops the body at any surface it moves toward. It moves the player's unit itself there with `setVelocityTransformation`, with half the swing's velocity, attached to nothing, so the player turns, aims and uses the scroll menu by their own input (CLB-03, CTL-02), within the range the server granted: from the rope's bottom to the anchor, and no further from the rope's top than the length of rope above the hip that the server has, plus the range tolerance (AUTH-06). Other players see the swing smoothly (MP-06).
 3. [client] Stamina, the game's own through the stamina value of the animation state played (CLB-04): climbing up, climbing down and walking the wall drain at half the sprint rate, a push off drains at that rate while it lasts (CLB-12), holding on recovers as standing, and sliding and climbing by motor neither drain nor recover. At zero stamina, climbing up and walking the wall stop and a push off is refused, with the "out of stamina" hint, until any stamina has come back; climbing up by motor, holding on, swinging, climbing down, sliding and letting go still work.
-4. [client] Reaching the anchor stops at AT_TOP, straight below it. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope. Where a swing or a climb puts solid ground under the feet anywhere else, such as a balcony, with room above it, the player goes onto their feet there, still tied, at the length of rope above their hip, and the client tells the server (`agh_fnc_srvOnFoot`); from there they walk on foot, held back at that length and caught if they fall, get on again at the wall, or let go, as CLB-16 says. From M14, a top the held rope lies across stops a climber at its lip or on it, and a shallower bend is passed, as CLB-13 says.
+4. [client] Reaching the anchor stops at AT_TOP, straight below it. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope. Where a swing or a climb puts solid ground under the feet anywhere else, such as a balcony, with room above it, the player goes onto their feet there and off the rope, as at the ground, and the client tells the server, which frees the rope where it is (CLB-16). A climb up or down stops at a surface over the head or under the feet that the posed rope runs through (CLB-14). From M14, a top the held rope lies across stops a climber at its lip or on it, and a shallower bend is passed, as CLB-13 says.
 5. [client] Keeps the server informed of the player's height on the rope, which gives the length of rope above their hip. [all] Every machine with a player draws the rope running through the player's hip, as that machine sees the player, swinging or not (ROPE-01, MP-01). With the rope's physics after 0.1.0 it swings below the hip as ROPE-09 says (DEF-03).
 6. [client] While a face is within the wall reach, looks at most twice a second for a top within the reach to step off of the player's feet, and offers climb over while it finds one (CLB-15, PR-08).
 7. Nothing but the player's own let go or climb over, unconsciousness or death, Zeus removing the rope, or the engine breaking it takes the player off (CLB-10).
@@ -86,7 +86,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 
 1. [player] Presses let go (CTL-01), or chooses it in the scroll menu (CTL-02), at any height (CLB-02).
 2. [client] Releases the player at once, with the velocity they had, mid-swing included (CLB-14), and tells the server. The engine's fall and fall damage act; the mod deals no damage of its own.
-3. [server] Frees the rope. A holder on foot (CLB-16) stands where they stood.
+3. [server] Frees the rope.
 4. **Unconscious or dead (CLB-05).** [client] The holder's machine checks every frame whether its player is still alive and awake; ACE's unconscious state counts. The moment they are not, it releases them so the body falls whole, and tells the server. [server] Also frees the rope when it sees the holder dead or unconscious first. A player who wakes lies where they fell and is free to move.
 
 ## PR-10 Retrieve a rope
@@ -112,7 +112,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 ## PR-13 Disconnect
 
 1. A player's game leaves the mission, or crashes.
-2. [server] When the server learns the player is gone, it frees any rope they held, hanging or on foot (MP-02). The ropes they put up stay (MP-03).
+2. [server] When the server learns the player is gone, it frees any rope they held (MP-02). The ropes they put up stay (MP-03).
 3. [server] A rope whose holder turns out to be gone or dead when another player asks for it counts as free, so a missed disconnect event never blocks it.
 4. A hook in flight from the player who left is lost (`02-domain-model.md`, section 3).
 

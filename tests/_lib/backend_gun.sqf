@@ -176,12 +176,11 @@ bk_gun = createHashMapFromArray [
     }],
 
     // [machines] call cleanup (body): registers what puts the gun back as the session started: on each machine
-    // with a player, or those given, a hold on foot ends and the player carries no grapple gun and no hook.
+    // with a player, or those given, the player carries no grapple gun and no hook.
     ["cleanup", {
         params [["_machines", call (call skd_lib_backend_rope get "players")]];
         {
             [{
-                if (!isNil "agh_foot_hold") then { [agh_foot_hold get "unit", "freed"] call agh_fnc_footEnd };
                 if (!isNull player) then {
                     if (handgunWeapon player isEqualTo "agh_gun") then { player removeWeapon "agh_gun" };
                     { player removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"];

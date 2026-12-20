@@ -18,10 +18,7 @@ switch (_kind) do {
     };
     case "granted": {
         _data params [["_anchor", objNull, [objNull]], ["_fromTop", false, [false]]];
-        // A holder on foot who pressed climb up or climb down at the wall goes that way once on (CLB-16).
-        private _want = if (isNil "agh_foot_hold") then { "" } else { agh_foot_hold get "want" };
         [_unit, _anchor, _fromTop] call agh_fnc_holdStart;
-        if (_want isNotEqualTo "") then { [_unit, _want] call agh_fnc_setClimbInput };
     };
     case "climbOver": {
         _data params [["_lip", [], [[]]], ["_end", [], [[]]], ["_inward", 0, [0]]];

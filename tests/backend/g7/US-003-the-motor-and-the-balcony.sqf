@@ -1,4 +1,4 @@
-// @check US-003 The user fires the grapple gun at an edge, gets on its free rope, rides the motor up in its own pose and climbs by hand with the main weapon, and swings onto a balcony and stands on it tied
+// @check US-003 The user fires the grapple gun at an edge, rides the motor up, switches to the main weapon with their own key, swings onto a balcony and steps off the rope there, and cannot climb through it
 // @tags G7 G7-m17
 // @setups sp-cba
 // @timeout 180
@@ -9,7 +9,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // M17's G7 (plan/milestones/m17.md, "Exit criteria"), the motor and the balcony: the stack of containers with a placed
 // long rope at lip A; a balcony, a container against the stack's south face 5.4 m up, its west end 1 m east of that
-// rope, as backend/climb/CLB-16 builds it; and p1 on the ground 10 m south of the stack with an MX, the grapple gun
+// rope, as backend/climb/CLB-16-a-swing-onto-a-balcony-takes-the-climber-off-the-rope builds it; and p1 on the ground 10 m south of the stack with an MX, the grapple gun
 // loaded with a long gun hook and a second one. Run it alone with the user at the machine:
 // `shakedown run --setup sp-cba backend/g7/US-003-the-motor-and-the-balcony`.
 
@@ -52,8 +52,8 @@ private _ground = _scene get "ground";
     "You stand 10 m south of the stack, the grapple gun in hand and loaded with a long gun hook, a second long gun hook and an MX on you. On the stack a long rope hangs at the left lip, and a balcony stands out from the stack's face to its right.",
     "1. Fire the gun at the stack's top edge: the rope hangs from the lip down the face as a thrown hook's does, and you are tied to nothing.",
     "2. Walk to the wall under that rope and get on with the gun in hand. Climb up with the climb-up key: the motor hauls you up at its speed in a pose of its own, leant back with your legs straight and your soles flat on the face, gliding up it, not a hand-over-hand climb. Let go of the key: you hold still where you stopped, with no bob.",
-    "3. Halfway up, draw the MX: you climb on hand over hand, at the hand speed. Draw the gun again: the motor takes you on. Climb over at the top.",
-    "4. Go to the long rope at the left lip, get on, climb down to the height of the balcony and push off toward it: your feet come down on its floor and you stand up on it still tied, with no slide, jitter or sinking into the floor. Walk to its back until the rope holds you, step back to the edge, and climb down onto the rope again. Stand on it once more and step off its edge: the rope catches you, unhurt, and you hang on it. Try the same from a climb straight down onto it.",
-    "5. On that rope, climb with the gun in hand: by motor, in its own pose, as on the gun's rope.",
+    "3. Halfway up, press your own key for the primary weapon (1 by default), holding still and while the motor climbs: the switch plays and you have the MX, and you climb on hand over hand, at the hand speed. Press your key for the sidearm (2): the gun comes back and the motor takes you on. Climb over at the top.",
+    "4. Go to the long rope at the left lip, get on, climb down to the height of the balcony and walk the wall toward it with your move keys: the walk is quicker and swings out further than before. Push off toward the balcony: your feet come down on its floor and you stand on it off the rope, as at the rope's foot, and the rope stays hanging where it was. Walk about the balcony: nothing holds you. Try the same from a climb straight down onto it.",
+    "5. Load the second gun hook and fire it over the balcony at the stack's top edge above it: the rope runs straight down through the balcony. Get on it at the ground below and climb up: you stop with your head under the balcony's floor, and never climb through it.",
     "6. Tell the round what you see."
 ]] call skd_fnc_handOver;

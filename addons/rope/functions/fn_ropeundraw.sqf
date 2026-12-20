@@ -10,7 +10,7 @@ params ["_anchor"];
 if (!hasInterface) exitWith {};
 {
     private _key = _x;
-    _y params ["_a", "_hangObjs", "_coilObjs", "", "", "", "", ["_hook", objNull]];
+    _y params ["_a", "_hangObjs", "_coilObjs", "", "", "", ["_hook", objNull]];
     if (_a isEqualTo _anchor || {isNull _a}) then {
         { deleteVehicle _x } forEach (_hangObjs + _coilObjs);
         deleteVehicle _hook;

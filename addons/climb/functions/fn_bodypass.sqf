@@ -3,8 +3,9 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [hold, feetASL] call agh_fnc_bodyPass, on the climber's machine, each frame of a hold: the static objects the
-// climber's body is in, which the rope runs through, such as a ledge or a lower roof it hangs down through, are
-// passed through, as the rope does (US-072 criterion 5, CLB-14). The hold puts the unit where the swing has it, and
+// climber's body is in, which the rope runs over or through, such as a sill or a step in the face the feet walk past,
+// are passed through, as the rope does (US-072 criterion 5, CLB-14). A surface over the head or under the feet is not:
+// it stops the climb (agh_fnc_swingStep), and one to stand on takes the climber off the rope (CLB-16). The hold puts the unit where the swing has it, and
 // the game's own collision pushes a soldier's body out of an object it overlaps, down and to the side, holding it
 // there against the hold for as long as the overlap lasts (M17-006). So collision between the unit and each object
 // its body is in is turned off for the hold, and turned on again as the hold ends (agh_fnc_holdEnd). The body

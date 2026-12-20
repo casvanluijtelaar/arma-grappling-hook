@@ -43,7 +43,7 @@
 #define AGH_ANIM_SETTLE 0.6
 // One loop of the walk up or down the wall, two steps, takes AGH_ANIM_LOOP of rope, and one loop of the walk along it
 // AGH_ANIM_SIDE_LOOP of wall; the walking states play at these paces, in hundredths of a loop a second, each the
-// last times the square root of two, the walk along the wall at the third to the ninth (addons/anims,
+// last times the square root of two, the walk along the wall at the third to the tenth (addons/anims,
 // agh_fnc_holdAnim).
 #define AGH_ANIM_LOOP 0.6
 #define AGH_ANIM_SIDE_LOOP 0.4
@@ -98,12 +98,10 @@
 // The game's own states a climber leaves the rope in (agh_fnc_weaponMove), which the mod shows on other
 // machines with its rope states (agh_fnc_animOk).
 #define AGH_LEAVE_MOVES ["amovpercmstpsraswrfldnon", "amovpercmstpsraswpstdnon", "amovpercmstpsraswlnrdnon", "amovpercmstpsnonwnondnon", "amovpknlmstpsraswrfldnon", "amovpknlmstpsraswpstdnon", "amovpknlmstpsraswlnrdnon", "amovpknlmstpsnonwnondnon"]
-// A holder on foot whose feet have left the ground and who falls faster than this, m/s, once the rope is taut, is
-// caught by it (CLB-16; section 1 of 04, "A fall caught on foot").
-#define AGH_CATCH_SPEED 2
-// A holder on foot whose feet stay off the ground this long, s, with the rope taut holding them up, is caught too:
-// a step down of 0.2 m, a kerb, lands within 0.2 s (section 1 of 04, "A fall caught on foot").
-#define AGH_CATCH_AIR 0.25
+// The top of a climber's head is this far above the hip they hang by, and a climb up stops with it this far below a
+// surface over them, in metres (CLB-14, agh_fnc_swingStep).
+#define AGH_HEAD_UP 0.8
+#define AGH_HEAD_CLEAR 0.1
 // Ground under a climber's feet is a surface within this of them, below (CLB-16).
 #define AGH_FEET_GROUND 0.1
 // The height of the game's standing soldier, for the room to stand up in (CLB-16), measured in M17

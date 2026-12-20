@@ -5,9 +5,8 @@
 // Post-init on a machine with a player: the climb state of each unit it controls starts OFF unless this
 // machine holds it on a rope, the unit gets the scroll-menu actions of a player on a rope (CTL-02), and the
 // keys climb up, climb down, slide, let go and climb over (CTL-01), move left and move right (CLB-11) and
-// push off (CLB-12) are registered. A key acts only while the player is on a rope, or for climb up, climb down
-// and let go while they hold one on foot (CLB-16); otherwise it passes through to the game. A respawned unit comes with the variables of the unit that
-// died, its climb state among them, so the state is set and not only defaulted.
+// push off (CLB-12) are registered. A key acts only while the player is on a rope; otherwise it passes
+// through to the game. A respawned unit comes with the variables of the unit that died, its climb state among them, so the state is set and not only defaulted.
 #include "script_component.hpp"
 
 if (!hasInterface) exitWith {};
@@ -33,15 +32,11 @@ private _key = {
     [_fallback, _keys select 0] select (_keys isNotEqualTo [])
 };
 private _onRope = { !isNil "agh_climb_hold" && { (agh_climb_hold get "unit") isEqualTo player } };
-// A holder on foot (CLB-16): climb up and climb down get them on at the wall, and walk them elsewhere, the
-// press passing through to the game; let go lets go.
-private _onFoot = { !isNil "agh_foot_hold" && { (agh_foot_hold get "unit") isEqualTo player } };
-private _atWall = { [player, agh_foot_hold get "anchor"] call agh_fnc_footAtWall };
 
 [
     "Grappling hooks", "agh_climbUp",
     [localize "STR_agh_climb_keyClimbUp", localize "STR_agh_climb_keyClimbUpTip"],
-    compile format ["if (call %2) exitWith { if !(call %3) exitWith { false }; [player, 'up'] call agh_fnc_setClimbInput; true }; if !(call %1) exitWith { false }; [player, 'up'] call agh_fnc_setClimbInput; true", _onRope, _onFoot, _atWall],
+    compile format ["if !(call %1) exitWith { false }; [player, 'up'] call agh_fnc_setClimbInput; true", _onRope],
     compile format ["if !(call %1) exitWith { false }; if ((agh_climb_hold get 'input') isEqualTo 'up') then { [player, 'none'] call agh_fnc_setClimbInput }; true", _onRope],
     [["MoveForward", 17] call _key, [false, false, false]], false
 ] call CBA_fnc_addKeybind;
@@ -49,7 +44,7 @@ private _atWall = { [player, agh_foot_hold get "anchor"] call agh_fnc_footAtWall
 [
     "Grappling hooks", "agh_climbDown",
     [localize "STR_agh_climb_keyClimbDown", localize "STR_agh_climb_keyClimbDownTip"],
-    compile format ["if (call %2) exitWith { if !(call %3) exitWith { false }; [player, 'down'] call agh_fnc_setClimbInput; true }; if !(call %1) exitWith { false }; [player, 'down'] call agh_fnc_setClimbInput; true", _onRope, _onFoot, _atWall],
+    compile format ["if !(call %1) exitWith { false }; [player, 'down'] call agh_fnc_setClimbInput; true", _onRope],
     compile format ["if !(call %1) exitWith { false }; if ((agh_climb_hold get 'input') isEqualTo 'down') then { [player, 'none'] call agh_fnc_setClimbInput }; true", _onRope],
     [["MoveBack", 31] call _key, [false, false, false]], false
 ] call CBA_fnc_addKeybind;
@@ -58,7 +53,7 @@ private _atWall = { [player, agh_foot_hold get "anchor"] call agh_fnc_footAtWall
 [
     "Grappling hooks", "agh_letGo",
     [localize "STR_agh_climb_keyLetGo", localize "STR_agh_climb_keyLetGoTip"],
-    compile format ["if !(call %1 || { call %2 }) exitWith { false }; [player] call agh_fnc_letGo; true", _onRope, _onFoot],
+    compile format ["if !(call %1) exitWith { false }; [player] call agh_fnc_letGo; true", _onRope],
     {},
     [45, [false, true, false]], false
 ] call CBA_fnc_addKeybind;

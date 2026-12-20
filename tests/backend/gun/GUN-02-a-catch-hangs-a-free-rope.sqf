@@ -26,7 +26,7 @@ private _scene = call (bk_rope get "scene");
     private _seen = ["p1", {
         params ["_a"];
         private _e = agh_rope_drawn getOrDefault [netId _a, []];
-        private _hook = _e param [7, objNull];
+        private _hook = _e param [6, objNull];
         [isNull _hook, if (isNull _hook) then { [] } else { vectorUp _hook }, count ((values agh_loose) select { (_x get "state") isNotEqualTo "lying" })]
     }, [_a]] call skd_fnc_on;
     ["the lip's bare hook: missing, its up vector; the loose ropes of a hook in flight left", _seen] call skd_fnc_evidence;
@@ -43,11 +43,11 @@ private _scene = call (bk_rope get "scene");
             _states pushBackUnique (_u getVariable ["agh_climbState", "OFF"]);
             diag_tickTime - _t > 3
         };
-        [_states, isNil "agh_foot_hold", isNil "agh_climb_hold"]
+        [_states, isNil "agh_climb_hold"]
     }, [_p1, _a], 20] call skd_fnc_on;
-    ["the states seen walking away, no hold on foot, no hold on the rope", _r] call skd_fnc_evidence;
+    ["the states seen walking away, no hold on the rope", _r] call skd_fnc_evidence;
     [_r select 0, "==", ["OFF"], "walking away p1 stays OFF, tied to nothing"] call skd_fnc_expect;
-    [(_r select 1) && (_r select 2), "==", true, "p1 holds no rope"] call skd_fnc_expect;
+    [_r select 1, "==", true, "p1 holds no rope"] call skd_fnc_expect;
     [["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, [_a]] call skd_fnc_on, "==", true, "the rope stays free"] call skd_fnc_expect;
 
     private _b = _scene get "belowA";

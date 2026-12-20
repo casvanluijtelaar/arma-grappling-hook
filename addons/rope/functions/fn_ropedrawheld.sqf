@@ -25,7 +25,7 @@ if (agh_rope_drawEh < 0) then {
                 private _u = _x getVariable "agh_holder";
                 private _d = vectorDirVisual _u;
                 private _turn = (((_d select 0) atan2 (_d select 1)) - (_x getVariable ["agh_facing", getDir _x]) + 720) mod 360 - 180;
-                if !(_x getVariable ["agh_onFoot", false]) then { [_u, _turn] call agh_fnc_turnPose };
+                [_u, _turn] call agh_fnc_turnPose;
             };
         } forEach _held;
         if (_held isEqualTo []) then { call agh_fnc_ropeDrawHeld };

@@ -17,4 +17,3 @@ As a player, I want a rope to free up when the player on it disconnects, so that
 
 1. Given a player on a rope, when their game leaves the mission or crashes, then the rope is free as soon as the server learns of it.
 2. If the server missed that, the rope is free the moment the next player asks for it.
-3. The same holds for a player standing tied to a rope on solid ground (CLB-16): the rope is free and stays up for the next player.

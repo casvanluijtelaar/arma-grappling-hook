@@ -28,7 +28,6 @@ _anchor setVariable ["agh_bottomASL", _bottom, true];
 _anchor setVariable ["agh_item", _item, true];
 _anchor setVariable ["agh_source", _source, true];
 _anchor setVariable ["agh_facing", _facing, true];
-_anchor setVariable ["agh_onFoot", false, true];
 
 // An anchor the engine, a mission script or another mod deletes or destroys takes its rope down as broken
 // (ROPE-07). The mod's own removal marks the anchor first, so these handlers leave it alone.

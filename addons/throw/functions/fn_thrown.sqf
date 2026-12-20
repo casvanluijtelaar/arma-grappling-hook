@@ -52,20 +52,6 @@ _projectile addEventHandler ["Deflected", {
     params ["_projectile", "_pos", "_velocity", "_object"];
     [_projectile, _pos, [surfaceNormal _pos, [0, 0, 1]] select (!isNull _object), _object, _velocity] call agh_fnc_hookContact;
 }];
-// A hook whose rope runs out before it touches anything stops there and falls: once it is further from where it
-// left than its rope is long, it is reported 0.1 m past the rope's length from there along the way it went, which the
-// server finds beyond reach: a miss, outOfReach (GUN-04, GUN-06, ROPE-11).
-private _len = [agh_ropeLengthShort, agh_ropeLengthLong] select (getText (configFile >> "CfgMagazines" >> _magazine >> "agh_version") == "long");
-[{
-    params ["_args", "_pfh"];
-    _args params ["_p", "_origin", "_len"];
-    if (isNull _p || { (_p getVariable ["agh_throw", []]) isEqualTo [] }) exitWith { [_pfh] call CBA_fnc_removePerFrameHandler };
-    private _d = (getPosASL _p) vectorDiff _origin;
-    if (vectorMagnitude _d > _len) then {
-        [_pfh] call CBA_fnc_removePerFrameHandler;
-        [_p, _origin vectorAdd ((vectorNormalized _d) vectorMultiply (_len + 0.1)), [0, 0, 1], objNull, velocity _p] call agh_fnc_hookContact;
-    };
-}, 0, [_projectile, getPosASL _projectile, _len]] call CBA_fnc_addPerFrameHandler;
 // A hook that goes without touching anything (into water, out of the world) still lands where it was last.
 _projectile addEventHandler ["Deleted", {
     params ["_projectile"];

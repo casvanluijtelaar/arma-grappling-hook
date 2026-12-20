@@ -5,11 +5,14 @@ role: player
 title: Swing onto a balcony and stand on it, still tied
 kind: feature
 requirements: [CLB-16, CLB-08, CLB-14, CLB-15, CLB-07, GUN-02, ROPE-01, AUTH-06]
+status: deprecated
 description: "As a player on a rope, I want to stand up on a balcony or a ledge my swing or climb puts my feet on, still tied to the rope, so that I am on my feet at once and can walk, climb on again or let go."
 generated: { by: "claude-code/backend", at: 2026-12-18T21:00:00+01:00 }
 ---
 
 # US-079 Swing onto a balcony and stand on it, still tied
+
+This story is deprecated. A climber whose feet come down on solid ground is off the rope, as at the rope's foot, and the rope stays where it was, free (CLB-16, US-080). This is the user's decision of 2026-12-20 (`human:casvanluijtelaar`), after standing on a balcony still tied behaved sketchily in M17's G7 check: "when landing on a flat surface, even when not at the bottom of the rope, I should get off the rope just like the normal bottom of the rope behavior. the rope should of course stay where it was. there should be no ore code for staying attached to a rkpe when not climbing." The criteria below are kept as the story was written and are tested by nothing.
 
 As a player on a rope, I want to stand up on a balcony or a ledge my swing or climb puts my feet on, still tied to the rope, so that I am on my feet at once and can walk, climb on again or let go.
 

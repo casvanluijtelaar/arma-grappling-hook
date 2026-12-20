@@ -21,6 +21,27 @@ private _hang = _m get "hang";
 private _v = _m get "vel";
 private _len = _m get "len";
 private _lenNew = ((_len + (_m get "lenRate") * _dt) max (_m get "lenTop")) min (_m get "lenMax");
+// A climb never carries the body into a solid object on the rope's way, such as a balcony the posed rope runs through
+// (CLB-14): climbing up stops with the head AGH_HEAD_CLEAR below a surface over the hip, and climbing down or sliding
+// with the feet on a surface under it, where agh_fnc_feetGround takes the climber off the rope onto ground to stand on
+// (CLB-16). One ray straight up or down from the hip, only in a frame the length changes that way; the ground at the
+// rope's foot, where the climb ends (CLB-07), is left to the hold.
+if (_lenNew != _len) then {
+    private _unit = _m get "unit";
+    private _up = _lenNew < _len;
+    private _reach = [AGH_HIP_UP, AGH_HEAD_UP + AGH_HEAD_CLEAR] select _up;
+    private _to = _hang vectorAdd [0, 0, ([-1, 1] select _up) * (_reach + abs (_len - _lenNew) + 0.05)];
+    private _foot = ((_m get "anchor") getVariable ["agh_bottomASL", [0, 0, -1e9]]) select 2;
+    private _hit = (lineIntersectsSurfaces [_hang, _to, _unit, objNull, true, 4, "GEOM", "VIEW"]) select {
+        private _o = _x select 2;
+        (isNull _o || { !(_o isKindOf "Man") && { !(_o isKindOf "agh_hook_holder") } && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } })
+            && { _up || { !(_m get "ground") } || { abs (((_x select 0) select 2) - _foot) >= 0.3 } }
+    };
+    if (_hit isNotEqualTo []) then {
+        private _room = ((((_hit select 0) select 0) distance _hang) - _reach) max 0;
+        _lenNew = [_lenNew min (_len + _room), _lenNew max (_len - _room)] select _up;
+    };
+};
 private _lenRate = (_lenNew - _len) / _dt;
 
 // Gravity and the damping, in proportion to the speed. On a taut rope the rope takes the part of gravity

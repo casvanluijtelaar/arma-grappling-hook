@@ -129,6 +129,15 @@ if (_unit isEqualTo player && { isNull findDisplay 602 } && { inputAction "lookA
     private _yaw = [((inputAction "AimRight") - (inputAction "AimLeft")) * AGH_TURN_GAIN, _gameTurn] select (abs _gameTurn > 0.01);
     if (_yaw != 0) then { [_unit, _yaw] call agh_fnc_ropeTurn };
 };
+// The player's own keys for the primary weapon and the sidearm take that weapon in hand on its press, from the grapple
+// gun as from any weapon, holding on and climbing alike (CLB-03, GUN-07, agh_fnc_weaponKey).
+if (_unit isEqualTo player && { isNull findDisplay 602 }) then {
+    private _keys = [inputAction "SwitchPrimary" > 0, inputAction "SwitchHandgun" > 0];
+    (_m getOrDefault ["weaponKeys", [true, true]]) params ["_wasP", "_wasH"];
+    if ((_keys select 0) && { !_wasP }) then { [_unit, "primary"] call agh_fnc_weaponKey };
+    if ((_keys select 1) && { !_wasH }) then { [_unit, "handgun"] call agh_fnc_weaponKey };
+    _m set ["weaponKeys", _keys];
+};
 // The climber faces the way they turned and hangs by the hip, straight above the unit's origin.
 private _dir = [_m] call agh_fnc_ropeFace;
 private _feet = _hang vectorAdd [0, 0, -AGH_HIP_UP];
@@ -145,12 +154,13 @@ if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slid
 };
 
 // Solid ground under the feet other than the ground at the rope's foot, in a frame the climber moves down or swings,
-// puts them on their feet on it, standing or crouched, still tied at the length of rope above their hip (CLB-16).
-// The ground they got on the rope from is skipped until their feet have been 0.5 m above or below it, so climbing up
-// off a ledge and back down onto it stands them on it again (M17-004), and climbing down off it passes it.
+// takes them off the rope onto their feet on it, standing or crouched, as the ground at the rope's foot does, and the
+// rope stays where it is (CLB-16). The ground they got on the rope from is skipped until their feet have been 0.5 m
+// above or below it, so a climber who gets on from a ledge climbs or slides off it, and one who climbs up off a ledge
+// and back down onto it stands on it again (M17-004).
 private _skip = _m getOrDefault ["feetSkip", []];
 if (_skip isNotEqualTo [] && { abs ((_feet select 2) - (_skip select 0)) >= 0.5 }) then { _m set ["feetSkip", []] };
-// Climbing up is neither: a climber who climbs up through a ledge the rope runs through passes it as the rope does.
+// Climbing up is neither: it stops below a surface over the head (agh_fnc_swingStep).
 if ((_rate > 0 || { _rate == 0 && { !(_m get "atRest") } }) && { _len > _lenTop + 0.01 }) then {
     ([_m, _feet] call agh_fnc_feetGround) params ["_found", ["_at", []], ["_crouch", false]];
     if (_found) then { _m set ["footAt", [_at, _crouch]] };
@@ -158,7 +168,7 @@ if ((_rate > 0 || { _rate == 0 && { !(_m get "atRest") } }) && { _len > _lenTop 
 if (!isNil { _m get "footAt" }) exitWith {
     (_m get "footAt") params ["_at", "_crouch"];
     [_unit, _at, _dir, [0, 0, 0]] call agh_fnc_holdMove;
-    [_unit, "foot", _crouch, _at] call agh_fnc_holdEnd;
+    [_unit, "ground", _crouch, _at] call agh_fnc_holdEnd;
 };
 
 // Push off lasts until the climber is back within the wall reach, moving toward the face (CLB-12).
@@ -190,7 +200,8 @@ private _drawOut = [_m, _state, _frame] call agh_fnc_wallPose;
 // further out from the face as its feet need to rest on it.
 _feet = _feet vectorAdd (_out vectorMultiply _drawOut);
 _m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];
-// The objects the body is in are passed through, as the rope does (US-072 criterion 5, M17-006).
+// A sill or a step in the face the body passes on the rope is passed without the game pushing the body out of it (US-072
+// criterion 5, M17-006); a surface over the head or under the feet stops the climb itself (agh_fnc_swingStep).
 [_m, _feet] call agh_fnc_bodyPass;
 // Their own rope is drawn now, at the hip this frame draws, and not where the last frame left it (ROPE-01).
 [_anchor] call agh_fnc_ropeDraw;

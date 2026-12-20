@@ -61,7 +61,7 @@ private _want = switch (true) do {
         private _out = _m get "out";
         private _along = (_m get "vel") vectorDotProduct [-(_out select 1), _out select 0, 0];
         if (abs _along < AGH_REST_SPEED) then { "agh_rope_side" + _tail } else {
-            [["side_left", "side_right"] select (_along > 0), abs _along, AGH_ANIM_SIDE_LOOP, 2, 8] call _walk
+            [["side_left", "side_right"] select (_along > 0), abs _along, AGH_ANIM_SIDE_LOOP, 2, 9] call _walk
         }
     };
     default { _still };

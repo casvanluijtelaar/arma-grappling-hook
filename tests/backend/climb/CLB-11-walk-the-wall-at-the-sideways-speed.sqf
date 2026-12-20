@@ -11,7 +11,8 @@
 // the foot of the stack's face and hangs at rest with 6 m of rope above its hip. It walks the wall to the
 // right. Its hip's speed along the face, from the start of the walk until it is 80 % of the way to where
 // gravity holds it, 30 degrees off below the top, is within 10 % of agh_speedSide slowed by load on average,
-// and over any 1 s no more than that and 5 %. It ends within 3 degrees of 30.
+// and over any 1 s no more than that and 5 %. Once at rest, its sideways speed under 0.02 m/s for 1.5 s, past any swing
+// beyond the rest and back, it hangs within 3 degrees of 30.
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
@@ -44,8 +45,11 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         bk_walkEh = addMissionEventHandler ["EachFrame", { bk_walkLog pushBack [time, agh_climb_hold get "hang"] }];
         [_u, "right"] call agh_fnc_setSideInput;
         private _t = time;
+        // At rest: the speed to the side stays under 0.02 m/s for 1.5 s, past any swing beyond the rest and back.
+        private _quiet = time;
         waitUntil {
-            (time - _t > 4 && { abs ((agh_climb_hold get "vel") vectorDotProduct _right) < 0.02 }) || { time - _t > 25 }
+            if (abs ((agh_climb_hold get "vel") vectorDotProduct _right) >= 0.02) then { _quiet = time };
+            (time - _t > 4 && { time - _quiet > 1.5 }) || { time - _t > 25 }
         };
         removeMissionEventHandler ["EachFrame", bk_walkEh];
         [_u, "none"] call agh_fnc_setSideInput;
