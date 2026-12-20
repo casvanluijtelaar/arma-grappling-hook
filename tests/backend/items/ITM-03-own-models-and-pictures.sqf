@@ -1,5 +1,5 @@
-// @check ITM-03 The thrown and placed hooks, the hook in flight, the missed hook and the grapple gun have the mod's own models and pictures, which the game loads
-// @tags backend backend-m05 backend-items ITM-03 THR-03 GUN-01
+// @check ITM-03 The thrown, gun and placed hooks, the hook in flight, the missed hook and the grapple gun have the mod's own models and pictures, which the game loads
+// @tags backend backend-m05 backend-items ITM-03 THR-03 GUN-01 ITM-04
 // @setups sp-cba sp-cba-ace dedicated-hc-cba
 // @timeout 120
 
@@ -15,6 +15,7 @@
 
 private _classes = [
     ["CfgMagazines", "agh_hook_short", "hook"], ["CfgMagazines", "agh_hook_long", "hook"],
+    ["CfgMagazines", "agh_gunhook_short", "hook"], ["CfgMagazines", "agh_gunhook_long", "hook"],
     ["CfgWeapons", "agh_placed_short", "hook"], ["CfgWeapons", "agh_placed_long", "hook"],
     ["CfgWeapons", "agh_gun", "gun"], ["CfgAmmo", "agh_ammo_hook", "hook"]
 ];
@@ -40,6 +41,15 @@ private _classes = [
         [format ["models and pictures at fault on %1", _x], _r] call skd_fnc_evidence;
         [_r, "==", [], format ["on %1 every model and picture is the mod's own and is there", _x]] call skd_fnc_expect;
     } forEach (call skd_fnc_machines);
+}] call skd_fnc_step;
+
+["the thrown and the gun hooks each have a name and a picture of their own (ITM-04)", {
+    private _r = ["p1", {
+        private _mags = ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"];
+        [_mags apply { getText (configFile >> "CfgMagazines" >> _x >> "displayName") }, _mags apply { toLowerANSI getText (configFile >> "CfgMagazines" >> _x >> "picture") }]
+    }] call skd_fnc_on;
+    ["the hooks' names and pictures", _r] call skd_fnc_evidence;
+    { [count (_x arrayIntersect _x), "==", 4, "four hooks, four of each"] call skd_fnc_expect } forEach _r;
 }] call skd_fnc_step;
 
 ["the hook's and the gun's models load at the size they are made, on every machine", {

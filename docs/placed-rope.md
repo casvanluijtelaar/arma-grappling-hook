@@ -71,7 +71,7 @@ Freeing the rope writes `agh_holder` and `agh_onRope` to `objNull` and raises `a
 
 ## Retrieving
 
-`agh_fnc_retrieve` sends `agh_fnc_srvRetrieve [unit, anchor]`. The server checks reach (`outOfReach`) and that the rope is free (`taken`), then takes the rope down: it lowers `agh_ropeCount`, removes the join entry, raises `agh_ropeDown [anchor, "retrieved"]` on every machine with a player, and deletes the anchor 2 s later, once the event has gone out. The item goes to the unit's inventory if it fits, through the unit's machine; else the server lays it at the unit's feet in a ground weapon holder. A placed hook goes as an item, and the thrown hook a throw or the grapple gun put up as a magazine, which the gun loads (US-078).
+`agh_fnc_retrieve` sends `agh_fnc_srvRetrieve [unit, anchor]`. The server checks reach (`outOfReach`) and that the rope is free (`taken`), then takes the rope down: it lowers `agh_ropeCount`, removes the join entry, raises `agh_ropeDown [anchor, "retrieved"]` on every machine with a player, and deletes the anchor 2 s later, once the event has gone out. The item goes to the unit's inventory if it fits, through the unit's machine; else the server lays it at the unit's feet in a ground weapon holder. A placed hook goes as an item, a thrown hook as a magazine, which is thrown again, and the gun hook the grapple gun put up as a magazine, which the gun loads (US-078).
 
 ## Requests and refusals
 

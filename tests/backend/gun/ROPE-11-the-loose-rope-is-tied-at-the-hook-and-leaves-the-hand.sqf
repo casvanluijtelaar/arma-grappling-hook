@@ -7,7 +7,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// ROPE-11 and C18 (docs/thrown-hook.md, "The loose rope"), findings M17-001, M17-008 and M17-009. p1 fires the short
+// ROPE-11 and C18 (docs/thrown-hook.md, "The loose rope"), findings M17-001, M17-008 and M17-009. p1 fires the short gun
 // hook into the face below lip A from 8 m back, where it misses at the wall and falls. Each frame p1's machine logs its
 // loose rope (agh_looseRope) and the bare hook it draws: in flight the rope's end at the hook is within 0.3 m of the
 // drawn hook; in the first frame the loose end, the last point, is within 0.5 m of where the hook left, and the coil
@@ -26,7 +26,7 @@ private _scene = call (bk_rope get "scene");
 
 ["p1 fires at the face; its machine logs the loose rope each frame of the flight", {
     ["p1", _scene, 8] call (bk_gun get "stand");
-    ["p1", { [_this select 0, "agh_hook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 20] call skd_fnc_on;
+    ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 20] call skd_fnc_on;
     ["p1", { ((_this select 0) ammo "agh_gun") == 1 }, "p1 holds the loaded gun", 10, [_p1]] call skd_fnc_waitUntil;
     ["p1", {
         bk_looseLog = [];

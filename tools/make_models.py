@@ -4,14 +4,15 @@
 # NO WARRANTY; see the LICENSE file at the root of the repository.
 """Makes the models, textures and inventory pictures of the hooks and the grapple gun (ITM-03, docs/assets.md).
 
-    blender --background --python tools/make_models.py -- [--from-blend] [--look <folder>] [hook] [hook_bare] [gun]
+    blender --background --python tools/make_models.py -- [--from-blend | --pictures] [--look <folder>] [hook] [hook_bare] [gun]
 
 Each model is built in Blender from the parts of model_items.py, with its LODs as the Arma 3 Object Builder
 add-on knows them, and saved as its Blender source, addons/<addon>/source/<model>.blend. The add-on exports it
 to addons/<addon>/data/<model>.p3d, which the build binarizes. Its maps are baked from its surfaces
 (model_textures.py) and converted by Arma 3 Tools, and its pictures are rendered from the model. With
 --from-blend the script builds nothing, and bakes, exports and renders the .blend as it is, after a person has
-changed it. With --look it only builds and bakes, and renders the model from all sides into a folder, to look
+changed it. With --pictures it bakes the .blend as it is and writes its inventory pictures alone, leaving the
+model and its textures as they are. With --look it only builds and bakes, and renders the model from all sides into a folder, to look
 at while working on it: it writes nothing into addons/.
 """
 
@@ -295,6 +296,16 @@ def pictures(name, pngs, rope_pngs, tmp):
     obj = shown(name, pngs, rope_pngs)
     if name == "gun":
         shots = [("gear_gun_x_ca", (1.0, -0.12, 0.10), 0.47, (0, 0.104, -0.018), [])]
+    elif name == "hook_bare":
+        # The gun hooks (ITM-04): the bare hook with a tail of rope from its eye, short or long, seen from the side, so
+        # they show apart from the thrown hooks' coils.
+        tails = []
+        for long in (False, True):
+            m = ms.Model(["rope"])
+            items.gun_hook_tail(m, long)
+            tails.append(shown("rope", pngs, rope_pngs, parts=m.mesh(m.rope, "tail_%d" % long)))
+        side = (0.2, -1.0, 0.25)
+        shots = [("gear_gunhook_short_ca", side, 0.47, (0, 0, 0), [tails[0]]), ("gear_gunhook_long_ca", side, 0.47, (0, 0, 0), [tails[1]])]
     else:
         m = ms.Model(["rope"])
         items.hook_rope(m, 1, extra=1)
@@ -338,11 +349,21 @@ def bake_all(name, tmp):
     return mt.bake(body, MODELS[name][1], tmp, name), mt.paint_rope(tmp)
 
 
-def make(name, from_blend, tmp):
+def make(name, from_blend, tmp, pictures_only=False):
     addon = MODELS[name][0]
     folder = os.path.join(a3.ROOT, "addons", addon)
     data = os.path.join(folder, "data")
     blend = os.path.join(folder, "source", name + ".blend")
+    ui = os.path.join(data, "ui")
+    if pictures_only:
+        # The pictures alone, from the .blend as it is: the model and its textures stay as they are.
+        bpy.ops.wm.open_mainfile(filepath=blend)
+        pngs, rope_pngs = bake_all(name, tmp)
+        os.makedirs(ui, exist_ok=True)
+        for pic, png in pictures(name, pngs, rope_pngs, tmp):
+            a3.hemtt_paa(png, os.path.join(ui, pic + ".paa"))
+        print("tools: made the pictures of %s" % name)
+        return
     if from_blend:
         bpy.ops.wm.open_mainfile(filepath=blend)
     else:
@@ -362,10 +383,9 @@ def make(name, from_blend, tmp):
     if name == "hook":
         mt.put_textures(rope_pngs, data, "rope")
         mt.write_rvmat(os.path.join(data, "rope.rvmat"), 0.3, 15, "1.3,0.1", ROPE_FOLDER + "rope_nohq.paa", ROPE_FOLDER + "rope_smdi.paa")
-    ui = os.path.join(data, "ui")
     os.makedirs(ui, exist_ok=True)
-    # The bare hook is never an item, so it has no pictures of its own.
-    for pic, png in ([] if name == "hook_bare" else pictures(name, pngs, rope_pngs, tmp)):
+    # The bare hook is never an item; its pictures are the gun hooks', the bare hook with a tail of rope.
+    for pic, png in pictures(name, pngs, rope_pngs, tmp):
         a3.hemtt_paa(png, os.path.join(ui, pic + ".paa"))
     print("tools: made %s, its textures and its pictures" % name)
 
@@ -374,6 +394,7 @@ def main():
     a3.check_versions()
     argv = a3.args()
     from_blend = "--from-blend" in argv
+    pictures_only = "--pictures" in argv
     folder = None
     if "--look" in argv:
         i = argv.index("--look")
@@ -391,7 +412,7 @@ def main():
                 pngs, rope_pngs = bake_all(name, folder)
                 look(name, pngs, rope_pngs, folder)
             else:
-                make(name, from_blend, tmp)
+                make(name, from_blend, tmp, pictures_only)
 
 
 main()

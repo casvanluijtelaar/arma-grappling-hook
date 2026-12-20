@@ -29,9 +29,9 @@ bk_gun = createHashMapFromArray [
     // game drops an action given while a weapon switch plays, so it is given once the gun is in hand, and again
     // each 2 s while the gun stays empty, up to three times. Returns whether the gun holds the hook.
     ["arm", {
-        params ["_u", ["_mag", "agh_hook_long"]];
+        params ["_u", ["_mag", "agh_gunhook_long"]];
         if (handgunWeapon _u isNotEqualTo "") then { _u removeWeapon handgunWeapon _u };
-        { _u removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long"];
+        { _u removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"];
         if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" };
         _u addWeapon "agh_gun";
         _u selectWeapon "agh_gun";
@@ -163,7 +163,7 @@ bk_gun = createHashMapFromArray [
         params ["_m", "_scene", ["_back", 8]];
         private _u = [_m] call skd_fnc_player;
         private _stood = [_m, _scene, _back] call (bk_gun get "stand");
-        [_m, { [_this select 0, "agh_hook_long"] call (call skd_lib_backend_gun get "arm") }, [_u], 20] call skd_fnc_on;
+        [_m, { [_this select 0, "agh_gunhook_long"] call (call skd_lib_backend_gun get "arm") }, [_u], 20] call skd_fnc_on;
         [_m, { currentWeapon (_this select 0) isEqualTo "agh_gun" && { ((_this select 0) ammo "agh_gun") == 1 } }, format ["%1 holds the loaded gun", _m], 10, [_u]] call skd_fnc_waitUntil;
         ([_m, [_scene] call (bk_gun get "faceTarget")] call (bk_gun get "shoot")) params ["_t", "_dec", "_anchors"];
         ["the shot at the face, and where it was aimed", [_t, [_scene] call (bk_gun get "faceTarget")]] call skd_fnc_evidence;
@@ -183,7 +183,7 @@ bk_gun = createHashMapFromArray [
                 if (!isNil "agh_foot_hold") then { [agh_foot_hold get "unit", "freed"] call agh_fnc_footEnd };
                 if (!isNull player) then {
                     if (handgunWeapon player isEqualTo "agh_gun") then { player removeWeapon "agh_gun" };
-                    { player removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long"];
+                    { player removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"];
                     if (alive player && { stance player isNotEqualTo "STAND" }) then { player switchMove "AmovPercMstpSrasWrflDnon" };
                 };
             }, [], _x] call skd_fnc_cleanup;

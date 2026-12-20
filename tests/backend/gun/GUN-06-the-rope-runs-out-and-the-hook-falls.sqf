@@ -12,7 +12,7 @@
 // the rope's length from the shot's origin; it lies at rest, laid flat (agh_hook_laid, its shank across the
 // ground); p1 draws its loose rope, whose length along it, coil included, is within 5% of the rope's length;
 // the worst frame of the loose rope, every piece moved and drawn again as while it all falls, costs under 2 ms
-// (PERF-02).
+// (PERF-02). The missed hook holds the short gun hook, and p1, who takes it, carries the short gun hook (GUN-04).
 
 call skd_lib_backend_rope;
 call skd_lib_backend_gun;
@@ -23,11 +23,11 @@ private _p1 = ["p1"] call skd_fnc_player;
 ["server", "agh_soundPlayed"] call skd_fnc_record;
 private _scene = call (bk_rope get "scene");
 
-["p1 fires the short hook level over open ground: it falls where its rope runs out", {
+["p1 fires the short gun hook level over open ground: it falls where its rope runs out", {
     private _open = _scene get "open";
     ["p1", _open, 180] call skd_fnc_place;
     ["p1", { isTouchingGround (_this select 0) && { vectorMagnitude velocity (_this select 0) < 0.1 } }, "p1 stands still", 10, [_p1]] call skd_fnc_waitUntil;
-    ["p1", { [_this select 0, "agh_hook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 20] call skd_fnc_on;
+    ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 20] call skd_fnc_on;
     ["p1", { ((_this select 0) ammo "agh_gun") == 1 }, "the gun is loaded", 10, [_p1]] call skd_fnc_waitUntil;
     private _target = _open vectorAdd [0, -60, 1.6];
     (["p1", _target] call (bk_gun get "shoot")) params ["_t", "_dec", "_anchors", "_snd", "_holders"];
@@ -66,4 +66,10 @@ private _scene = call (bk_rope get "scene");
     [abs ((_m select 0) - agh_ropeLengthShort) / agh_ropeLengthShort, "<", 0.05, "the loose rope is within 5% of the rope's length"] call skd_fnc_expect;
     [_m select 2, "<", 2, "the loose rope's worst frame costs under 2 ms (PERF-02)"] call skd_fnc_expect;
     [{ deleteVehicle (_this select 0) }, [_h], "server"] call skd_fnc_cleanup;
+    // Picked up, it is the gun hook fired (GUN-04, ITM-04).
+    [["server", { magazineCargo (_this select 0) }, [_h]] call skd_fnc_on, "==", ["agh_gunhook_short"], "the missed hook holds the short gun hook"] call skd_fnc_expect;
+    ["p1", (getPosASL _h) vectorAdd [0, -1, 0], 0] call skd_fnc_place;
+    ["p1", { params ["_u", "_h"]; _u action ["TakeMagazine", _h, "agh_gunhook_short"]; true }, [_p1, _h]] call skd_fnc_on;
+    ["p1", { "agh_gunhook_short" in magazines (_this select 0) }, "p1 picks up the short gun hook", 15, [_p1]] call skd_fnc_waitUntil;
+    [["p1", { { _x in ["agh_hook_short", "agh_hook_long"] } count magazines (_this select 0) }, [_p1]] call skd_fnc_on, "==", 0, "and no thrown hook"] call skd_fnc_expect;
 }] call skd_fnc_step;

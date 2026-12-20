@@ -23,7 +23,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
 
 ["p1 climbs up 4 s by motor with ACE fatigue on: at the motor speed, and ACE's reserves do not fall", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
-    ["p1", { [_this select 0, "agh_hook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 30] call skd_fnc_on;
+    ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 30] call skd_fnc_on;
     private _r = ["p1", {
         params ["_u", "_a"];
         private _s = call skd_lib_backend_swing;

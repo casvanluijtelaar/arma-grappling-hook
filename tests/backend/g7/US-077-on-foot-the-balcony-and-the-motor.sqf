@@ -10,7 +10,7 @@
 // M17's G7 (plan/milestones/m17.md, "Exit criteria"), the rope on foot and the motor: the stack of containers with
 // a placed long rope at lip A; a balcony, a container against the stack's south face 5.4 m up, its west end 1 m
 // east of that rope, as backend/climb/CLB-16 builds it; and 20 m south of the stack a roof of two stacked
-// containers, on which p1 stands with an MX, the grapple gun loaded with a long hook and a second long hook. Run it
+// containers, on which p1 stands with an MX, the grapple gun loaded with a long gun hook and a second one. Run it
 // alone with the user at the machine: `shakedown run --setup sp-cba backend/g7/US-077-on-foot-the-balcony-and-the-motor`.
 
 call skd_lib_backend_rope;
@@ -41,17 +41,22 @@ private _ground = _scene get "ground";
     ["p1", [1000, 1018, _ground + 2 * _h + 0.1], 0] call skd_fnc_place;
 }] call skd_fnc_step;
 
-["p1 with an MX and the grapple gun loaded with a long hook", {
+["p1 with an MX and the grapple gun loaded with a long gun hook, and a second one", {
     ["p1", {
         params ["_u"];
         [_u] call (call skd_lib_backend_weapons get "kit");
-        _u addMagazine "agh_hook_long";
-        [_u, "agh_hook_long"] call (call skd_lib_backend_gun get "arm")
+        private _armed = [_u, "agh_gunhook_long"] call (call skd_lib_backend_gun get "arm");
+        _u addMagazine "agh_gunhook_long";
+        _armed
     }, [_p1], 30] call skd_fnc_on;
+    ["p1", {
+        params ["_u"];
+        currentWeapon _u isEqualTo "agh_gun" && { handgunMagazine _u isEqualTo ["agh_gunhook_long"] } && { ({ _x == "agh_gunhook_long" } count magazines _u) == 1 }
+    }, "p1 holds the gun loaded with a long gun hook and carries a second", 10, [_p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["p1", [
-    "You stand on a roof of two containers, 20 m south of the stack, the grapple gun in hand and loaded with a long hook, a second long hook and an MX on you. On the stack a long rope hangs at the left lip, and a balcony stands out from the stack's face to its right.",
+    "You stand on a roof of two containers, 20 m south of the stack, the grapple gun in hand and loaded with a long gun hook, a second long gun hook and an MX on you. On the stack a long rope hangs at the left lip, and a balcony stands out from the stack's face to its right.",
     "1. Fire the gun at the stack's top edge: you are tied to the rope's end at once, standing where you stood, the rope running from the lip to your hip.",
     "2. Walk back across the roof until the rope holds you: you stop at its length as at a wall, with no jerk, slide or bounce. Walk about at that length.",
     "3. Step off the roof's edge: the rope catches you and you hang from it, unhurt.",

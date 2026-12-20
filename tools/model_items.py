@@ -101,6 +101,15 @@ def hook_bare_rope(m, lod):
     m.rope_turns((0, 0, 140), (0, 0, 1), 18, r * 0.9, -14, 14, (14, 8, 6, 4)[lod - 1], sides)
 
 
+def gun_hook_tail(m, long):
+    """The rope's tail that leaves the bare hook's eye in the gun hook's picture (ITM-03, ITM-04): a short tail for the
+    short gun hook, and one that runs on down past the prongs for the long one. It is in no model."""
+    pts = [(18, 0, 150), (50, 0, 185), (100, 0, 200), (150, 0, 180), (185, 0, 140)]
+    if long:
+        pts += [(210, 0, 80), (205, 0, 0), (180, 0, -80), (140, 0, -140), (90, 0, -170)]
+    m.rope_path(ms.smooth_path(pts, 4), 5.6, 7, (0, 1, 0))
+
+
 def hook_bare_shadow():
     """The hook's shadow without the coil's."""
     parts = hook_shadow()

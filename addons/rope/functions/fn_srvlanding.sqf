@@ -19,7 +19,7 @@ _req params ["_unit", "_item", "_origin", "_touched", "_normal", "_object", "_ar
 
 private _isVec = { _this isEqualTypeArray [0, 0, 0] && { (_this findIf { !finite _x }) == -1 } };
 private _sender = [remoteExecutedOwner, "local"] select !isRemoteExecuted;
-if (!(_item in ["agh_hook_short", "agh_hook_long"]) || { !(_origin call _isVec) } || { !(_touched call _isVec) } || { !(_normal call _isVec) }) exitWith {
+if (!(_item in ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"]) || { !(_origin call _isVec) } || { !(_touched call _isVec) } || { !(_normal call _isVec) }) exitWith {
     diag_log text format ["AGH|refused|agh_fnc_srvLanding|%1", _sender];
 };
 if !(_arrival call _isVec && { vectorMagnitude _arrival > 0.1 }) then { _arrival = [] };

@@ -28,10 +28,10 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 
 ## In scope for the first version
 
-- The four items, all but the grapple gun in a short and a long version (ITM-01, ITM-02); the gun fires the thrown hooks (ITM-04).
+- The four items, all but the grapple gun in a short and a long version (ITM-01, ITM-02); the gun fires its own gun hooks, short and long (ITM-04).
 - Ropes that hang from an edge and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at the top, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
 - Hooks that trail their rope in flight and lie with it after a miss (ROPE-11).
-- The grapple gun, the thrown hooks as its ammunition, a rope that holds back and catches the player it attaches, and its motor on any rope (GUN).
+- The grapple gun, its gun hooks as its ammunition, a rope that holds back and catches the player it attaches, and its motor on any rope (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
 - Rebindable keys, interaction-menu actions and ACE interaction (CTL).
@@ -76,7 +76,7 @@ A requirement is cited by its ID. A decision the spec cannot settle goes into `0
 
 ## Words with a fixed meaning
 
-- **Item.** One of the four things a player carries: the thrown hook, the 40mm grapple round, the grapple gun, the placed hook. The short and long versions of an item are separate classes of the same item.
+- **Item.** One of the four things a player carries: the thrown hook, the 40mm grapple round, the grapple gun with its gun hook, the placed hook. The short and long versions of an item are separate classes of the same item.
 - **Hook.** The physical hook of an item, in the inventory, in flight, on an edge or on the ground.
 - **Bare hook.** The hook without the bundle of rope it is carried with, as it looks in flight, on an edge and after a miss.
 - **Edge.** A line where a top surface meets a drop, as `04-functional-requirements.md` defines it under ROPE-03.

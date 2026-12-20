@@ -2,8 +2,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// The items. The thrown hook (THR-01) is a throwable of the game's Throw weapon; the placed hook (PLC-01) is a
-// CBA miscellaneous item. Both have the mod's own hook model and pictures, which tools/make_models.py makes
+// The items. The thrown hook (THR-01) is a throwable of the game's Throw weapon; the gun hook (ITM-04) a magazine
+// of the grapple gun alone; the placed hook (PLC-01) is a CBA miscellaneous item. Both have the mod's own hook model and pictures, which tools/make_models.py makes
 // from their Blender source (docs/assets.md).
 #include "script_component.hpp"
 
@@ -12,7 +12,7 @@ class CfgPatches {
         name = "Grappling hooks: items";
         units[] = {};
         weapons[] = {"agh_placed_short", "agh_placed_long"};
-        magazines[] = {"agh_hook_short", "agh_hook_long"};
+        magazines[] = {"agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"};
         ammo[] = {"agh_ammo_hook"};
         requiredAddons[] = {"agh_common", "cba_common", "A3_Weapons_F"};
         AGH_PATCH_COMMON;
@@ -81,6 +81,37 @@ class CfgMagazines {
         displayName = CSTRING(hookLong);
         displayNameShort = CSTRING(hookLongShort);
         picture = QPATHTOF(data\ui\gear_hook_long_ca.paa);
+        mass = 66;
+        agh_version = "long";
+    };
+    class 16Rnd_9x21_Mag;
+    // The gun hook, short and long (ITM-04): the grapple gun's own ammunition, a magazine of the gun alone and of no
+    // throw, so the gun fires it as a pistol fires, in the frame of the trigger and with no throw played (GUN-01,
+    // GUN-08). One hook and its rope, the same ammunition as the thrown hook, and the same coiled hook in the world.
+    class agh_gunhook_short: 16Rnd_9x21_Mag {
+        author = "arma-grappling-hook authors";
+        scope = 2;
+        scopeArsenal = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(gunhookShort);
+        displayNameShort = CSTRING(gunhookShortShort);
+        descriptionShort = CSTRING(gunhookDescription);
+        picture = QPATHTOF(data\ui\gear_gunhook_short_ca.paa);
+        model = QPATHTOF(data\hook.p3d);
+        modelSpecial = "";
+        ammo = "agh_ammo_hook";
+        count = 1;
+        type = 16;
+        initSpeed = AGH_GUN_SPEED;
+        tracersEvery = 0;
+        lastRoundsTracer = 0;
+        mass = 35;
+        agh_version = "short";
+    };
+    class agh_gunhook_long: agh_gunhook_short {
+        displayName = CSTRING(gunhookLong);
+        displayNameShort = CSTRING(gunhookLongShort);
+        picture = QPATHTOF(data\ui\gear_gunhook_long_ca.paa);
         mass = 66;
         agh_version = "long";
     };

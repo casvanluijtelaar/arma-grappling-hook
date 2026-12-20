@@ -17,7 +17,7 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 
 | Phase | Name | Milestones | Release | What a player gets |
 |---|---|---|---|---|
-| 1 | Up the wall | M00–M05, M17, M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun, which fires the thrown hooks and whose rope holds its shooter on foot; hooks that trail their rope; climbing with the mod's own animations, standing up tied on a balcony; ropes shared by a squad on a Windows dedicated server, with CBA alone. |
+| 1 | Up the wall | M00–M05, M17, M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun, which fires its own gun hooks and whose rope holds its shooter on foot; hooks that trail their rope; climbing with the mod's own animations, standing up tied on a balcony; ropes shared by a squad on a Windows dedicated server, with CBA alone. |
 | 2 | Every item, every mission | M07–M09 | 0.2.0 | The 40mm grapple round and every item as ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
 | 3 | The full first version | M10–M13, M16 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; the player-hosted server and the Linux dedicated server; every story of the spec but those of M14. |
 | 4 | A held rope over the lips below it | M14 | 1.1.0 | A rope that lies over every lip that sticks out below its anchor while a player is on it, climbed past them, on the rope's physics of DEF-03. |
@@ -188,7 +188,7 @@ A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and 
 |---|---|---|
 | The mod's animation files | The mod's own states in `addons/anims` play the game's animation files; climb over is a scripted move ending in the game's crouch with the weapon in hand | DEF-09 |
 | The bare hook with its loose rope (ROPE-11) | The hook with its coil, in flight, on the ground and none on the lip | M17, posed along its hook's path; with physics, DEF-03 |
-| The grapple gun's rope and the thrown hooks as its ammunition (GUN-02 to GUN-04, GUN-07, ITM-04) | A line that carries its shooter alone and reels in, with one built-in hook | M17 |
+| The grapple gun's rope and its own gun hooks as its ammunition (GUN-02 to GUN-04, GUN-07, ITM-04) | A line that carries its shooter alone and reels in, with one built-in hook | M17 |
 | The rope's physics (ROPE-09, ROPE-10 for a rope nobody is on) | The posed rope: straight down from the lip, its spare length a coil, through the holder's hip, still | DEF-03, after release 0.1.0, planned once the user has discussed it |
 | Feet on solid ground (CLB-16) | A climber whose feet come down on a balcony or a ledge stays on the rope, held by the keep-out, and leaves it by climb over (CLB-15) | M17 |
 | A held rope over the lips below its anchor (ROPE-10, CLB-13) | Above a holder's hip the rope runs straight from the lip | M14 |
@@ -212,7 +212,7 @@ A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and 
 | M03 | The disconnect handler, re-adding the player's actions on every unit change. |
 | M04 | `addons/gun`, the grapple gun's settings. |
 | M05 | `addons/anims`; `tools/` with the Blender and Object Builder scripts. |
-| M17 | The loose rope and the bare hook in flight in `addons/throw`; the bare hook's model in `tools/` and `addons/items`, on the lip, in flight and after a miss; the holder on foot in `addons/rope`; the climbing states with the gun in hand in `addons/anims`; `addons/gun` without its line, firing the thrown hooks. |
+| M17 | The loose rope and the bare hook in flight in `addons/throw`; the bare hook's model in `tools/` and `addons/items`, on the lip, in flight and after a miss; the holder on foot in `addons/rope`; the climbing states with the gun in hand in `addons/anims`; `addons/gun` without its line, firing its own gun hooks from `addons/items`. |
 | M06 | The performance run, the release contents of GEN-03, the signing key, the server admin documentation. |
 | M08 | The item switches and the rope limit. |
 | M09 | `addons/eden`. |

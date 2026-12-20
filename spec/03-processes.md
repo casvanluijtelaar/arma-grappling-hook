@@ -29,7 +29,7 @@ Every request from a client to the server carries the acting player's unit. The 
 
 ## PR-03 Fire the grapple gun
 
-1. [player] Loads a thrown hook, short or long, into the grapple gun with the game's reload, aims at an edge and pulls the trigger. With no hook in the gun nothing launches and it gives the dry click (ITM-04).
+1. [player] Loads a gun hook, short or long, into the grapple gun with the game's reload, aims at an edge and pulls the trigger. With no hook in the gun nothing launches and it gives the dry click (ITM-04).
 2. [client] The engine fires the hook with the gun's shot sound (SIG-01). The gun is empty.
 3. [client] As PR-01 steps 3 to 5, with the muzzle as the origin. Continue at PR-04, with the rope length of the hook's version (GUN-06).
 4. [server] On a catch, in the step that puts the rope up: when the shooter is alive, awake, on foot and on no rope, sets them as its holder, on foot, and answers the client (GUN-02). Otherwise the rope goes up free.
@@ -97,7 +97,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 1. [player] Standing within reach of any point of a rope, at the anchor, at the bottom or along it, chooses "Retrieve rope" (CTL-02).
 2. [client] Sends the server the request.
 3. [server] Checks the rope is free (RET-02) and the player is within reach. Refusals: someone is on the rope; out of reach.
-4. [server] Deletes the anchor and rope, lowers the rope count, and puts the item the rope came from into the player's inventory (RET-01): the long placed hook for an editor or Zeus rope, the thrown hook of the version fired for a rope the grapple gun put up, nothing for a rope whose item is switched off. If it does not fit, the item goes on the ground at the player's feet as a missed hook does.
+4. [server] Deletes the anchor and rope, lowers the rope count, and puts the item the rope came from into the player's inventory (RET-01): the long placed hook for an editor or Zeus rope, the gun hook of the version fired for a rope the grapple gun put up, nothing for a rope whose item is switched off. If it does not fit, the item goes on the ground at the player's feet as a missed hook does.
 
 ## PR-11 Pick up a missed hook
 

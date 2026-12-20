@@ -15,7 +15,7 @@ The words used here are defined in `01-overview-and-scope.md`. The values (speed
 
 | Thing | What it is | Exists on | Written by | Lives until |
 |---|---|---|---|---|
-| Item | One of seven carried classes: thrown hook short and long, which the grapple gun also fires, 40mm grapple round short and long, placed hook short and long, and the grapple gun. | Any inventory, crate, weapon or ground holder. | The engine, as for any equipment. | Consumed by a throw, a shot or a placement, or deleted with its container. |
+| Item | One of nine carried classes: thrown hook short and long, 40mm grapple round short and long, placed hook short and long, the grapple gun, and the gun hook short and long, which the gun alone fires. | Any inventory, crate, weapon or ground holder. | The engine, as for any equipment. | Consumed by a throw, a shot or a placement, or deleted with its container. |
 | Hook in flight | The projectile of a thrown hook, a 40mm round or a hook the grapple gun fired, shown as the bare hook pointing along its travel. | Simulated on every machine that sees the shot; only the shooter's copy is trusted for where it lands. | The engine. | It lands. |
 | Loose rope | The rope tied to a hook in flight or to a missed hook (ROPE-11), posed along the path its hook flew and falling until it lies on what is below. | Each machine with a player has its own; nothing about it is shared but the hook it is tied to and its length. | Each machine, for itself. | The hook catches, or the missed hook is picked up. |
 | Anchor | An invisible object of the mod's own class on the lip of an edge, from which one rope hangs. It carries the rope's state. | Every machine. | The server only. | The rope is removed. |
@@ -93,7 +93,7 @@ Invariants:
 
 ## 3. The hook
 
-This machine covers every hook: the thrown hook, thrown or fired from the grapple gun, the 40mm grapple round and the placed hook.
+This machine covers every hook: the thrown hook, the gun hook fired from the grapple gun, the 40mm grapple round and the placed hook.
 
 ```
  IN_INVENTORY ──throw / fire──▶ IN_FLIGHT ──lands, shooter reports──▶ (server decides)
@@ -191,7 +191,7 @@ Weapons (CLB-03, CLB-09): the player keeps the weapon held when getting on. On t
 
 ## 5. The grapple gun
 
-The gun is a weapon of the handgun slot whose magazines are the thrown hooks, short and long, one at a time, and has no state of its own: it is loaded or empty, as the engine keeps any weapon (ITM-04). Firing empties it. A player loads it again by the game's own reload, with a hook they carry, one they retrieved with its rope or one they picked up after a miss. What becomes of the hook is section 3, and of its rope section 2: the gun's rope is a rope, counted against the rope limit, and goes on without the gun and without the player who fired it.
+The gun is a weapon of the handgun slot whose magazines are its own gun hooks, short and long, one at a time, and has no state of its own: it is loaded or empty, as the engine keeps any weapon (ITM-04). Firing empties it. A player loads it again by the game's own reload, with a gun hook they carry, one they retrieved with its rope or one they picked up after a miss. What becomes of the hook is section 3, and of its rope section 2: the gun's rope is a rope, counted against the rope limit, and goes on without the gun and without the player who fired it.
 
 | The gun | What it does |
 |---|---|

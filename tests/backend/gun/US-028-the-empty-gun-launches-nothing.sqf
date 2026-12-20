@@ -1,4 +1,4 @@
-// @check US-028 The empty grapple gun launches nothing and clicks dry, takes no placed hook, gives a hook taken out to throw, and is dropped tied without the rope changing
+// @check US-028 The empty grapple gun launches nothing and clicks dry, takes no placed hook, gives back a gun hook taken out, and is dropped tied without the rope changing
 // @tags backend backend-m17 backend-gun US-028 ITM-04 GUN-01
 // @setups sp-cba
 // @timeout 240
@@ -7,11 +7,11 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// US-028 (docs/grapple-gun.md, "Loading"). p1 has the grapple gun in hand with no hook in it and a short hook in the
-// inventory, and pulls the trigger four times: nothing leaves (no FiredMan), the gun holds no round, the mod loads
+// US-028 (docs/grapple-gun.md, "Loading"). p1 has the grapple gun in hand with no hook in it and a short gun hook in
+// the inventory, and pulls the trigger four times: nothing leaves (no FiredMan), the gun holds no round, the mod loads
 // nothing, and the gun's config has a dry sound. The gun's magazines name no placed hook and no 40mm round, and the
-// game's load action given a placed hook leaves the gun empty. A loaded short hook taken out of the gun is a short
-// hook in the inventory, which the game's throw throws. Fired at the face below lip A and tied on foot, p1 drops the
+// game's load action given a placed hook leaves the gun empty. A loaded short gun hook taken out of the gun is a short
+// gun hook in the inventory, not the game's throwable, which loads again. Fired at the face below lip A and tied on foot, p1 drops the
 // gun: the rope stays up with p1 its holder on foot, and its state is as it was. That the empty gun shows no hook in
 // its muzzle is the model's (the selection hook, hidden by the source isEmpty, docs/assets.md), which a script cannot
 // read, and the user's to see in G7.
@@ -32,7 +32,7 @@ private _scene = call (bk_rope get "scene");
         params ["_u"];
         if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" };
         _u addWeapon "agh_gun";
-        _u addMagazine "agh_hook_short";
+        (backpackContainer _u) addMagazineCargoGlobal ["agh_gunhook_short", 1];
         _u selectWeapon "agh_gun";
         private _t = diag_tickTime;
         waitUntil { currentWeapon _u isEqualTo "agh_gun" || { diag_tickTime - _t > 10 } };
@@ -45,7 +45,7 @@ private _scene = call (bk_rope get "scene");
             waitUntil { diag_tickTime - _t1 > 0.7 };
         };
         _u removeEventHandler ["FiredMan", _eh];
-        [currentWeapon _u, bk_us028Shots, _u ammo "agh_gun", handgunMagazine _u, "agh_hook_short" in magazines _u,
+        [currentWeapon _u, bk_us028Shots, _u ammo "agh_gun", handgunMagazine _u, "agh_gunhook_short" in magazines _u,
             (getArray (configFile >> "CfgWeapons" >> "agh_gun" >> "drySound")) param [0, ""]]
     }, [_p1], 30] call skd_fnc_on;
     ["the weapon in hand, the shots, rounds in the gun, its magazine, the short hook still carried, the dry sound", _r] call skd_fnc_evidence;
@@ -73,27 +73,22 @@ private _scene = call (bk_rope get "scene");
     [_r select 1, "==", 0, "the gun stays empty"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["a short hook taken out of the gun is a short hook again, which the game's throw throws", {
-    ["p1", { [_this select 0, "agh_hook_short"] call (call skd_lib_backend_gun get "load") }, [_p1]] call skd_fnc_on;
-    ["p1", { ((_this select 0) ammo "agh_gun") == 1 }, "the short hook loads", 15, [_p1]] call skd_fnc_waitUntil;
+["a short gun hook taken out of the gun is a short gun hook again, no throwable, which loads again", {
+    ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "load") }, [_p1]] call skd_fnc_on;
+    ["p1", { ((_this select 0) ammo "agh_gun") == 1 }, "the short gun hook loads", 15, [_p1]] call skd_fnc_waitUntil;
     private _r = ["p1", {
         params ["_u"];
-        private _before = { _x isEqualTo "agh_hook_short" } count magazines _u;
+        private _before = { _x isEqualTo "agh_gunhook_short" } count magazines _u;
         // Out of the gun into the inventory, as the inventory's drag out of the gun does.
-        _u removeHandgunItem "agh_hook_short";
-        _u addMagazine "agh_hook_short";
-        [_before, { _x isEqualTo "agh_hook_short" } count magazines _u, _u ammo "agh_gun"]
+        _u removeHandgunItem "agh_gunhook_short";
+        _u addMagazine "agh_gunhook_short";
+        [_before, { _x isEqualTo "agh_gunhook_short" } count magazines _u, _u ammo "agh_gun"]
     }, [_p1]] call skd_fnc_on;
     ["short hooks carried before and after, rounds in the gun", _r] call skd_fnc_evidence;
     [[(_r select 1) - (_r select 0), _r select 2], "==", [1, 0], "the hook is in the inventory and the gun empty"] call skd_fnc_expect;
-    private _stood = ["p1", { getPosASL (_this select 0) }, [_p1]] call skd_fnc_on;
-    private _target = _stood vectorAdd [6, -4, 0];
-    _target set [2, getTerrainHeightASL _target];
-    private _thrown = ["p1", { _this call (call skd_lib_backend_throw get "throw") }, [_p1, "agh_hook_short", _target, 30], 30] call skd_fnc_on;
-    ["the throw", _thrown] call skd_fnc_evidence;
-    [(createHashMapFromArray _thrown) getOrDefault ["thrown", false], "==", true, "the hook leaves the hand"] call skd_fnc_expect;
-    private _dec = ["server", "agh_decided", 10] call skd_fnc_waitEvent;
-    [_dec select 1, "==", "agh_hook_short", "the server decides the thrown short hook"] call skd_fnc_expect;
+    [(["p1", { currentThrowable (_this select 0) }, [_p1]] call skd_fnc_on) param [0, ""], "!=", "agh_gunhook_short", "the game's throwable is not the gun hook"] call skd_fnc_expect;
+    ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "load") }, [_p1]] call skd_fnc_on;
+    ["p1", { handgunMagazine (_this select 0) isEqualTo ["agh_gunhook_short"] && { ((_this select 0) ammo "agh_gun") == 1 } }, "the gun hook taken out loads again", 15, [_p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["fired and tied on foot, p1 drops the gun: the rope stays as it was, p1 its holder on foot", {

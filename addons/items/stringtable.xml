@@ -7,6 +7,21 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
 -->
 <Project name="agh">
     <Package name="items">
+        <Key ID="STR_agh_items_gunhookDescription">
+            <English>A hook and rope for the grapple gun to fire onto an edge.</English>
+        </Key>
+        <Key ID="STR_agh_items_gunhookLong">
+            <English>Grapple gun hook (30 m)</English>
+        </Key>
+        <Key ID="STR_agh_items_gunhookLongShort">
+            <English>Gun hook 30 m</English>
+        </Key>
+        <Key ID="STR_agh_items_gunhookShort">
+            <English>Grapple gun hook (15 m)</English>
+        </Key>
+        <Key ID="STR_agh_items_gunhookShortShort">
+            <English>Gun hook 15 m</English>
+        </Key>
         <Key ID="STR_agh_items_hookDescription">
             <English>A hook and rope to throw onto an edge.</English>
         </Key>

@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CBA's fired handler of every man, on every machine (05-integrations.md, section 4): finds the mod's own
-// thrown hook, thrown or fired by the grapple gun (C9). The server notes each throw it sees, when, where the thrower
+// hook in flight, a thrown hook from the hand or a gun hook fired by the grapple gun (C9). The server notes each throw it sees, when, where the thrower
 // stood, which item and whether the gun fired it: a landing report
 // counts only for a throw noted here that no report has answered yet (AUTH-03, agh_fnc_srvLanding).
 // The thrower's machine alone records where the hook left the hand, gives the throw its speed from the reach
@@ -30,11 +30,10 @@ if (_weapon isEqualTo "Throw") then {
     private _dir = vectorNormalized (velocity _projectile);
     _projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
 } else {
-    // The grapple gun fires every hook at its own speed, where its shooter aims, from 0.8 m before the eyes along it
-    // (C9): the engine fires a hook, a thrown item, from the hand and at a throw's angle whatever weapon fires it,
-    // and reads the weapon's direction at that angle in the frame of the shot, and a hook that leaves from the hand
-    // at once touches the shooter. A player aims where their view looks, the crosshair at its centre; another unit
-    // where its eyes look.
+    // The grapple gun fires every gun hook at its own speed, where its shooter aims, from 0.8 m before the eyes along
+    // it (C9), so the hook goes where the crosshair is, whatever way the gun's model points in the frame of the shot,
+    // and never touches the shooter as it leaves. A player aims where their view looks, the crosshair at its centre;
+    // another unit where its eyes look.
     private _dir = vectorNormalized (if (_unit isEqualTo player) then {
         (AGLToASL (positionCameraToWorld [0, 0, 1])) vectorDiff (AGLToASL (positionCameraToWorld [0, 0, 0]))
     } else { eyeDirection _unit });

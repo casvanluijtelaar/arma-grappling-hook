@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // M17's G7 (plan/milestones/m17.md, "Exit criteria"), the hooks' part: the stack of containers, and 12 m east of
-// it a single container, a low flat roof. p1 stands 10 m south of the stack with three short and three long hooks
-// and the grapple gun, empty, in the handgun slot. The user throws and fires and looks. Run it alone with the user
+// it a single container, a low flat roof. p1 stands 10 m south of the stack with two short and two long hooks
+// to throw, two short and two long gun hooks, and the grapple gun, empty, in the handgun slot. The user throws and fires and looks. Run it alone with the user
 // at the machine: `shakedown run --setup sp-cba backend/g7/US-076-hooks-thrown-and-fired-with-their-rope`.
 
 call skd_lib_backend_rope;
@@ -26,22 +26,36 @@ private _p1 = ["p1"] call skd_fnc_player;
     ["p1", [1003, 1030, _ground], 0] call skd_fnc_place;
     ["p1", {
         params ["_u"];
-        if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" };
-        { _u addMagazines [_x, 3] } forEach ["agh_hook_short", "agh_hook_long"];
+        // A Bergen, as the eight hooks weigh 404 and an assault pack holds 160; no other hook left from an earlier run.
+        removeBackpackGlobal _u;
+        _u addBackpackGlobal "B_Bergen_mcamo_F";
+        { _u removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"];
         _u addWeapon "agh_gun";
         _u removeHandgunItem (handgunMagazine _u param [0, ""]);
+        // Into the backpack's cargo, which loads nothing into the empty gun.
+        (backpackContainer _u) addMagazineCargoGlobal ["agh_gunhook_short", 2];
+        (backpackContainer _u) addMagazineCargoGlobal ["agh_gunhook_long", 2];
+        { _u addMagazines [_x, 2] } forEach ["agh_hook_short", "agh_hook_long"];
         true
     }, [_p1]] call skd_fnc_on;
+    ["p1", {
+        params ["_u"];
+        // magazinesAmmoFull, as magazines leaves out the thrown hook the game holds ready in its Throw muzzle.
+        private _all = (magazinesAmmoFull _u) apply { _x select 0 };
+        handgunWeapon _u isEqualTo "agh_gun" && { (_u ammo "agh_gun") == 0 }
+            && { ({ _x == "agh_hook_short" } count _all) == 2 } && { ({ _x == "agh_hook_long" } count _all) == 2 }
+            && { ({ _x == "agh_gunhook_short" } count _all) == 2 } && { ({ _x == "agh_gunhook_long" } count _all) == 2 }
+    }, "p1 carries the empty gun, two of each thrown hook and two of each gun hook", 10, [_p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["p1", [
-    "The stack of containers is ahead of you, 18 m high; a single container, a low flat roof, stands to its right. You carry three short (15 m) and three long (30 m) hooks and the grapple gun, empty, in your handgun slot.",
+    "The stack of containers is ahead of you, 18 m high; a single container, a low flat roof, stands to its right. You carry two short (15 m) and two long (30 m) hooks to throw, two short and two long gun hooks, and the grapple gun, empty, in your handgun slot.",
     "1. Throw a short hook at the wall of the single container: the hook flies as the bare hook, point first, with a rope behind it along its path that comes down behind it. It hits the wall, falls and lies flat with its rope. Does the rope look thrown?",
     "2. Take the hook back with Take: the hook and its rope go together.",
     "3. Throw a long hook onto the single container's roof so it lands short of the far edge and misses: the hook lies on the roof, and its rope runs back over the roof's edge and down beside it.",
     "4. Throw a long hook so it catches the edge of that roof: the rope on the edge takes the loose rope's place with no gap and no double, and the bare hook sits on the lip, its prongs over the edge and its rope going down the face.",
     "5. Throw a short hook at open ground far beyond 15 m: the rope runs out at its length, the hook falls there and lies flat with its rope, and the rest of the rope is not left coiled where you threw from.",
-    "6. Load a long hook into the gun: drag it onto the gun in the inventory, and once with the reload key after a shot. The gun's weapon info shows Grappling hook (30 m); a short hook runs out of rope at 15 m and falls. Fire it at the open ground, then at the stack's top edge, and at the roof's: the same bare hook and rope at the gun's speed.",
-    "7. Retrieve a rope the gun put up and load the hook you get back into the gun.",
+    "6. Cycle your throwables: they show only the hooks to throw, never a gun hook. Load a long gun hook into the gun: drag it onto the gun in the inventory, and once with the reload key after a shot. The gun's weapon info shows Grapple gun hook (30 m); a short gun hook runs out of rope at 15 m and falls. Fire it at the open ground, then at the stack's top edge, and at the roof's: the pistol's shot with no throw, the hook leaving at once, the same bare hook and rope at the gun's speed. The gun hooks' pictures in the inventory show a bare hook with a tail of rope.",
+    "7. Retrieve a rope the gun put up, and pick up a gun hook that missed: each gives back a gun hook, which you load into the gun.",
     "8. Tell the round what you see, the frame rate while a rope flies included."
 ]] call skd_fnc_handOver;

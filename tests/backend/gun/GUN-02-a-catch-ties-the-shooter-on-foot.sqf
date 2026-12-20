@@ -7,7 +7,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// GUN-02 and GUN-05 (docs/grapple-gun.md, "On foot"). p1 stands 8 m below lip A with the long hook in the gun
+// GUN-02 and GUN-05 (docs/grapple-gun.md, "On foot"). p1 stands 8 m below lip A with the long gun hook in the gun
 // and fires at the face: the hook catches, the rope shows the bare hook on its lip hanging down the face, p1 is
 // its holder ON_FOOT, the anchor's agh_onFoot is true on the server, and no loose rope is left. p1 is pushed
 // away from the face, 1 m/s for 30 s: tied at the rope's whole length (M17-002), the hip reaches it and stays within

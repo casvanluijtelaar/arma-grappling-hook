@@ -42,9 +42,9 @@ The players of Advanced Grappling reported these failures. Each one is a require
 ## Items
 
 - **ITM-01** The mod has four ways to get a hook to an edge: a hook thrown by hand, a 40mm grapple round, a dedicated grapple gun, and a hook placed by hand at an edge the player stands on.
-- **ITM-02** The thrown hook, the 40mm grapple round and the placed hook each come in a short and a long version. The long version reaches further and weighs more.
+- **ITM-02** The thrown hook, the 40mm grapple round, the gun hook and the placed hook each come in a short and a long version. The long version reaches further and weighs more.
 - **ITM-03** Every item is ordinary equipment. It shows in the Arsenal, can go in crates and loadouts, and has an inventory weight. Each has a name and a picture a player recognises as a grappling hook, a grapple round or a grapple gun.
-- **ITM-04** The grapple gun takes ammunition: the thrown hooks, short and long, with their rope, one at a time, loaded as any weapon is loaded. A player can carry spare hooks for it, and throws or fires the same hooks. Pulling the trigger with no hook in the gun launches nothing and gives the dry click of an empty weapon.
+- **ITM-04** The grapple gun takes ammunition of its own: the gun hooks, a short (15 m) and a long (30 m) one, each a hook with its rope and with its own name and picture, one at a time, loaded as any weapon is loaded. A player can carry spare gun hooks for it. The hooks thrown by hand do not load into the gun, and a gun hook is not thrown. Pulling the trigger with no hook in the gun launches nothing and gives the dry click of an empty weapon. The gun's own ammunition is the user's decision of 2026-12-20 (human:casvanluijtelaar), after firing the gun with the thrown hooks played a throw and listed the hook in the gun among the throwables in their look at US-076: "we could just make the gun have its own ammo". A gun hook looks like the thrown hook in the world; a look of its own may come with the gun's reload (GUN-08).
 
 ## Thrown hook
 
@@ -61,13 +61,13 @@ The players of Advanced Grappling reported these failures. Each one is a require
 
 - **GUN-01** The grapple gun is a hand-held launcher that fires a hook with its rope.
 - **GUN-02** When a hook the gun fired catches, its rope hangs from the edge as any rope does, and the player who fired it is attached to its loose end at once, still on their feet. They walk and fight on as before, and at the wall, climb up takes them up the rope. The rope holds them back at its full length, and catches them if they step off a roof or a ledge. While they are attached, nobody else takes the rope. They can let go at any moment.
-- **GUN-03** The gun's rope is a rope like any other: any player can climb it, one at a time, and it stays up when the player who fired it gets off it, until someone retrieves it. Retrieving it gives back the hook, which loads the gun again or is thrown.
-- **GUN-04** When a hook the gun fired does not catch, it falls to the ground with its rope and lies there as a thrown hook that misses does (THR-03). Picked up, it loads the gun again.
-- **GUN-06** There is one grapple gun. A hook fired from it reaches as far as its rope is long, so the long hook reaches further. A hook aimed at an edge beyond it does not catch.
+- **GUN-03** The gun's rope is a rope like any other: any player can climb it, one at a time, and it stays up when the player who fired it gets off it, until someone retrieves it. Retrieving it gives back the gun hook, which loads the gun again.
+- **GUN-04** When a hook the gun fired does not catch, it falls to the ground with its rope and lies there as a thrown hook that misses does (THR-03). Picked up, it is a gun hook again, which loads the gun again.
+- **GUN-06** There is one grapple gun. A hook fired from it reaches as far as its rope is long, so the long gun hook reaches further. A hook aimed at an edge beyond it does not catch.
 - **GUN-07** A player with the grapple gun in hand, loaded or empty, climbs up and down by its motor: faster than by hand, at no cost in stamina, and no slower under a heavier load. It works on every rope, whoever put it up. With another weapon in hand they climb as anyone does.
 - **GUN-08** Reloading the grapple gun looks like sticking the grappling hook into its barrel, not like a pistol's magazine change. This is the user's wish of 2026-12-19 (human:casvanluijtelaar), from their look at the gun in US-076, where the reload played a pistol's magazine change.
 
-These are the user's decisions of 2026-12-17 (human:casvanluijtelaar): the gun's rope has "more or less the same functionality as a normal rope", the shooter is "attached, walk to wall", the gun "should take ammo, meaning the rope would stay until you pick it up, after which you can reload", and the "speedup should work on any rope, keep it simple". On 2026-12-18 the user decided that the gun fires the thrown hooks, that the rope holds back and catches the player attached to it, and that others wait while a player is attached.
+These are the user's decisions of 2026-12-17 (human:casvanluijtelaar): the gun's rope has "more or less the same functionality as a normal rope", the shooter is "attached, walk to wall", the gun "should take ammo, meaning the rope would stay until you pick it up, after which you can reload", and the "speedup should work on any rope, keep it simple". On 2026-12-18 the user decided that the rope holds back and catches the player attached to it, and that others wait while a player is attached; on 2026-12-20 that the gun has ammunition of its own (ITM-04), and that a retrieved rope or a picked-up hook gives back the item that put it up.
 
 ## Hook placed by hand
 

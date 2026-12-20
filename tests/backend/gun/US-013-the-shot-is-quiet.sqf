@@ -54,7 +54,7 @@ private _p1 = ["p1"] call skd_fnc_player;
 
 ["p1 fires at the open ground with a rifleman 30 m behind: the miss sound plays and the rifleman is not alerted", {
     private _stood = ["p1", _scene, 40] call (bk_gun get "stand");
-    ["p1", { [_this select 0, "agh_hook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 20] call skd_fnc_on;
+    ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 20] call skd_fnc_on;
     ["p1", { ((_this select 0) ammo "agh_gun") == 1 }, "the gun is loaded", 10, [_p1]] call skd_fnc_waitUntil;
     private _ai = ["p1", {
         params ["_at"];

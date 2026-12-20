@@ -17,7 +17,10 @@
 //   throw aimed at the narrow ledge itself meets that wall higher up, a face that runs on, with no edge);
 // - the post on the east side of Land_Cargo_Patrol_V1_F, 0.35 m below its roof, whose geometry has a 0.04 m
 //   seam between two roof panels right there (the verify touched it 0.2 m below the roof; the game's level throw
-//   from 7 m flies about 0.25 m above its aim there, which from 0.2 m below carries it over the roof);
+//   from 7 m flies about 0.25 m above its aim there, which from 0.2 m below carries it over the roof), thrown at
+//   straight on and from 45 degrees north: from 45 degrees south the shutter over the window south of the post,
+//   0.7 m out with its lower edge level with the aim, stands in the way, and the hook, still rising there, meets its
+//   underside, where there is no edge; the first step holds that touch, and the verify's own touch from that side;
 // - the roof of Land_Cargo_HQ_V1_F 0.35 m behind its west lip, where a 0.05 m slot runs between the roof and the
 //   awning below it; and the face of its east rim, a 1 m parapet that leans out, standing 1.003 m above the roof;
 // - the lips of Land_SharpRock_monolith, whose fire geometry stands 0.2 m to 0.4 m out from its geometry LOD,
@@ -92,6 +95,16 @@ private _objs = createHashMap;
         if !(_r select 0) then { _bad pushBack [_label, _r select 1] };
     } forEach _touches;
     [_bad, "==", [], "each reported touch has an edge there (ROPE-03), [touch, reason]"] call skd_fnc_expect;
+    // South of the east post, the shutter over the open window stands 0.7 m out from the wall, its outer edge from
+    // 0.25 m to 0.4 m below the roof: a hook rising toward the post from the south-east meets it before the post, and
+    // the engine reports the touch on the shutter's outer edge on the fire geometry, 0.2 m out from the geometry
+    // LOD, along whose arrival the hook meets the shutter's underside, which has no edge (ROPE-03).
+    private _under = ["Land_Cargo_Patrol_V1_F", [3.72, -0.63, 6.315], [-0.71, 0.66, 0.22]];
+    _under params ["_cls", "_rel", "_arr"];
+    private _p = (getPosASL (_objs get _cls)) vectorAdd _rel;
+    private _r = [_p, _arr, _p vectorAdd ((vectorNormalized _arr) vectorMultiply -7), objNull, _objs get _cls] call agh_fnc_findEdge;
+    ["the edge check at the shutter's outer edge, rising", _r] call skd_fnc_evidence;
+    [_r select [0, 2], "==", [false, "underside"], "a hook rising under the east shutter meets its underside: no edge (ROPE-03)"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 // [label, class, kind, rel, out, yaws, angle, standoff]: the aim, relative to the target's position: for "top",
@@ -101,7 +114,7 @@ private _objs = createHashMap;
 // 9 m: from 7 m at 45 degrees the rising hook meets the spike's lower flank beside the thrower first.
 private _cases = [
     ["Patrol north ledge, face 0.3 m below", "Land_Cargo_Patrol_V1_F", "face", [0, 3.5, 4.965], [0, 1, 0], [0, -45, 45], 0],
-    ["Patrol east post, 0.35 m below the roof", "Land_Cargo_Patrol_V1_F", "face", [4, 0, 6.31], [1, 0, 0], [0, -45, 45], 0],
+    ["Patrol east post, 0.35 m below the roof", "Land_Cargo_Patrol_V1_F", "face", [4, 0, 6.31], [1, 0, 0], [0, 45], 0],
     ["Cargo HQ west roof, 0.35 m in", "Land_Cargo_HQ_V1_F", "top", [-5.15, 0, 0], [-1, 0, 0], [0], 45],
     ["Cargo HQ east rim, face", "Land_Cargo_HQ_V1_F", "face", [8.5, 0, 3.6], [1, 0, 0], [0, -45, 45], 0],
     ["monolith west lip, top", "Land_SharpRock_monolith", "top", [-6.12, 0, 0], [-1, 0, 0], [0], 45],
@@ -156,9 +169,9 @@ private _results = [];
                         isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } }
                     }) isNotEqualTo []
                 }, [_rep select 3, _rep select 6]] call skd_fnc_on };
-                private _row = [_label, _yaw, _try, _onTarget, _aim apply { round (_x * 1000) / 1000 }, if (_rep isEqualTo []) then { [] } else { [(_rep select 3) apply { round (_x * 1000) / 1000 }, (_rep select 4) apply { round (_x * 100) / 100 }, (_rep select 6) apply { round (_x * 100) / 100 }] }, _dec select [2, 2]];
+                private _row = [_label, _yaw, _try, _onTarget, _aim apply { round (_x * 1000) / 1000 }, if (_rep isEqualTo []) then { [] } else { [(_rep select 3) apply { round (_x * 1000) / 1000 }, (_rep select 4) apply { round (_x * 100) / 100 }, (_rep select 6) apply { round (_x * 100) / 100 }, if (isNull (_rep select 5)) then { "" } else { (getModelInfo (_rep select 5)) select 0 }] }, _dec select [2, 2]];
                 _results pushBack _row;
-                [format ["%1, %2, throw %3: aim, [touched, normal, arrival], decision", _label, _yaw, _try], _row] call skd_fnc_evidence;
+                [format ["%1, %2, throw %3: aim, [touched, normal, arrival, model touched], decision", _label, _yaw, _try], _row] call skd_fnc_evidence;
                 if (!_onTarget) then {
                     [_dec select [2, 2], "==", ["miss", "noEdge"], format ["%1, %2 degrees, throw %3: a hook whose arrival meets no surface within 1 m misses (ROPE-03)", _label, _yaw, _try]] call skd_fnc_expect;
                 };
