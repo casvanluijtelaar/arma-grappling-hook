@@ -8,13 +8,15 @@
 // what they are is the user's look in G7; this check holds that each is the mod's own, a file
 // below the mod's prefix z\agh\addons (spec/07-tech-stack.md, section 3), and one the game finds
 // (fileExists). The classes are those of spec/07-tech-stack.md, section 6.1: the thrown hooks'
-// magazines and their ammunition in flight, the placed hooks, the grapple gun, and the missed hook,
+// magazines and their ammunition in flight, the gun hooks, the placed hooks, the grapple gun, and the missed hook,
 // which lies as the thrown hook's magazine in its ground holder. The holder's own model is the
 // game's ground holder and is left out.
 
 private _items = [
     ["CfgMagazines", "agh_hook_short", true],
     ["CfgMagazines", "agh_hook_long", true],
+    ["CfgMagazines", "agh_gunhook_short", true],
+    ["CfgMagazines", "agh_gunhook_long", true],
     ["CfgAmmo", "agh_ammo_hook", false],
     ["CfgWeapons", "agh_placed_short", true],
     ["CfgWeapons", "agh_placed_long", true],

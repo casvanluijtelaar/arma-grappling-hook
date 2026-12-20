@@ -14,14 +14,14 @@
 //    shot, its end at the hook within 0.3 m of the drawn hook every frame, its loose end starting
 //    within 0.5 m of where the hook left (in the rope's first frame, m17-suite.md).
 // 3. The hook lies at the foot of the wall, within 2 m of the face and 0.3 m of the ground,
-//    laid (agh_hook_laid), holding agh_hook_short; within 5 s of being laid the loose rope on its
+//    laid (agh_hook_laid), holding agh_gunhook_short; within 5 s of being laid the loose rope on its
 //    holder is at rest (its points still over 0.5 s) and lies on the ground as ROPE-11's bars
 //    say, as long as the short rope within 5 %.
 // 4. The server plays the miss sound (agh_snd_miss) exactly once, within 2 m of where the hook
 //    touched, and no catch sound.
 
 private _m17 = call skd_lib_acceptance_m17;
-[["agh_hook_short"]] call (_m17 get "begin");
+[["agh_gunhook_short"]] call (_m17 get "begin");
 (call (_m17 get "wall")) params ["_top", "_fy", "_g"];
 [[100, _fy - 10, getTerrainHeightASL [100, _fy - 10]], 0] call (_m17 get "standAt");
 call (_m17 get "load");
@@ -34,7 +34,7 @@ private _shot = [[100, _fy, _g + 4]] call (_m17 get "fire");
     params ["_seen", "_feet", "_shot"];
     private _dec = [_seen] call ((call skd_lib_acceptance_m01) get "decided");
     ["the shot [fire, contact, aim], the decision", [_shot, _dec]] call skd_fnc_evidence;
-    [_dec select [1, 2], "==", ["agh_hook_short", "miss"], "the server decides the short hook missed"] call skd_fnc_expect;
+    [_dec select [1, 2], "==", ["agh_gunhook_short", "miss"], "the server decides the short hook missed"] call skd_fnc_expect;
     [["server", { count (allMissionObjects "agh_anchor") }] call skd_fnc_on, "==", 0, "no rope goes up"] call skd_fnc_expect;
     [1, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
     private _r = ["p1", { [getPosASL player, player getVariable ["agh_climbState", "OFF"], player ammo "agh_gun"] }] call skd_fnc_on;
@@ -50,7 +50,7 @@ private _shot = [[100, _fy, _g + 4]] call (_m17 get "fire");
     ["the missed hook: [holder, position, cargo, origin, up]", _h] call skd_fnc_evidence;
     _h params ["_holder", "_pos", "_cargo"];
     [abs ((_pos select 1) - _fy) <= 2 && { abs ((_pos select 2) - _g) <= 0.3 }, "==", true, "the hook lies on the ground at the foot of the wall"] call skd_fnc_expect;
-    [_cargo, "==", ["agh_hook_short"], "the missed hook holds the short hook"] call skd_fnc_expect;
+    [_cargo, "==", ["agh_gunhook_short"], "the missed hook holds the short hook"] call skd_fnc_expect;
     ["p1", { _this call ((call skd_lib_acceptance_m17) get "still") }, "the loose rope is at rest", 5, [_holder]] call skd_fnc_waitUntil;
     private _r = ["p1", {
         params ["_h"];

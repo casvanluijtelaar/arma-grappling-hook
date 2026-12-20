@@ -33,7 +33,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 | Edge: catch height | 1.0 m | 0.3–2 m | How far above a touched face the lip may be, and how high a railing, parapet or sill the hook is dragged over (ROPE-03). Set by SPK-03: 0.5 m and 1.5 m decided about as many landings right, and 1.0 m keeps a hook that hits the face just below a lip or a 1 m parapet. |
 | Edge: catch depth | 3.0 m | 0.5–10 m | How far back across a touched top the lip may be, and twice that for the top of a railing, parapet or sill (ROPE-03). Set by SPK-03: 1.0 m decided 503 more landings wrong, 5.0 m decided 24 more right at a quarter more cost per decision. |
 | Room to climb over: height, depth, width | 1.25 m, 1.3 m, 0.6 m | 0.5–2 m, 0.3–2 m, 0.3–1.5 m | Sized in M05 to the game's crouch a climb over ends in, measured with a rifle, a sidearm and nothing in hand (`docs/milestones/m05.md`): its top 1.17 m above the feet, its reach 0.4 m behind the feet and 0.79 m ahead, 0.28 m to each side. A climb over ends 0.35 of the depth back from the lip, so the crouch's back clears the lip and its hands stay within the room. |
-| Item switches: thrown hook, 40mm grapple round, grapple gun, placed hook | on | on, off | CFG-02. |
+| Item switches: thrown hook, 40mm grapple round, grapple gun with its gun hooks, placed hook | on | on, off | CFG-02. |
 
 Every setting has the server's value on every machine, and no client value overrides it (CFG-01).
 
@@ -230,7 +230,7 @@ These are needed for checks. They follow from arm's reach, network lag and how a
 ## 16. Server settings
 
 - **CFG-01** Every setting in section 1 is a CBA server setting with its default and range, applied on every machine with the server's value.
-- **CFG-02** A switched-off item cannot leave a rope: a thrown hook, a round or a hook the gun fired falls as a miss with the "switched off" hint, a switched-off grapple gun has no motor (GUN-07), and "Place hook" refuses with the hint. A player keeps the item: a hook that fell they pick up again. A rope already up when its item is switched off stays up and works until it is retrieved, and retrieving it gives nothing.
+- **CFG-02** A switched-off item cannot leave a rope: a thrown hook, a round or a hook the gun fired falls as a miss with the "switched off" hint, a gun hook is the grapple gun's ammunition (ITM-04) and goes with the gun's switch, a switched-off grapple gun has no motor (GUN-07), and "Place hook" refuses with the hint. A player keeps the item: a hook that fell they pick up again. A rope already up when its item is switched off stays up and works until it is retrieved, and retrieving it gives nothing.
 - **CFG-03** The server counts every rope that is up, the gun's, editor and Zeus ropes included, loose ropes not. A new rope that would go above the limit does not go up: a thrown hook, a round or a hook the gun fired falls as a miss, a placement or Zeus placement is refused, each with the "rope limit" hint or message. When a rope comes down, a new one can go up. Every editor rope goes up at mission start, even beyond the limit; editor ropes count, so no new rope goes up until the count is below the limit. On save, the editor warns when the mission places more ropes than the rope limit setting it has.
 
 ## 17. Compatibility

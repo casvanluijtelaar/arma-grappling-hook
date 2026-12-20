@@ -16,7 +16,17 @@ Every check is tagged `acceptance`, `acceptance-m17` and the IDs it holds the mo
 - **M00's face** (`placed`, `ledge`): the two 18 m blocks of M00 with the long rope placed from the top and p1 on it from the top. `ledge` adds five 1 m cubes side by side against the face under the rope, x 98 to 102, their tops 8 m above the ground, and climbs p1 down until it stands on them.
 - **M01's stand** for a throw at a top a throw can reach, and open ground for a miss.
 
-p1 carries the gun, both hooks and the MX with a spare magazine (`kit`), so a rifle reload has a magazine to take.
+p1 carries the gun, the gun hooks a check names and, where a check needs it, the MX with a spare magazine (`kit`), so a rifle reload has a magazine to take.
+
+## The gun hooks
+
+The gun's magazines are its own gun hooks, `agh_gunhook_short` and `agh_gunhook_long`, the user's decision of 2026-12-20 (ITM-04, `spec/07-tech-stack.md`, section 6.1). Every check that loads or fires the gun gives p1 gun hooks, and every check that throws gives it thrown hooks. Three words of ITM-04 are read as follows:
+
+- **"A gun hook is no throwable: the game's throwable selection and ACE's never list it."** The game's selection is read by `currentThrowable`: with gun hooks alone carried it is none, with a thrown hook too it is the thrown hook, and no gun hook shows as loaded in `magazinesAmmoFull` but in `agh_gun` (a throwable carried shows as loaded in the muzzle of `Throw` that throws it). The section 6.1 contract, "of no muzzle of the game's `Throw`", is read from the config, by each muzzle's magazines, magazine wells and `compatibleMagazines`. ACE's selection takes its throwables from `Throw`'s muzzles, so the config holds it too, and no check runs in `sp-cba-ace` for it.
+- **"Of no other weapon"** is read over every public weapon of `CfgWeapons` by `compatibleMagazines`, and over every magazine well of `CfgMagazineWells`.
+- **"Shows in the Arsenal among the gun's magazines"** (ITM-03) is read as the gun hooks public (`scope` 2) and among `agh_gun`'s magazines; how the Arsenal shows them, and their pictures, are the user's in G7.
+
+`acceptance/m17/GUN-01` reads "the hook leaves in the frame of the trigger or the next" as the Fired event's `diag_frameNo` at most one above the frame of the `forceWeaponFire` that it follows, and "never a throw's" as no `gestureState` or `animationState` naming a throw in any frame from the pull to 1.5 s after, longer than the 0.55 s the game's throw takes (C9).
 
 ## The player's keys and the mouse
 
@@ -27,6 +37,7 @@ A script cannot press a key of the game or move its mouse. Each check uses the e
 | trigger of the gun | `forceWeaponFire ["agh_gun", "agh_single"]`, asked again until a round leaves | the round leaves the muzzle as a trigger pull fires it |
 | the aim | the round's velocity set in the first frame after it leaves, at the speed it left at, along a low arc at the target | the mod's own fired handler runs after the check's, so the check sets the heading one frame later, at the speed the mod gave; the flight from there is the engine's |
 | dragging a hook onto the gun in the inventory | the game's `LoadMagazine` action with the hook the unit carries | it is the action the inventory's drag runs; the check waits for the gesture, then for the load |
+| the reload key with the gun in hand | the engine's `reload`, asked again each second until the gun holds a hook, at most five times (`load`) | `spec/07-tech-stack.md`, section 6.5, names it as the game's reload a check gives; it reloads every weapon not full, and every other weapon of the kit is full. `agh_fnc_gunReload`, the reload by script, is a function of its own (`scriptLoad`), which no key runs |
 | dropping the gun | the game's `DropWeapon` action into a ground weapon holder beside p1 | the action the inventory's drop runs |
 | the move keys | `playMove` of the game's walking or running state each frame, `AmovPercM<wlk/run>SrasWpstDf` | the game's own movement carries the unit, as a key press does, and the mod holds it back where it holds a player |
 | crouch and stand | `playActionNow "PlayerCrouch"` and `"PlayerStand"` | the actions the stance keys play |
@@ -55,6 +66,7 @@ The check reads the length on foot as the distance from the rope's top to the ho
 - **`acceptance/m02/US-072-5`**: CLB-16 stands a climber whose feet come down onto a ledge with room on it, so the slide from the top ends on the ledge, ON_FOOT; climb down at its edge then takes the climber through it to 3 m above the ground and back up through it, held to US-072's criterion 5, not pushed out sideways from the rope's line. US-072's criterion 5 says the same since M17-007: a ledge with room is not passed, a sill too shallow to stand on is. Climbing up from below through a ledge the rope runs through, not over, is read as passing it, since CLB-14's keep-out "does not stop movement up and down" and only a lip the rope lies over is a stop climbing up (CLB-13).
 - **`acceptance/m02/US-071`** hangs p1 with 6.85 m of rope above its hip, its feet about 0.25 m above the ledge's top. With 6.6 m the feet hung 0.49 m to 0.51 m above it, at the 0.5 m bound of the reach to step off (section 1): the check failed in three of four runs, once with climb over offered and no refusal after the press, once with it never offered (`r-20261219-023908-76`, `r-20261219-050830-8`, `r-20261219-051510-9`). The lip now lies well inside the reach and well outside the 0.1 m of ground under the feet (CLB-16), and the check keeps p1's state before and after the press as evidence.
 - **`acceptance/m01/US-025-3`**: a touch is on a top when the level surface a ray down finds lies from 0.2 m under the touch to 0.05 m above it, since the game gives a touch on the fire geometry, up to some 0.2 m off the geometry LOD (the same allowance the face test makes). With 0.05 m either way, a touch on a container's top 0.07 m behind the lip and 0.1 m above the top the ray found was read as an underside, and the mod's catch counted against it (`r-20261219-020207-75`). With the allowance it passed (`r-20261219-051825-12`).
+- **`acceptance/m05/ITM-03`** holds the gun hooks' models and pictures as it holds every item's.
 - **M04's line**: the gun's line is removed whole (`plan/milestones/m17.md`, `docs/grapple-gun.md`), so the M04 checks of the line, its reel, its rider and its gun state are not in the suite, and M17's checks hold US-003, US-017, US-028 and the gun's requirements. `acceptance/m04/US-013-2` reads the hook's `audibleFire` from `agh_ammo_hook`, the gun's projectile (`docs/grapple-gun.md`). M04's library stays, as M17's checks use its frame wait and its pace of a climb.
 
 ## What goes to G7

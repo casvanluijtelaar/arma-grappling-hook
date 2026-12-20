@@ -16,7 +16,7 @@ private _m17 = call skd_lib_acceptance_m17;
 
 ["fired while hanging on a rope", {
     private _m17 = call skd_lib_acceptance_m17;
-    ([["agh_hook_short"]] call (_m17 get "placed")) params ["_top", "_a"];
+    ([["agh_gunhook_short"]] call (_m17 get "placed")) params ["_top", "_a"];
     [_top - 9 - 1] call ((call skd_lib_acceptance_m02) get "holdAt");
     call (_m17 get "load");
     private _before = ["p1", { [player getVariable ["agh_climbState", "OFF"], player getVariable ["agh_onRope", objNull], getPosASL player] }] call skd_fnc_on;

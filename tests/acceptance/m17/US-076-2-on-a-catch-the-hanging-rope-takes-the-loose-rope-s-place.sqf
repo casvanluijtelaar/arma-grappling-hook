@@ -11,7 +11,7 @@
 //    catch, the rope p1's machine draws for the anchor (agh_ropeDrawn) is there within 1 s of the
 //    touch, and every frame from the first loose rope until 2 s after the touch has exactly one
 //    of the two, but for stretches of at most 0.1 s.
-// 2. The same for the gun's short hook fired at the face 0.3 m below the lip from 10 m.
+// 2. The same for the short gun hook fired at the face 0.3 m below the lip from 10 m.
 
 private _m17 = call skd_lib_acceptance_m17;
 [["agh_hook_short"]] call (_m17 get "begin");
@@ -47,7 +47,7 @@ private _judge = {
 ["a fired hook catches", {
     params ["_top", "_fy", "_judge"];
     private _m17 = call skd_lib_acceptance_m17;
-    ["p1", { player addMagazine "agh_hook_short"; true }] call skd_fnc_on;
+    ["p1", { player addMagazine "agh_gunhook_short"; true }] call skd_fnc_on;
     [[100, _fy - 10, getTerrainHeightASL [100, _fy - 10]], 0] call (_m17 get "standAt");
     call (_m17 get "load");
     ["p1", { call ((call skd_lib_acceptance_m17) get "swapWatch") }] call skd_fnc_on;

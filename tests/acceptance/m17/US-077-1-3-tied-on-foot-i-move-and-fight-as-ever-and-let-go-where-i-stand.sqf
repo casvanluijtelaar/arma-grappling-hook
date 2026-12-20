@@ -18,7 +18,7 @@
 //    still up on the server with no holder.
 
 private _m17 = call skd_lib_acceptance_m17;
-(["agh_hook_short", 10, true] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
+(["agh_gunhook_short", 10, true] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
 private _unit = ["p1"] call skd_fnc_player;
 
 ["p1 walks and runs tied", {

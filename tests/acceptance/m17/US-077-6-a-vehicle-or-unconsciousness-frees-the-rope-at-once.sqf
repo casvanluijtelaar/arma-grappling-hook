@@ -13,7 +13,7 @@
 //    falls unconscious: within 1 s the rope is free and still up, p1 OFF.
 
 private _m17 = call skd_lib_acceptance_m17;
-(["agh_hook_short", 10] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
+(["agh_gunhook_short", 10] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
 
 ["a vehicle frees the rope", {
     params ["_a", "_fy"];
@@ -36,7 +36,7 @@ private _m17 = call skd_lib_acceptance_m17;
 ["falling unconscious frees the rope", {
     params ["_top", "_fy"];
     private _m17 = call skd_lib_acceptance_m17;
-    ["p1", { player addMagazine "agh_hook_short"; true }] call skd_fnc_on;
+    ["p1", { player addMagazine "agh_gunhook_short"; true }] call skd_fnc_on;
     [[100, _fy - 10, getTerrainHeightASL [100, _fy - 10]], 0] call (_m17 get "standAt");
     call (_m17 get "load");
     ([_top, _fy] call (_m17 get "catch")) params ["_b"];

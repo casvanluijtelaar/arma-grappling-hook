@@ -8,18 +8,18 @@
 // handgun slot and fires at the face 0.3 m below the lip (docs/grapple-gun.md, "Firing"; the
 // check aims for the mouse, tests/acceptance/docs/m17-suite.md):
 // 1. the short hook from 10 m: the server decides a catch and puts the rope up on the lip,
-//    source gun, item agh_hook_short, length agh_ropeLengthShort (ROPE-02, GUN-06), the rope
+//    source gun, item agh_gunhook_short, length agh_ropeLengthShort (ROPE-02, GUN-06), the rope
 //    count one higher; p1 is its holder on foot, agh_onFoot true, ON_FOOT within 1 s of the
 //    hook touching (spec/04, section 1, "The grapple gun as a check times it"), its feet within
 //    0.3 m of where they were at the shot; p1's machine draws the rope from the lip straight to
 //    its hip and the length left on the ground at its feet (ROPE-01).
-// 2. the long hook from 12 m, the same with agh_hook_long and agh_ropeLengthLong.
+// 2. the long hook from 12 m, the same with agh_gunhook_long and agh_ropeLengthLong.
 // 3. the short hook from 13 m, which touches about 14 m from the muzzle, within its 15 m: p1 is
 //    tied where it stands too, "standing where they stood" (GUN-02), its feet within 0.3 m.
 // The key hint is the user's in G7 (hints are not readable from SQF).
 
 private _m17 = call skd_lib_acceptance_m17;
-[["agh_hook_short", "agh_hook_long", "agh_hook_short"]] call (_m17 get "begin");
+[["agh_gunhook_short", "agh_gunhook_long", "agh_gunhook_short"]] call (_m17 get "begin");
 (call (_m17 get "wall")) params ["_top", "_fy", "_g"];
 private _unit = ["p1"] call skd_fnc_player;
 
@@ -30,7 +30,7 @@ private _shoot = {
     // reload takes the first hook carried, so the others go and come back after.
     ["p1", {
         params ["_mag"];
-        acc_m17_kept = (magazines player) select { _x in ["agh_hook_short", "agh_hook_long"] && { _x isNotEqualTo _mag } };
+        acc_m17_kept = (magazines player) select { _x in ["agh_gunhook_short", "agh_gunhook_long"] && { _x isNotEqualTo _mag } };
         { player removeMagazine _x } forEach acc_m17_kept;
         true
     }, [_mag]] call skd_fnc_on;
@@ -55,7 +55,7 @@ private _shoot = {
     private _touch = (_shot select 1) param [0, -1];
     [format ["%1: the hook touched at, p1 ON_FOOT at (p1's ticks); the muzzle to the touch, m", _label], [_touch, _at, if ((_shot select 1) isEqualTo []) then { -1 } else { _origin distance ((_shot select 1) select 2) }]] call skd_fnc_evidence;
     [_at >= 0 && { _touch >= 0 } && { (_at - _touch) <= 1 }, "==", true, format ["p1 is tied on foot within 1 s of the hook touching (%1): %2 s", _label, _at - _touch]] call skd_fnc_expect;
-    private _len = ["server", { [agh_ropeLengthShort, agh_ropeLengthLong] select ((_this select 0) isEqualTo "agh_hook_long") }, [_mag]] call skd_fnc_on;
+    private _len = ["server", { [agh_ropeLengthShort, agh_ropeLengthLong] select ((_this select 0) isEqualTo "agh_gunhook_long") }, [_mag]] call skd_fnc_on;
     private _s = ["server", {
         params ["_a"];
         [_a getVariable ["agh_source", ""], _a getVariable ["agh_item", ""], _a getVariable ["agh_length", -1], _a getVariable ["agh_holder", objNull], _a getVariable ["agh_onFoot", false], getPosASL _a, missionNamespace getVariable ["agh_ropeCount", -1]]
@@ -81,6 +81,6 @@ private _shoot = {
     call ((call skd_lib_acceptance_m00) get "takeDown");
 };
 
-["the short hook from 10 m", _shoot, ["agh_hook_short", 10, _top, _fy, _unit, "short, 10 m"]] call skd_fnc_step;
-["the long hook from 12 m", _shoot, ["agh_hook_long", 12, _top, _fy, _unit, "long, 12 m"]] call skd_fnc_step;
-["the short hook from 13 m, near its rope's reach", _shoot, ["agh_hook_short", 13, _top, _fy, _unit, "short, 13 m"]] call skd_fnc_step;
+["the short hook from 10 m", _shoot, ["agh_gunhook_short", 10, _top, _fy, _unit, "short, 10 m"]] call skd_fnc_step;
+["the long hook from 12 m", _shoot, ["agh_gunhook_long", 12, _top, _fy, _unit, "long, 12 m"]] call skd_fnc_step;
+["the short hook from 13 m, near its rope's reach", _shoot, ["agh_gunhook_short", 13, _top, _fy, _unit, "short, 13 m"]] call skd_fnc_step;

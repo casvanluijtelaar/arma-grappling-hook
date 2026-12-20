@@ -6,7 +6,7 @@
 // US-003 criteria 5 and 6 and GUN-07's "on every rope, whatever put it up". p1 hangs on the long
 // rope placed by hand on M00's 18 m face, the gun in hand:
 // 1. The gun empty, it climbs down by motor 2.5 s: at agh_speedMotor within 10 %.
-// 2. It loads a hook into the gun on the rope with the reload key (agh_fnc_gunReload) and climbs
+// 2. It loads a gun hook into the gun on the rope with the game's reload and climbs
 //    down 2.5 s: at agh_speedMotor within 10 %.
 // 3. It climbs up by motor until it stops at the anchor, AT_TOP (CLB-06); it is AT_TOP still 4 s
 //    later, its feet within 0.05 m of where they stopped.
@@ -14,10 +14,10 @@
 //    over steps it over onto the top, OFF and crouched there.
 
 private _m17 = call skd_lib_acceptance_m17;
-([["agh_hook_short"]] call (_m17 get "placed")) params ["_top", "_a"];
+([["agh_gunhook_short"]] call (_m17 get "placed")) params ["_top", "_a"];
 private _speed = ["p1", { agh_speedMotor }] call skd_fnc_on;
 // The hook waits out of the inventory until the gun is to be loaded.
-["p1", { player removeMagazine "agh_hook_short"; true }] call skd_fnc_on;
+["p1", { player removeMagazine "agh_gunhook_short"; true }] call skd_fnc_on;
 
 ["the gun empty, the motor climbs the placed rope", {
     params ["_speed"];
@@ -29,9 +29,9 @@ private _speed = ["p1", { agh_speedMotor }] call skd_fnc_on;
 
 ["the gun loaded on the rope, the motor climbs the placed rope", {
     params ["_speed"];
-    ["p1", { player addMagazine "agh_hook_short"; true }] call skd_fnc_on;
+    ["p1", { player addMagazine "agh_gunhook_short"; true }] call skd_fnc_on;
     private _in = call ((call skd_lib_acceptance_m17) get "load");
-    [_in, "==", ["agh_hook_short"], "p1 loads the gun on the rope"] call skd_fnc_expect;
+    [_in, "==", ["agh_gunhook_short"], "p1 loads the gun on the rope"] call skd_fnc_expect;
     ["p1", { player getVariable ["agh_climbState", "OFF"] }, "in", ["HOLDING", "AT_END"], "p1 is still on the rope", 2] call skd_fnc_expectOn;
     private _r = ["agh_climbDown", 2.5, ["CLIMBING_DOWN"]] call ((call skd_lib_acceptance_m17) get "climb");
     ["down with the gun loaded: [rate, states, stamina]", _r] call skd_fnc_evidence;

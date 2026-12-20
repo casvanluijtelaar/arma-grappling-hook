@@ -10,8 +10,8 @@
 
 ["fired while tied on foot to another rope", {
     private _m17 = call skd_lib_acceptance_m17;
-    (["agh_hook_short", 10] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
-    ["p1", { player addMagazine "agh_hook_short"; true }] call skd_fnc_on;
+    (["agh_gunhook_short", 10] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
+    ["p1", { player addMagazine "agh_gunhook_short"; true }] call skd_fnc_on;
     call (_m17 get "load");
     ["p1", { vectorMagnitude velocity player < 0.05 }, "p1 stands still", 5] call skd_fnc_waitUntil;
     private _before = ["p1", { [player getVariable ["agh_climbState", "OFF"], player getVariable ["agh_onRope", objNull], getPosASL player] }] call skd_fnc_on;

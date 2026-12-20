@@ -14,18 +14,18 @@
 //    and free.
 
 private _m17 = call skd_lib_acceptance_m17;
-[["agh_hook_short", "agh_hook_short"]] call (_m17 get "begin");
+[["agh_gunhook_short", "agh_gunhook_short"]] call (_m17 get "begin");
 (call (_m17 get "wall")) params ["_top", "_fy", "_g"];
 
 ["no rope action on a loose rope", {
     params ["_fy", "_g"];
     private _m17 = call skd_lib_acceptance_m17;
-    ["p1", { player removeMagazine "agh_hook_short"; true }] call skd_fnc_on;
+    ["p1", { player removeMagazine "agh_gunhook_short"; true }] call skd_fnc_on;
     [[100, _fy - 10, getTerrainHeightASL [100, _fy - 10]], 0] call (_m17 get "standAt");
     call (_m17 get "load");
-    ["p1", { player addMagazine "agh_hook_short"; true }] call skd_fnc_on;
+    ["p1", { player addMagazine "agh_gunhook_short"; true }] call skd_fnc_on;
     [[100, _fy, _g + 4]] call (_m17 get "fire");
-    private _h = [15, "agh_hook_short"] call (_m17 get "laid");
+    private _h = [15, "agh_gunhook_short"] call (_m17 get "laid");
     ["p1", { _this call ((call skd_lib_acceptance_m17) get "still") }, "the loose rope is at rest", 5, [_h select 0]] call skd_fnc_waitUntil;
     private _pts = ["p1", { (_this select 0) getVariable ["agh_looseRope", []] }, [_h select 0]] call skd_fnc_on;
     private _seen = [];

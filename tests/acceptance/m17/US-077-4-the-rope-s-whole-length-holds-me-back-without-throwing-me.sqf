@@ -15,7 +15,7 @@
 //    its distance never more than the rope's length and 0.1 m, ON_FOOT.
 
 private _m17 = call skd_lib_acceptance_m17;
-(["agh_hook_short", 10] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
+(["agh_gunhook_short", 10] call (_m17 get "tied")) params ["_top", "_fy", "_g", "_a"];
 private _len = ["server", { (_this select 0) getVariable ["agh_length", -1] }, [_a]] call skd_fnc_on;
 
 ["walking away p1 is held at the rope's whole length", {

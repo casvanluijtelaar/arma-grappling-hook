@@ -50,11 +50,35 @@ _m set ["kit", {
     [handgunWeapon player, primaryWeapon player, magazines player]
 }];
 
-// (body) p1 loads the gun as the game's reload key does with it in hand (agh_fnc_gunReload,
-// docs/grapple-gun.md, "Loading"), asked again each second as a player presses the key again
-// while the game passes over it, at most five times, until the gun holds a hook. Returns the
-// hook it holds.
+// (body) p1 loads the gun as the game's reload key does with it in hand: the engine's own
+// `reload` (spec/07-tech-stack.md, section 6.5: "the game's own reload key reloads the gun as any
+// handgun, with the gun hook the game picks"; the game's reload a check gives with `reload`).
+// Every other weapon in a kit of "kit" is full, so `reload` reloads the gun alone. Asked again
+// each second as a player presses the key again while the game passes over it, at most five
+// times, until the gun holds a hook. With _expect false the check expects nothing and only tries.
+// Returns the hook it holds.
 _m set ["load", {
+    // Called bare (call X) it sees its caller's _this, so only a boolean first is taken as _expect.
+    private _expect = !(_this isEqualType [] && { _this isNotEqualTo [] } && { (_this select 0) isEqualTo false });
+    private _ok = false;
+    for "_i" from 1 to 5 do {
+        if (!_ok) then {
+            ["p1", { if ((currentWeapon player) isNotEqualTo "agh_gun") then { player selectWeapon "agh_gun" }; reload player; true }] call skd_fnc_on;
+            _ok = ["p1", { (player ammo "agh_gun") == 1 }, "the gun holds a hook", 1.5] call skd_fnc_tryWaitUntil;
+        };
+    };
+    if (_expect) then { [_ok, "==", true, "p1 loads the gun with the game's reload"] call skd_fnc_expect };
+    ["p1", { ((toLower gestureState player) find "reload") < 0 }, "the reload has played out", 5] call skd_fnc_waitUntil;
+    ["p1", { handgunMagazine player }] call skd_fnc_on
+}];
+
+// (body) p1 loads the gun by the mod's reload by script, agh_fnc_gunReload [unit]
+// (spec/07-tech-stack.md, section 6.5; docs/grapple-gun.md, "Loading"), asked again each second
+// while the game passes over it, at most five times, until the gun holds a hook. With _expect
+// false the check expects nothing and only tries. Returns the hook it holds.
+_m set ["scriptLoad", {
+    // Called bare (call X) it sees its caller's _this, so only a boolean first is taken as _expect.
+    private _expect = !(_this isEqualType [] && { _this isNotEqualTo [] } && { (_this select 0) isEqualTo false });
     private _ok = false;
     for "_i" from 1 to 5 do {
         if (!_ok) then {
@@ -62,7 +86,7 @@ _m set ["load", {
             _ok = ["p1", { (player ammo "agh_gun") == 1 }, "the gun holds a hook", 1.5] call skd_fnc_tryWaitUntil;
         };
     };
-    [_ok, "==", true, "p1 loads the gun with the reload key"] call skd_fnc_expect;
+    if (_expect) then { [_ok, "==", true, "p1 loads the gun with agh_fnc_gunReload"] call skd_fnc_expect };
     ["p1", { ((toLower gestureState player) find "reload") < 0 }, "the reload has played out", 5] call skd_fnc_waitUntil;
     ["p1", { handgunMagazine player }] call skd_fnc_on
 }];
@@ -78,7 +102,7 @@ _m set ["drag", {
         if (!_ok) then {
             ["p1", {
                 params ["_mag"];
-                // A hook carried shows as loaded in the throw muzzle that throws it: any not in the gun.
+                // The magazine carried, not the one in the gun.
                 private _s = (magazinesAmmoFull player) select { (_x select 0) isEqualTo _mag && { !((_x select 4) isEqualTo "agh_gun") } };
                 if (_s isNotEqualTo []) then { _s = _s select 0; player action ["LoadMagazine", player, player, _s select 6, _s select 5, "agh_gun", "agh_gun"] };
                 true
@@ -360,10 +384,10 @@ _m set ["begin", {
 }];
 
 // (body) p1 on foot tied to the gun's rope at the "wall" scene: it stands _dist m south of the
-// face, loads the hook _mag, fires at the face 0.3 m below the lip and is ON_FOOT on the rope.
+// face, loads the gun hook _mag, fires at the face 0.3 m below the lip and is ON_FOOT on the rope.
 // Returns [top, face y, ground, anchor, shot, feet at the shot].
 _m set ["tied", {
-    params [["_mag", "agh_hook_short"], ["_dist", 10], ["_rifle", false]];
+    params [["_mag", "agh_gunhook_short"], ["_dist", 10], ["_rifle", false]];
     private _m17 = call skd_lib_acceptance_m17;
     [[_mag], _rifle] call (_m17 get "begin");
     (call (_m17 get "wall")) params ["_top", "_fy", "_g"];

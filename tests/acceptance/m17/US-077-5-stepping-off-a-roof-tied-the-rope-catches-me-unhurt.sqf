@@ -16,7 +16,7 @@
 //    without a rope leaves it, under 0.1.
 
 private _m17 = call skd_lib_acceptance_m17;
-[["agh_hook_short", "agh_hook_long"]] call (_m17 get "begin");
+[["agh_gunhook_short", "agh_gunhook_long"]] call (_m17 get "begin");
 private _top = call ((call skd_lib_acceptance_m00) get "scene");
 private _g = _top - 18;
 private _fy = 124.75;
@@ -26,7 +26,7 @@ private _fy = 124.75;
     private _m17 = call skd_lib_acceptance_m17;
     private _roof = ["Land_VR_Block_04_F", [100, 108.5, _g]] call ((call skd_lib_acceptance_m02) get "make");
     missionNamespace setVariable ["acc_m17_roof", _roof];
-    ["p1", { { if (_x isEqualTo "agh_hook_long") then { player removeMagazine _x } } forEach (magazines player); true }] call skd_fnc_on;
+    ["p1", { { if (_x isEqualTo "agh_gunhook_long") then { player removeMagazine _x } } forEach (magazines player); true }] call skd_fnc_on;
     [[100, 113, _g + 9], 0] call (_m17 get "standAt");
     call (_m17 get "load");
     ([_top, _fy] call (_m17 get "catch")) params ["_a"];
@@ -58,10 +58,10 @@ private _fy = 124.75;
     private _m17 = call skd_lib_acceptance_m17;
     deleteVehicle (missionNamespace getVariable ["acc_m17_roof", objNull]);
     ["Land_VR_Block_04_F", [100, 108.5, _g - 6.5]] call ((call skd_lib_acceptance_m02) get "make");
-    ["p1", { player addMagazine "agh_hook_long"; { if (_x isEqualTo "agh_hook_short") then { player removeMagazine _x } } forEach (magazines player); true }] call skd_fnc_on;
+    ["p1", { player addMagazine "agh_gunhook_long"; { if (_x isEqualTo "agh_gunhook_short") then { player removeMagazine _x } } forEach (magazines player); true }] call skd_fnc_on;
     [[100, 113, _g + 2.5], 0] call (_m17 get "standAt");
     private _in = call (_m17 get "load");
-    [_in, "==", ["agh_hook_long"], "the gun holds the long hook"] call skd_fnc_expect;
+    [_in, "==", ["agh_gunhook_long"], "the gun holds the long hook"] call skd_fnc_expect;
     ([_top, _fy] call (_m17 get "catch")) params ["_a"];
     ["p1", { player getVariable ["agh_climbState", "OFF"] }, "==", "ON_FOOT", "p1 is tied on foot on the low roof (the check's staging)", 3] call skd_fnc_expectOn;
     ["p1", { player setDamage 0; true }] call skd_fnc_on;
