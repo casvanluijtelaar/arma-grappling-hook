@@ -342,3 +342,11 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   2. a retrieved rope or a picked-up missed hook gives back the item that put it up;
   3. a gun hook looks like the thrown one in the world for now; a distinct look may come with DEF-14.
   This changes ITM-04, US-078 and the G7 step "loading the gun with a retrieved hook". Running: a fresh backend round (`backend/m17-gunammo`) on it and the failing `ROPE-03-touch-reported-off-the-geometry`, then a tester round for the checks it touches. Then the user's G7 looks at US-076 and US-077.
+- 2026-12-20: The gun-ammo round (a0e598c, pushed). DEF-13 is done.
+  - `agh_gunhook_short` and `agh_gunhook_long` are P07-type magazines with their own names and pictures. The gun fires with no throw gesture, and the shot leaves the frame after the trigger.
+  - A retrieved gun hook comes back as a gun hook. The game's own reload loads the gun.
+  - Spec, docs and plan are rewritten.
+  - The ROPE-03 touch test was wrong: at −45° the hook meets the shutter's underside, rightly no edge. The case is replaced by a direct underside check.
+  - G1 and G2 pass, and backend-gun, -items and -throw pass. Both G7 setups build; US-076 now gives a Bergen with two of each hook.
+  - 11 M17 acceptance checks fail on loading the gun. M17-010 is for the tester.
+  Running: a fresh tester round on M17-010 and the whole `acceptance-m17` tag. Then the user's G7 looks.
