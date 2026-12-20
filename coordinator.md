@@ -350,3 +350,9 @@ If an agent was denied a command, do not run it for the agent. Tell the user and
   - G1 and G2 pass, and backend-gun, -items and -throw pass. Both G7 setups build; US-076 now gives a Bergen with two of each hook.
   - 11 M17 acceptance checks fail on loading the gun. M17-010 is for the tester.
   Running: a fresh tester round on M17-010 and the whole `acceptance-m17` tag. Then the user's G7 looks.
+- 2026-12-20: The tester round on M17-010 (8c8a33d, pushed).
+  - The suite reads the gun-hook contract. There are new checks GUN-01 (no throw gesture, the hook leaves within a frame) and ITM-04 (gun hooks are the gun's alone), and m05 ITM-03 covers the gun hooks' models.
+  - `acceptance-m17`: 24 passed, 1 failed (US-003-2), and GUN-07 passed in sp-cba-ace.
+  - M17-010 is answered by the tester.
+  - New M17-011, for the backend: released at the wall after the motor, the climber rises 4.5 cm, then sinks 5.3 cm (0.057 m against the 0.05 m bar). It repeats, and it passed at G6 on 8349dd2.
+  - The tester wrote into CFG-02 that a gun hook goes with `agh_enableGun`.
