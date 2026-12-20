@@ -43,7 +43,7 @@ while { count _hangObjs > _need } do { deleteVehicle (_hangObjs deleteAt (count 
 { [_x, _hang select _forEachIndex, _hang select (_forEachIndex + 1)] call agh_fnc_ropeSegment } forEach _hangObjs;
 // The coil's objects, each from one coil point to the next, laid the first time a coil shows and hidden beyond
 // where it reaches. A holder on foot has it at their feet: it is laid there again once they have moved 0.5 m from
-// where it lies, so it follows them at no per-frame cost (GUN-02).
+// where it lies, so it follows them at no per-frame cost (CLB-16).
 private _coilPts = [_anchor] call agh_fnc_ropeCoil;
 if (_coil > 0 && { _coilObjs isEqualTo [] }) then {
     for "_i" from 0 to (count _coilPts - 2) do {

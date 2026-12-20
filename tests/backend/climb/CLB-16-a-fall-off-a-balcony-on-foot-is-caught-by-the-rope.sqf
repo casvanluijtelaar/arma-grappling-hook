@@ -1,5 +1,5 @@
-// @check GUN-02 A holder on foot who walks off a balcony's edge is caught by the rope at their length and hangs on it unhurt
-// @tags backend backend-m17 backend-climb backend-gun GUN-02 CLB-16 CLB-14
+// @check CLB-16 A holder on foot who walks off a balcony's edge is caught by the rope at their length and hangs on it unhurt
+// @tags backend backend-m17 backend-climb CLB-16 CLB-14 US-079
 // @setups sp-cba
 // @timeout 300
 
@@ -7,12 +7,11 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// GUN-02, "a caught fall", and CLB-16 (docs/climbing.md, "Ground under the feet"). The balcony of
+// CLB-16, "a caught fall" (docs/climbing.md, "Ground under the feet"). The balcony of
 // backend/climb/CLB-16-a-swing-onto-a-balcony-stands-the-climber-on-it, 8 m up: p1 swings onto it as there and
 // stands on it on foot, then walks off its west edge at 2 m/s, toward the rope, which the rope's length lets them
 // do, held back from going further out: the rope catches the fall, p1 hangs on it, HOLDING
-// or AT_END, the server has p1 its holder off foot, and p1 takes no damage. A shooter on the ground below a top
-// stands within the rope's length of its lip, so a fall caught on foot starts from a top the holder climbed to.
+// or AT_END, the server has p1 its holder off foot, and p1 takes no damage.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_throw;

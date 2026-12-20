@@ -6,7 +6,7 @@
 // machine holds it on a rope, the unit gets the scroll-menu actions of a player on a rope (CTL-02), and the
 // keys climb up, climb down, slide, let go and climb over (CTL-01), move left and move right (CLB-11) and
 // push off (CLB-12) are registered. A key acts only while the player is on a rope, or for climb up, climb down
-// and let go while they hold one on foot (GUN-02, CLB-16); otherwise it passes through to the game. A respawned unit comes with the variables of the unit that
+// and let go while they hold one on foot (CLB-16); otherwise it passes through to the game. A respawned unit comes with the variables of the unit that
 // died, its climb state among them, so the state is set and not only defaulted.
 #include "script_component.hpp"
 
@@ -33,7 +33,7 @@ private _key = {
     [_fallback, _keys select 0] select (_keys isNotEqualTo [])
 };
 private _onRope = { !isNil "agh_climb_hold" && { (agh_climb_hold get "unit") isEqualTo player } };
-// A holder on foot (GUN-02, CLB-16): climb up and climb down get them on at the wall, and walk them elsewhere, the
+// A holder on foot (CLB-16): climb up and climb down get them on at the wall, and walk them elsewhere, the
 // press passing through to the game; let go lets go.
 private _onFoot = { !isNil "agh_foot_hold" && { (agh_foot_hold get "unit") isEqualTo player } };
 private _atWall = { [player, agh_foot_hold get "anchor"] call agh_fnc_footAtWall };

@@ -37,7 +37,7 @@
 // (tools/anim_poses.py, HIP_UP), so a turn of the unit is a turn round the rope and the drawn rope meets the hip
 // whichever way the climber faces (ROPE-01, CLB-03, CLB-14).
 #define AGH_HIP_UP 1.0
-// The condition of an action offered to a holder on foot on their own machine (GUN-02, CLB-16): "Let go of the rope" and
+// The condition of an action offered to a holder on foot on their own machine (CLB-16): "Let go of the rope" and
 // "Get on rope" (agh_fnc_addClimbActions, agh_fnc_addActions).
 #define AGH_FOOT_COND "_this isEqualTo _target && {!isNil 'agh_foot_hold'} && {(agh_foot_hold get 'unit') isEqualTo _target}"
 // The climber swings about this point, this far out over the drop from the anchor on the lip (CLB-14): 1 cm beyond

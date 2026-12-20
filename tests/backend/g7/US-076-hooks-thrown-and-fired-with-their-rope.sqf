@@ -1,4 +1,4 @@
-// @check US-076 The user throws and fires hooks and judges the loose rope in flight, the catch, the misses on the ground, at a wall and on a roof, and the bare hook in flight, on the lip and lying
+// @check US-076 The user throws and fires hooks and judges the game's loose rope in flight, the catch, the misses on the ground, at a wall and on a roof, and the bare hook in flight, on the lip and lying
 // @tags G7 G7-m17
 // @setups sp-cba
 // @timeout 180
@@ -50,12 +50,12 @@ private _p1 = ["p1"] call skd_fnc_player;
 
 ["p1", [
     "The stack of containers is ahead of you, 18 m high; a single container, a low flat roof, stands to its right. You carry two short (15 m) and two long (30 m) hooks to throw, two short and two long gun hooks, and the grapple gun, empty, in your handgun slot.",
-    "1. Throw a short hook at the wall of the single container: the hook flies as the bare hook, point first, with a rope behind it along its path that comes down behind it. It hits the wall, falls and lies flat with its rope. Does the rope look thrown?",
+    "1. Throw a short hook at the wall of the single container: the hook flies as the bare hook, point first, trailing the game's own rope, which swings and falls behind it by the game's physics. It hits the wall, falls and lies flat, the rope tied at its eye lying where the game drops it. Does the rope look thrown?",
     "2. Take the hook back with Take: the hook and its rope go together.",
-    "3. Throw a long hook onto the single container's roof so it lands short of the far edge and misses: the hook lies on the roof, and its rope runs back over the roof's edge and down beside it.",
-    "4. Throw a long hook so it catches the edge of that roof: the rope on the edge takes the loose rope's place with no gap and no double, and the bare hook sits on the lip, its prongs over the edge and its rope going down the face.",
-    "5. Throw a short hook at open ground far beyond 15 m: the rope runs out at its length, the hook falls there and lies flat with its rope, and the rest of the rope is not left coiled where you threw from.",
-    "6. Cycle your throwables: they show only the hooks to throw, never a gun hook. Load a long gun hook into the gun: drag it onto the gun in the inventory, and once with the reload key after a shot. The gun's weapon info shows Grapple gun hook (30 m); a short gun hook runs out of rope at 15 m and falls. Fire it at the open ground, then at the stack's top edge, and at the roof's: the pistol's shot with no throw, the hook leaving at once, the same bare hook and rope at the gun's speed. The gun hooks' pictures in the inventory show a bare hook with a tail of rope.",
+    "3. Throw a long hook onto the single container's roof so it lands short of the far edge and misses: the hook lies on the roof with its rope. The game's rope meets the ground, not buildings, so its free part may hang through the roof to the ground: judge whether that is acceptable for a loose rope.",
+    "4. Throw a long hook so it catches the edge of that roof: the climbing rope on the edge takes the loose rope's place, and the bare hook sits on the lip, its prongs over the edge and its rope going down the face.",
+    "5. Throw a short hook at open ground far beyond 15 m: the rope runs out at its length, the hook falls there and lies flat with its rope.",
+    "6. Cycle your throwables: they show only the hooks to throw, never a gun hook. Load a long gun hook into the gun: drag it onto the gun in the inventory, and once with the reload key after a shot. The gun's weapon info shows Grapple gun hook (30 m); a short gun hook runs out of rope at 15 m and falls. Fire it at the open ground, then at the stack's top edge, and at the roof's: the pistol's shot with no throw, the hook leaving at once with the same bare hook and game rope as a throw, at the gun's speed. A catch hangs the rope from the lip as a throw's does, and you are tied to nothing: walk to it and get on. The gun hooks' pictures in the inventory show a bare hook with a tail of rope.",
     "7. Retrieve a rope the gun put up, and pick up a gun hook that missed: each gives back a gun hook, which you load into the gun.",
     "8. Tell the round what you see, the frame rate while a rope flies included."
 ]] call skd_fnc_handOver;

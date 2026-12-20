@@ -116,8 +116,7 @@ class CfgMovesBasic {
         AGH_ACTIONS_SIDE(agh_rope_side_right_pst,PistolStandActions);
         // Climbing up and down by the grapple gun's motor, the gun in hand (GUN-07).
         AGH_ACTIONS(agh_rope_swing_climb_gun,PistolStandActions);
-        AGH_ACTIONS_WALK(agh_rope_up_gun,PistolStandActions);
-        AGH_ACTIONS_WALK(agh_rope_down_gun,PistolStandActions);
+        AGH_ACTIONS(agh_rope_motor,PistolStandActions);
         // Over the lip.
         AGH_ACTIONS_BARE(agh_rope_over,LadderCivilActions);
         AGH_ACTIONS_BARE(agh_rope_over_rfl,LadderRifleActions);
@@ -224,26 +223,7 @@ class CfgMovesBasic {
 #define AGH_LINKS_PST \
     AGH_LINKS_COMMON, \
     "agh_rope_swing_climb_gun", 0.1, \
-    "agh_rope_up_gun_013", 0.1, \
-    "agh_rope_up_gun_018", 0.1, \
-    "agh_rope_up_gun_025", 0.1, \
-    "agh_rope_up_gun_035", 0.1, \
-    "agh_rope_up_gun_050", 0.1, \
-    "agh_rope_up_gun_071", 0.1, \
-    "agh_rope_up_gun_100", 0.1, \
-    "agh_rope_up_gun_141", 0.1, \
-    "agh_rope_up_gun_200", 0.1, \
-    "agh_rope_up_gun_283", 0.1, \
-    "agh_rope_down_gun_013", 0.1, \
-    "agh_rope_down_gun_018", 0.1, \
-    "agh_rope_down_gun_025", 0.1, \
-    "agh_rope_down_gun_035", 0.1, \
-    "agh_rope_down_gun_050", 0.1, \
-    "agh_rope_down_gun_071", 0.1, \
-    "agh_rope_down_gun_100", 0.1, \
-    "agh_rope_down_gun_141", 0.1, \
-    "agh_rope_down_gun_200", 0.1, \
-    "agh_rope_down_gun_283", 0.1, \
+    "agh_rope_motor", 0.1, \
     "agh_rope_pst", 0.1, \
     "agh_rope_swing_pst", 0.1, \
     "agh_rope_swing_climb_pst", 0.1, \
@@ -361,18 +341,6 @@ class CfgMovesBasic {
     AGH_MOVE(DOUBLES(walk,100),hold,walk,0.030075,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
     AGH_MOVE(DOUBLES(walk,141),hold,walk,0.042532,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
     AGH_MOVE(DOUBLES(walk,200),hold,walk,0.060150,AGH_STAMINA_CLIMB,AGH_TURNS_WALK)
-// The motor's paces (GUN-07): the sidearm's walk up or down the wall, at the motor's pace, with no stamina.
-#define AGH_WALK_GUN(walk,hold,anim) \
-    AGH_MOVE(DOUBLES(walk,013),hold,anim,0.003759,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,018),hold,anim,0.005317,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,025),hold,anim,0.007519,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,035),hold,anim,0.010635,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,050),hold,anim,0.015038,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,071),hold,anim,0.021266,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,100),hold,anim,0.030075,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,141),hold,anim,0.042532,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,200),hold,anim,0.060150,AGH_STAMINA_KEEP,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,283),hold,anim,0.085064,AGH_STAMINA_KEEP,AGH_TURNS_WALK)
 // What a climber does on the rope with one kind of weapon in hand, from how they hold still with it:
 //   swing: hanging with no wall at the feet, the legs loose, a 2 s sway; _climb and _slide: the same while the
 //   climber moves up or down, or slides, which takes the stamina of those moves (CLB-04);
@@ -446,10 +414,11 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_WALK_SIDE(agh_rope_side_left_pst,agh_rope_pst);
         AGH_WALK_SIDE(agh_rope_side_right_pst,agh_rope_pst);
 
-        // Climbing up and down by the grapple gun's motor, the gun in hand: the sidearm's climb, with no stamina (GUN-07).
+        // Climbing up and down by the grapple gun's motor, the gun in hand, with no stamina (GUN-07): with the feet on
+        // the wall a pose of its own, hauled along the rope with no step, the soles gliding on the face; with none, the
+        // sidearm's hang.
         AGH_MOVE(agh_rope_swing_climb_gun,agh_rope_pst,agh_rope_swing_pst,0.5,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_WALK_GUN(agh_rope_up_gun,agh_rope_pst,agh_rope_up_pst);
-        AGH_WALK_GUN(agh_rope_down_gun,agh_rope_pst,agh_rope_down_pst);
+        AGH_MOVE(agh_rope_motor,agh_rope_pst,agh_rope_motor,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_STILL);
         // CLIMBING_OVER: up over the lip into a crouch, as long as the mod's move over the lip, 1.2 s; it holds
         // its last frame until the move puts the climber in the game's crouch (agh_fnc_climbOverMove). Both hands
         // are on the lip, the rifle slung across the back.

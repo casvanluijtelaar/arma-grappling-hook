@@ -7,8 +7,8 @@
 // on the geometry box of the model, 0.04 m to its sides, on which it rests as laid; the surface is what the hook
 // lies on, never a rope or bare hook a machine with a player draws there, the server's own on a hosted game, so it lies the same way on every
 // machine and for a player who joins later (THR-03, the user's decision of 2026-12-18). Its simulation stays on: the
-// game's Take finds nothing in a holder whose simulation is off, and the holder is righted when it is turned back on. Marks it agh_hook_laid, public, which a machine with a player waits for before it
-// lays the hook's loose rope (agh_fnc_looseLay). A twice-a-second check until then; nothing after.
+// game's Take finds nothing in a holder whose simulation is off, and the holder is righted when it is turned back on. Marks it agh_hook_laid, public, which the machine that made the hook's loose rope waits
+// for before it leaves the rope to the engine (agh_fnc_looseFrame). A twice-a-second check until then; nothing after.
 #include "..\script_component.hpp"
 
 params ["_holder"];

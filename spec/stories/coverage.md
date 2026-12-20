@@ -15,14 +15,14 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 
 | Kind | Stories | Share |
 |---|---|---|
-| feature | 33 | 43% |
+| feature | 32 | 42% |
 | error | 11 | 14% |
 | mistake | 10 | 13% |
 | system fail | 16 | 21% |
 | malicious intent | 7 | 9% |
-| **all** | **77** | |
+| **all** | **76** | |
 
-44 of 77 stories (57%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
+Deprecated stories, US-077, are counted in none of these tables. 44 of 76 stories (58%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
 
 ## Requirement to stories
 
@@ -42,7 +42,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | GL-01 | US-002 |
 | GL-02 | US-002, US-016 |
 | GUN-01 | US-003 |
-| GUN-02 | US-003, US-077, US-079 |
+| GUN-02 | US-003 |
 | GUN-03 | US-078 |
 | GUN-04 | US-017 |
 | GUN-06 | US-003, US-018, US-042 |
@@ -52,7 +52,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | ROPE-01 | US-001, US-079 |
 | ROPE-02 | US-015, US-018, US-061 |
 | ROPE-03 | US-025 |
-| ROPE-04 | US-011, US-019, US-034, US-036, US-077 |
+| ROPE-04 | US-011, US-019, US-034, US-036 |
 | ROPE-05 | US-011, US-013, US-030 |
 | ROPE-06 | US-032 |
 | ROPE-07 | US-050 |
@@ -64,7 +64,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | CLB-02 | US-009, US-064, US-067, US-070 |
 | CLB-03 | US-008 |
 | CLB-04 | US-003, US-012, US-022, US-066, US-067 |
-| CLB-05 | US-020, US-021, US-077 |
+| CLB-05 | US-020, US-021 |
 | CLB-06 | US-007, US-023 |
 | CLB-07 | US-024, US-079 |
 | CLB-08 | US-023, US-071, US-079 |
@@ -73,7 +73,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | CLB-11 | US-014, US-066, US-071 |
 | CLB-12 | US-014, US-067, US-070, US-071 |
 | CLB-13 | US-069 |
-| CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074, US-077, US-079 |
+| CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074, US-079 |
 | CLB-15 | US-070, US-071, US-073, US-079 |
 | CLB-16 | US-069, US-079 |
 | RET-01 | US-010, US-078 |
@@ -81,7 +81,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | SIG-01 | US-013 |
 | FB-01 | US-001, US-016, US-025, US-076 |
 | FB-02 | US-001, US-016, US-017 |
-| FB-03 | US-019, US-022, US-023, US-026, US-027, US-060, US-071, US-077 |
+| FB-03 | US-019, US-022, US-023, US-026, US-027, US-060, US-071 |
 | FB-04 | US-059, US-067 |
 | CTL-01 | US-006, US-007, US-009, US-014, US-059 |
 | CTL-02 | US-007, US-009, US-010, US-014, US-016, US-071 |
@@ -111,7 +111,7 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 | AUTH-03 | US-034, US-061, US-073 |
 | AUTH-04 | US-036 |
 | AUTH-05 | US-045 |
-| AUTH-06 | US-036, US-066, US-073, US-077, US-079 |
+| AUTH-06 | US-036, US-066, US-073, US-079 |
 | AUTH-07 | US-054 |
 | AUTH-08 | US-035 |
 | AUTH-09 | US-034, US-047 |

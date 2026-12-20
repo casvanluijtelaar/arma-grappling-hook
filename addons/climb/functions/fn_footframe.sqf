@@ -2,7 +2,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// One frame of the hold on foot (GUN-02, CLB-16, C19), on the holder's machine. Ends it once the unit is down or in a
+// One frame of the hold on foot (CLB-16, C19), on the holder's machine. Ends it once the unit is down or in a
 // vehicle or the rope is no longer theirs. Where the distance from the rope's top to the hip reaches the length on
 // foot, the rope is taut: a unit whose feet have left the ground and who falls faster than AGH_CATCH_SPEED, or
 // whose feet stay off the ground for AGH_CATCH_AIR with the rope taut, held up by it, is caught, hanging on the rope at that length with the speed it fell at (section 1 of 04, "A fall caught on foot");

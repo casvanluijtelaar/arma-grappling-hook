@@ -56,11 +56,11 @@ private _a = ["placing at the top's south lip puts the long rope up", {
 
 ["every machine with a player draws the rope as the server's rope, hanging down the face with a coil on the ground", {
     private _ref = [_a, _players] call (bk_rope get "expectDrawn");
-    private _top = ([_a] call agh_fnc_ropeLine) select 0;
+    private _eye = ([_a] call agh_fnc_lipHook) select 2;
     ([_ref, (_a getVariable "agh_bottomASL") select 2] call (bk_rope get "coil")) params ["_onGround"];
     [((count _ref) - 1) * 0.3, "~=", [agh_ropeLengthLong, 0.3], "the server's rope is the rope's length"] call skd_fnc_expect;
     [_onGround, ">", 10, "the server's rope lays its spare length on the ground"] call skd_fnc_expect;
-    [(_ref select 0) distance _top, "<", 0.01, "the server's rope starts at the top of the rope's line"] call skd_fnc_expect;
+    [(_ref select 0) distance _eye, "<", 0.01, "the server's rope starts at the bare hook's eye on the lip (ROPE-05)"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["every machine with a player draws each object of it as the rope model at its own size (ROPE-05)", {

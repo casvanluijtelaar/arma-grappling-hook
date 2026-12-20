@@ -11,7 +11,7 @@
 
 params [["_unit", objNull, [objNull]], ["_input", "", [""]], ["_menu", false, [false]]];
 // A holder on foot at the wall gets on the rope with climb up or climb down, and goes that way once the server has
-// put them on it (GUN-02, CLB-16, clAnswer's "granted").
+// put them on it (CLB-16, clAnswer's "granted").
 if (!isNil "agh_foot_hold" && { (agh_foot_hold get "unit") isEqualTo _unit } && { _input in ["up", "down"] }) exitWith {
     private _anchor = agh_foot_hold get "anchor";
     if !([_unit, _anchor] call agh_fnc_footAtWall) exitWith {};

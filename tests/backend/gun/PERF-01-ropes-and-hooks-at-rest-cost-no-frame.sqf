@@ -59,9 +59,7 @@ private _baseH = [];
 }] call skd_fnc_step;
 
 ["the gun's rope, a placed rope and a missed hook with its loose rope come to rest", {
-    (["p1", _scene] call (bk_gun get "onFoot")) params ["_a"];
-    ["p1", { [_this select 0] call agh_fnc_letGo; true }, [_p1]] call skd_fnc_on;
-    ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the gun's rope is free", 10, [_a]] call skd_fnc_waitUntil;
+    (["p1", _scene] call (bk_gun get "catch")) params ["_a"];
     ["p1", "agh_placed_long", _scene get "onTopB", 180] call (bk_rope get "place");
     ["p1", (_scene get "belowA") vectorAdd [0, -10, 0], 0] call skd_fnc_place;
     ["p1", { [player] call (call skd_lib_backend_rope get "landed") }, "p1 stands", 20] call skd_fnc_waitUntil;

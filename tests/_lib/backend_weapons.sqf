@@ -54,7 +54,7 @@ bk_weapons = createHashMapFromArray [
     // in its paces.
     ["paces", ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"]],
     ["states", [
-        "agh_rope_hold", "agh_rope_rfl", "agh_rope_pst", "agh_rope_swing_climb_gun", "agh_rope_over", "agh_rope_over_rfl",
+        "agh_rope_hold", "agh_rope_rfl", "agh_rope_pst", "agh_rope_swing_climb_gun", "agh_rope_motor", "agh_rope_over", "agh_rope_over_rfl",
         "agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "agh_rope_pst_rfl_end"
     ] + flatten (["", "_rfl", "_pst"] apply {
         private _tail = _x;
@@ -67,10 +67,6 @@ bk_weapons = createHashMapFromArray [
             private _move = "agh_rope_" + _x + _tail;
             ["025", "035", "050", "071", "100", "141", "200"] apply { _move + "_" + _x }
         })
-    }) + flatten (["up", "down"] apply {
-        // The grapple gun's motor (GUN-07).
-        private _move = "agh_rope_" + _x + "_gun";
-        ["013", "018", "025", "035", "050", "071", "100", "141", "200", "283"] apply { _move + "_" + _x }
     })],
 
     // [unit, move] call climbing, where the unit is local: whether the unit is in a pace of the walking move,

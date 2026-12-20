@@ -6,7 +6,7 @@
 // foot"): in reach to get on the rope, with a face within the wall reach in front of the body, toward the face the
 // rope hangs down, against the anchor's facing: at the foot of the wall, a face at the body's height; at the edge
 // of a balcony or a ledge, the face going down below its edge, which the ground ending within the wall reach out
-// toward the rope shows (GUN-02, CLB-16).
+// toward the rope shows (CLB-16).
 #include "..\script_component.hpp"
 
 params ["_unit", "_anchor"];

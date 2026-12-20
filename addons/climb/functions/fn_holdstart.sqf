@@ -9,12 +9,12 @@
 // minus AGH_HIP_UP below the top down to where the feet reach the rope's bottom. One EachFrame
 // handler on this machine runs the swing and moves the unit itself (C3, PERF-02). Shows the key hint (FB-04). With
 // caught, a length, the rope has caught the fall of a holder on foot: they hang at that length where they are, with
-// caughtVel, the speed they fell at (GUN-02, CLB-16).
+// caughtVel, the speed they fell at (CLB-16).
 #include "..\script_component.hpp"
 
 params ["_unit", "_anchor", "_fromTop", ["_caught", -1], ["_caughtVel", []]];
 if (isNull _anchor || {!local _unit} || {!isNil "agh_climb_hold"}) exitWith {};
-// A holder on foot who gets on leaves the hold on foot (GUN-02, CLB-16).
+// A holder on foot who gets on leaves the hold on foot (CLB-16).
 if (!isNil "agh_foot_hold") then { [_unit, "rope"] call agh_fnc_footEnd };
 
 ([_anchor] call agh_fnc_ropeLine) params ["_top", "_bottom", "_facing"];
@@ -28,7 +28,7 @@ if (_caught >= 0) then { _len = (_caught max _lenTop) min _lenMax };
 private _out = [sin _facing, cos _facing, 0];
 private _swingTop = (getPosASL _anchor) vectorAdd (_out vectorMultiply AGH_HANG_OUT);
 // A fall the rope caught hangs the climber where they are, at the length, swinging on with the speed they fell at
-// (GUN-02); a get on hangs them at rest straight below the rope's top.
+// (CLB-16); a get on hangs them at rest straight below the rope's top.
 private _hang = _swingTop vectorAdd [0, 0, -_len];
 private _vel = [0, 0, 0];
 if (_caught >= 0) then {

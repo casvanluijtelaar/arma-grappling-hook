@@ -4,7 +4,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, kind, data] call agh_fnc_answer, on the server: sends the answer to a request to the machine where
 // the unit is local, which runs agh_fnc_clAnswer. Kinds: "refused" (data: the reason), "granted" (data:
-// [anchor, fromTop]), "onFoot" (data: [anchor, length], GUN-02), "climbOver" (data: [lipASL, endASL, inward]), "placed"
+// [anchor, fromTop]), "climbOver" (data: [lipASL, endASL, inward]), "placed"
 // and "retrieved" (data: the item class).
 #include "..\script_component.hpp"
 

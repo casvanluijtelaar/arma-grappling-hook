@@ -16,5 +16,5 @@ As a player, I want to see every rope as it is when I join late, so that I play 
 ## Acceptance criteria
 
 1. Given ropes are up when I join, then before I can act each one is there for me from its anchor, seen from as near as other players see it, with the same length, the same spare length on the ground and the same player on it as other players see.
-2. Missed hooks lie where they lie for others, each with its loose rope, and a player attached to a rope on foot shows as its holder, the rope running to their hip.
+2. Missed hooks lie where they lie for others, each with its loose rope, and a player standing tied to a rope on solid ground (CLB-16) shows as its holder, the rope running to their hip.
 3. I can use every rope action as a player who was there from the start.

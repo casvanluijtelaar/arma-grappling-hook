@@ -21,9 +21,9 @@ if (isServer) then {
     _unit setVariable ["agh_throw_seen", _seen];
 };
 if (isNull _projectile) exitWith {};
-// Every machine with a player that sees the hook leave draws the bare hook and its own loose rope at it (ROPE-11, C18).
-if (hasInterface) then { [_projectile, _magazine] call agh_fnc_looseStart };
-if (!local _unit) exitWith {};
+// Every machine with a player that sees the hook leave draws the bare hook at it, and the thrower's machine makes its
+// loose rope, once the hook has its speed and place below (ROPE-11, C18).
+if (!local _unit) exitWith { [_projectile, _magazine, false] call agh_fnc_looseStart };
 
 // A throw takes its speed from the reach settings; the grapple gun fires the hook at the gun's own speed (C9).
 if (_weapon isEqualTo "Throw") then {
@@ -71,3 +71,4 @@ _projectile addEventHandler ["Deleted", {
     params ["_projectile"];
     [_projectile, getPosASL _projectile, [0, 0, 1], objNull, velocity _projectile] call agh_fnc_hookContact;
 }];
+[_projectile, _magazine, true] call agh_fnc_looseStart;

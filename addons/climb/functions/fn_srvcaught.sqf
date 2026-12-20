@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, length] remoteExecCall ["agh_fnc_srvCaught", 2]: the holder on foot's machine tells the server the rope
-// caught their fall at the length of rope above the hip given (GUN-02, C19): the ordinary get on, at that length.
+// caught their fall at the length of rope above the hip given (CLB-16, C19): the ordinary get on, at that length.
 // It counts only from the rope's holder on foot, and a length past the length on foot and the range tolerance is
 // a value no client of the mod sends: dropped and logged once (AUTH-03, AUTH-06).
 #include "..\script_component.hpp"

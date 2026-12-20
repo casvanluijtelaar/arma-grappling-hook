@@ -74,6 +74,18 @@ if (_d > _lenNew && { _d > 0.001 }) then {
     _new = _top vectorAdd (_rn vectorMultiply _lenNew);
     private _vr = _v vectorDotProduct _rn;
     if (_vr > _lenRate) then { _v = _v vectorDiff (_rn vectorMultiply (_vr - _lenRate)) };
+} else {
+    // A climber on a taut rope holds it: their hands take them toward the top only as fast as the length shortens,
+    // so once a climb up stops, by hand or by the motor, they hold where they stopped and are not carried on up the
+    // slack rope by the speed they climbed at (M17-011).
+    if (_dh >= _len - 0.001 && { _d > 0.001 }) then {
+        private _rn = _r vectorMultiply (1 / _d);
+        private _vr = _v vectorDotProduct _rn;
+        if (_vr < _lenRate) then {
+            _v = _v vectorDiff (_rn vectorMultiply (_vr - _lenRate));
+            _new = _top vectorAdd (_rn vectorMultiply _lenNew);
+        };
+    };
 };
 private _maxZ = (_top select 2) - (_m get "lenTop");
 if ((_new select 2) > _maxZ) then {

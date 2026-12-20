@@ -37,6 +37,12 @@ if (isClass (configFile >> "CfgMagazines" >> _item)) then {
 } else {
     _holder addItemCargoGlobal [_item, 1];
 };
+// The end of the loose rope tied to it (ROPE-11, agh_fnc_looseTie) goes with it, and the rope with its end, whoever
+// made it and whether or not they are still in the game.
+_holder addEventHandler ["Deleted", {
+    private _end = (_this select 0) getVariable ["agh_loose_end", objNull];
+    if (!isNull _end) then { deleteVehicle _end };
+}];
 // A still simulated holder can stay asleep in the air; a small push starts its fall.
 _holder setVelocity [0, 0, -0.1];
 [_holder] call agh_fnc_hookRest;

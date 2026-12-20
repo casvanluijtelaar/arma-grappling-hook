@@ -22,6 +22,6 @@ private _hip = (getPosASLVisual _holder) vectorAdd [0, 0, AGH_HIP_UP];
 private _max = (_anchor getVariable ["agh_rope_above", _anchor getVariable ["agh_length", 0]]) + 1.5;
 private _r = _hip vectorDiff _top;
 if (vectorMagnitude _r > _max) then { _hip = _top vectorAdd ((vectorNormalized _r) vectorMultiply _max) };
-// A holder on foot may stand as high as the top or higher, on the roof they fired from (GUN-02).
+// A holder on foot may stand as high as the top or higher, on a floor that rises past it (CLB-16).
 if (!(_anchor getVariable ["agh_onFoot", false]) && { (_hip select 2) > (_top select 2) - _lenTop }) then { _hip set [2, (_top select 2) - _lenTop] };
 _hip

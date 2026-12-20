@@ -5,7 +5,7 @@
 // [anchor, unit, onFoot] call agh_fnc_setHolder, on the server: writes the holder of a rope (objNull frees it)
 // and the unit's agh_onRope, clears the rope state kept for later joiners of a holder who leaves
 // (agh_fnc_srvAnim), and raises agh_holderChanged on every machine with a player. With onFoot, a length, the
-// holder is on foot, tied at that length (GUN-02, CLB-16, C19): agh_onFoot on the anchor is true and agh_foot_len
+// holder is on foot, tied at that length (CLB-16, C19): agh_onFoot on the anchor is true and agh_foot_len
 // on it, the server's own, that length; otherwise agh_onFoot is false. While the rope is held, the server checks
 // the holder twice a second and frees the rope once the holder is gone, dead or down (PR-09 step 4, C7), and a
 // holder on foot once they are in a vehicle or their hip is further from the rope's top than the length on foot

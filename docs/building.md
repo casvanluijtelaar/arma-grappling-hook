@@ -46,7 +46,7 @@ The winget package `BrettMayson.HEMTT` installs HEMTT's launcher (`hemtt/launche
 | `addons/items` | `agh_items` | The thrown hooks `agh_hook_short` and `agh_hook_long` with their muzzles and ammunition `agh_ammo_hook`, the gun hooks `agh_gunhook_short` and `agh_gunhook_long`, and the placed hooks `agh_placed_short` and `agh_placed_long`, with the hook's model and the items' pictures in `data/` (`docs/assets.md`). |
 | `addons/gun` | `agh_gun` | The grapple gun `agh_gun`, whose magazines are the gun hooks, its shot's sound, and its model and picture in `data/` (`docs/grapple-gun.md`). |
 | `addons/rope` | `agh_rope` | The anchor `agh_anchor`, the rope state, the missed hook `agh_hook_holder`, the server's landing, place, get-on and retrieve handlers, the join entry, the drawing of the rope on every machine with a player, and the interaction-menu actions. |
-| `addons/climb` | `agh_climb` | Holding and moving the player on a rope and on foot tied to it, let go, the keys, and the server's height, leave, on-foot and caught handlers. |
+| `addons/climb` | `agh_climb` | Holding and moving the player on a rope and on foot tied to it (CLB-16), the motor, let go, the keys, and the server's height, leave, on-foot and caught handlers. |
 | `addons/anims` | `agh_anims` | The mod's own animation states on a rope, `agh_rope_*`, their actions classes and their animations, `data/*.rtm`, binarized (`docs/animations.md`). |
 | `addons/throw` | `agh_throw` | Finding a thrown hook through CBA's fired handler, its throw speed, and the report of its first contact to the server. |
 

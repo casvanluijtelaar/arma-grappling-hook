@@ -22,7 +22,8 @@ Each is a new state of `CfgMovesMaleSdr`, named `agh_rope_*`, with an actions cl
 | `agh_rope_side` | held still to the side against gravity, the key still down | the same as holding still, with the stamina of walking the wall |
 | `agh_rope_slide` | sliding | sat back, the feet brushing down the wall |
 | `agh_rope_push` | pushing off, out and back | the legs straight out at the wall |
-| `agh_rope_up_gun_<pace>`, `agh_rope_down_gun_<pace>`, `agh_rope_swing_climb_gun` | climbing up or down by the grapple gun's motor, the gun in hand, with the feet on the wall and with none (GUN-07) | the sidearm's walk up or down the wall and its climb hanging free, `agh_rope_up_pst`, `agh_rope_down_pst` and `agh_rope_swing_pst`, with the game's `stamina` value 0 |
+| `agh_rope_motor` | going up or down by the grapple gun's motor, the gun in hand, the feet on the wall (GUN-07) | hauled with no step: leant back 32° from the rope, 6° further than holding still, the legs nearly straight and side by side, the soles flat on the wall, gliding along it; one pose, `agh_rope_motor.rtm`, made by `tools/make_anims.py` (`motor` in `tools/anim_poses.py`), with the game's `stamina` value 0 |
+| `agh_rope_swing_climb_gun` | going up or down by the motor with no wall at the feet (GUN-07) | the sidearm's climb hanging free, `agh_rope_swing_pst`, with the game's `stamina` value 0 |
 | `agh_rope_over`, `agh_rope_over_rfl` | climbing over, 1.2 s | the hands onto the top, the body up past them and over the lip, the feet up the face, into a crouch; the rifle slung |
 | `agh_rope_rfl_pst`, `agh_rope_rfl_pst_end`, `agh_rope_pst_rfl`, `agh_rope_pst_rfl_end` | switching between rifle and sidearm | the rifle to the back and the right hand to the holster, then the sidearm up; and back |
 

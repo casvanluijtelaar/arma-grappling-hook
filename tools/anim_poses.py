@@ -249,6 +249,15 @@ def push(kind):
     return p
 
 
+def motor(kind):
+    """Going up or down by the grapple gun's motor (GUN-07): hauled along the rope with no step, leant back a
+    little further than holding still, the legs nearly straight and side by side, the soles flat on the face, gliding
+    along it as the motor takes the climber up or down."""
+    p = hung(kind, LEAN + 6)
+    p.update(rleg=flat("r", MID + 0.11, 0.19), lleg=flat("l", MID - 0.11, 0.19))
+    return p
+
+
 def crouch():
     """The game's own crouch the climb over ends in: on the right knee, the left foot forward."""
     p = body(pelvis=(0, 0.02, -0.42), spine=(12, 0, 0), head=(-10, 0, 0))
@@ -357,6 +366,8 @@ def actions(rest):
         yield "agh_rope_slide" + tail, turned(slide(kind))
         yield "agh_rope_push" + tail, turned(push(kind))
     yield "agh_rope_over", over(37)
+    # The grapple gun's motor, the gun in hand: a pose of its own, not a faster walk (GUN-07).
+    yield "agh_rope_motor", turned(motor("pst"))
     # The switches, each in the game's two parts: the rifle to the back and the right hand to the holster,
     # then the sidearm up; and back again.
     yield "agh_rope_rfl_pst", mixed(hold("rfl"), drawing())

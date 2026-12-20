@@ -17,10 +17,10 @@ The words used here are defined in `01-overview-and-scope.md`. The values (speed
 |---|---|---|---|---|
 | Item | One of nine carried classes: thrown hook short and long, 40mm grapple round short and long, placed hook short and long, the grapple gun, and the gun hook short and long, which the gun alone fires. | Any inventory, crate, weapon or ground holder. | The engine, as for any equipment. | Consumed by a throw, a shot or a placement, or deleted with its container. |
 | Hook in flight | The projectile of a thrown hook, a 40mm round or a hook the grapple gun fired, shown as the bare hook pointing along its travel. | Simulated on every machine that sees the shot; only the shooter's copy is trusted for where it lands. | The engine. | It lands. |
-| Loose rope | The rope tied to a hook in flight or to a missed hook (ROPE-11), posed along the path its hook flew and falling until it lies on what is below. | Each machine with a player has its own; nothing about it is shared but the hook it is tied to and its length. | Each machine, for itself. | The hook catches, or the missed hook is picked up. |
+| Loose rope | The rope tied to a hook in flight or to a missed hook (ROPE-11), the game's own rope, trailing, falling and lying by the game's physics. | One rope on every machine, made by the thrower's; where its free part lies is each machine's own and may differ. | The machine where the thrower is local makes it and holds its end to the hook in flight; after a miss the engine moves it with the missed hook. | The hook catches, or the missed hook is picked up or goes. |
 | Anchor | An invisible object of the mod's own class on the lip of an edge, from which one rope hangs. It carries the rope's state. | Every machine. | The server only. | The rope is removed. |
 | Rope | The state the server keeps for a rope on its anchor, and the rope each machine with a player draws from that state and the holder's hip it sees: local simple objects posed from the lip down the face, coiled at the bottom, and through the holder's hip, with the bare hook on the lip (ROPE-01, ROPE-05); with the rope's physics after 0.1.0, a rope that swings and lies over each lip below its anchor (ROPE-09, ROPE-10, DEF-03). | The state on every machine; the drawn rope on each machine with a player. | The server only, for the state; each machine draws its own. | Retrieved, removed by Zeus, its anchor deleted by the engine, or the mission ends. |
-| Holder | The one player on a rope, hanging from it or attached to it on foot. | Every machine reads it from the rope's state. | The server only. | The player gets off, falls, or disconnects. |
+| Holder | The one player on a rope, hanging from it or tied to it on foot (CLB-16). | Every machine reads it from the rope's state. | The server only. | The player gets off, falls, or disconnects. |
 | Missed hook | A hook item lying where it fell in a ground holder, shown as the bare hook lying flat with its loose rope. | Every machine, a player who joins later included. | The server. | A player picks it up, or the mission ends. |
 | Rope count | How many ropes are up, editor and Zeus ropes included. Loose ropes are not counted. | The server. | The server. | The mission. |
 | Settings | Every tunable value and item switch (CFG-01, CFG-02, CFG-03). | Every machine, with the server's value. | The server admin, through CBA settings. | Changed by the admin. |
@@ -44,7 +44,7 @@ Rules that hold for every thing above:
 | item | The item class a retrieval gives back (RET-01). |
 | source | `thrown`, `40mm`, `gun`, `placed`, `editor` or `zeus`. |
 | holder | The unit on the rope, or nobody. |
-| onFoot | Whether the holder is attached on foot (GUN-02) or hangs from the rope. |
+| onFoot | Whether the holder is tied on foot (CLB-16) or hangs from the rope. |
 | holderHeight | The height on the rope the holder has reached, kept by the holder's machine and read by the server. |
 
 ### States and transitions
@@ -68,15 +68,14 @@ Rules that hold for every thing above:
 | From | Event | Guard, checked on the server | To | Effect |
 |---|---|---|---|---|
 | none | A hook is caught, a hook is placed, an editor rope starts, Zeus places one | An edge (ROPE-03); in reach (ROPE-02, GUN-06); the item is switched on (CFG-02); rope count below the limit (CFG-03) | FREE | Anchor and rope created on the lip; count + 1; catch sound (FB-02). |
-| none | A hook the grapple gun fired is caught | As above, and the shooter alive and awake, on foot and on no rope | HELD | As above, with the shooter as holder, on foot (GUN-02). A shooter who is not all of these is not attached, and the rope is FREE. |
 | HELD | The holder on foot asks to get on | Within reach of the rope (`04`, CLB-01) | HELD | The holder hangs from the rope; the player's machine starts moving the player. |
 | FREE | A player asks to get on | The player is alive and awake, not on another rope, within reach of the rope (`04`, CLB-01) | HELD | Holder set; the player's machine starts moving the player. |
 | FREE | A second player asks in the same moment | Holder already set by the first | FREE→HELD stays with the first | The second is refused with the "rope taken" hint (FB-03). |
 | HELD | Anyone else asks to get on | Holder set | HELD | Refused, "rope taken". |
 | HELD | The holder lets go, climbs over, steps off at the ground | Request from the holder's own machine | FREE | Holder cleared. |
-| HELD | The holder on foot falls, and the rope from the anchor to their hip goes taut | Seen on the holder's machine (section 1 of `04`, "A fall caught on foot") | HELD | The holder hangs from the rope at its end, AT_END, and is on foot no more (GUN-02). |
+| HELD | The holder on foot falls, and the rope from the anchor to their hip goes taut | Seen on the holder's machine (section 1 of `04`, "A fall caught on foot") | HELD | The holder hangs from the rope at the length on foot, and is on foot no more (CLB-16). |
 | HELD | The holder's feet come down on solid ground (CLB-16) | Request from the holder's own machine | HELD | The holder is on foot, at the length of rope above their hip. |
-| HELD | The holder on foot gets into a vehicle | Seen on the holder's machine or the server, whichever first | FREE | Holder cleared; the player goes on as they were (GUN-02). |
+| HELD | The holder on foot gets into a vehicle | Seen on the holder's machine or the server, whichever first | FREE | Holder cleared; the player goes on as they were (CLB-16). |
 | HELD | The holder is unconscious or dead | Seen on the holder's machine or the server, whichever first | FREE | Holder released at once and falls (CLB-05); holder cleared. |
 | HELD | The holder disconnects | Server's disconnect event | FREE | Holder cleared (MP-02). |
 | HELD | The holder is null or dead when anyone asks | — | treated as FREE | A missed event never blocks a rope. |
@@ -151,7 +150,7 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 
 | State | The player | Stamina (CLB-04, without ACE fatigue) | Allowed inputs |
 |---|---|---|---|
-| ON_FOOT | Walks, runs, crouches, swims and fights by the game's own movement, tied to the rope at the hip: a shooter at the rope's loose end, the rest of it at their feet (GUN-02), a climber who went onto their feet at the length of rope they had above their hip, the rest hanging on below (CLB-16). Within the length on foot the mod moves nothing; at it, the player's machine takes away the movement that would take them further, and a fall is caught once the rope is taut. | The game's own, as on foot. | Everything the game allows on foot; climb up or climb down at the wall; get on; let go. |
+| ON_FOOT | Walks, runs, crouches, swims and fights by the game's own movement, tied to the rope at the hip, a climber whose feet came down on solid ground, at the length of rope they had above their hip, the rest hanging on below (CLB-16). Within the length on foot the mod moves nothing; at it, the player's machine takes away the movement that would take them further, and a fall is caught once the rope is taut. | The game's own, as on foot. | Everything the game allows on foot; climb up or climb down at the wall; get on; let go. |
 | HOLDING | Holds on at the length of rope they have above their hip: hangs still straight below the rope's top, or swings back under it and comes to rest (CLB-14). | Recovers as standing still. | Climb up, climb down, slide, move left or right, push off, climb over onto a top in reach (CLB-15), let go; switch weapon, aim and fire (CLB-03). |
 | CLIMBING_UP | Shortens the rope above the hip at the hand climb-up speed, slowed by load, or by motor at the motor speed, and swings on it as it shortens. | Drains at half the sprint rate; by motor neither drains nor recovers. | Release the key (to HOLDING), climb down, slide, move left or right as well, push off, climb over onto a top in reach, let go. |
 | CLIMBING_DOWN | Lengthens the rope above the hip at the hand climb-down speed, slowed by load, or by motor at the motor speed. | Drains at half the sprint rate; by motor neither drains nor recovers. | Release (HOLDING), climb up, slide, move left or right as well, push off, climb over onto a top in reach, let go. |
@@ -164,9 +163,8 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 
 | From | Event | Guard | To |
 |---|---|---|---|
-| OFF | The player's grapple gun hook catches | Granted by the server | ON_FOOT, where they stand. |
 | ON_FOOT | Climb up or climb down pressed at the wall: within the reach to get on, with a face within the wall reach | Granted by the server | HOLDING as on getting on, then CLIMBING_UP or CLIMBING_DOWN while the key is held. |
-| ON_FOOT | Falls, and the rope from the anchor to the hip goes taut (section 1 of `04`) | — | HOLDING at the length on foot, or AT_END where that is the rope's end, with the speed they fell at, swinging as CLB-14 says; no damage. |
+| ON_FOOT | Falls, and the rope from the anchor to the hip goes taut (section 1 of `04`) | — | HOLDING at the length on foot, with the speed they fell at, swinging as CLB-14 says; no damage. |
 | ON_ROPE, not AT_TOP or CLIMBING_OVER | A swing or a climb puts solid ground under the feet, other than the ground at the rope's foot (section 1 of `04`, "Ground under the feet") | Room above it for at least a crouch | ON_FOOT on it, standing or crouched, tied at the length of rope above the hip; the server is told (CLB-16). Without room: unchanged. |
 | ON_FOOT | Let go; into a vehicle; unconscious or dead | — | OFF, where they are; the rope is FREE and stays up. |
 | OFF, ON_FOOT | Get on at the bottom, or along the rope | Granted by the server | HOLDING, at the point of the rope nearest the player's hip, at rest, with the length of rope above that point. |

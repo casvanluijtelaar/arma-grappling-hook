@@ -10,9 +10,8 @@
 // GUN-06, GUN-04, ROPE-11 and THR-03 (docs/grapple-gun.md, docs/thrown-hook.md, "The loose rope"). p1 fires the
 // short hook level over open ground: the server decides a miss outOfReach; the missed hook is made within 1 m of
 // the rope's length from the shot's origin; it lies at rest, laid flat (agh_hook_laid, its shank across the
-// ground); p1 draws its loose rope, whose length along it, coil included, is within 5% of the rope's length;
-// the worst frame of the loose rope, every piece moved and drawn again as while it all falls, costs under 2 ms
-// (PERF-02). The missed hook holds the short gun hook, and p1, who takes it, carries the short gun hook (GUN-04).
+// ground); p1's loose rope lies tied at its eye, the game's rope at the short rope's length, and the mod runs no
+// per-frame script for it (PERF-01; its cost in flight is backend/throw/ROPE-11-the-loose-rope-is-the-game-s-rope). The missed hook holds the short gun hook, and p1, who takes it, carries the short gun hook (GUN-04).
 
 call skd_lib_backend_rope;
 call skd_lib_backend_gun;
@@ -44,27 +43,15 @@ private _scene = call (bk_rope get "scene");
     ["p1", { private _k = (_this select 0) getVariable ["agh_loose_key", -1]; _k >= 0 && { !((agh_loose getOrDefault [_k, createHashMap]) getOrDefault ["moving", true]) } }, "p1's loose rope lies at rest", 20, [_h]] call skd_fnc_waitUntil;
     private _m = ["p1", {
         params ["_h"];
-        private _pts = _h getVariable ["agh_looseRope", []];
-        private _len = 0;
-        for "_i" from 1 to (count _pts - 1) do { _len = _len + ((_pts select _i) distance (_pts select (_i - 1))) };
-        private _l = agh_loose get (_h getVariable "agh_loose_key");
-        // Every piece moved, as while the whole rope falls: each is due to be drawn again in the frame. Timed
-        // unscheduled, as the frame runs it, so the scheduler's slices do not count, and over 20 such frames, as the
-        // game's clock counts in steps near 1 ms.
-        private _ms = 0;
-        isNil {
-            private _t0 = diag_tickTime;
-            for "_k" from 1 to 20 do {
-                { (_l get "pool") set [_x, [_y select 0, [], []]] } forEach +(_l get "pool");
-                [_l] call agh_fnc_loosePose;
-            };
-            _ms = (diag_tickTime - _t0) * 1000 / 20;
-        };
-        [_len, count _pts, _ms]
+        private _r = _h getVariable ["agh_looseRope", objNull];
+        if (isNull _r) exitWith { [-1, false, false] };
+        private _eye = (getPosASL _h) vectorAdd ((vectorUp _h) vectorMultiply 0.17);
+        [ropeLength _r, ((AGLToASL ((ropeEndPosition _r) select 0)) distance _eye) < 0.3, agh_loose_eh < 0]
     }, [_h]] call skd_fnc_on;
-    ["the loose rope's length along it, its points, the worst frame's ms", _m] call skd_fnc_evidence;
-    [abs ((_m select 0) - agh_ropeLengthShort) / agh_ropeLengthShort, "<", 0.05, "the loose rope is within 5% of the rope's length"] call skd_fnc_expect;
-    [_m select 2, "<", 2, "the loose rope's worst frame costs under 2 ms (PERF-02)"] call skd_fnc_expect;
+    ["the loose rope's length, its end at the hook's eye, the mod's per-frame handler gone", _m] call skd_fnc_evidence;
+    [_m select 0, "==", agh_ropeLengthShort, "the loose rope is the game's rope at the short rope's length (ROPE-11)"] call skd_fnc_expect;
+    [_m select 1, "==", true, "its end is tied at the missed hook's eye"] call skd_fnc_expect;
+    [_m select 2, "==", true, "lying, it runs no per-frame script of the mod (PERF-01)"] call skd_fnc_expect;
     [{ deleteVehicle (_this select 0) }, [_h], "server"] call skd_fnc_cleanup;
     // Picked up, it is the gun hook fired (GUN-04, ITM-04).
     [["server", { magazineCargo (_this select 0) }, [_h]] call skd_fnc_on, "==", ["agh_gunhook_short"], "the missed hook holds the short gun hook"] call skd_fnc_expect;

@@ -4,7 +4,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, anchor] remoteExecCall ["agh_fnc_srvGetOn", 2]: the server's claim of a rope (PR-06), in one
 // unscheduled step (AUTH-04). The unit must be alive and awake, on no other rope, and in reach; the rope
-// must be free, but to the holder on foot of it, who hangs from it then (GUN-02). Refusals: outOfReach, taken. On
+// must be free, but to the holder on foot of it, who hangs from it then (CLB-16). Refusals: outOfReach, taken. On
 // success the unit is the holder, hanging, and its machine is told whether it got on from the top.
 #include "..\script_component.hpp"
 
@@ -17,7 +17,7 @@ if (isNull _anchor || {!(_anchor isKindOf "agh_anchor")} || {_anchor getVariable
 };
 if (!alive _unit || {!(lifeState _unit in ["HEALTHY", "INJURED"])}) exitWith {};
 private _held = _unit getVariable ["agh_onRope", objNull];
-// A holder on foot of this rope gets on it from where they stand, as PR-06 allows (GUN-02, CLB-16).
+// A holder on foot of this rope gets on it from where they stand, as PR-06 allows (CLB-16).
 private _foot = _held isEqualTo _anchor && { (_anchor getVariable ["agh_holder", objNull]) isEqualTo _unit } && { _anchor getVariable ["agh_onFoot", false] };
 if (!_foot && { !isNull _held } && {(_held getVariable ["agh_holder", objNull]) isEqualTo _unit}) exitWith {};
 

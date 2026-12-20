@@ -34,9 +34,6 @@
 #define AGH_BODY_HEIGHTS [0.15, 0.9, 1.6]
 // The one body height whose keep-out also casts the rays beside the step (agh_fnc_keepOut).
 #define AGH_SIDE_RAYS_AT 0.9
-// How far a unit that leaves the grapple gun's line stands its origin off anything toward the face
-// (agh_fnc_holdEnd), clear of its rims and sills (CLB-02).
-#define AGH_LEAVE_ROOM 0.45
 // How far out from the face a climber with their feet on the wall is put as they go down, unconscious or dead, so the
 // body the engine takes starts with its soles off the face (agh_fnc_holdEnd, CLB-05). Against a VR block, 0.1 m still
 // threw the body off at 3.5 m/s and 0.15 m at 1 m/s; from 0.2 m it dropped straight down (M02-013).
@@ -102,7 +99,7 @@
 // machines with its rope states (agh_fnc_animOk).
 #define AGH_LEAVE_MOVES ["amovpercmstpsraswrfldnon", "amovpercmstpsraswpstdnon", "amovpercmstpsraswlnrdnon", "amovpercmstpsnonwnondnon", "amovpknlmstpsraswrfldnon", "amovpknlmstpsraswpstdnon", "amovpknlmstpsraswlnrdnon", "amovpknlmstpsnonwnondnon"]
 // A holder on foot whose feet have left the ground and who falls faster than this, m/s, once the rope is taut, is
-// caught by it (GUN-02, CLB-16; section 1 of 04, "A fall caught on foot").
+// caught by it (CLB-16; section 1 of 04, "A fall caught on foot").
 #define AGH_CATCH_SPEED 2
 // A holder on foot whose feet stay off the ground this long, s, with the rope taut holding them up, is caught too:
 // a step down of 0.2 m, a kerb, lands within 0.2 s (section 1 of 04, "A fall caught on foot").

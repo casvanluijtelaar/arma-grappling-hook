@@ -38,7 +38,7 @@ With an edge, the server takes the item (the unit's machine removes it on the se
 | `agh_bottomASL` | where the rope ends: the ground below the rope's line, the lowest surface the line meets within its length, through any ledge, balcony or lower roof below the lip (ROPE-01), else the line's top less the length |
 | `agh_item` | the item class |
 | `agh_source` | `placed`; `thrown` and `gun` for the rope of a hook thrown or fired (`docs/thrown-hook.md`, `docs/grapple-gun.md`) |
-| `agh_onFoot` | while its holder holds it on foot, `true` (GUN-02, CLB-16, `docs/grapple-gun.md`, "On foot") |
+| `agh_onFoot` | while its holder holds it on foot, `true` (CLB-16, `docs/climbing.md`, "On foot") |
 | `agh_facing` | the direction out over the drop, the direction the scan found the lip in, 0 to 360 |
 
 The rope's line runs straight down from 0.4 m out from the lip, in the facing direction, to the bottom. The server plays the catch sound `agh_snd_catch` once at the anchor (PR-05 step 4, `docs/thrown-hook.md`). The server raises `agh_ropeCount` by one (public) and queues the rope's one join entry, `agh_fnc_clRopeAppeared [anchor]`, tied to the anchor, to every machine. A machine with a player lists the rope once its state has arrived and raises `agh_ropeUp [anchor]`; a player who joins later gets the same entry, once, before their own scripts run, and an anchor that is gone sends nothing.

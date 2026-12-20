@@ -12,7 +12,7 @@
 // and once a second (C6). The mark on the unit, agh_climb_actions, is [unit, action ids], as for
 // agh_fnc_addActions: it names the unit itself, because the engine hands a respawned unit the variables of
 // the unit that died, and lists the ids, so actions a mission removed are added again (CTL-03, US-052). Let go is
-// offered to a holder on foot too (GUN-02, CLB-16), and "Get on rope" to them by agh_fnc_addActions.
+// offered to a holder on foot too (CLB-16), and "Get on rope" to them by agh_fnc_addActions.
 #include "..\script_component.hpp"
 
 params ["_unit"];

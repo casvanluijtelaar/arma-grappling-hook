@@ -27,7 +27,7 @@ _ids = [];
     }, _item, 1.4, false, true, "", format ["%1 && {'%2' in items _target}", _off, _item]]);
 } forEach [["agh_placed_short", "STR_agh_rope_actionPlaceShort"], ["agh_placed_long", "STR_agh_rope_actionPlaceLong"]];
 
-// A holder on foot gets on the rope they hold, wherever PR-06 allows it (GUN-02, CLB-16).
+// A holder on foot gets on the rope they hold, wherever PR-06 allows it (CLB-16).
 _ids pushBack (_unit addAction [localize "STR_agh_rope_actionGetOn", {
     params ["_target"];
     if (!isNil "agh_foot_hold" && { (agh_foot_hold get "unit") isEqualTo _target }) exitWith { [_target, agh_foot_hold get "anchor"] call agh_fnc_getOn };

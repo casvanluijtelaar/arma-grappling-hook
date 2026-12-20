@@ -18,7 +18,7 @@ As a player on a rope, I want to stand up on a balcony or a ledge my swing or cl
 1. Given I hang on a rope beside a balcony, when I walk the wall toward it and push off so that my swing puts my feet down on its floor, then I stand up on it, on my feet, with the rope still tied at my hip, and I do not slide, jitter or hang half through the floor.
 2. The same holds when I climb down or slide onto a ledge or a lower roof the rope passes, and when I swing in through an opening onto the floor beyond it; where there is room for a crouch but not for standing, such as under a low overhang, I end crouched.
 3. On my feet there, I walk, crouch, switch weapons and shoot as without a rope, and every player sees the rope run from the edge above to my hip and the rest of it hang on below.
-4. When I walk away from the edge, the rope holds me back at the length I had above my hip as it holds a shooter tied to the gun's rope, and when I step off the balcony, it catches me there, unhurt, and I hang on it and can climb up or down.
+4. When I walk away from the edge, the rope holds me back at the length I had above my hip, and when I step off the balcony, it catches me there, unhurt, and I hang on it and can climb up or down.
 5. At the edge, climb up or climb down puts me back on the rope and takes me up or down; "Get on rope" puts me back on it too; let go leaves me standing and the rope free.
 6. Climb over, chosen while my feet are within the reach of the balcony's edge, still steps me off the rope onto it, free of the rope (CLB-15).
 7. Where there is no room for a crouch above a surface, such as a sill under a window, I stay on the rope and swing and climb past it as before.

@@ -17,6 +17,27 @@ class CfgPatches {
     };
 };
 
+// The end a loose rope hangs from (ROPE-11, C18): a rope of the engine starts on a transport (research/04-engine-ropes.md,
+// section 2), so a small one of the mod's own with an empty model, made by the machine where the thrower is local at the
+// hook's eye, with no damage, crew, cargo or class other mods act on (ROPE-08).
+class CfgVehicles {
+    class Helicopter_Base_F;
+    class agh_loose_end: Helicopter_Base_F {
+        author = "arma-grappling-hook";
+        scope = 1;
+        scopeCurator = 0;
+        displayName = "";
+        model = "\A3\Weapons_F\empty.p3d";
+        destrType = "DestructNo";
+        hasDriver = 0;
+        class Turrets {};
+        class TransportItems {};
+        class TransportMagazines {};
+        class TransportWeapons {};
+        class TransportBackpacks {};
+    };
+};
+
 class CfgFunctions {
     class agh {
         class throw {
@@ -25,10 +46,9 @@ class CfgFunctions {
             AGH_CFGFUNC(hookContact,hookcontact);
             AGH_CFGFUNC(looseStart,loosestart);
             AGH_CFGFUNC(looseFrame,looseframe);
-            AGH_CFGFUNC(loosePose,loosepose);
-            AGH_CFGFUNC(looseLay,looselay);
+            AGH_CFGFUNC(looseRope,looserope);
             AGH_CFGFUNC(looseRemove,looseremove);
-            AGH_CFGFUNC(looseFloor,loosefloor);
+            AGH_CFGFUNC(looseTie,loosetie);
         };
     };
 };
@@ -50,13 +70,5 @@ class Extended_PostInit_EventHandlers {
         init = "call compileScript ['\z\agh\addons\throw\xeh_postinit.sqf', true]";
     };
 };
-// A missed hook a machine with a player did not see fly, a joining player's among them, has its loose rope laid
-// once it lies at rest where the server laid it (agh_fnc_looseLay, ROPE-11).
-class Extended_InitPost_EventHandlers {
-    class agh_hook_holder {
-        class ADDON {
-            init = "if (hasInterface) then { [{ isNull (_this select 0) || { !isNil { (_this select 0) getVariable 'agh_hook_laid' } } }, { [_this select 0] call agh_fnc_looseLay }, [_this select 0], 60] call CBA_fnc_waitUntilAndExecute }";
-        };
-    };
-};
+
 

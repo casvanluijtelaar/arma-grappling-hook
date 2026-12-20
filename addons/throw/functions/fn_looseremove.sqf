@@ -2,17 +2,16 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [key] call agh_fnc_looseRemove, on a machine with a player: deletes a loose rope this machine draws and its bare
-// hook in flight (ROPE-11): when a rope goes up in its place, when its missed hook is picked up or goes, or when
-// nothing took the hook's place.
+// [key] call agh_fnc_looseRemove: deletes what this machine has of a hook in flight or a loose rope (ROPE-11): the bare
+// hook it draws and, where it made the rope, the rope and its end, which go from every machine. When a rope goes up in
+// its place, when its missed hook is picked up or goes, or when nothing took the hook's place.
 #include "..\script_component.hpp"
 
 params ["_key"];
 private _l = agh_loose getOrDefault [_key, createHashMap];
 if (count _l == 0) exitWith {};
 agh_loose deleteAt _key;
-{ deleteVehicle _x } forEach (_l get "coilObjs");
-{ { deleteVehicle _x } forEach (_y select 0) } forEach (_l get "pool");
-if (!isNull (_l get "hook")) then { deleteVehicle (_l get "hook") };
-{ if (!isNull _x) then { _x setVariable ["agh_looseRope", nil] } } forEach [_l get "proj", _l get "holder"];
+if (!isNull (_l get "rope")) then { ropeDestroy (_l get "rope") };
+{ if (!isNull _x) then { deleteVehicle _x } } forEach [_l get "end", _l get "hook"];
+{ if (!isNull _x) then { _x setVariable ["agh_looseRope", nil] } } forEach [_l get "proj"];
 ["agh_looseGone", [_key]] call CBA_fnc_localEvent;

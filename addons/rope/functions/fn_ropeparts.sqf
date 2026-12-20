@@ -19,7 +19,7 @@ params ["_anchor", ["_hip", []]];
 private _eye = ([_anchor] call agh_fnc_lipHook) select 2;
 private _length = _anchor getVariable ["agh_length", 0];
 
-// A holder on foot (GUN-02, CLB-16): the rope runs straight from the top to the hip and down to the feet, and the
+// A holder on foot (CLB-16): the rope runs straight from the top to the hip and down to the feet, and the
 // length they do not need lies at their feet, the coil moved there by the offset returned.
 if (_hip isNotEqualTo [] && { _anchor getVariable ["agh_onFoot", false] }) exitWith {
     private _feet = [_hip select 0, _hip select 1, (_hip select 2) - AGH_HIP_UP + 0.02];

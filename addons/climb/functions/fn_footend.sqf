@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, reason] call agh_fnc_footEnd, on the holder's machine: ends the hold on foot. "letGo" and "vehicle" tell the
-// server, which frees the rope (GUN-02, PR-09); "rope" and "caught" leave the unit to the hold on the rope that
+// server, which frees the rope (CLB-16, PR-09); "rope" and "caught" leave the unit to the hold on the rope that
 // takes over; "freed", "down" and "again" end it here alone, the server having freed the rope or being about to.
 #include "..\script_component.hpp"
 

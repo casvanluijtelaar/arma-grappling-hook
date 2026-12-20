@@ -73,7 +73,7 @@ bk_gun = createHashMapFromArray [
                 if (isNull _p) exitWith {};
                 private _v = velocity _p;
                 bk_gunState set ["speed", vectorMagnitude _v];
-                bk_gunState set ["loose", count (_p getVariable ["agh_looseRope", []]) >= 1];
+                bk_gunState set ["loose", !isNull (_p getVariable ["agh_looseRope", objNull])];
                 private _target = bk_gunState get "aim";
                 private _rec = _p getVariable ["agh_throw", []];
                 // Turned where it is: put back to where it left, it would sweep through its own loose rope.
@@ -156,10 +156,10 @@ bk_gun = createHashMapFromArray [
         [_b select 0, 1040 - 1.24 + 0.05, (_scene get "topZ") - 0.3]
     }],
 
-    // [machine, scene, back] call onFoot (body): the machine's player, armed with the long hook, stands back m
-    // below lip A and fires at the face; the hook catches and the player holds the rope on foot (GUN-02). Returns
-    // [the anchor, where the player stood, the shot's HashMap].
-    ["onFoot", {
+    // [machine, scene, back] call catch (body): the machine's player, armed with the long hook, stands back m below
+    // lip A and fires at the face; the hook catches and the rope hangs free, the shooter tied to nothing (GUN-02).
+    // Returns [the anchor, where the player stood, the shot's HashMap].
+    ["catch", {
         params ["_m", "_scene", ["_back", 8]];
         private _u = [_m] call skd_fnc_player;
         private _stood = [_m, _scene, _back] call (bk_gun get "stand");
@@ -170,7 +170,8 @@ bk_gun = createHashMapFromArray [
         [_dec select [2, 2], "==", ["catch", ""], "the grapple gun's hook catches"] call skd_fnc_expect;
         [count _anchors, "==", 1, "one rope is up"] call skd_fnc_expect;
         private _a = _anchors param [0, objNull];
-        [_m, { ((_this select 0) getVariable ["agh_climbState", "OFF"]) isEqualTo "ON_FOOT" && { ((_this select 1) getVariable ["agh_onFoot", false]) } }, format ["%1 holds the rope on foot", _m], 10, [_u, _a]] call skd_fnc_waitUntil;
+        [["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, [_a]] call skd_fnc_on, "==", true, "the rope hangs free, held by nobody (GUN-02)"] call skd_fnc_expect;
+        [[_m, { (_this select 0) getVariable ["agh_climbState", "OFF"] }, [_u]] call skd_fnc_on, "==", "OFF", format ["%1 is tied to nothing (GUN-02)", _m]] call skd_fnc_expect;
         [_a, _stood, _t]
     }],
 

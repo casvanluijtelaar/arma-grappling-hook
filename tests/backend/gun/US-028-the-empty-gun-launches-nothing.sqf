@@ -1,4 +1,4 @@
-// @check US-028 The empty grapple gun launches nothing and clicks dry, takes no placed hook, gives back a gun hook taken out, and is dropped tied without the rope changing
+// @check US-028 The empty grapple gun launches nothing and clicks dry, takes no placed hook, gives back a gun hook taken out, and is dropped on its rope without the rope changing
 // @tags backend backend-m17 backend-gun US-028 ITM-04 GUN-01
 // @setups sp-cba
 // @timeout 240
@@ -11,8 +11,8 @@
 // the inventory, and pulls the trigger four times: nothing leaves (no FiredMan), the gun holds no round, the mod loads
 // nothing, and the gun's config has a dry sound. The gun's magazines name no placed hook and no 40mm round, and the
 // game's load action given a placed hook leaves the gun empty. A loaded short gun hook taken out of the gun is a short
-// gun hook in the inventory, not the game's throwable, which loads again. Fired at the face below lip A and tied on foot, p1 drops the
-// gun: the rope stays up with p1 its holder on foot, and its state is as it was. That the empty gun shows no hook in
+// gun hook in the inventory, not the game's throwable, which loads again. Fired at the face below lip A, p1 gets on the gun's rope and
+// drops the gun: the rope stays up with p1 its holder, and its state is as it was. That the empty gun shows no hook in
 // its muzzle is the model's (the selection hook, hidden by the source isEmpty, docs/assets.md), which a script cannot
 // read, and the user's to see in G7.
 
@@ -91,9 +91,14 @@ private _scene = call (bk_rope get "scene");
     ["p1", { handgunMagazine (_this select 0) isEqualTo ["agh_gunhook_short"] && { ((_this select 0) ammo "agh_gun") == 1 } }, "the gun hook taken out loads again", 15, [_p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
-["fired and tied on foot, p1 drops the gun: the rope stays as it was, p1 its holder on foot", {
-    (["p1", _scene] call (bk_gun get "onFoot")) params ["_a"];
-    private _before = ["server", { [(_this select 0) getVariable ["agh_holder", objNull], (_this select 0) getVariable ["agh_onFoot", false], (_this select 0) getVariable ["agh_foot_len", -1], agh_ropeCount] }, [_a]] call skd_fnc_on;
+["fired, p1 holds the gun's rope and drops the gun: the rope stays as it was, p1 still on it", {
+    (["p1", _scene] call (bk_gun get "catch")) params ["_a"];
+    private _b = _scene get "belowA";
+    ["p1", [_b select 0, (_b select 1) + 0.3, _b select 2], 0] call skd_fnc_place;
+    ["p1", { [player] call (call skd_lib_backend_rope get "landed") }, "p1 stands at the face's foot", 10] call skd_fnc_waitUntil;
+    private _on = ["p1", { _this call ((call skd_lib_backend_swing) get "getOn") }, [_p1, _a], 20] call skd_fnc_on;
+    [_on, "==", true, "p1 gets on the gun's rope"] call skd_fnc_expect;
+    private _before = ["server", { [(_this select 0) getVariable ["agh_holder", objNull], agh_ropeCount] }, [_a]] call skd_fnc_on;
     ["p1", {
         params ["_u"];
         private _h = createVehicle ["GroundWeaponHolder", [0, 0, 0], [], 0, "CAN_COLLIDE"];
@@ -102,9 +107,10 @@ private _scene = call (bk_rope get "scene");
         true
     }, [_p1]] call skd_fnc_on;
     ["p1", { handgunWeapon (_this select 0) isEqualTo "" }, "p1 drops the gun", 10, [_p1]] call skd_fnc_waitUntil;
-    private _changed = ["server", { [(_this select 0) getVariable ["agh_holder", objNull], (_this select 0) getVariable ["agh_onFoot", false], (_this select 0) getVariable ["agh_foot_len", -1], agh_ropeCount] isNotEqualTo (_this select 1) }, "the rope changed", 3, [_a, _before]] call skd_fnc_tryWaitUntil;
-    ["the rope's holder, on foot, length on foot and the rope count before the drop", _before] call skd_fnc_evidence;
+    private _changed = ["server", { [(_this select 0) getVariable ["agh_holder", objNull], agh_ropeCount] isNotEqualTo (_this select 1) }, "the rope changed", 3, [_a, _before]] call skd_fnc_tryWaitUntil;
+    ["the rope's holder and the rope count before the drop", _before] call skd_fnc_evidence;
     [_changed, "==", false, "the rope stays as it was for 3 s after the drop"] call skd_fnc_expect;
-    [["p1", { !isNil "agh_foot_hold" }] call skd_fnc_on, "==", true, "p1 still holds it on foot"] call skd_fnc_expect;
+    [["p1", { !isNil "agh_climb_hold" }] call skd_fnc_on, "==", true, "p1 still holds it"] call skd_fnc_expect;
+    ["p1", { [_this select 0] call agh_fnc_letGo; true }, [_p1]] call skd_fnc_on;
     ["server", { { deleteVehicle _x } forEach nearestObjects [_this select 0, ["GroundWeaponHolder"], 4]; true }, [_p1]] call skd_fnc_on;
 }] call skd_fnc_step;

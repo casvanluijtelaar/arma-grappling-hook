@@ -3,8 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, anchor, length] call agh_fnc_footStart, where the unit is local: the unit holds the rope on foot, ON_FOOT,
-// tied at the length on foot (GUN-02, CLB-16, C19): the shooter whose hook caught, once the server has made them
-// its holder, or a climber whose feet came down on solid ground. The game's own movement moves them; one
+// tied at the length on foot (CLB-16, C19): a climber whose feet came down on solid ground. The game's own movement moves them; one
 // EachFrame handler on this machine holds them back at the length and catches their fall (agh_fnc_footFrame).
 #include "..\script_component.hpp"
 

@@ -84,7 +84,7 @@ A requirement is cited by its ID. A decision the spec cannot settle goes into `0
 - **Anchor.** The point a rope hangs from, on the lip, and the invisible object the mod puts there to carry the rope and its state.
 - **Rope.** What hangs from an anchor and can be climbed: any rope left by a thrown hook, a 40mm round, the grapple gun, a placed hook, the editor or Zeus.
 - **Loose rope.** The rope tied to a hook that holds on nothing: it trails from a hook in flight and lies with a missed hook. It cannot be got on or retrieved, and goes with its hook.
-- **Holder.** The one player on a rope, hanging from it or attached to it on foot.
+- **Holder.** The one player on a rope, hanging from it or standing tied to it on solid ground (CLB-16).
 - **On foot.** Attached to a rope while walking on one's own feet, as the grapple gun leaves the player who fired it (GUN-02) and a swing or a climb onto solid ground leaves a climber (CLB-16).
 - **By hand, by motor.** How a player climbs: by motor with the grapple gun in hand (GUN-07), by hand otherwise.
 - **Catch.** The server's decision that a hook holds on an edge. **Miss.** The server's decision that it does not.
