@@ -1,11 +1,10 @@
-// @check US-077-8 Fired while hanging on a rope, the gun's rope goes up free and the shooter stays as they are
-// @tags acceptance acceptance-m17 US-077 GUN-02 GUN-01
+// @check GUN-02-1 Fired while hanging on a rope, the gun's rope goes up held by nobody, the shooter included, who stays on their rope as they were
+// @tags acceptance acceptance-m17 GUN-02 GUN-01 M17-012
 // @setups sp-cba
 // @timeout 240
 //
-// US-077 criterion 8 for a shooter on a rope (US-077-8-2 holds one tied on foot); one in a
-// vehicle cannot fire a handgun from the driver's seat, and a passenger's seat that lets them is
-// the vehicle's own, so that case is the user's in G7.
+// GUN-02's "held by nobody, the shooter included" for a shooter on a rope (GUN-02-2 holds one
+// standing tied on a ledge).
 // 1. p1 hangs on the long placed rope of M00's 18 m face, 9 m below the top, with the short hook
 //    in the gun, looks away from the wall (setDir, as a player turns their view; a hook leaving
 //    0.8 m before the eyes of a climber facing the wall starts inside it) and fires at a 9 m

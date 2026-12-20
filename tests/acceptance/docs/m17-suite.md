@@ -1,12 +1,12 @@
 ---
 type: Documentation
 title: The acceptance suite of M17
-description: "How the test developer's checks of M17 fire the grapple gun and throw the bare hook as the player, read the loose rope in flight and lying, tie the shooter on foot and walk them, stand a climber on a ledge, which earlier checks M17 brought in step, the readings the contract left open, and what goes to G7 and to DEF-07."
+description: "How the test developer's checks of M17 fire the grapple gun and throw the bare hook as the player, read the game's loose rope in flight and lying, hang the gun's rope held by nobody, read the motor's pose, stand a climber tied on a ledge, which earlier checks M17 brought in step, the readings the contract left open, and what goes to G7 and to DEF-07."
 ---
 
 # The acceptance suite of M17
 
-The checks in `tests/acceptance/m17/` hold M17's stories US-003, US-017, US-028, US-076, US-077, US-078 and US-079 and the requirements behind them (`plan/milestones/m17.md`): the loose rope (ROPE-11, THR-03), the grapple gun as a hook thrower (GUN-01 to GUN-07, ITM-04), the holder on foot (GUN-02, the length on foot and a fall caught on foot of `spec/04-functional-requirements.md`, section 1) and ground under the feet (CLB-16). They are written from the contract alone: `spec/04-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/grapple-gun.md`, `docs/climbing.md`, `docs/milestones/m17.md` and the stories. The helpers are the test developer's library file `tests/_lib/acceptance_m17.sqf`, `call skd_lib_acceptance_m17`; the checks also call M00's to M04's helpers (the scene, the placed rope, the cleanup, the pace of a climb, the frame wait).
+The checks in `tests/acceptance/m17/` hold M17's stories US-003, US-017, US-028, US-076, US-078 and US-079 (US-077 is deprecated, below) and the requirements behind them (`plan/milestones/m17.md`): the loose rope (ROPE-11, THR-03), the grapple gun as a hook thrower (GUN-01 to GUN-07, ITM-04), a catch that ties nobody (GUN-02), the motor's pose (GUN-07) and the holder on foot on a ledge (CLB-16, the length on foot and a fall caught on foot of `spec/04-functional-requirements.md`, section 1). They are written from the contract alone: `spec/04-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/grapple-gun.md`, `docs/climbing.md`, `docs/milestones/m17.md` and the stories. The helpers are the test developer's library file `tests/_lib/acceptance_m17.sqf`, `call skd_lib_acceptance_m17`; the checks also call M00's to M04's helpers (the scene, the placed rope, the cleanup, the pace of a climb, the frame wait).
 
 Every check is tagged `acceptance`, `acceptance-m17` and the IDs it holds the mod to, so `shakedown run --tag acceptance-m17` runs the milestone. Every check runs once, in `sp-cba`, and only GUN-07, which needs ACE's fatigue, in `sp-cba-ace` (the user's rule of 2026-12-16, ORD-09).
 
@@ -46,18 +46,41 @@ A script cannot press a key of the game or move its mouse. Each check uses the e
 
 ## How the loose rope is read
 
-Each frame from the shot or the throw, the check records the hook the machine draws (the simple object of `hook_bare_fly.p3d`), the loose rope's points (`agh_looseRope`, from the hook to the loose end) and the rope pieces drawn. The bars are section 1's "The loose rope as a check reads it". Two of its words are read as follows:
+The loose rope is the game's own rope (ROPE-11, C18): `agh_looseRope` is a rope object, local on the hook in flight, public on the missed hook's holder, and `agh_loose_end` its end object (`docs/thrown-hook.md`). The check reads it with the engine's own rope commands: `ropeEndPosition`, which gives the end at the end object and the free end, in AGL, and `ropeLength`. The bars are section 1's "The loose rope as a check reads it". Its words are read as follows:
 
-- **"its other end starts within 0.5 m of where the hook left".** "Its other end" is the rope's last point, its loose end (`agh_looseRope` runs "from the hook to its loose end"), and "starts" is the first frame the machine draws the rope in: there the loose end lies within 0.5 m of where the hook left. From then on each part falls from where the hook passed it (section 1, "The loose rope's fall"), so a coil that has come down to the ground under the hand later is what ROPE-11 says. `docs/thrown-hook.md` says the length not pulled out "lies coiled where the hook left, a flat spiral on the surface below"; where that surface is more than 0.5 m under the hand the document and the bar disagree, and the bar is held (M17-008).
-- **"lying, no point of it is more than 0.1 m under the surface"** is read by one ray down on the geometry LOD from 0.5 m above each point, as the mod's own fall finds the surface. "But where it crosses an edge" leaves out the points within 0.5 m across of a lip the ray finds. "The surface it lies on" is the world's: the ray passes through the rope's own drawn pieces (`rope.p3d`, `spec/07-tech-stack.md`, section 6.1) and the bare hook, which are surfaces on the geometry LOD too. A rope that hangs down a face and turns onto the ground has its own piece above its first point on the ground, and a ray that stopped there read that point 0.32 m under it (M17-009).
+- **"In flight its end at the hook is within 0.3 m of the bare hook the same machine draws in every frame, and within 2.5 m of the hook itself".** The check records, from the shot or the throw, once in every frame the machine draws (a `Draw3D` handler, `flight`), the hook's `getPosASLVisual`, the bare hook's visual position and the rope's ends. An `EachFrame` handler reads the simulation before the frame's draw: there the bare hook stood 1.18 m from the rope's end, a frame's travel, on every frame, while in the drawn frame the two were 0.18 m apart (`r-20261220-204010-8`, `r-20261220-204110-9`, then `r-20261220-204204-11`). What the player sees is the drawn frame, so that is where the bar is held. The end at the hook is the rope's first end, the one at `agh_loose_end`.
+- **"As long as the item's rope"** is `ropeLength` within 5% of the item's length (15 m or 30 m).
+- **"Lying, its end is within 0.3 m of the missed hook's eye"** (`tiedTo`) is read as the rope one of `ropes` of `agh_loose_end` and its end within 0.7 m of the holder's position: the eye is not a position the contract names, and the hook is some 0.4 m across (`docs/assets.md`), so the 0.3 m bar plus the hook's size bounds it from the holder's centre.
+- **"Never both there, nor both gone, for more than 0.1 s"** (`swapWatch`) counts in every frame the non-null `agh_looseRope` objects of the projectile and of every `agh_hook_holder`, and the posed rope's drawn points.
+- **"No bar holds the rest"**: where the free part flies and lies, and whether it lies over a roof or through it (the game's rope does not collide with buildings, `research/04-engine-ropes.md`, section 3), is not read; the user sees it in G7.
+
+## A catch from the gun
+
+A catch from the gun hangs a rope held by nobody, the shooter included, and leaves the shooter as they were (GUN-02, section 1, "The grapple gun as a check times it"). The checks read the new anchor as the one that was not there before the shot (`catch`), its `agh_holder` objNull, and the shooter's climb state unchanged: OFF on the ground, on their rope when fired from one (`GUN-02-1`), ON_FOOT when fired standing tied on a ledge (`GUN-02-2`). To climb it, p1 walks to the rope by the game's movement and takes "Get on rope" from the scroll menu (`walkOn`, CTL-02), as a player does.
+
+## The motor's pose
+
+GUN-07 gives the motor its own pose: `agh_rope_motor` on the wall and `agh_rope_swing_climb_gun` off it, never a hand climb's (`agh_rope_up_*`, `agh_rope_down_*`, `agh_rope_swing_climb*` but `_gun`). Section 1 times it: "in every frame after the first 0.5 s" of a climb by motor. The checks log `animationState` with the climb state in every frame (M05's state log) and read every state in effect from 0.5 s after CLIMBING_UP began to the climb's end (`climbPoses`): all are one of the motor's, none a hand climb's. With another weapon in hand the climb is a hand climb and its states are hand climb states (`US-003-4`).
 
 ## How the run-out is read
 
 US-017-2 and GUN-04 say a hook that runs out of rope falls from there. The hook a machine draws is sampled once a frame, so at 80 m/s it is 1.3 m on between two frames, and the drawn hook overshoots the rope's length before the mod's run-out shows (18 m and 32 m were seen). So the check judges where the hook comes down: across the ground no further from the shooter than the rope's length laid out at 45°, within the range tolerance of 1.5 m. The frames are kept as evidence only.
 
-## The length on foot
+## The holder on foot
 
-The check reads the length on foot as the distance from the rope's top to the holder's hip, the top 0.71 m out from the anchor along its facing (`docs/climbing.md`, "The swing"), and the hip 1 m above the feet. For a shooter it is the whole rope (section 1, "The length on foot"), held within 0.1 m. "Without being thrown back" (US-077 criterion 4) is read as no move toward the wall of more than 0.1 m between two frames, the bar of the length on foot; in the wall scene the wall lies north, so a move toward it is a gain in y.
+The holder on foot is CLB-16's alone: a climber who comes down onto a ledge the rope passes (US-079). The check reads the length on foot as the distance from the rope's top to the holder's hip, the top 0.71 m out from the anchor along its facing (`docs/climbing.md`, "The swing"), and the hip 1 m above the feet, held within 0.1 m. A step off the ledge is caught when the climber is on the rope (HOLDING or AT_END) before their feet are 3 m under the ledge, never within 0.3 m of the ground, and with no damage (`US-079-4-2`). A vehicle or unconsciousness ends the hold on the server within 1 s (`CLB-16`).
+
+## US-077 and the checks it leaves
+
+US-077 is deprecated (`spec/stories/player/US-077-attached-to-the-grapple-guns-rope-on-foot.md`, the user's design of 2026-12-20): a shot ties nobody. Its checks are gone from the suite, and what of them the contract still promises is held where it now stands:
+
+- `US-077-8-1` and `US-077-8-2`, a new rope fired from a rope or while tied, are `GUN-02-1` and `GUN-02-2`, the second standing tied on the ledge.
+- `US-077-1-3`'s switch, shoot and reload while tied is `US-079-3`, on the ledge; its walk and crouch are `US-079-4` and `US-079-1`.
+- `US-077-5`, a step off caught unhurt, is `US-079-4-2`, off the ledge.
+- `US-077-6`, a vehicle or unconsciousness frees the rope, is `CLB-16`, on the ledge.
+- `US-077-4`, the shooter held at the rope's whole length, has no promise left: the length on foot is the length above the hip a climber had (US-079-4), which `US-079-4` holds.
+
+The readings of M17-008 (the loose end within 0.5 m of where the hook left) and M17-009 (no point of the lying rope under the surface) held the mod's own drawn rope; the contract keeps neither bar for the game's rope, and the checks read neither.
 
 ## The earlier checks M17 brought in step
 
@@ -71,15 +94,15 @@ The check reads the length on foot as the distance from the rope's top to the ho
 
 ## What goes to G7
 
-The looks the user checks (`plan/milestones/m17.md`, G7): whether a throw and a shot look thrown, the bare hook in flight, on the lip and on the ground, the dry click of an empty gun, the hint, the climb with the gun in hand, a ledge stood on without slide, jitter or sinking, and every feel of being held back and caught.
+The looks the user checks (`plan/milestones/m17.md`, G7): whether a throw and a shot look thrown, the bare hook in flight, on the lip and on the ground, the dry click of an empty gun, the hint, the climb with the gun in hand and the motor's pose, the loose rope's lie (over a roof or through it, which no bar holds), a ledge stood on without slide, jitter or sinking, and every feel of being held back and caught.
 
 ## What goes to DEF-07
 
-What needs a second player or a late joiner: MP-01 and MP-02 for the gun's rope, PLAT-08 and PLAT-09 (a late joiner sees a missed hook with its loose rope; a shooter who leaves frees the rope), US-029-3, US-030-2, US-076-4 (each machine draws its own loose rope), US-077-7 (one holder at a time on the gun's rope), and a shooter killed on foot, which a singleplayer game ends.
+What needs a second player or a late joiner: MP-01 and MP-02 for the gun's rope, PLAT-08 and PLAT-09 (a late joiner sees a missed hook with its loose rope; a shooter who leaves frees the rope), US-029-3, US-030-2, US-076-4 (every machine has the one loose rope), one holder at a time on the gun's rope (US-078-1), and a holder on foot killed, which a singleplayer game ends.
 
 ## What the checks do not hold and why
 
 - **US-079 criterion 7, a sill with no room for a crouch**: M00's face has no sill a cube can make without being a ledge itself, and the room check's crouch height is not in the contract to build one to; it is G7's.
 - **US-079 criterion 6, climb over from beside the ledge** and **criterion 9, every rope type**: the placed rope stands for every rope, as CLB-16 says it holds on every rope whatever put it up; US-078 holds the gun's rope climbed.
 - **PERF-02**, a cost per frame, is not read by these checks: a frame time on this machine with Shakedown attached says nothing a player's machine would show, and the backend measures it (`docs/milestones/m17.md`).
-- **US-077-8 fired from a vehicle** is not staged: the checks fire from a rope and while tied to another rope; a seat that lets a passenger fire a handgun was not built.
+- **GUN-02 fired from a vehicle** is not staged: the checks fire from a rope and while standing tied on a ledge; a seat that lets a passenger fire a handgun was not built.

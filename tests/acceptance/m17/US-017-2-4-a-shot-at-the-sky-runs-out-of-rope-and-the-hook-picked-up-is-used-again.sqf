@@ -1,5 +1,5 @@
 // @check US-017-2 Fired where nothing lies within its rope's length, short or long, the gun hook runs out of rope at its length from the shooter and falls from there; picked up, it is the gun hook of the same version, its loose rope goes with it, it is no throwable, and it loads and fires again
-// @tags acceptance acceptance-m17 US-017 US-076 GUN-03 GUN-04 GUN-06 ITM-04 ROPE-11 THR-03
+// @tags acceptance acceptance-m17 US-017 US-076 GUN-03 GUN-04 GUN-06 ITM-04 ROPE-11 THR-03 M17-012
 // @setups sp-cba
 // @timeout 240
 //
@@ -58,14 +58,19 @@ private _sky = {
     private _at = getPosASL _h;
     [_at vectorAdd [0, 0.8, 0], 180] call (_m17 get "standAt");
     ["p1", { ["agh_looseGone"] call ((call skd_lib_acceptance_m01) get "listen") }] call skd_fnc_on;
-    ["p1", { count ((_this select 0) getVariable ["agh_looseRope", []]) > 1 }, "p1's machine draws the loose rope of the short hook", 3, [_h]] call skd_fnc_waitUntil;
+    ["p1", { private _r = (_this select 0) getVariable ["agh_looseRope", objNull]; _r isEqualType objNull && { !isNull _r } }, "the short hook lies with its loose rope, the game's rope", 3, [_h]] call skd_fnc_waitUntil;
+    private _rope = ["p1", { (_this select 0) getVariable ["agh_looseRope", objNull] }, [_h]] call skd_fnc_on;
     ["p1", { player action ["TakeMagazine", _this select 0, "agh_gunhook_short"]; true }, [_h]] call skd_fnc_on;
     ["server", { isNull (_this select 0) }, "the holder of the short hook is gone", 5, [_h]] call skd_fnc_waitUntil;
     private _t = ["p1", { diag_tickTime }] call skd_fnc_on;
+    // The rope goes with the hook (ROPE-11, "On a miss": "until the hook is picked up, which
+    // takes both"), within 1 s, and p1's machine raises agh_looseGone (docs/thrown-hook.md).
+    private _gone = ["p1", { isNull (_this select 0) }, "the loose rope is gone", 1, [_rope]] call skd_fnc_tryWaitUntil;
     ["p1", { count (["agh_looseGone"] call ((call skd_lib_acceptance_m01) get "heard")) > 0 }, "p1's machine removes the loose rope", 3] call skd_fnc_tryWaitUntil;
     private _g = ["p1", { [["agh_looseGone"] call ((call skd_lib_acceptance_m01) get "heard"), magazines player] }] call skd_fnc_on;
-    ["taken: [agh_looseGone heard, magazines]; p1's tick when the holder was seen gone", [_g, _t]] call skd_fnc_evidence;
+    ["taken: [agh_looseGone heard, magazines]; p1's tick when the holder was seen gone; the rope gone within 1 s", [_g, _t, _gone]] call skd_fnc_evidence;
     ["agh_gunhook_short" in (_g select 1), "==", true, "p1 carries the short hook it fired"] call skd_fnc_expect;
+    [_gone, "==", true, "the game's rope goes with the hook within 1 s"] call skd_fnc_expect;
     [count (_g select 0) == 1 && { (((_g select 0) select 0) select 0) <= _t + 1 }, "==", true, "p1's machine removes the loose rope within 1 s"] call skd_fnc_expect;
     ["p1", { { if (_x isEqualTo "agh_gunhook_long") then { player removeMagazine _x } } forEach (magazines player); true }] call skd_fnc_on;
     private _in = call (_m17 get "load");

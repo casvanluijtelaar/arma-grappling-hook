@@ -15,7 +15,7 @@
 // US-079-5-1 holds climb down at the edge, US-079-5-2 climb up and back down, US-079-4 the walk.
 
 private _m17 = call skd_lib_acceptance_m17;
-(call (_m17 get "ledge")) params ["_top", "_g", "_a"];
+([] call (_m17 get "ledge")) params ["_top", "_g", "_a"];
 
 ["p1 stands steady on the ledge, tied", {
     params ["_g", "_a"];

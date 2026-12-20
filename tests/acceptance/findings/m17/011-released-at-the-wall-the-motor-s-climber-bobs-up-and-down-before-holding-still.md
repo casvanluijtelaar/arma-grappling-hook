@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-003-2-at-the-wall-climb-up-takes-me-up-by-motor]
 stories: [US-003]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-20T19:30:00+01:00, note: "Fixed, not moot. The motor stays on every rope with the gun in hand, so a climber who stops after a climb by motor is still in reach of US-003 criterion 2 (rewritten 2026-12-20: 'releasing it holds me still where I stopped, with no bob'). Reproduced in backend/gun/GUN-07-the-motor-takes-the-climber-up-at-its-speed: 0.0575 m of rise after the motor stopped. The climber on a taut rope now holds it as they stop: the speed out along the rope is never more than the rope's own lengthening, so a stop leaves no upward speed to carry them up the slack. After the fix GUN-07 reads 0 m of drift in the 2 s after the stop at the wall, and the hand climb's tests pass (runs named in docs/milestones/m17.md, 'The loose rope and the gun, 2026-12-20'). The check names a shooter tied on foot walking to the wall, which the same decision removes (GUN-02): its set up is for the test developer, M17-012." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-20T22:10:00+01:00 }
 ---
 
 # M17-011 Released at the wall, the motor's climber bobs up and down before holding still

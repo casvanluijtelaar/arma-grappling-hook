@@ -8,7 +8,7 @@
 // CLIMBING_DOWN, within 3 s, and 1 s on its feet are below the ledge's top.
 
 private _m17 = call skd_lib_acceptance_m17;
-(call (_m17 get "ledge")) params ["_top", "_g", "_a"];
+([] call (_m17 get "ledge")) params ["_top", "_g", "_a"];
 
 ["climb down at the edge", {
     params ["_g"];

@@ -163,11 +163,13 @@ _m set ["downTo", {
 // (body) The ledge of US-079: M00's 18 m face, five 1 m cubes side by side against it under the
 // rope, x 98 to 102, their tops 8 m above the ground with room above; the long rope placed from
 // the top, p1 with the gun in hand on it from the top, climbing down until it stands on the ledge.
-// Returns [top ASL, ground ASL, anchor, what "downTo" returned].
+// p1 carries the hooks _mags and with _rifle the MX. Returns [top ASL, ground ASL, anchor, what
+// "downTo" returned].
 _m set ["ledge", {
+    params [["_mags", []], ["_rifle", false]];
     private _m17 = call skd_lib_acceptance_m17;
     private _m0 = call skd_lib_acceptance_m00;
-    [] call (_m17 get "begin");
+    [_mags, _rifle] call (_m17 get "begin");
     private _top = call (_m0 get "scene");
     private _g = _top - 18;
     { ["Land_VR_Shape_01_cube_1m_F", [_x, 124.25, _g + 7]] call ((call skd_lib_acceptance_m02) get "make") } forEach [98, 99, 100, 101, 102];
@@ -183,8 +185,9 @@ _m set ["ledge", {
 
 // (p1) Arms the next hook p1 fires or throws: a one-shot Fired handler for agh_ammo_hook keeps,
 // in acc_m17_shot, "fire" [tick, the hook's position ASL as it leaves, its velocity, magazine,
-// weapon, p1's feet ASL], "rows" each frame of its flight [tick, hook ASL, velocity, the loose
-// rope's points this machine has on the hook (agh_looseRope), the bare hook it draws: [model,
+// weapon, p1's feet ASL], "rows" each drawn frame of its flight [tick, hook ASL, velocity, the loose
+// rope this machine has on the hook (agh_looseRope) as [its two ends ASL, its length] or [],
+// and in "rope" the rope object itself, the bare hook it draws: [model,
 // position ASL, vectorDir, vectorUp] of the nearest simple object of hook_bare_fly within 6 m,
 // whether the projectile is hidden], and "contact" its first touch [tick, kind, position ASL,
 // normal, object, velocity] by its own HitPart, Deflected or Deleted event.
@@ -221,8 +224,7 @@ _m set ["arm", {
         if (!isNil "acc_m17_trackEh") then { removeMissionEventHandler ["EachFrame", acc_m17_trackEh] };
         acc_m17_trackEh = addMissionEventHandler ["EachFrame", {
             private _p = acc_m17_shot getOrDefault ["proj", objNull];
-            private _rows = acc_m17_shot get "rows";
-            if (isNull _p || { count _rows > 900 }) exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler]; acc_m17_trackEh = nil };
+            if (isNull _p || { acc_m17_shot get "aimed" }) exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler]; acc_m17_trackEh = nil };
             if !(acc_m17_shot get "aimed") then {
                 acc_m17_shot set ["aimed", true];
                 private _g = 9.81;
@@ -237,12 +239,30 @@ _m set ["arm", {
                 _p setVelocity [_v * (cos _th) * (sin _az), _v * (cos _th) * (cos _az), _v * (sin _th)];
                 acc_m17_shot set ["aim", [_p0, velocity _p]];
             };
-            private _pos = getPosASL _p;
+        }];
+        // The rows are read as the frame is drawn (Draw3D, the visual positions), since the
+        // promise is about what the machine draws in a frame: read earlier in the frame (EachFrame)
+        // the bare hook and the rope's end lie up to a frame's travel apart, 1.2 m at the gun's
+        // speed, which the drawn frame does not show (tests/acceptance/docs/m17-suite.md).
+        if (!isNil "acc_m17_drawEh") then { removeMissionEventHandler ["Draw3D", acc_m17_drawEh] };
+        acc_m17_drawEh = addMissionEventHandler ["Draw3D", {
+            private _p = acc_m17_shot getOrDefault ["proj", objNull];
+            private _rows = acc_m17_shot get "rows";
+            if (isNull _p || { count _rows > 900 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_drawEh = nil };
+            private _pos = getPosASLVisual _p;
             private _bare = (allSimpleObjects []) select { "hook_bare_fly" in toLower ((getModelInfo _x) select 0) };
             _bare = _bare apply { [_x distance _pos, _x] };
             _bare sort true;
-            private _b = if (_bare isEqualTo []) then { [] } else { private _o = (_bare select 0) select 1; [(getModelInfo _o) select 0, getPosASL _o, vectorDir _o, vectorUp _o] };
-            _rows pushBack [diag_tickTime, _pos, velocity _p, +(_p getVariable ["agh_looseRope", []]), _b, isObjectHidden _p];
+            private _b = if (_bare isEqualTo []) then { [] } else { private _o = (_bare select 0) select 1; [(getModelInfo _o) select 0, getPosASLVisual _o, vectorDirVisual _o, vectorUpVisual _o] };
+            // The loose rope this machine has on the hook (agh_looseRope, the game's rope object,
+            // spec/07, section 6.4): [its two ends ASL, its length], or [] with none.
+            private _r = _p getVariable ["agh_looseRope", objNull];
+            private _ri = [];
+            if (_r isEqualType objNull && { !isNull _r }) then {
+                acc_m17_shot set ["rope", _r];
+                _ri = [(ropeEndPosition _r) apply { AGLToASL _x }, ropeLength _r];
+            };
+            _rows pushBack [diag_tickTime, _pos, velocity _p, _ri, _b, isObjectHidden _p];
         }];
     }];
     true
@@ -279,18 +299,18 @@ _m set ["standAt", {
 
 // (body) p1 fires its loaded gun from where it stands at the face _fy, 0.3 m below the lip _top,
 // _side m east, and the hook catches: the check's staging. Needs agh_decided recorded on the
-// server. Returns [anchor, shot, decision, p1's feet at the shot].
+// server. The rope a catch puts up ties nobody (GUN-02). Returns [anchor, shot, decision, p1's
+// feet at the shot]; the anchor is the one the shot put up, the newest.
 _m set ["catch", {
     params ["_top", "_fy", ["_side", 0]];
     private _seen = count (["server", "agh_decided"] call skd_fnc_events);
+    private _before = ["server", { allMissionObjects "agh_anchor" }] call skd_fnc_on;
     private _shot = [[100 + _side, _fy, _top - 0.3]] call ((call skd_lib_acceptance_m17) get "fire");
     private _dec = [_seen] call ((call skd_lib_acceptance_m01) get "decided");
     ["the shot that is to catch: [fire, contact, aim], the decision", [_shot, _dec]] call skd_fnc_evidence;
     [_dec select 2, "==", "catch", "the gun's hook catches on the lip (the check's staging)"] call skd_fnc_expect;
-    // The rope the shot put up: the one p1 holds, or else the newest.
-    private _unit = ["p1"] call skd_fnc_player;
-    ["server", { (allMissionObjects "agh_anchor") findIf { ((_x getVariable ["agh_holder", objNull]) isEqualTo (_this select 0)) } >= 0 }, "the server has the rope up, held by p1", 5, [_unit]] call skd_fnc_tryWaitUntil;
-    private _a = ["server", { private _all = allMissionObjects "agh_anchor"; private _i = _all findIf { (_x getVariable ["agh_holder", objNull]) isEqualTo (_this select 0) }; if (_i >= 0) then { _all select _i } else { _all select (count _all - 1) } }, [_unit]] call skd_fnc_on;
+    ["server", { ((allMissionObjects "agh_anchor") - (_this select 0)) isNotEqualTo [] }, "the server has the shot's rope up", 5, [_before]] call skd_fnc_waitUntil;
+    private _a = ["server", { ((allMissionObjects "agh_anchor") - (_this select 0)) select 0 }, [_before]] call skd_fnc_on;
     ["p1", { !isNil { (_this select 0) getVariable "agh_holder" } }, "p1 has the rope's state", 10, [_a]] call skd_fnc_waitUntil;
     [_a, _shot, _dec, (_shot select 0) select 5]
 }];
@@ -361,6 +381,8 @@ _m set ["cleanup", {
         if (!isNil "acc_m17_firedEh") then { player removeEventHandler ["Fired", acc_m17_firedEh]; acc_m17_firedEh = nil };
         if (!isNil "acc_m17_trackEh") then { removeMissionEventHandler ["EachFrame", acc_m17_trackEh]; acc_m17_trackEh = nil };
         if (!isNil "acc_m17_watchEh") then { removeMissionEventHandler ["EachFrame", acc_m17_watchEh]; acc_m17_watchEh = nil };
+        if (!isNil "acc_m17_drawEh") then { removeMissionEventHandler ["Draw3D", acc_m17_drawEh]; acc_m17_drawEh = nil };
+        if (!isNil "acc_m17_swapFiredEh") then { player removeEventHandler ["Fired", acc_m17_swapFiredEh]; acc_m17_swapFiredEh = nil };
         call ((call skd_lib_acceptance_m17) get "stop");
         call ((call skd_lib_acceptance_m02) get "logStop");
         call ((call skd_lib_acceptance_m02) get "unlisten");
@@ -383,10 +405,10 @@ _m set ["begin", {
     ["p1", { _this call ((call skd_lib_acceptance_m17) get "kit") }, [_mags, _rifle]] call skd_fnc_on;
 }];
 
-// (body) p1 on foot tied to the gun's rope at the "wall" scene: it stands _dist m south of the
-// face, loads the gun hook _mag, fires at the face 0.3 m below the lip and is ON_FOOT on the rope.
-// Returns [top, face y, ground, anchor, shot, feet at the shot].
-_m set ["tied", {
+// (body) The gun's rope up at the "wall" scene: p1 stands _dist m south of the face, loads the
+// gun hook _mag, fires at the face 0.3 m below the lip, and the rope hangs there, held by nobody
+// (GUN-02). Returns [top, face y, ground, anchor, shot, feet at the shot].
+_m set ["shotUp", {
     params [["_mag", "agh_gunhook_short"], ["_dist", 10], ["_rifle", false]];
     private _m17 = call skd_lib_acceptance_m17;
     [[_mag], _rifle] call (_m17 get "begin");
@@ -394,8 +416,54 @@ _m set ["tied", {
     [[100, _fy - _dist, getTerrainHeightASL [100, _fy - _dist]], 0] call (_m17 get "standAt");
     call (_m17 get "load");
     ([_top, _fy] call (_m17 get "catch")) params ["_a", "_shot", "_dec", "_feet"];
-    ["p1", { player getVariable ["agh_climbState", "OFF"] }, "==", "ON_FOOT", "p1 is tied to the rope on foot", 3] call skd_fnc_expectOn;
     [_top, _fy, _g, _a, _shot, _feet]
+}];
+
+// (body) p1 walks from where it stands to the foot of the rope _a at the face _fy, by the game's
+// own movement, and gets on it as the player's choice, "Get on rope" (spec/07, section 6.7,
+// "Actions are called, not pressed"), with the weapon it holds in hand. Returns p1's climb state
+// once it is on.
+_m set ["walkOn", {
+    params ["_a", "_fy"];
+    private _m17 = call skd_lib_acceptance_m17;
+    private _w = [0, { ((getPosASL player) select 1) >= (_this select 0) - 1.0 }, 25, [_fy]] call (_m17 get "walkUntil");
+    [_w select 0, "==", true, "p1 walks to the foot of the gun's rope"] call skd_fnc_expect;
+    ["p1", { vectorMagnitude velocity player < 0.05 }, "p1 stands still at the rope's foot", 5] call skd_fnc_waitUntil;
+    // The menu works out the rope in reach at most five times a second (m02-suite.md, getOnAt).
+    [0.5, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
+    ["p1", ["p1"] call skd_fnc_player, "Get on rope", 10] call skd_fnc_useAction;
+    ["p1", { (player getVariable ["agh_onRope", objNull]) isEqualTo (_this select 0) && { (player getVariable ["agh_climbState", "OFF"]) in ["HOLDING", "AT_END"] } }, "p1 gets on the gun's rope", 5, [_a]] call skd_fnc_waitUntil;
+    ["p1", { player getVariable ["agh_climbState", "OFF"] }] call skd_fnc_on
+}];
+
+// (any) From M05's state log _log (rows [tick, state, weapon, climb state] at each change), the
+// animation states p1 was in while in the climb state _climb from 0.5 s after it first went into
+// it ("after the first 0.5 s", spec/04, section 1, "The grapple gun as a check times it") to
+// tick _t1. Returns [the tick it first went into _climb, or -1; the states, in order].
+_m set ["climbPoses", {
+    params ["_log", "_climb", "_t1"];
+    private _i = _log findIf { (_x select 3) isEqualTo _climb };
+    if (_i < 0) exitWith { [-1, []] };
+    private _tc = (_log select _i) select 0;
+    private _from = _tc + 0.5;
+    private _out = [];
+    private _at = [];
+    { if ((_x select 0) <= _from) then { _at = _x } } forEach _log;
+    if (_at isNotEqualTo [] && { (_at select 3) isEqualTo _climb }) then { _out pushBack (_at select 1) };
+    { if ((_x select 0) > _from && { (_x select 0) <= _t1 } && { (_x select 3) isEqualTo _climb }) then { _out pushBack (_x select 1) } } forEach _log;
+    [_tc, _out]
+}];
+
+// The motor's poses (GUN-07; docs/grapple-gun.md, "The motor"; docs/climbing.md, "Weapons on the
+// rope"): agh_rope_motor on the wall and agh_rope_swing_climb_gun with no wall at the feet.
+_m set ["MOTOR", ["agh_rope_motor", "agh_rope_swing_climb_gun"]];
+
+// (any) Whether the animation state _s is a hand climb's: climbing up or down, on the wall or
+// hanging free, not the motor's (docs/climbing.md, "Weapons on the rope").
+_m set ["handClimb", {
+    params ["_s"];
+    _s = toLower _s;
+    !(_s in ["agh_rope_motor", "agh_rope_swing_climb_gun"]) && { (_s select [0, 12]) in ["agh_rope_up_", "agh_rope_dow"] || { (_s select [0, 20]) isEqualTo "agh_rope_swing_climb" } }
 }];
 
 // (body) p1 on a placed rope with the gun in hand: the cleanups, p1 with the gun, the hooks _mags
@@ -432,39 +500,77 @@ _m set ["climb", {
 }];
 
 // (p1) The loose rope in the flight "arm" logged, against ROPE-11's bars (spec/04, section 1,
-// "The loose rope as a check reads it"): the rope's end at the hook within 0.3 m of the hook as
-// drawn (the bare hook simple object, or the projectile where none is drawn), its other end
-// starting within 0.5 m of where the hook left (read as: in the first frame with a rope, its last point
-// lies within 0.5 m of there; tests/acceptance/docs/m17-suite.md), and the rope there within
-// 0.1 s of the hook leaving.
-// Returns [the first row with a rope, s after the shot; the most the hook end lay from the drawn
-// hook, m, and the row; how far the rope lay from where the hook left in its first frame, m; rows with a
-// rope; rows; rows with the projectile not hidden while a bare hook is drawn; a sample row].
+// "The loose rope as a check reads it"): the game's own rope (agh_looseRope, a rope object),
+// there in the first frame the hook is drawn after it leaves, in flight its end at the hook
+// within 0.3 m of the bare hook the machine draws in every frame and within 2.5 m of the hook
+// itself (the projectile), as long as the item's rope. The end at the hook is the rope's first
+// end, the one at the object it hangs from (ropeEndPosition; spec/07, section 6.4: "from the
+// hook's eye to its free end"). Where the rest of it flies is the game's physics, and no bar
+// holds it.
+// Returns, as [key, value] pairs: "first" the first row with a rope, s after the shot (-1 for none);
+// "bareFirst" whether the first row with a bare hook drawn has the rope; "toBare" and "toHook"
+// the most the hook end lay from the drawn bare hook and from the projectile, m, and "worstBare",
+// "worstHook" their rows [s, hook end, free end, bare hook, projectile]; "lengths" the rope
+// lengths read; "with" rows with a rope; "rows"; "bareRows" rows with a bare hook drawn; "shown"
+// rows with the projectile not hidden while a bare hook is drawn; "model" the drawn hook's model
+// in the first row with one.
 _m set ["flight", {
     private _fire = acc_m17_shot get "fire";
     private _rows = acc_m17_shot getOrDefault ["rows", []];
     private _t0 = _fire select 0;
-    private _origin = _fire select 1;
-    private _first = -1; private _worstHook = 0; private _worstRow = []; private _worstEnd = 0; private _with = 0; private _shown = 0; acc_m17_endRow = [];
+    private _out = createHashMapFromArray [["first", -1], ["bareFirst", false], ["toBare", 0], ["toHook", 0], ["worstBare", []], ["worstHook", []], ["lengths", []], ["with", 0], ["rows", count _rows], ["bareRows", 0], ["shown", 0], ["model", ""]];
     {
-        _x params ["_t", "_pos", "", "_pts", "_bare", "_hidden"];
-        if (count _pts >= 2) then {
-            _with = _with + 1;
-            if (_first < 0) then { _first = _t - _t0 };
-            private _drawn = if (_bare isEqualTo []) then { _pos } else { _bare select 1 };
-            private _dh = (_pts select 0) distance _drawn;
-            if (_dh > _worstHook) then { _worstHook = _dh; _worstRow = [_t - _t0, _pts select 0, _pts select (count _pts - 1), _drawn, _pos, count _pts] };
-            // The loose end starts where the hook left: in the first frame with a rope, the rope's
-            // last point, its loose end, lies within reach of there; from then on it falls
-            // (section 1, "The loose rope's fall").
-            if (_with == 1) then {
-                private _end = _pts select (count _pts - 1);
-                _worstEnd = _end distance _origin; acc_m17_endRow = [_t - _t0, _worstEnd, count _pts, _end, _origin];
-            };
+        _x params ["_t", "_pos", "", "_ri", "_bare", "_hidden"];
+        if (_bare isNotEqualTo []) then {
+            if ((_out get "bareRows") == 0) then { _out set ["bareFirst", _ri isNotEqualTo []]; _out set ["model", _bare select 0] };
+            _out set ["bareRows", (_out get "bareRows") + 1];
+            if (!_hidden) then { _out set ["shown", (_out get "shown") + 1] };
         };
-        if (_bare isNotEqualTo [] && { !_hidden }) then { _shown = _shown + 1 };
+        if (_ri isNotEqualTo []) then {
+            _ri params ["_ends", "_len"];
+            _out set ["with", (_out get "with") + 1];
+            if ((_out get "first") < 0) then { _out set ["first", _t - _t0] };
+            (_out get "lengths") pushBackUnique ((round (_len * 100)) / 100);
+            private _end = _ends select 0;
+            private _row = [_t - _t0, _end, _ends select 1, if (_bare isEqualTo []) then { [] } else { _bare select 1 }, _pos];
+            if (_bare isNotEqualTo []) then {
+                private _d = _end distance (_bare select 1);
+                if (_d > (_out get "toBare")) then { _out set ["toBare", _d]; _out set ["worstBare", _row] };
+            };
+            private _dp = _end distance _pos;
+            if (_dp > (_out get "toHook")) then { _out set ["toHook", _dp]; _out set ["worstHook", _row] };
+        };
     } forEach _rows;
-    [_first, _worstHook, _worstRow, _worstEnd, _with, count _rows, _shown, if (_rows isEqualTo []) then { [] } else { private _r = +(_rows select ((count _rows) min 3) - 1); _r set [3, count (_r select 3)]; _r }, missionNamespace getVariable ["acc_m17_endRow", []]]
+    // As [key, value] pairs, which pass between machines as any array does; a check takes them
+    // back with createHashMapFromArray.
+    (keys _out) apply { [_x, _out get _x] }
+}];
+
+// (any) The loose rope lying at the missed hook's holder _h, against ROPE-11's bars (spec/04,
+// section 1, "The loose rope as a check reads it"): the game's own rope (agh_looseRope on the
+// holder, a rope object; spec/07, section 6.4) hanging from agh_loose_end, its end there within
+// 0.3 m of the missed hook's eye, as long as _len within 5 %. The eye is not in the contract: it
+// lies on the hook, about 0.4 m tall and centred on its origin (docs/assets.md), so the end is
+// held within 0.3 m + 0.4 m of the holder's position. Where the rest of it lies is the game's
+// physics, and no bar holds it.
+// Returns [what is wrong, [the rope, its ends ASL, its length, the end object, the holder ASL]];
+// what is wrong is [] when nothing is.
+_m set ["tiedTo", {
+    params ["_h", "_len"];
+    private _r = _h getVariable ["agh_looseRope", objNull];
+    private _e = _h getVariable ["agh_loose_end", objNull];
+    if !(_r isEqualType objNull) exitWith { [[format ["agh_looseRope is %1, not an object", _r]], []] };
+    if (isNull _r) exitWith { [["the missed hook has no loose rope"], [_r, [], 0, _e, getPosASL _h]] };
+    private _ends = (ropeEndPosition _r) apply { AGLToASL _x };
+    private _l = ropeLength _r;
+    private _bad = [];
+    if (count _ends < 2) then { _bad pushBack format ["the rope has %1 ends", count _ends] };
+    if (isNull _e) then { _bad pushBack "the missed hook has no agh_loose_end" } else {
+        if !(_r in (ropes _e)) then { _bad pushBack "the loose rope does not hang from agh_loose_end" };
+    };
+    if (count _ends >= 1 && { ((_ends select 0) distance (getPosASL _h)) > 0.7 }) then { _bad pushBack format ["the rope's end lies %1 m from the missed hook", (_ends select 0) distance (getPosASL _h)] };
+    if (abs (_l - _len) > 0.05 * _len) then { _bad pushBack format ["the rope is %1 m long, its item's rope %2 m", _l, _len] };
+    [_bad, [_r, _ends, _l, _e, getPosASL _h]]
 }];
 
 // (body) Waits for the missed hook _proj left to lie, as the server says (agh_hook_laid), and
@@ -483,20 +589,31 @@ _m set ["unseen", {
     (allMissionObjects "agh_hook_holder") select { !(_x getVariable ["acc_m17_seen", false]) && { _mag isEqualTo "" || { _mag in magazineCargo _x } } }
 }];
 
-// (p1) Watches, each frame, whether a loose rope (rope.p3d simple objects not hidden, less the
-// pieces of the anchors' drawn ropes, one fewer than their points) and an anchor's drawn rope
-// are there: acc_m17_swap [tick, loose pieces, drawn points].
+// (p1) Watches, each frame, whether a loose rope and an anchor's drawn rope are there:
+// acc_m17_swap [tick, loose ropes, drawn points]. The loose rope is the game's rope object on the
+// next hook p1 throws or fires (agh_looseRope on the hook in flight, local to the machine that
+// made it, p1's; spec/07, section 6.4), kept from the first frame it is seen, so that it is
+// still watched once the hook in flight is gone, and the one on any missed hook's holder.
 _m set ["swapWatch", {
     acc_m17_swap = [];
+    acc_m17_swapProj = objNull;
+    acc_m17_swapRopes = [];
+    if (!isNil "acc_m17_swapFiredEh") then { player removeEventHandler ["Fired", acc_m17_swapFiredEh] };
+    acc_m17_swapFiredEh = player addEventHandler ["Fired", {
+        params ["", "", "", "", "_ammo", "", "_proj"];
+        if !(_ammo isEqualTo "agh_ammo_hook") exitWith {};
+        player removeEventHandler ["Fired", _thisEventHandler];
+        acc_m17_swapFiredEh = nil;
+        acc_m17_swapProj = _proj;
+    }];
     if (!isNil "acc_m17_watchEh") then { removeMissionEventHandler ["EachFrame", acc_m17_watchEh] };
     acc_m17_watchEh = addMissionEventHandler ["EachFrame", {
-        private _loose = { !isObjectHidden _x && { "rope.p3d" isEqualTo toLower ((getModelInfo _x) select 0) } } count (allSimpleObjects []);
+        private _r = acc_m17_swapProj getVariable ["agh_looseRope", objNull];
+        if (_r isEqualType objNull && { !isNull _r }) then { acc_m17_swapRopes pushBackUnique _r };
+        { private _h = _x getVariable ["agh_looseRope", objNull]; if (_h isEqualType objNull && { !isNull _h }) then { acc_m17_swapRopes pushBackUnique _h } } forEach (allMissionObjects "agh_hook_holder");
+        private _loose = { !isNull _x } count acc_m17_swapRopes;
         private _drawn = 0;
         { _drawn = _drawn + count (_x getVariable ["agh_ropeDrawn", []]) } forEach (allMissionObjects "agh_anchor");
-        // A posed rope is drawn with the same pieces, one fewer than its points.
-        private _posed = 0;
-        { _posed = _posed + ((count (_x getVariable ["agh_ropeDrawn", []]) - 1) max 0) } forEach (allMissionObjects "agh_anchor");
-        _loose = (_loose - _posed) max 0;
         acc_m17_swap pushBack [diag_tickTime, _loose, _drawn];
         if (count acc_m17_swap > 3000) then { removeMissionEventHandler ["EachFrame", _thisEventHandler]; acc_m17_watchEh = nil };
     }];
@@ -526,95 +643,6 @@ _m set ["swapRead", {
         [_after, { (_this select 1) == 0 && { (_this select 2) == 0 } }] call _longest,
         count _rows
     ]
-}];
-
-// (any) Whether the loose rope on _h has held its points for 0.5 s, polled: each call keeps the
-// points and when they were first seen in acc_m17_still.
-_m set ["still", {
-    params ["_h"];
-    private _p = _h getVariable ["agh_looseRope", []];
-    if (isNil "acc_m17_still" || { (acc_m17_still select 0) isNotEqualTo _p }) then { acc_m17_still = [+_p, diag_tickTime] };
-    count _p > 1 && { diag_tickTime - (acc_m17_still select 1) >= 0.5 }
-}];
-
-// (any) What is wrong with the rope this machine draws for _a to a holder on foot, _unit, as
-// ROPE-01 says: from the lip straight to the hip, every point of it up to the hip within 0.1 m
-// of the straight line from the first point to the hip, the hip within 0.3 m of the end of that
-// line, and the length that is left hanging straight down from the hip and lying on the ground at
-// the holder's feet (within 0.15 m of the ground, within 2 m of the feet across). [] when nothing
-// is wrong.
-_m set ["toHip", {
-    params ["_a", "_unit"];
-    private _pts = _a getVariable ["agh_ropeDrawn", []];
-    if (count _pts < 3) exitWith { [format ["%1 points drawn", count _pts]] };
-    private _hip = (getPosASLVisual _unit) vectorAdd [0, 0, 1];
-    private _p0 = _pts select 0;
-    private _bad = [];
-    if ((_p0 distance (getPosASL _a)) > 0.9) then { _bad pushBack format ["the first point %1 is %2 m from the anchor", _p0, _p0 distance (getPosASL _a)] };
-    // The points up to the one nearest the hip.
-    private _near = 0; private _dn = 1e9;
-    { if ((_x distance _hip) < _dn) then { _dn = _x distance _hip; _near = _forEachIndex } } forEach _pts;
-    if (_dn > 0.3) then { _bad pushBack format ["no point lies within 0.3 m of the hip, the nearest %1 m", _dn] };
-    private _u = vectorNormalized (_hip vectorDiff _p0);
-    for "_i" from 1 to _near do {
-        private _w = (_pts select _i) vectorDiff _p0;
-        private _off = vectorMagnitude (_w vectorDiff (_u vectorMultiply (_w vectorDotProduct _u)));
-        if (_off > 0.1) exitWith { _bad pushBack format ["point %1 lies %2 m off the line from the lip to the hip", _i, _off] };
-    };
-    private _feet = getPosASLVisual _unit;
-    private _rest = _pts select [_near + 1, count _pts];
-    // From the hip the rope hangs straight down to the ground at the feet, and lies there.
-    private _air = _rest select { ((_x select 2) - getTerrainHeightASL _x) > 0.15 && { ((_x select 2) - (_feet select 2)) > 0.15 } && { ([_x select 0, _x select 1] distance2D _hip) > 0.15 || { (_x select 2) > (_hip select 2) + 0.05 } } };
-    if (_air isNotEqualTo []) then { _bad pushBack format ["%1 points of the length left are off the ground, as %2", count _air, _air select 0] };
-    private _far = _rest select { ([_x select 0, _x select 1] distance2D _feet) > 2 };
-    if (_far isNotEqualTo []) then { _bad pushBack format ["%1 points of the length left lie more than 2 m from the feet, as %2", count _far, _far select 0] };
-    _bad
-}];
-
-// (any) What is wrong with a loose rope lying, _pts, against ROPE-11's bars (spec/04, section 1,
-// "The loose rope as a check reads it"): no point more than 0.1 m under the surface below it nor
-// more than 0.3 m above it, but where it crosses an edge, a point whose surface below lies more
-// than 0.3 m below its neighbour's; and as long as _len within 5 %. The surface below a point is
-// found by a ray down on the geometry LOD from 0.5 m above it, as the edge check looks. The surface
-// a rope lies on is the world's, so the ray passes through the rope's own drawn pieces (the game's
-// rope segment, rope.p3d, spec/07, section 6.1) and the bare hook the machine draws: a rope that
-// hangs down a face and turns onto the ground has its own piece above its first point on the ground.
-// [] when nothing is wrong. Also returns, in acc_m17_lieRows, [point, surface z, models passed
-// through] per point.
-_m set ["lies", {
-    params ["_pts", "_len", ["_skip", objNull]];
-    private _bad = [];
-    if (count _pts < 2) exitWith { [format ["%1 points", count _pts]] };
-    private _own = {
-        params ["_o"];
-        if (isNull _o) exitWith { false };
-        private _model = toLower ((getModelInfo _o) select 1);
-        ("rope.p3d" in _model) || { "hook_bare" in _model }
-    };
-    private _passed = [];
-    private _surf = _pts apply {
-        private _p = _x;
-        private _hits = lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.5], _p vectorAdd [0, 0, -30], _skip, objNull, true, 16, "GEOM", "VIEW"];
-        private _mine = [];
-        private _h = [];
-        { if ([_x select 2] call _own) then { _mine pushBackUnique ((getModelInfo (_x select 2)) select 0) } else { if (_h isEqualTo []) then { _h = _x } } } forEach _hits;
-        _passed pushBack _mine;
-        if (_h isEqualTo []) then { getTerrainHeightASL _p } else { (_h select 0) select 2 }
-    };
-    acc_m17_lieRows = [];
-    private _total = 0;
-    {
-        private _z = _surf select _forEachIndex;
-        acc_m17_lieRows pushBack [_x, _z, _passed select _forEachIndex];
-        if (_forEachIndex > 0) then { _total = _total + (_x distance (_pts select (_forEachIndex - 1))) };
-        private _d = (_x select 2) - _z;
-        private _edge = false;
-        { if (_x >= 0 && { _x < count _surf } && { abs ((_surf select _x) - _z) > 0.3 }) then { _edge = true } } forEach [_forEachIndex - 1, _forEachIndex + 1];
-        if (_d < -0.1) then { _bad pushBack format ["point %1 lies %2 m under the surface below it", _forEachIndex, -_d] };
-        if (_d > 0.3 && { !_edge }) then { _bad pushBack format ["point %1 lies %2 m above the surface below it, away from any edge", _forEachIndex, _d] };
-    } forEach _pts;
-    if (abs (_total - _len) > 0.05 * _len) then { _bad pushBack format ["the rope is %1 m long, its item's rope %2 m", _total, _len] };
-    _bad
 }];
 
 _m

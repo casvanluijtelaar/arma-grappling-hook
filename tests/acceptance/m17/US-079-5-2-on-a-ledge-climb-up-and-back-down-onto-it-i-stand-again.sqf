@@ -11,7 +11,7 @@
 //    ledge's top, and never goes through it.
 
 private _m17 = call skd_lib_acceptance_m17;
-(call (_m17 get "ledge")) params ["_top", "_g", "_a"];
+([] call (_m17 get "ledge")) params ["_top", "_g", "_a"];
 
 ["climb up at the edge", {
     params ["_g"];

@@ -1,17 +1,19 @@
 // @check US-076-2 When a thrown or fired hook catches, the rope that hangs from the edge takes the loose rope's place within one second of the touch, and the two are never both drawn nor both missing for more than 0.1 s
-// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-03 GUN-01
+// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-03 GUN-01 GUN-02 M17-012
 // @setups sp-cba
 // @timeout 240
 //
-// US-076 criteria 1 (for a thrown hook) and 2, ROPE-11's "it and the rope that replaces it are
-// never both drawn, nor neither, for more than 0.1 s" (spec/04, section 1). On the "wall" scene:
+// US-076 criteria 1 (for a thrown hook) and 2, ROPE-11's "it and the rope that takes its place
+// are never both there, nor both gone, for more than 0.1 s" (spec/04, section 1, "The loose rope
+// as a check reads it"). On the "wall" scene:
 // 1. p1 throws the short hook from 6 m out and 1 m below the lip, standing on a sunk VR block
-//    (M01's "stand"), at 0.1 m below the lip (the M01 way): from
-//    the throw on, a loose rope is drawn (simple objects of rope.p3d) within 0.1 s; on the
+//    (M01's "stand"), at 0.1 m below the lip (the M01 way): from the throw on, the loose rope,
+//    the game's rope object on the hook in flight (agh_looseRope), is there within 0.1 s; on the
 //    catch, the rope p1's machine draws for the anchor (agh_ropeDrawn) is there within 1 s of the
 //    touch, and every frame from the first loose rope until 2 s after the touch has exactly one
-//    of the two, but for stretches of at most 0.1 s.
-// 2. The same for the short gun hook fired at the face 0.3 m below the lip from 10 m.
+//    of the two, but for stretches of at most 0.1 s (lib "swapWatch").
+// 2. The same for the short gun hook fired at the face 0.3 m below the lip from 10 m, whose
+//    catch is placed by the same code (GUN-02).
 
 private _m17 = call skd_lib_acceptance_m17;
 [["agh_hook_short"]] call (_m17 get "begin");
@@ -19,7 +21,7 @@ private _m17 = call skd_lib_acceptance_m17;
 
 private _judge = {
     params ["_r", "_label"];
-    [_r select 0, "<=", 0.1, format ["a loose rope is drawn within 0.1 s of the hook leaving (%1)", _label]] call skd_fnc_expect;
+    [(_r select 0) >= 0 && { (_r select 0) <= 0.1 }, "==", true, format ["the loose rope is there within 0.1 s of the hook leaving (%1): %2 s", _label, _r select 0]] call skd_fnc_expect;
     [(_r select 1) >= 0 && { (_r select 1) <= 1 }, "==", true, format ["the hanging rope is drawn within 1 s of the touch (%1)", _label]] call skd_fnc_expect;
     [_r select 2, "<=", 0.1, format ["the loose and the hanging rope are never both drawn for more than 0.1 s (%1)", _label]] call skd_fnc_expect;
     [_r select 3, "<=", 0.1, format ["the loose and the hanging rope are never both missing for more than 0.1 s (%1)", _label]] call skd_fnc_expect;

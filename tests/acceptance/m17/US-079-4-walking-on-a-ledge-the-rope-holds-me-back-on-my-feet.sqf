@@ -3,14 +3,14 @@
 // @setups sp-cba
 // @timeout 180
 //
-// US-079 criteria 3 (walking) and 4 (held back at the length above the hip "as it holds a shooter
-// tied to the gun's rope"), CLB-16. The ledge of US-079 (the M17 library's "ledge", 5 m wide),
+// US-079 criteria 3 (walking) and 4 ("the rope holds me back at the length I had above my
+// hip"; the step off is US-079-4-2), CLB-16. The ledge of US-079 (the M17 library's "ledge", 5 m wide),
 // p1 standing on it tied, walks east along it by the game's own movement for 3 s
 // (tests/acceptance/docs/m17-suite.md, "Walking"): from the rope's top to its hip it gets no
 // further than it was when it stood up and 0.1 m, it stays ON_FOOT, its feet on the ledge.
 
 private _m17 = call skd_lib_acceptance_m17;
-(call (_m17 get "ledge")) params ["_top", "_g", "_a"];
+([] call (_m17 get "ledge")) params ["_top", "_g", "_a"];
 
 ["p1 walks along the ledge, held back", {
     params ["_g", "_a"];
