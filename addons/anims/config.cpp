@@ -350,9 +350,10 @@ class CfgMovesBasic {
     AGH_MOVE(DOUBLES(walk,200),hold,walk,0.060150,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
     AGH_MOVE(DOUBLES(walk,283),hold,walk,0.085064,AGH_STAMINA_CLIMB,AGH_TURNS_WALK)
 // What a climber does on the rope with one kind of weapon in hand, from how they hold still with it:
-//   swing: hanging with no wall at the feet, the legs loose, a 2 s sway; _climb and _slide: the same while the
-//   climber moves up or down, or slides, which takes the stamina of those moves (CLB-04);
-//   slide: sat back with the feet brushing down the wall; push: the legs straight out at the wall;
+//   swing: hanging with no wall at the feet, the legs loose, a 2 s sway; _climb: the same while the climber moves
+//   up or down, which takes the stamina of those moves (CLB-04);
+//   slide and swing_slide: as a fast-roper slides, upright, the legs together round the rope below the hip and the
+//   boots pressed in on it, off the wall, so one pose at every turn; push: the legs straight out at the wall;
 //   side: holding still to the side against gravity, which drains as walking the wall does (CLB-11);
 //   up, down, side_left, side_right: walking the wall, at its pace.
 
@@ -393,8 +394,8 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         };
         AGH_MOVE(agh_rope_swing,agh_rope_hold,agh_rope_swing,0.5,AGH_STAMINA_REST,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_swing_climb,agh_rope_hold,agh_rope_swing,0.5,AGH_STAMINA_CLIMB,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_swing_slide,agh_rope_hold,agh_rope_swing,0.5,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_slide,agh_rope_hold,agh_rope_slide,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_STILL);
+        AGH_MOVE(agh_rope_swing_slide,agh_rope_hold,agh_rope_slide,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
+        AGH_MOVE(agh_rope_slide,agh_rope_hold,agh_rope_slide,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_push,agh_rope_hold,agh_rope_push,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
         AGH_MOVE(agh_rope_side,agh_rope_hold,agh_rope_hold,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
         AGH_WALK(agh_rope_up,agh_rope_hold);
@@ -403,8 +404,8 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_WALK_SIDE(agh_rope_side_right,agh_rope_hold);
         AGH_MOVE(agh_rope_swing_rfl,agh_rope_rfl,agh_rope_swing_rfl,0.5,AGH_STAMINA_REST,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_swing_climb_rfl,agh_rope_rfl,agh_rope_swing_rfl,0.5,AGH_STAMINA_CLIMB,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_swing_slide_rfl,agh_rope_rfl,agh_rope_swing_rfl,0.5,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_slide_rfl,agh_rope_rfl,agh_rope_slide_rfl,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_STILL);
+        AGH_MOVE(agh_rope_swing_slide_rfl,agh_rope_rfl,agh_rope_slide_rfl,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
+        AGH_MOVE(agh_rope_slide_rfl,agh_rope_rfl,agh_rope_slide_rfl,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_push_rfl,agh_rope_rfl,agh_rope_push_rfl,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
         AGH_MOVE(agh_rope_side_rfl,agh_rope_rfl,agh_rope_rfl,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
         AGH_WALK(agh_rope_up_rfl,agh_rope_rfl);
@@ -413,8 +414,8 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_WALK_SIDE(agh_rope_side_right_rfl,agh_rope_rfl);
         AGH_MOVE(agh_rope_swing_pst,agh_rope_pst,agh_rope_swing_pst,0.5,AGH_STAMINA_REST,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_swing_climb_pst,agh_rope_pst,agh_rope_swing_pst,0.5,AGH_STAMINA_CLIMB,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_swing_slide_pst,agh_rope_pst,agh_rope_swing_pst,0.5,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_slide_pst,agh_rope_pst,agh_rope_slide_pst,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_STILL);
+        AGH_MOVE(agh_rope_swing_slide_pst,agh_rope_pst,agh_rope_slide_pst,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
+        AGH_MOVE(agh_rope_slide_pst,agh_rope_pst,agh_rope_slide_pst,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_push_pst,agh_rope_pst,agh_rope_push_pst,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
         AGH_MOVE(agh_rope_side_pst,agh_rope_pst,agh_rope_pst,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
         AGH_WALK(agh_rope_up_pst,agh_rope_pst);
@@ -422,11 +423,11 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_WALK_SIDE(agh_rope_side_left_pst,agh_rope_pst);
         AGH_WALK_SIDE(agh_rope_side_right_pst,agh_rope_pst);
 
-        // Climbing up and down by the grapple gun's motor, the gun in hand, with no stamina (GUN-07): with the feet on
-        // the wall a pose of its own, hauled along the rope with no step, the soles gliding on the face; with none, the
-        // sidearm's hang.
-        AGH_MOVE(agh_rope_swing_climb_gun,agh_rope_pst,agh_rope_swing_pst,0.5,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_motor,agh_rope_pst,agh_rope_motor,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_STILL);
+        // Climbing up and down by the grapple gun's motor, the gun in hand, with no stamina (GUN-07): a pose of its own,
+        // on the wall and off it alike, sat in the harness as a powered ascender's rider sits, the knees bent and the
+        // feet hanging together either side of the rope, off the wall, so one pose at every turn.
+        AGH_MOVE(agh_rope_swing_climb_gun,agh_rope_pst,agh_rope_motor,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
+        AGH_MOVE(agh_rope_motor,agh_rope_pst,agh_rope_motor,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
         // CLIMBING_OVER: up over the lip into a crouch, as long as the mod's move over the lip, 1.2 s; it holds
         // its last frame until the move puts the climber in the game's crouch (agh_fnc_climbOverMove). Both hands
         // are on the lip, the rifle slung across the back.

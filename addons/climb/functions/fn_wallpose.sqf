@@ -56,7 +56,10 @@ private _landing = time < (_m getOrDefault ["landTill", 0]);
 // The keep-out holds the hip AGH_BODY_REACH + AGH_KEEP_OUT off every face it moves toward, so a face nearer than
 // that is one the body is already in, such as a ledge the posed rope runs through: the climber passes it as the
 // rope does and is not drawn out of it (CLB-14, US-072, M02-014).
-if ((_on || _landing) && { _wall >= 0 } && { _far >= AGH_BODY_REACH + AGH_KEEP_OUT - AGH_IN_FACE }) then {
+// A slide and a climb by the motor hold the legs round the rope below the hip, off the face (GUN-07, CLB-01): the unit
+// is not drawn out for soles that are not on it.
+private _offFace = _state isEqualTo "SLIDING" || { (_m getOrDefault ["motor", false]) && { _state in ["CLIMBING_UP", "CLIMBING_DOWN"] } };
+if ((_on || _landing) && { !_offFace } && { _wall >= 0 } && { _far >= AGH_BODY_REACH + AGH_KEEP_OUT - AGH_IN_FACE }) then {
     private _soles = [AGH_SOLES_OUT, AGH_SOLES_OUT_PUSH] select (_state isEqualTo "PUSHING_OFF");
     private _side = [AGH_SOLES_LEFT, AGH_SOLES_RIGHT] select (_turn < 0);
     if (_landing) then { _soles = _soles + (_m get "landOut") };

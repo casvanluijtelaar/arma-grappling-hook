@@ -54,6 +54,13 @@ private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categ
     _climb, [0, 1, 0.3, 2], 1
 ] call CBA_fnc_addSetting;
 
+// How much load slows hand climbing and walking the wall (CLB-04): speed x max(floor, 1 - this x load).
+[
+    "agh_loadSlowdown", "SLIDER",
+    [localize "STR_agh_main_loadSlowdown", localize "STR_agh_main_loadSlowdownTip"],
+    _climb, [0, 2, 0.5, 2], 1
+] call CBA_fnc_addSetting;
+
 // The room a climb over needs above a lip (CLB-08, CLB-15), sized to the game's crouch a climb over ends in
 // (spec/04-functional-requirements.md, section 1).
 [
@@ -79,17 +86,23 @@ private _throw =[localize "STR_agh_main_category", localize "STR_agh_main_catego
 [
     "agh_throwReachHorizontal", "SLIDER",
     [localize "STR_agh_main_throwReachHorizontal", localize "STR_agh_main_throwReachHorizontalTip"],
-    _throw, [5, 40, 15, 1], 1
+    _throw, [5, 40, 20, 1], 1
 ] call CBA_fnc_addSetting;
 
 [
     "agh_throwReachVertical", "SLIDER",
     [localize "STR_agh_main_throwReachVertical", localize "STR_agh_main_throwReachVerticalTip"],
-    _throw, [2, 20, 8, 1], 1
+    _throw, [2, 20, 10, 1], 1
 ] call CBA_fnc_addSetting;
 
-// The grapple gun (GUN-07).
+// The grapple gun: its launch speed (GUN-06), and its motor (GUN-07).
 private _gun = [localize "STR_agh_main_category", localize "STR_agh_main_categoryGun"];
+
+[
+    "agh_gunSpeed", "SLIDER",
+    [localize "STR_agh_main_gunSpeed", localize "STR_agh_main_gunSpeedTip"],
+    _gun, [10, 100, 31.3, 1], 1
+] call CBA_fnc_addSetting;
 
 [
     "agh_speedMotor", "SLIDER",

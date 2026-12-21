@@ -16,14 +16,13 @@ Each is a new state of `CfgMovesMaleSdr`, named `agh_rope_*`, with an actions cl
 |---|---|---|
 | `agh_rope_hold`, `agh_rope_rfl`, `agh_rope_pst` | holding still with a wall at the feet, at the top or the end | hung by the hip, leant back 26° from the rope, the thighs level and the soles flat on the wall |
 | `agh_rope_swing` | the same with no wall at the feet | hung by the hip, the legs loose, swaying; a 2 s loop |
-| `agh_rope_swing_climb`, `agh_rope_swing_slide` | moving up, down or to the side, and sliding, with no wall at the feet | the same as `agh_rope_swing`, with the stamina of the move |
+| `agh_rope_swing_climb` | moving up, down or to the side with no wall at the feet | the same as `agh_rope_swing`, with the stamina of the move |
 | `agh_rope_up_<pace>`, `agh_rope_down_<pace>` | climbing up, climbing down | walking the wall: one foot stands while the other lifts off and steps past it; one loop is two steps and 0.6 m (`agh_rope_up`, `agh_rope_down`, the up loop played backwards) |
 | `agh_rope_side_left_<pace>`, `agh_rope_side_right_<pace>` | walking the wall to a side | steps to that side, one loop two steps and 0.4 m |
 | `agh_rope_side` | held still to the side against gravity, the key still down | the same as holding still, with the stamina of walking the wall |
-| `agh_rope_slide` | sliding | sat back, the feet brushing down the wall |
+| `agh_rope_slide`, `agh_rope_swing_slide` | sliding, with a wall at the feet and with none (CLB-01) | a fast-roper's slide (`research/15-real-rope-positions.md`): upright, leant back 8° from the rope, the legs together below the hip and the rope running between the boots, their soles turned in on it, off the face; one pose, `agh_rope_slide.rtm`, made by `tools/make_anims.py` (`slide` and `clamp` in `tools/anim_poses.py`), the same for every turn, so both states play it |
 | `agh_rope_push` | pushing off, out and back | the legs straight out at the wall |
-| `agh_rope_motor` | going up or down by the grapple gun's motor, the gun in hand, the feet on the wall (GUN-07) | hauled with no step: leant back 32° from the rope, 6° further than holding still, the legs nearly straight and side by side, the soles flat on the wall, gliding along it; one pose, `agh_rope_motor.rtm`, made by `tools/make_anims.py` (`motor` in `tools/anim_poses.py`), with the game's `stamina` value 0 |
-| `agh_rope_swing_climb_gun` | going up or down by the motor with no wall at the feet (GUN-07) | the sidearm's climb hanging free, `agh_rope_swing_pst`, with the game's `stamina` value 0 |
+| `agh_rope_motor`, `agh_rope_swing_climb_gun` | going up or down by the grapple gun's motor, the gun in hand, with a wall at the feet and with none (GUN-07) | sat in the harness as a powered ascender's rider sits (`research/15-real-rope-positions.md`): leant back 14° from the rope, the knees bent and the lower legs hanging, the feet together either side of the rope below the seat, off the face, the gun up in both hands; one pose, `agh_rope_motor.rtm`, made by `tools/make_anims.py` (`motor` in `tools/anim_poses.py`), the same for every turn, so both states play it, with the game's `stamina` value 0 |
 | `agh_rope_over`, `agh_rope_over_rfl` | climbing over, 1.2 s | the hands onto the top, the body up past them and over the lip, the feet up the face, into a crouch; the rifle slung |
 | `agh_rope_rfl_pst`, `agh_rope_rfl_pst_end`, `agh_rope_pst_rfl`, `agh_rope_pst_rfl_end` | switching between rifle and sidearm | the rifle to the back and the right hand to the holster, then the sidearm up; and back |
 
@@ -39,12 +38,12 @@ Each walk's animation holds a loop for every turn on the wall, below, 33.25 loop
 
 ## The turn on the wall
 
-The climber turns up to 120° to each side with their feet on the wall (CLB-03). A turn of the unit turns the whole body, so each pose with the feet on the wall is made for every turn the climber can make: in it the wall, and with it the feet, stand where the turn leaves them, the pelvis turns 56 % of the way about the hip point, the toes roll 22 % of it on the wall, and the spine and the arms go the whole way, so the weapon points where the unit faces (`HIPS`, `TOES`, `TURN_MAX`, `turn_on_wall` in `tools/anim_poses.py`). The config value `agh_turns` of a state says how its animation is laid out:
+The climber turns up to 120° to each side with their feet on the wall (CLB-03). A slide and a climb by the motor hold the legs at the rope, off the face, so they turn as a climber hanging free does, and `agh_fnc_wallPose` draws the body out from the rope for no soles in them (`docs/climbing.md`). A turn of the unit turns the whole body, so each pose with the feet on the wall is made for every turn the climber can make: in it the wall, and with it the feet, stand where the turn leaves them, the pelvis turns 56 % of the way about the hip point, the toes roll 22 % of it on the wall, and the spine and the arms go the whole way, so the weapon points where the unit faces (`HIPS`, `TOES`, `TURN_MAX`, `turn_on_wall` in `tools/anim_poses.py`). The config value `agh_turns` of a state says how its animation is laid out:
 
 | `agh_turns` | States | Layout |
 |---|---|---|
-| 0 | hanging, the climb over | one pose or loop for every turn |
-| 1 | holding still, `_side`, `_slide`, `_push` | 50 frames: 0° to 120° every 5°, then −120° to 0°. The state's `speed` is so low that it stays where it is put |
+| 0 | hanging, the slide, the motor, the climb over | one pose or loop for every turn |
+| 1 | holding still, `_side`, `_push` | 50 frames: 0° to 120° every 5°, then −120° to 0°. The state's `speed` is so low that it stays where it is put |
 | 2 | the walks | 25 rows of 16 frames, a row every 10°: 0° to 120°, then −120° to −10°. A row is the loop of 12 frames and 4 that run on into it |
 | 3 | the weapon switches | the same 25 turns, in rows of 13 frames that play half a switch |
 

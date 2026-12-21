@@ -8,8 +8,9 @@
 // or the sidearm stays up in their hands and works as standing still allows, holding on and moving alike (CLB-03,
 // CLB-09). With their feet on the wall (agh_fnc_wallPose) they walk it, up, down and to the sides, at the pace they
 // move at (CLB-01); otherwise they hang with their legs free. With the grapple gun in hand its motor climbs up and
-// down, in states of the mod's own that neither drain nor recover stamina (GUN-07, the hold's "motor"): on the wall a
-// pose of its own, hauled with no step, not a faster walk; drawing another weapon goes back to the hand climb. The feet
+// down, in states of the mod's own that neither drain nor recover stamina (GUN-07, the hold's "motor"): a pose of its
+// own, sat in the harness with the legs round the rope, not a faster walk; drawing another weapon goes back to the hand
+// climb. A slide holds the legs round the rope too, as a fast-roper does. Elsewhere the feet
 // stay on the wall at every turn the climber can make there: each state starts, and stays, at
 // the place in its animation for the climber's turn (agh_fnc_turnPlace, agh_fnc_turnPose). A change of state blends
 // from a rope state; the first state, and a state the game has not reached within AGH_ANIM_SETTLE, is put at once.

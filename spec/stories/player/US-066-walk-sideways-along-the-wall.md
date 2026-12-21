@@ -17,7 +17,7 @@ As a player, I want to walk left and right along the wall while I am on a rope, 
 
 1. Given I hang on a rope with my feet against a wall, when I hold move left or move right, then I walk along the wall that way, as I see it facing the wall, at up to the sideways speed, slowed by my load as climbing is.
 2. While I hold the key I walk on until gravity's pull back under the rope's top matches my push, about 30° off straight below the top on a straight wall, to the side by about half the rope above my hip, and I stay there while I hold it.
-3. When I release the key, I swing back under the rope's top, past it a little and back, and come to rest straight below it; from a swing 2 m out I am at rest within 15 s.
+3. When I release the key, I swing back under the rope's top, past it a little at most and back once at most, my feet braking me on the wall, and come to rest straight below it within a swing or two; from a swing 2 m out I am at rest within 15 s.
 4. While I walk the wall I can also climb up, climb down or slide. As I climb toward the top the swing narrows with the rope, and I reach the top straight below the anchor.
 5. Walking the wall drains my stamina as climbing up does; at zero stamina it stops and I see the "out of stamina" hint, while I can still hold on, swing, climb down, slide and let go.
 6. With no wall within reach of my feet, such as while I swing clear of it, or at the top, move left and move right do nothing.

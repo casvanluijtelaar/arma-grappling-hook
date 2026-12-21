@@ -60,10 +60,20 @@ private _acc = _g vectorAdd (_v vectorMultiply -AGH_DAMPING);
 
 _v = _v vectorAdd (_acc vectorMultiply _dt);
 
+// The feet's brake on the face (CLB-11, section 1 of spec/04-functional-requirements.md): while a face is within the wall
+// reach and the climber neither walks the wall nor pushes off, their feet on it take the speed along the face down by
+// AGH_WALL_BRAKE a second, so a climber who lets go of the walk at its far side swings back under the top with at most
+// a little swing past it and holds still, and the walk's reach is that of the push alone.
+private _side = _m get "sideDir";
+if (_side isEqualTo [0, 0, 0] && { !(_m get "pushing") } && { (_m get "wall") >= 0 }) then {
+    private _out = _m get "out";
+    private _right = vectorNormalized [-(_out select 1), _out select 0, 0];
+    _v = _v vectorDiff (_right vectorMultiply ((_v vectorDotProduct _right) * (1 - exp (-AGH_WALL_BRAKE * _dt))));
+};
+
 // The wall-walk push, along the swing's path that way, while slower than the sideways speed that way. It
 // adds at most what brings the speed that way up to the sideways speed in this step, so a step never
 // carries the climber past it, whatever the frame's length (CLB-11, CLB-04).
-private _side = _m get "sideDir";
 private _sideMax = _m get "sideMax";
 if (_side isNotEqualTo [0, 0, 0] && { (_v vectorDotProduct _side) < _sideMax }) then {
     private _r = _hang vectorDiff _top;

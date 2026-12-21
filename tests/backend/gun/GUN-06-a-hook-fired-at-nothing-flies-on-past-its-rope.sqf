@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // GUN-06, GUN-04, ROPE-11 and THR-03 (docs/grapple-gun.md, docs/thrown-hook.md, "The loose rope"), the user's decision
-// of 2026-12-20 that a hook's rope running out does not stop it in flight. p1 fires the short hook level over open
+// of 2026-12-20 that a hook's rope running out does not stop it in flight. p1 fires the short hook at a mark 60 m out over open
 // ground: it flies on past the short rope's length, by more than 5 m, and touches the ground; the server decides a
 // miss outOfReach; the missed hook is made within 2 m of where the hook was last seen in flight; it lies at rest, laid
 // flat (agh_hook_laid); p1's loose rope lies tied at its eye, the game's rope at the short rope's length, and the mod
@@ -24,7 +24,7 @@ private _p1 = ["p1"] call skd_fnc_player;
 ["server", "agh_soundPlayed"] call skd_fnc_record;
 private _scene = call (bk_rope get "scene");
 
-["p1 fires the short gun hook level over open ground: it flies on past its rope and lies where it comes down", {
+["p1 fires the short gun hook at a mark 60 m out over open ground: it flies on past its rope and lies where it comes down", {
     private _open = _scene get "open";
     ["p1", _open, 180] call skd_fnc_place;
     ["p1", { isTouchingGround (_this select 0) && { vectorMagnitude velocity (_this select 0) < 0.1 } }, "p1 stands still", 10, [_p1]] call skd_fnc_waitUntil;

@@ -26,7 +26,13 @@ private _p1 = ["p1"] call skd_fnc_player;
     ["p1", [1003, 1030, _ground], 0] call skd_fnc_place;
     ["p1", {
         params ["_u"];
-        // A Bergen, as the eight hooks weigh 404 and an assault pack holds 160; no other hook left from an earlier run.
+        // A light kit: no rifle, no vest and nothing in the uniform, so p1 has room to take back what they throw and fire
+        // (the user's look of 2026-12-21, where the rifleman's kit and a Bergen put p1 at 101 % of the most a soldier
+        // carries, and the game offered no Take for a hook that did not fit). A Bergen, as the eight hooks weigh 404 and
+        // an assault pack holds 160; no other hook left from an earlier run.
+        removeAllWeapons _u;
+        removeVest _u;
+        { _u removeItemFromUniform _x } forEach uniformItems _u;
         removeBackpackGlobal _u;
         _u addBackpackGlobal "B_Bergen_mcamo_F";
         { _u removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"];
@@ -46,10 +52,13 @@ private _p1 = ["p1"] call skd_fnc_player;
             && { ({ _x == "agh_hook_short" } count _all) == 2 } && { ({ _x == "agh_hook_long" } count _all) == 2 }
             && { ({ _x == "agh_gunhook_short" } count _all) == 2 } && { ({ _x == "agh_gunhook_long" } count _all) == 2 }
     }, "p1 carries the empty gun, two of each thrown hook and two of each gun hook", 10, [_p1]] call skd_fnc_waitUntil;
+    private _load = ["p1", { load (_this select 0) }, [_p1]] call skd_fnc_on;
+    ["p1's load, a share of the most a soldier carries", _load] call skd_fnc_evidence;
+    [_load, "<", 0.75, "p1 carries a light kit"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["p1", [
-    "The stack of containers is ahead of you, 18 m high; a single container, a low flat roof, stands to its right. You carry two short (15 m) and two long (30 m) hooks to throw, two short and two long gun hooks, and the grapple gun, empty, in your handgun slot.",
+    "The stack of containers is ahead of you, 18 m high; a single container, a low flat roof, stands to its right. You carry a light kit: two short (15 m) and two long (30 m) hooks to throw, two short and two long gun hooks, and the grapple gun, empty, in your handgun slot, and no rifle or vest, so what you throw or fire fits back in when you take it. A hook that does not fit in your inventory is one the game offers no Take for.",
     "1. Throw a short hook at the wall of the single container: the hook flies as the bare hook, point first, trailing the game's own rope, which swings and falls behind it by the game's physics. It hits the wall, falls and lies flat, the rope tied at its eye lying where the game drops it. Does the rope look thrown?",
     "2. Take the hook back with Take: the hook and its rope go together.",
     "3. Throw a long hook onto the single container's roof so it lands short of the far edge and misses: the hook lies on the roof with its rope. The game's rope meets the ground, not buildings, so its free part may hang through the roof to the ground: judge whether that is acceptable for a loose rope.",

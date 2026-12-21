@@ -4,7 +4,7 @@ id: US-042
 role: server-admin
 title: Tune ranges, lengths and speeds
 kind: feature
-requirements: [CFG-01, CFG-03, GUN-06]
+requirements: [CFG-01, CFG-03, GUN-06, CLB-04]
 description: "As a server admin, I want to tune the ranges, rope lengths, the climbing and motor speeds, the edge and room numbers and the rope limit, so that the mod fits my community and my server."
 generated: { by: "claude-code/writer", at: 2026-10-30T22:45:00+01:00 }
 ---
@@ -18,4 +18,5 @@ As a server admin, I want to tune the ranges, rope lengths, the climbing and mot
 1. Every setting of the spec is on the server tab of the CBA settings, with its default and its range.
 2. A value I set on the server is the value every player's machine uses, whatever their own setting.
 3. A changed value applies from the next action on.
-4. The grapple gun has no range setting of its own: a hook fired from it reaches as far as the rope length setting of its version.
+4. The grapple gun's launch speed is a setting: at its default a hook fired at 45° carries about 100 m over flat ground, and a hook catches only as far as the rope length setting of its version.
+5. How much load slows hand climbing and walking the wall is a setting, the load slowdown multiplier.

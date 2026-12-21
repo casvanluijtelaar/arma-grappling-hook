@@ -43,8 +43,9 @@
 // off alike, and a push off comes back to rest against the keep-out with no swing back out. The keep-out does not
 // push a body out of the distance it is already in, so a rest point nearer the face would leave the body there.
 #define AGH_HANG_OUT 0.71
-// The speed the grapple gun fires a hook at, m/s, whichever hook it holds (C9).
-#define AGH_GUN_SPEED 80
+// The grapple gun's launch speed in its config, m/s: the default of the setting agh_gunSpeed, which the shooter's machine
+// gives each shot (C9, GUN-06).
+#define AGH_GUN_SPEED 31.3
 // The model of the bare hook: the hook's own parts without the coil (ROPE-11, ROPE-05, THR-03).
 #define AGH_BARE_HOOK_MODEL "\z\agh\addons\items\data\hook_bare.p3d"
 // The bare hook with no geometry, drawn where nothing must meet it: in flight in front of its projectile, and on a

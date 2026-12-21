@@ -231,10 +231,21 @@ def along(kind, way):
     return at
 
 
+def clamp(side, x, f, u, out=0.25):
+    """A foot on the rope below the hip, as a fast-roper's: the ankle x to the right of the rope, f ahead of it and u
+    above the origin, the knee bent a little forward, the toes forward and out, so the instep and the inner edge of the
+    boot sole lie against the rope (research/15-real-rope-positions.md)."""
+    s = 1 if side == "r" else -1
+    return {"foot": (x, f, u), "pole": (s * 0.15, 1, 0.15), "toes": (s * out, 1, -0.35)}
+
+
 def slide(kind):
-    """Sliding: sat deep and leant far back, the legs nearly straight, the soles brushing down the face."""
-    p = hung(kind, LEAN + 10)
-    p.update(rleg=flat("r", MID + 0.18, 0.24), lleg=flat("l", MID - 0.16, 0.12))
+    """Sliding, as a fast-roper slides (research/15-real-rope-positions.md): upright under the hip, leant back a little
+    into a shallow J, the legs together round the rope that hangs straight down from the hip, the knees a little bent
+    and the boots pressed in on it from both sides, the left a hand higher than the right. The feet are off the face,
+    so one pose holds at every turn."""
+    p = hung(kind, 8)
+    p.update(rleg=clamp("r", 0.07, 0.04, 0.15), lleg=clamp("l", -0.06, 0.03, 0.22))
     return p
 
 
@@ -250,11 +261,13 @@ def push(kind):
 
 
 def motor(kind):
-    """Going up or down by the grapple gun's motor (GUN-07): hauled along the rope with no step, leant back a
-    little further than holding still, the legs nearly straight and side by side, the soles flat on the face, gliding
-    along it as the motor takes the climber up or down."""
-    p = hung(kind, LEAN + 6)
-    p.update(rleg=flat("r", MID + 0.11, 0.19), lleg=flat("l", MID - 0.11, 0.19))
+    """Going up or down by the grapple gun's motor (GUN-07), as a rider of a powered ascender sits in the harness
+    (research/15-real-rope-positions.md): sat back a little, the legs taking no step and off the face, the knees bent
+    and together in front of the rope that hangs from the hip, the feet hanging side by side on either side of it, the
+    toes drooping. The feet are off the face, so one pose holds at every turn."""
+    p = hung(kind, 14)
+    p.update(rleg={"foot": (0.07, 0.16, 0.30), "pole": (0.2, 1, 0.3), "toes": (0.15, 1, -0.6)},
+             lleg={"foot": (-0.05, 0.13, 0.28), "pole": (-0.2, 1, 0.3), "toes": (-0.15, 1, -0.6)})
     return p
 
 
@@ -363,11 +376,11 @@ def actions(rest):
         yield "agh_rope_down" + tail, rows(lambda t, up=climb(kind): up(-t % 1.0))
         yield "agh_rope_side_left" + tail, rows(along(kind, -1))
         yield "agh_rope_side_right" + tail, rows(along(kind, 1))
-        yield "agh_rope_slide" + tail, turned(slide(kind))
+        yield "agh_rope_slide" + tail, [slide(kind)]
         yield "agh_rope_push" + tail, turned(push(kind))
     yield "agh_rope_over", over(37)
     # The grapple gun's motor, the gun in hand: a pose of its own, not a faster walk (GUN-07).
-    yield "agh_rope_motor", turned(motor("pst"))
+    yield "agh_rope_motor", [motor("pst")]
     # The switches, each in the game's two parts: the rifle to the back and the right hand to the holster,
     # then the sidearm up; and back again.
     yield "agh_rope_rfl_pst", mixed(hold("rfl"), drawing())

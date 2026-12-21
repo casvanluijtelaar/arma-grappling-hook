@@ -55,11 +55,23 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_main_edgeTopNormalTip">
             <English>How level a top must be for a hook to hold on it: 1 is level.</English>
         </Key>
+        <Key ID="STR_agh_main_gunSpeed">
+            <English>Grapple gun: launch speed (m/s)</English>
+        </Key>
+        <Key ID="STR_agh_main_gunSpeedTip">
+            <English>The speed a grapple gun hook leaves the muzzle at. The default, 31.3 m/s, carries a hook fired at 45 degrees about 100 m over flat ground. A hook still catches only within its rope's length.</English>
+        </Key>
         <Key ID="STR_agh_main_loadFloor">
             <English>Load factor floor</English>
         </Key>
         <Key ID="STR_agh_main_loadFloorTip">
             <English>Hand climbing and walking the wall are slowed by load, never below this share of their speed.</English>
+        </Key>
+        <Key ID="STR_agh_main_loadSlowdown">
+            <English>Load slowdown multiplier</English>
+        </Key>
+        <Key ID="STR_agh_main_loadSlowdownTip">
+            <English>How much load slows hand climbing and walking the wall: their speed is multiplied by 1 - this x load, where load is the share of the most a soldier can carry. 0: load does not slow them; 1: a full load stops them, down to the floor.</English>
         </Key>
         <Key ID="STR_agh_main_roomDepth">
             <English>Room to climb over: depth (m)</English>

@@ -7,8 +7,9 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// CLB-11 and CLB-04, US-066 1, finding M02-004. p1 gets on the long rope A from the foot of the stack's face,
-// climbs to 8 m of rope above the hip and is loaded past the floor (1 - load below agh_loadFloor). p1
+// CLB-11 and CLB-04, US-066 1, finding M02-004. With the load slowdown multiplier at 1, which a soldier's load can take
+// past the floor (at the default 0.5 it takes a load of 1.4), p1 gets on the long rope A from the foot of the stack's
+// face, climbs to 8 m of rope above the hip and is loaded past the floor (1 - load below agh_loadFloor). p1
 // walks the wall to the right for 3.5 s; over the last 3 s, its hip's speed along the face, each 0.5 s
 // apart, is never more than agh_speedSide times agh_loadFloor and 10 %, and on average within 25 % of it.
 
@@ -19,6 +20,10 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 [{ if (!isNull player) then { clearAllItemsFromBackpack player; removeVest player } }, [], "p1"] call skd_fnc_cleanup;
+// The climber's own machine reads the setting, as CLB-01's test sets the climb speeds.
+private _slowdown = ["p1", { agh_loadSlowdown }] call skd_fnc_on;
+["p1", { agh_loadSlowdown = 1; true }] call skd_fnc_on;
+[{ agh_loadSlowdown = _this select 0 }, [_slowdown], "p1"] call skd_fnc_cleanup;
 
 ["p1 gets on from the foot of the face, climbs to 8 m of rope above the hip and is loaded past the floor", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;

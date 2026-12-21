@@ -1,4 +1,4 @@
-// @check ITM-04 The grapple gun takes the short or the long gun hook as any magazine, by the inventory and the reload, fires it at 80 m/s once, takes no thrown hook, and the mod never loads it
+// @check ITM-04 The grapple gun takes the short or the long gun hook as any magazine, by the inventory and the reload, fires it at its launch speed once, takes no thrown hook, and the mod never loads it
 // @tags backend backend-m17 backend-gun ITM-04 GUN-01 C9 ROPE-11 DEF-13
 // @setups sp-cba
 // @timeout 240
@@ -10,7 +10,7 @@
 // ITM-04, GUN-01 and C9 (docs/grapple-gun.md). The game's config as loaded: agh_gun takes agh_gunhook_short and
 // agh_gunhook_long and nothing else, and does not reload by itself. p1 is given the gun and loads the short gun hook
 // from the inventory with the game's loadMagazine action, the inventory's own; p1 fires at open ground 10 m off: the
-// hook leaves at 80 m/s, a loose rope is drawn at it in flight (ROPE-11), the gun is empty after, and stays empty for
+// hook leaves at the launch speed setting, agh_gunSpeed, a loose rope is drawn at it in flight (ROPE-11), the gun is empty after, and stays empty for
 // 3 s with a long gun hook in p1's inventory: the mod never loads it. p1 loads the long gun hook the same way, and it
 // fires again. Then p1, carrying a short and a long gun hook, reloads by script (agh_fnc_gunReload): the gun takes the
 // long one, the version it last fired; and again with the gun loaded, it does nothing. p1 fires it, and the game's
@@ -36,7 +36,7 @@ private _scene = call (bk_rope get "scene");
     [_c select 1, "==", 0, "the gun does not reload by itself"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["p1 fires the short hook at open ground: it leaves at 80 m/s with a loose rope, and the gun stays empty", {
+["p1 fires the short hook at open ground: it leaves at the launch speed with a loose rope, and the gun stays empty", {
     private _stood = ["p1", _scene, 8] call (bk_gun get "stand");
     ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1], 20] call skd_fnc_on;
     ["p1", { handgunMagazine (_this select 0) isEqualTo ["agh_gunhook_short"] && { ((_this select 0) ammo "agh_gun") == 1 } }, "the game loads the short hook", 10, [_p1]] call skd_fnc_waitUntil;
@@ -45,7 +45,7 @@ private _scene = call (bk_rope get "scene");
     _target set [2, getTerrainHeightASL _target];
     (["p1", _target] call (bk_gun get "shoot")) params ["_t", "_dec"];
     ["the shot", _t] call skd_fnc_evidence;
-    [abs ((_t get "speed") - 80), "<", 4, "the hook leaves at 80 m/s"] call skd_fnc_expect;
+    [abs ((_t get "speed") - agh_gunSpeed), "<", 2, "the hook leaves at the gun's launch speed setting"] call skd_fnc_expect;
     [_t get "looseAtShot", "==", true, "a loose rope is drawn at the hook in flight (ROPE-11)"] call skd_fnc_expect;
     [_dec select [1, 2], "==", ["agh_gunhook_short", "miss"], "the server decides the short hook's miss"] call skd_fnc_expect;
     [_t get "ammo", "==", 0, "the gun is empty after the shot"] call skd_fnc_expect;

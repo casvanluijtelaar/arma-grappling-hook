@@ -24,6 +24,8 @@
 #define AGH_WALL_REACH 1.0
 #define AGH_WALL_PUSH 4.9
 #define AGH_PUSH_OFF 3.0
+// The feet's brake on the face, per second, on the speed along it while neither walking the wall nor pushing off (CLB-11).
+#define AGH_WALL_BRAKE 1.5
 // A climber is at rest once their speed has stayed under AGH_REST_SPEED for AGH_REST_TIME.
 #define AGH_REST_SPEED 0.05
 #define AGH_REST_TIME 1

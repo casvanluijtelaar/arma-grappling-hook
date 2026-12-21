@@ -40,7 +40,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         private _right = [-(_out select 1), _out select 0, 0];
         private _top = agh_climb_hold get "top";
         private _h0 = agh_climb_hold get "hang";
-        private _want = agh_speedSide * (((1 - load _u) max agh_loadFloor) min 1);
+        private _want = agh_speedSide * (((1 - agh_loadSlowdown * load _u) max agh_loadFloor) min 1);
         bk_walkLog = [];
         bk_walkEh = addMissionEventHandler ["EachFrame", { bk_walkLog pushBack [time, agh_climb_hold get "hang"] }];
         [_u, "right"] call agh_fnc_setSideInput;

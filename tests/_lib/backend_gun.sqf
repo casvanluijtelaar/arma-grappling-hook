@@ -51,7 +51,7 @@ bk_gun = createHashMapFromArray [
 
     // [unit, targetASL] call fire, scheduled where the unit is local: pulls the gun's trigger with the engine's own
     // fire (forceWeaponFire), up to four tries a second apart while nothing leaves. A script cannot aim, so a frame
-    // after the hook leaves the muzzle it is turned, where it is, toward the target at the speed it left with; with targetASL []
+    // after the hook leaves the muzzle it is turned, where it is, onto the low arc to the target at the speed it left with; with targetASL []
     // it flies as fired. Returns the pairs of a HashMap: fired, tries, origin (as the mod recorded it), speed (a
     // frame after the shot), looseAtShot (whether this machine drew a loose rope at the hook in flight), goneS
     // (seconds from the shot until the hook is gone), last (its last position), ammo (rounds left in the gun), hit (its
@@ -76,9 +76,23 @@ bk_gun = createHashMapFromArray [
                 bk_gunState set ["loose", !isNull (_p getVariable ["agh_looseRope", objNull])];
                 private _target = bk_gunState get "aim";
                 private _rec = _p getVariable ["agh_throw", []];
-                // Turned where it is: put back to where it left, it would sweep through its own loose rope.
+                // Turned where it is: put back to where it left, it would sweep through its own loose rope. It is
+                // aimed on the low arc that reaches the target at the speed it left with, as the hook falls on its
+                // way (GUN-06); a target that speed cannot reach is aimed at straight.
                 if (_target isNotEqualTo [] && { _rec isNotEqualTo [] }) then {
-                    _p setVelocity ((vectorNormalized (_target vectorDiff (getPosASL _p))) vectorMultiply (vectorMagnitude _v));
+                    private _speed = vectorMagnitude _v;
+                    private _d = _target vectorDiff (getPosASL _p);
+                    private _dx = vectorMagnitude [_d select 0, _d select 1, 0];
+                    private _y = _d select 2;
+                    private _g = 9.81;
+                    private _disc = _speed ^ 4 - _g * (_g * _dx * _dx + 2 * _y * _speed * _speed);
+                    private _dir = vectorNormalized _d;
+                    if (_dx > 0.1 && { _disc >= 0 }) then {
+                        private _ang = atan ((_speed * _speed - sqrt _disc) / (_g * _dx));
+                        private _h = vectorNormalized [_d select 0, _d select 1, 0];
+                        _dir = [(_h select 0) * cos _ang, (_h select 1) * cos _ang, sin _ang];
+                    };
+                    _p setVelocity (_dir vectorMultiply _speed);
                 };
             }, [_p]] call CBA_fnc_execNextFrame;
         }];

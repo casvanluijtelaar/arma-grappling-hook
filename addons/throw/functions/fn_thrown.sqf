@@ -25,12 +25,12 @@ if (isNull _projectile) exitWith {};
 // loose rope, once the hook has its speed and place below (ROPE-11, C18).
 if (!local _unit) exitWith { [_projectile, _magazine, false] call agh_fnc_looseStart };
 
-// A throw takes its speed from the reach settings; the grapple gun fires the hook at the gun's own speed (C9).
+// A throw takes its speed from the reach settings; the grapple gun fires the hook at its launch speed setting (C9, GUN-06).
 if (_weapon isEqualTo "Throw") then {
     private _dir = vectorNormalized (velocity _projectile);
     _projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
 } else {
-    // The grapple gun fires every gun hook at its own speed, where its shooter aims, from 0.8 m before the eyes along
+    // The grapple gun fires every gun hook at its launch speed setting (GUN-06), where its shooter aims, from 0.8 m before the eyes along
     // it (C9), so the hook goes where the crosshair is, whatever way the gun's model points in the frame of the shot,
     // and never touches the shooter as it leaves. A player aims where their view looks, the crosshair at its centre;
     // another unit where its eyes look.
@@ -38,7 +38,7 @@ if (_weapon isEqualTo "Throw") then {
         (AGLToASL (positionCameraToWorld [0, 0, 1])) vectorDiff (AGLToASL (positionCameraToWorld [0, 0, 0]))
     } else { eyeDirection _unit });
     _projectile setPosASL ((eyePos _unit) vectorAdd (_dir vectorMultiply 0.8));
-    _projectile setVelocity (_dir vectorMultiply AGH_GUN_SPEED);
+    _projectile setVelocity (_dir vectorMultiply agh_gunSpeed);
     // The game's reload of the gun takes the version it last fired first (agh_fnc_gunReload).
     _unit setVariable ["agh_gunLast", _magazine];
 };

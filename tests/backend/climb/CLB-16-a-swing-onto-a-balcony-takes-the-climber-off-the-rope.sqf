@@ -10,7 +10,7 @@
 // CLB-16 (docs/climbing.md, "Ground under the feet"). A balcony: a container against the stack's south face, its
 // top 8 m up, its west end 1 m east of the rope from lip A, so the rope's foot is the ground beside it. p1 places
 // the long hook at lip A, gets on, climbs down until their feet are 0.03 m above the balcony's top, and is swung
-// east at 2.5 m/s: their feet come down on the balcony and they stand on it, OFF, standing, the hold over on their
+// east at 3.5 m/s, past the feet's brake on the face (CLB-11): their feet come down on the balcony and they stand on it, OFF, standing, the hold over on their
 // machine, and the server has the rope free, its anchor, length and bottom as before. Walked east 3 m along the
 // balcony, beyond the length of rope they had above the hip, nothing holds them back and the rope stays free.
 
@@ -44,7 +44,7 @@ private _len = -1;
         [_u, (_lip select 2) - (_topB + 0.03) - 1, 1.5] call (_s get "toLen");
         if (isNil "agh_climb_hold") exitWith { [false] };
         private _len = agh_climb_hold get "len";
-        agh_climb_hold set ["vel", [2.5, 0, 0]];
+        agh_climb_hold set ["vel", [3.5, 0, 0]];
         agh_climb_hold set ["atRest", false];
         private _t = diag_tickTime;
         waitUntil { isNil "agh_climb_hold" || { diag_tickTime - _t > 8 } };

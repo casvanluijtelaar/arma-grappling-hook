@@ -12,7 +12,8 @@
 // own drain of the climb state (addons/anims); with 3 s of climbing left
 // climbing up stops at zero with the "out of stamina" refusal and a new climb up, a walk of the wall and a
 // push off are refused, while climbing down still works; holding on recovers it, and once it is back climbing
-// up works again. A load of half a soldier's most halves the climb-up speed, and agh_loadFloor bounds it. A
+// up works again. Load slows the climb up to agh_speedUp x max(agh_loadFloor, 1 - agh_loadSlowdown x load), with the
+// multiplier at its default 0.5 and at 1. A
 // hit of 0.3 leaves p1 on the rope (US-020); bullets and a grenade at the rope and its anchor leave it up
 // (ROPE-06, US-032); unconscious, p1 is released and falls whole, and the rope is free (CLB-05).
 
@@ -79,7 +80,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         [_u, "up"] call agh_fnc_setClimbInput;
         private _upAgain = agh_climb_hold get "input";
         [_u, "none"] call agh_fnc_setClimbInput;
-        [_input, (_len0 - _lenA) call (_s get "r"), _stopped, _zero, _down, ((1 - load _u) max agh_loadFloor) min 1, _back, _upAgain]
+        [_input, (_len0 - _lenA) call (_s get "r"), _stopped, _zero, _down, ((1 - agh_loadSlowdown * load _u) max agh_loadFloor) min 1, _back, _upAgain]
     }, [_p1], 60] call skd_fnc_on;
     ["input on running out, climbed, stopped, [climb up's input, pushed] at zero, metres down, load factor, [stamina, tired] after 0.5 s holding, climb up's input then", _r] call skd_fnc_evidence;
     [_r select 0, "==", "none", "running out ends the climb up"] call skd_fnc_expect;
@@ -112,7 +113,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     [_r select 3, "==", "up", "climbing up works again"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["load slows the climb up, no further than agh_loadFloor", {
+["load slows the climb up by the load slowdown multiplier, 0.5 by default and 1 set, no further than agh_loadFloor", {
     private _r = ["p1", {
         params ["_u"];
         private _s = call skd_lib_backend_swing;
@@ -124,6 +125,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
             [_this, "none"] call agh_fnc_setClimbInput;
             ((_l0 - (agh_climb_hold get "len")) / 2) call (_s get "r3")
         };
+        private _k0 = agh_loadSlowdown;
         private _load0 = load _u;
         private _v0 = _u call _speed;
         _u addVest "V_PlateCarrierGL_rgr";
@@ -131,13 +133,20 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         for "_i" from 1 to 40 do { _u addItemToBackpack "30Rnd_65x39_caseless_mag" };
         private _load1 = load _u;
         private _v1 = _u call _speed;
-        [_load0 call (_s get "r"), _v0, _load1 call (_s get "r"), _v1]
+        // The climber's own machine reads the setting, as CLB-01's test sets the climb speeds.
+        agh_loadSlowdown = 1;
+        private _v2 = _u call _speed;
+        agh_loadSlowdown = _k0;
+        [_k0, _load0 call (_s get "r"), _v0, _load1 call (_s get "r"), _v1, _v2]
     }, [_p1], 60] call skd_fnc_on;
-    ["load and speed, unloaded and loaded", _r] call skd_fnc_evidence;
-    _r params ["_l0", "_v0", "_l1", "_v1"];
-    [_v0, "~=", [agh_speedUp * (((1 - _l0) max agh_loadFloor) min 1), 0.03], "the speed is agh_speedUp times (1 - load)"] call skd_fnc_expect;
-    [_v1, "~=", [agh_speedUp * (((1 - _l1) max agh_loadFloor) min 1), 0.03], "loaded, the speed is agh_speedUp times (1 - load), at least the floor's"] call skd_fnc_expect;
+    ["the load slowdown multiplier as set, load and speed unloaded, load and speed loaded, speed loaded with the multiplier at 1", _r] call skd_fnc_evidence;
+    _r params ["_k0", "_l0", "_v0", "_l1", "_v1", "_v2"];
+    [_k0, "==", 0.5, "the load slowdown multiplier is 0.5 by default"] call skd_fnc_expect;
+    [_v0, "~=", [agh_speedUp * (((1 - 0.5 * _l0) max agh_loadFloor) min 1), 0.03], "the speed is agh_speedUp times (1 - 0.5 x load)"] call skd_fnc_expect;
+    [_v1, "~=", [agh_speedUp * (((1 - 0.5 * _l1) max agh_loadFloor) min 1), 0.03], "loaded, the speed is agh_speedUp times (1 - 0.5 x load), at least the floor's"] call skd_fnc_expect;
+    [_v2, "~=", [agh_speedUp * (((1 - _l1) max agh_loadFloor) min 1), 0.03], "with the multiplier at 1, the speed is agh_speedUp times (1 - load), at least the floor's"] call skd_fnc_expect;
     [_v1, "<", _v0, "a heavy load climbs slower"] call skd_fnc_expect;
+    [_v2, "<", _v1, "a higher multiplier slows the same load more"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["a hit leaves p1 on the rope; gunfire and a grenade at the rope leave it up", {

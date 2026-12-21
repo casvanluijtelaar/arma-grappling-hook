@@ -20,7 +20,8 @@ if (isNull _anchor || {_anchor getVariable ["agh_rope_removed", false]}) exitWit
 private _frame = diag_deltaTime;
 private _now = time;
 private _fatigue = isStaminaEnabled _unit && { !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) };
-private _load = ((1 - load _unit) max agh_loadFloor) min 1;
+// Load slows the hand climb and the walk along the face by the load slowdown multiplier, never below the floor (CLB-04).
+private _load = ((1 - agh_loadSlowdown * load _unit) max agh_loadFloor) min 1;
 private _len = _m get "len";
 private _lenTop = _m get "lenTop";
 private _lenMax = _m get "lenMax";
