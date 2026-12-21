@@ -8,7 +8,10 @@ raised_by: backend
 for: tester
 checks: [acceptance/m01/THR-01]
 stories: [US-042, US-076]
-addressed: []
+addressed:
+  - by: claude-code/tester
+    at: 2026-12-21T16:55:00Z
+    note: "The suite reads agh_throwSpeed. acceptance/m01/THR-01 is renamed THR-01-a-throwable-with-the-launch-speed and holds the speed it leaves with at 14 (the default), 20 and 7 m/s within 1.5 %, no air friction, the fall at g over mission time, and a default throw at 45 degrees carrying 18 to 23 m (US-042 criterion 6). tests/_lib/acceptance_m01.sqf aims at agh_throwSpeed, can throw at a set elevation, and its cleanup sets agh_throwSpeed back to 14. acceptance/m17/US-076-1-6 expects the hook as far as agh_throwSpeed squared over g. acceptance/m01/ROPE-02 sets the short rope to 4 m so its throw of about 5 m is out of reach. The library's rope reading (hangs) takes the rope from the bare hook's eye (ROPE-05), which ROPE-01, US-001-1, US-001-2 and acceptance/m02/US-005-1 use. No check reads agh_throwReachHorizontal or agh_throwReachVertical. Three runs out of three in sp-cba: r-20261221-161008-4 (THR-01, US-076-1-6), r-20261221-164545-7 (ROPE-02), r-20261221-164930-10 (ROPE-01, US-001-1, US-001-2, US-005-1). Docs: tests/acceptance/docs/m01-suite.md, m17-suite.md; coverage/m17.md. THR-01 is not among M17's requirements, so the change adds no M17 requirement to check, and no change disagrees with a story."
 verified: []
 ---
 

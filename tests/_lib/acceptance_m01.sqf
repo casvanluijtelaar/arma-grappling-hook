@@ -42,10 +42,11 @@ _m set ["muzzle", {
 // Deleted event, whichever comes first.
 // With a target, the throw is aimed at it: the check stands in for the player's mouse and gives
 // the hook, in the first frame after it leaves the hand, the direction of the low arc through
-// the target at the speed THR-01 gives a throw up to 45 degrees, sqrt (g x agh_throwReachHorizontal);
-// in that frame and not in the fired event, as the mod sets the hook's speed in its own fired
-// event, which may run after this one. A check cannot move the player's aim
-// (tests/acceptance/docs/m01-suite.md, "Aiming").
+// the target at the speed THR-01 gives a throw at every elevation, the launch speed setting
+// agh_throwSpeed (M17-019); in that frame and not in the fired event, as the mod sets the hook's
+// speed in its own fired event, which may run after this one. A check cannot move the player's
+// aim (tests/acceptance/docs/m01-suite.md, "Aiming"). With a number for _target the throw goes at
+// that elevation in degrees, the way the player faces, at the speed the hook has in that frame.
 // With _forge, SQF as a String (code does not travel between machines), compiled and run on
 // this machine with [projectile, origin] at the frame the hook passes the top of its flight,
 // which a malicious-intent check uses to send a forged report.
@@ -86,7 +87,15 @@ _m set ["arm", {
                 private _proj = _p;
                 private _p0 = getPosASL _p;
                 private _g = 9.81;
-                private _v = sqrt (_g * agh_throwReachHorizontal);
+                if (acc_m01_target isEqualType 0) exitWith {
+                    private _v = vectorMagnitude velocity _proj;
+                    private _el = acc_m01_target;
+                    private _az = getDir player;
+                    _proj setVelocity [_v * (cos _el) * (sin _az), _v * (cos _el) * (cos _az), _v * (sin _el)];
+                    // [elevation, true, velocity set, where it was, the speed it had].
+                    acc_m01_shot set ["aim", [_el, true, velocity _proj, _p0, _v]];
+                };
+                private _v = agh_throwSpeed;
                 private _d = acc_m01_target vectorDiff _p0;
                 private _dx = sqrt (((_d select 0) ^ 2) + ((_d select 1) ^ 2));
                 private _dz = _d select 2;
@@ -101,7 +110,7 @@ _m set ["arm", {
                 acc_m01_shot set ["apex", diag_tickTime];
                 [_p, (acc_m01_shot get "fire") select 1] call acc_m01_forge;
             };
-            _track pushBack [diag_tickTime, getPosASL _p, _v];
+            _track pushBack [diag_tickTime, getPosASL _p, _v, time, diag_frameNo];
         }];
     }];
     true
@@ -169,12 +178,17 @@ _m set ["watchDrawn", {
 }];
 
 // (client) What is wrong with the rope this machine draws for _anchor against ROPE-01 and
-// US-001 criteria 1 and 2, the rope hung from the lip _lip ASL: its first point at the lip,
-// within 0.6 m out and 0.2 m in height; from there straight down, every point within 0.05 m
-// across the ground of the first and each lower than the last, to the ground below or, for a
-// rope shorter than the drop, its whole length; the rest a coil lying on the ground (within
-// 0.1 m), every point of it out from the face, on the side agh_facing points to; and as long
-// as agh_length, within 0.5 m. [] when nothing is wrong.
+// US-001 criteria 1 and 2, the rope hung from the lip _lip ASL. Its first point is the bare
+// hook's eye at the end of its shank, which sits on the lip with the shank down the face
+// (ROPE-05; docs/placed-rope.md, "The objects": the eye 0.38 m down a shank tipped 11 degrees
+// out): within 0.6 m of the lip across the ground and from 0.05 m above it to 0.6 m below it.
+// From there the rope runs straight down the face, every point lower than the last and within
+// 0.05 m plus a tenth of its drop across the ground of the eye (the drawn line runs from the eye
+// to the line's top 0.4 m out from the lip, a slant of about 2 degrees), to the ground below or,
+// for a rope shorter than the drop, its whole length; the rest is a coil lying on the ground
+// (within 0.1 m), every point of it out from the face, on the side agh_facing points to. Its
+// length, agh_length, is measured from the lip's height, the hook taking the drop to its eye
+// (docs/placed-rope.md), within 0.5 m. [] when nothing is wrong.
 _m set ["hangs", {
     params ["_anchor", "_lip"];
     private _pts = _anchor getVariable ["agh_ropeDrawn", []];
@@ -185,25 +199,25 @@ _m set ["hangs", {
     private _f = [sin _fd, cos _fd, 0];
     private _p0 = _pts select 0;
     private _across = { params ["_a", "_b"]; [_a select 0, _a select 1, 0] distance [_b select 0, _b select 1, 0] };
-    if ([_p0, _lip] call _across > 0.6 || { abs ((_p0 select 2) - (_lip select 2)) > 0.2 }) then {
-        _bad pushBack format ["the rope's first point %1 is not at the lip %2", _p0, _lip];
+    private _eyeDrop = (_lip select 2) - (_p0 select 2);
+    if ([_p0, _lip] call _across > 0.6 || { _eyeDrop < -0.05 } || { _eyeDrop > 0.6 }) then {
+        _bad pushBack format ["the rope's first point %1 is not at the eye of a hook on the lip %2", _p0, _lip];
     };
     private _k = 1;
     private _hanging = true;
     while { _hanging && { _k < count _pts } } do {
         private _p = _pts select _k;
-        private _ground = getTerrainHeightASL _p;
-        if ([_p, _p0] call _across > 0.05 || { (_p select 2) >= ((_pts select (_k - 1)) select 2) }) then {
+        if ([_p, _p0] call _across > 0.05 + 0.1 * ((_p0 select 2) - (_p select 2)) || { (_p select 2) >= ((_pts select (_k - 1)) select 2) }) then {
             _hanging = false;
         } else { _k = _k + 1 };
     };
     private _last = _pts select (_k - 1);
     private _total = 0;
     for "_i" from 1 to (count _pts - 1) do { _total = _total + ((_pts select _i) distance (_pts select (_i - 1))) };
-    private _drop = (_p0 select 2) - getTerrainHeightASL _p0;
+    private _drop = (_lip select 2) - getTerrainHeightASL _p0;
     if (_drop > _len + 0.3) then {
         if (_k < count _pts) then { _bad pushBack format ["the rope shorter than the drop does not hang its whole length straight: it bends at point %1 of %2", _k, count _pts] };
-        if (abs (((_p0 select 2) - (_last select 2)) - _len) > 0.5) then { _bad pushBack format ["the rope hangs %1 m, its length is %2 m", (_p0 select 2) - (_last select 2), _len] };
+        if (abs (((_lip select 2) - (_last select 2)) - _len) > 0.5) then { _bad pushBack format ["the rope hangs %1 m below the lip, its length is %2 m", (_lip select 2) - (_last select 2), _len] };
     } else {
         if (((_last select 2) - getTerrainHeightASL _last) > 0.1) then { _bad pushBack format ["the hanging rope ends %1 m above the ground", (_last select 2) - getTerrainHeightASL _last] };
         private _coil = _pts select [_k, count _pts];
@@ -211,7 +225,7 @@ _m set ["hangs", {
         if (_air isNotEqualTo []) then { _bad pushBack format ["%1 points of the spare length are off the ground, as %2", count _air, _air select 0] };
         private _in = _coil select { ((_x vectorDiff _lip) vectorDotProduct _f) <= 0 };
         if (_in isNotEqualTo []) then { _bad pushBack format ["%1 points of the coil are not out from the face, as %2", count _in, _in select 0] };
-        if (abs (_total - _len) > 0.5) then { _bad pushBack format ["the rope drawn is %1 m long, its length is %2 m", _total, _len] };
+        if (abs (_total + _eyeDrop - _len) > 0.5) then { _bad pushBack format ["the rope drawn is %1 m long below the hook, which takes %2 m to its eye; its length is %3 m", _total, _eyeDrop, _len] };
     };
     _bad
 }];
@@ -972,7 +986,7 @@ _m set ["cleanupWatch", {
 
 // (body) Registers the cleanups every check of M01 needs: on p1, every rope up is retrieved by
 // the mod's own retrieve and the unit's hooks taken away; on the server, every missed hook left
-// on the ground is deleted and the thrown hook's reach setting set back to its default.
+// on the ground is deleted and the thrown hook's launch speed set back to its default.
 _m set ["cleanup", {
     [{
         {
@@ -989,8 +1003,8 @@ _m set ["cleanup", {
     [{
         call ((call skd_lib_acceptance_m01) get "unlisten");
         { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder");
-        // The default of section 1 of spec/04, "Thrown hook reach" (M17-017).
-        if (agh_throwReachHorizontal != 20) then { ["agh_throwReachHorizontal", 20, 1, "server"] call CBA_settings_fnc_set };
+        // The default of section 1 of spec/04, "Thrown hook launch speed" (M17-019).
+        if (agh_throwSpeed != 14) then { ["agh_throwSpeed", 14, 1, "server"] call CBA_settings_fnc_set };
         if (agh_ropeLengthShort != 15) then { ["agh_ropeLengthShort", 15, 1, "server"] call CBA_settings_fnc_set };
     }, [], "server"] call skd_fnc_cleanup;
 }];
