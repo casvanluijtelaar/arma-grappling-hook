@@ -61,12 +61,14 @@ private _walkInto = {
     ["server", { (_this select 0) enableSimulationGlobal false; true }, [_v]] call skd_fnc_on;
     // Where the vehicle's geometry meets the line p1 walks, 0.71 m off the face,
     // at its feet, hip and shoulders. The geometry of a vehicle just made takes some frames to be there.
+    // The line starts in the rope p1 hangs on, the game's rope, whose geometry it meets first
+    // (r-20261221-183425-2), so the vehicle's own surfaces are taken from every surface it meets.
     ["p1", {
         params ["_id", "_g"];
         private _v = _id call BIS_fnc_objectFromNetId;
         private _xs = [0.2, 1.0, 1.5] apply {
-            private _h = lineIntersectsSurfaces [[100, 124.04, _g + 1 + _x], [112, 124.04, _g + 1 + _x], player, objNull, true, 1, "GEOM", "VIEW"];
-            if (_h isNotEqualTo [] && { ((_h select 0) select 2) isEqualTo _v }) then { ((_h select 0) select 0) select 0 } else { 1e9 }
+            private _h = (lineIntersectsSurfaces [[100, 124.04, _g + 1 + _x], [112, 124.04, _g + 1 + _x], player, objNull, true, -1, "GEOM", "VIEW"]) select { (_x select 2) isEqualTo _v };
+            if (_h isNotEqualTo []) then { ((_h select 0) select 0) select 0 } else { 1e9 }
         };
         acc_m02_west = selectMin _xs;
         acc_m02_west < 105
