@@ -162,7 +162,7 @@ These are written only by the mod; a check never writes them.
 
 ### 6.5 Functions
 
-Client functions, which the actions and keys call and a check may call on the machine where the unit is local. Each takes one array; none returns a result: the outcome shows in 6.4 and 6.6.
+Client functions, which the actions and keys call and a check may call on the machine where the unit is local. Each takes one array; none but `agh_fnc_weaponKey` returns a result: the outcome shows in 6.4 and 6.6.
 
 | Function | Arguments | Process |
 |---|---|---|
@@ -172,6 +172,7 @@ Client functions, which the actions and keys call and a check may call on the ma
 | `agh_fnc_pushOff` | `[unit]` | PR-07, CLB-12 |
 | `agh_fnc_letGo` | `[unit]` | PR-09 |
 | `agh_fnc_climbOver` | `[unit]` | PR-08: at the top (CLB-06, CLB-08), or onto a top within the reach to step off (CLB-15) |
+| `agh_fnc_weaponKey` | `[unit, "primary" \| "handgun"]` | CLB-03, GUN-07: a press of the player's own key for the primary weapon or the sidearm on a rope, holding still or climbing by hand or by motor, which the hold reads itself, since the game's own switch waits for a rope state that never ends; it selects that weapon and the hold plays the switch. It answers `true` if it switched, and `false`, changing nothing, with no such weapon carried or that weapon already in hand. A check cannot press the game's key, so it presses it by this function |
 | `agh_fnc_retrieve` | `[unit, anchor]` | PR-10 |
 | `agh_fnc_placeHook` | `[unit, itemClass]` | PR-05 |
 | `agh_fnc_zeusPlace` | `[unit, positionASL, direction]` | PR-16 |

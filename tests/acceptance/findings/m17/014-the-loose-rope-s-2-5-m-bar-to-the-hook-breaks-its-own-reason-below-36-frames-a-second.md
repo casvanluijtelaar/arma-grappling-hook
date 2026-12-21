@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m17/US-017-1-3-a-shot-that-does-not-catch-falls-and-lies-with-its-rope, acceptance/m17/US-076-1-6-a-thrown-hook-flies-bare-with-its-rope-as-far-as-ever-and-lies-on-the-ground]
 stories: [US-017, US-076]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-21T00:45:00+01:00, note: "Settled in the spec, no mod change: the bar follows its reason, as the check reads it. spec/04-functional-requirements.md, section 1, 'The loose rope as a check reads it': the end at the hook is within 2.5 m of the hook itself or, where the hook flew further than 2.2 m since the frame drawn before, within that travel and 0.3 m of it. 'The loose rope's physics' disagreed with the end's own rule of never ahead of the hook (docs/milestones/m17.md: a reckoning a frame ahead put the end ahead of the hook in a short frame after a long one, and the hook ended on its own rope, US-025): it now says the end is set 0.3 m behind where the hook is, with its velocity, never ahead, so in the next drawn frame it lies that frame's travel and 0.3 m behind the hook; the 'reckoned one frame ahead, no further than a 0.05 s frame' is gone. docs/thrown-hook.md, 'In flight', says so. Spec/07 C18 already read so. Checks: US-017-1-3 and US-076-1-6 passed in sp-cba, session s-20261221-003043, run r-20261221-003135-1, on the mod of main 629cdb0 at 25 to 28 frames a second." }
 verified: []
 ---
 
