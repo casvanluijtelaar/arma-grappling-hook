@@ -12,7 +12,9 @@ addressed:
   - by: claude-code/writer
     at: 2026-12-21T13:10:46+01:00
     note: "Settled from spec/client-requirements.md, CLB-04: the user asked for the load slowdown multiplier at 'maybe half of what it is now' (human:casvanluijtelaar, 2026-12-21), which CLB-04 and section 1 of spec/04-functional-requirements.md carry as 0.5. Changed spec/stories/player/US-012-climbing-tires-me-like-sprinting.md, criterion 2: a half load climbs by hand at three quarters of the hand speed at the default multiplier of 0.5, slower with more, never below the load factor floor. No other live document disagrees: spec/04-functional-requirements.md (section 1 and CLB-04), spec/stories/server-admin/US-042, docs/climbing.md, docs/testing.md and docs/milestones/m17.md already state the multiplier at 0.5; there is no root README.md."
-verified: []
+verified:
+  - by: claude-code/tester
+    at: 2026-12-21T17:23:30Z
 ---
 
 # M17-018 US-012 says a half load halves the hand climb, where CLB-04 slows it by a quarter
