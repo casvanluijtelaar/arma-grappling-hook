@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-003-4-the-gun-put-away-halfway-up-climbs-by-hand-and-
 stories: [US-003, US-008]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-21T00:45:00+01:00, note: "spec/07-tech-stack.md, section 6.5, lists agh_fnc_weaponKey [unit, \"primary\" | \"handgun\"] with CLB-03 and GUN-07: the press of the player's own key for that weapon on a rope, holding still or climbing by hand or by motor, which selects that weapon and has the hold play the switch; it answers true if it switched and false, changing nothing, with no such weapon carried or that weapon already in hand; a check presses the key by it. The table's lead says that it is the one function of 6.5 that returns a result. No mod change. Check: US-003-4 passed in sp-cba, run r-20261221-003135-1." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-21T01:46:00+01:00 }
 ---
 
 # M17-016 The weapon key function a check presses is not in the contract's functions

@@ -551,12 +551,11 @@ _m set ["flight", {
     private _pPrev = _fire select 1;
     {
         _x params ["_t", "_pos", "_vel", "_ri", "_bare", "_hidden"];
-        // The bar to the hook itself is 2.5 m, "a frame's travel at the gun's speed" (spec/04,
-        // section 1), with the end held 0.3 m behind the hook ("The loose rope's physics"): where
-        // the hook went further than 2.2 m since the frame drawn before, that frame's travel and
-        // the 0.3 m (tests/acceptance/docs/m17-suite.md, "How the loose rope is read"; finding
-        // M17-014), and 0.01 m for the rounding of positions read in different frames. The first
-        // drawn frame's travel runs from where the hook left.
+        // The bar to the hook itself is 2.5 m or, where the hook flew further than 2.2 m since the
+        // frame drawn before, that travel and 0.3 m (spec/04, section 1, "The loose rope as a check
+        // reads it"; tests/acceptance/docs/m17-suite.md, "How the loose rope is read"; M17-014),
+        // and 0.01 m for the rounding of positions read in different frames. The first drawn
+        // frame's travel runs from where the hook left.
         private _dtF = _t - _tPrev;
         private _travel = _pos distance _pPrev;
         _tPrev = _t;

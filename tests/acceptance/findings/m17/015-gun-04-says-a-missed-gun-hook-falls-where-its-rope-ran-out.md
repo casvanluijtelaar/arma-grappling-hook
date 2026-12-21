@@ -10,7 +10,8 @@ checks: [acceptance/m17/US-017-2-4-a-shot-at-the-sky-flies-on-past-its-rope-and-
 stories: [US-017]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-21T00:45:00+01:00, note: "Settled in the spec by ROPE-11, US-017 criterion 2 and the user's decision of 2026-12-20 in spec/client-requirements.md (THR-03): GUN-04 in spec/04-functional-requirements.md reads 'On a miss the hook falls from where it touched, having flown its whole shot whatever its rope's length (ROPE-11), and lies on the ground with its loose rope as THR-03 says.' No other live document of spec/, docs/ or plan/ has a rope that runs out stop a hook; the run-out in docs/milestones/m17.md is the report of its removal. No mod change: the mod flies the hook on already. Check: US-017-2-4 passed in sp-cba, run r-20261221-003135-1." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-21T01:46:00+01:00 }
 ---
 
 # M17-015 GUN-04 says a missed gun hook falls where its rope ran out
