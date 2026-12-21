@@ -989,7 +989,8 @@ _m set ["cleanup", {
     [{
         call ((call skd_lib_acceptance_m01) get "unlisten");
         { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder");
-        if (agh_throwReachHorizontal != 15) then { ["agh_throwReachHorizontal", 15, 1, "server"] call CBA_settings_fnc_set };
+        // The default of section 1 of spec/04, "Thrown hook reach" (M17-017).
+        if (agh_throwReachHorizontal != 20) then { ["agh_throwReachHorizontal", 20, 1, "server"] call CBA_settings_fnc_set };
         if (agh_ropeLengthShort != 15) then { ["agh_ropeLengthShort", 15, 1, "server"] call CBA_settings_fnc_set };
     }, [], "server"] call skd_fnc_cleanup;
 }];

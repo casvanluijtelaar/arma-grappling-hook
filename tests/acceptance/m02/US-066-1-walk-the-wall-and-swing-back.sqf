@@ -1,5 +1,5 @@
-// @check US-066-1 Holding move right or move left walks p1 along the wall that way at up to the sideways speed, until gravity holds it about 30 degrees off below the rope's top; released, it swings back and comes to rest below the top within 15 s; a watcher sees it smoothly
-// @tags acceptance acceptance-m02 US-066 CLB-11 CLB-14 CLB-04 MP-06 MP-01 M02-005 M02-009
+// @check US-066-1 Holding move right or move left walks p1 along the wall that way at up to the sideways speed, until gravity holds it about 30 degrees off below the rope's top; released, it swings back past the top a little at most and comes to rest below it within 10 s; a watcher sees it smoothly
+// @tags acceptance acceptance-m02 US-066 CLB-11 CLB-14 CLB-04 MP-06 MP-01 M02-005 M02-009 M17-017
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //
@@ -7,15 +7,17 @@
 // client watch (a second player and a late joiner wait on DEF-07). p1 hangs on the 18 m face
 // with 6 m of rope above its hip, at rest. It holds move right (agh_moveRight) down: it walks
 // east, to its right as it faces the wall, MOVING_SIDEWAYS, at the sideways speed agh_speedSide
-// times (1 - load), never below agh_loadFloor: on average over the walk, in the swing's time (a frame over 0.05 s
+// times (1 - agh_loadSlowdown x load), never below agh_loadFloor and never above 1 (CLB-04;
+// M17-017): on average over the walk, in the swing's time (a frame over 0.05 s
 // counts as 0.05 s), within 10 %, and over any
 // 1 s no faster than that and half a frame of the wall-walk push, 4.9 m/s2, at the frame time p1
 // runs at (the push acts while slower than the sideways speed, so a frame's push carries past
 // it; tests/acceptance/docs/m02-suite.md); and comes to hold, still, where gravity's pull matches the push: 30 degrees off below
 // the rope's top within 3 degrees (SPK-08's bar), to the side by half the rope above its hip
 // within 15 %; it stays there 5 s with the key held (within 0.05 m). Released, it swings back
-// past the top and comes to rest within 15 s, read in the swing's time as well, within 0.1 m of
-// straight below it. Then the same to
+// under the top, past it by no more than 0.25 m and back over to the walked side no more than
+// once, and comes to rest within 10 s, read in the swing's time as well, within 0.1 m of
+// straight below it (the feet's brake on the face, CLB-11, spec/04, section 1). Then the same to
 // the left, west. On a dedicated server the server and hc1 draw the walk and the swing back with
 // no change of a frame's step over 0.1 m, and p1's rope lies within 1 m of the server's at ten
 // readings of the walk.
@@ -35,8 +37,8 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
         private _watchers = if (_dedicated) then { ["server", "hc1"] } else { [] };
         { [_x, { [_this select 0] call ((call skd_lib_acceptance_m02) get "watch") }, [_unit]] call skd_fnc_on } forEach _watchers;
         ["p1", { call ((call skd_lib_acceptance_m02) get "log") }] call skd_fnc_on;
-        private _set =["p1", { [agh_speedSide, agh_loadFloor, load player] }] call skd_fnc_on;
-        private _v = (_set select 0) * ((1 - (_set select 2)) max (_set select 1));
+        private _set =["p1", { [agh_speedSide, agh_loadFloor, load player, agh_loadSlowdown] }] call skd_fnc_on;
+        private _v = (_set select 0) * (((1 - (_set select 3) * (_set select 2)) max (_set select 1)) min 1);
         private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
         ["p1", "Grappling hooks", _key, "down"] call skd_fnc_pressKey;
         ["p1", { player getVariable ["agh_climbState", "OFF"] }, "==", "MOVING_SIDEWAYS", format ["%1 held puts p1 MOVING_SIDEWAYS", _key], 3] call skd_fnc_expectOn;
@@ -101,12 +103,21 @@ private _ax = (["server", { getPosASL (_this select 0) }, [_anchor]] call skd_fn
             private _longs = acc_m02_longs select { (_x select 0) >= _t2 };
             private _extra = 0;
             { _extra = _extra + (_x select 1) - 0.05 } forEach _longs;
-            [diag_tickTime - _t2 - 1 - _extra, ((getPosASL player) select 0) - _ax, selectMin _past, selectMax _past, _longs apply { [(_x select 0) - _t2, _x select 1] }]
+            // The times p1 goes over below the top, from one side to the other: a side counts once
+            // p1 is more than 0.02 m out to it, so the rest under the top is not read as crossings.
+            private _over = 0;
+            private _was = 0;
+            { private _s = if (abs _x <= 0.02) then { 0 } else { [-1, 1] select (_x > 0) }; if (_s != 0) then { if (_was != 0 && { _s != _was }) then { _over = _over + 1 }; _was = _s } } forEach _past;
+            [diag_tickTime - _t2 - 1 - _extra, ((getPosASL player) select 0) - _ax, selectMin _past, selectMax _past, _longs apply { [(_x select 0) - _t2, _x select 1] }, _over]
         }, [_t2, _ax]] call skd_fnc_on;
-        [format ["released after %1: [s of the swing's time until at rest, side at rest, least and most side on the way, frames over 0.05 s as [s after the release, its time]]", _key], _rest] call skd_fnc_evidence;
-        [_rest select 0, "<=", 15, "released, p1 comes to rest within 15 s"] call skd_fnc_expect;
+        [format ["released after %1: [s of the swing's time until at rest, side at rest, least and most side on the way, frames over 0.05 s as [s after the release, its time], times it went over below the top]", _key], _rest] call skd_fnc_evidence;
+        // The feet's brake on the face (CLB-11, spec/04, section 1; US-066 criterion 3; M17-017):
+        // released at the far side of a walk, p1 swings back under the top, past it by no more
+        // than 0.25 m and back over no more than once, and is at rest within 10 s.
+        [_rest select 0, "<=", 10, "released, p1 comes to rest within 10 s"] call skd_fnc_expect;
         [abs (_rest select 1), "<", 0.1, "p1 comes to rest straight below the rope's top"] call skd_fnc_expect;
-        [((_rest select 2) * _sign) < 0 || { ((_rest select 3) * _sign) < 0 }, "==", true, "p1 swings back past the top a little"] call skd_fnc_expect;
+        [(((_rest select 2) * _sign) min ((_rest select 3) * _sign)) min 0, ">=", -0.25, "p1 swings past the top by no more than 0.25 m"] call skd_fnc_expect;
+        [_rest select 5, "<=", 2, "p1 goes past the top and back over to the walked side no more than once"] call skd_fnc_expect;
         if (_dedicated) then {
             private _w = _watchers apply { [_x, { call ((call skd_lib_acceptance_m02) get "watchStop") }] call skd_fnc_on };
             ["the watchers server, hc1: [largest change of a frame's step, largest step, moving frames, fps]; p1's rope from the server's, m", [_w, _apart]] call skd_fnc_evidence;

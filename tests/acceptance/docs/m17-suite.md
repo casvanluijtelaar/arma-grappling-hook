@@ -1,7 +1,7 @@
 ---
 type: Documentation
 title: The acceptance suite of M17
-description: "How the test developer's checks of M17 fire the grapple gun and throw the bare hook as the player, read the game's loose rope in flight and lying, follow a hook that flies on past its rope, hang the gun's rope held by nobody, read the motor's pose and the weapon keys, take a climber off the rope onto a ledge or a balcony and stop a climb under one, which earlier checks M17 brought in step, the readings the contract left open, and what goes to G7 and to DEF-07."
+description: "How the test developer's checks of M17 fire the grapple gun and throw the bare hook as the player, read the game's loose rope in flight and lying, follow a hook that flies on past its rope, time the launch speed, the load slowdown multiplier and the feet's brake on the face, hang the gun's rope held by nobody, read the motor's and the slide's legs at the rope and the weapon keys, take a climber off the rope onto a ledge or a balcony and stop a climb under one, which earlier checks M17 brought in step, the readings the contract left open, and what goes to G7 and to DEF-07."
 ---
 
 # The acceptance suite of M17
@@ -63,12 +63,42 @@ The loose rope is the game's own rope (ROPE-11, C18): `agh_looseRope` is a rope 
 
 ROPE-11: "A hook flies the whole of its throw or shot, whatever its rope's length, and comes down where its flight takes it, its loose rope with it; how far it catches is the server's landing decision (PR-04, outOfReach), not its flight." US-017 criterion 2: "it lies where it comes down with all its rope, nothing of it left where I fired from." `US-017-2-4` fires each gun hook north over open ground at about 45°, where nothing lies, and reads:
 
-- **"Flies on"**: the drawn hook goes further from where it left than its rope's length and the range tolerance, 1.5 m, and its first touch (its `HitPart`, `Deflected` or `Deleted`) lies further than the rope's length from there. At 80 m/s and 45° the hook is in the air some 12 s and comes down hundreds of metres away, so the check waits up to 40 s for the touch and the decision.
+- **"Flies on"**: the drawn hook goes further from where it left than its rope's length and the range tolerance, 1.5 m, and its first touch (its `HitPart`, `Deflected` or `Deleted`) lies further than the rope's length from there. At the launch speed, 31.3 m/s by default (GUN-06), and 45° the hook is in the air some 4.5 s and comes down about 100 m away, past either rope; the check waits up to 40 s for the touch and the decision.
 - **"Lies where it comes down"**: the missed hook within 3 m across the ground of its touch. THR-03 lays it where it came to rest; a missed hook laid beside another is moved up to 1.5 m aside or 1.2 m further out (`docs/thrown-hook.md`), which the two hooks of the check, fired the same way, may need.
 - **"With all its rope"**: `tiedTo` at the item's length.
 - **"Nothing of it left where I fired from"**: no missed hook within the rope's length of where it was fired, and neither end of its loose rope within 5 m of there.
 
 The hooks fired again after the pick-up go at the ground 8 m ahead, and the check waits for their decision, so no hook in flight lands in the next check.
+
+## The launch speed
+
+GUN-06 fires the hook "at the launch speed setting (section 1), 31.3 m/s by default, used as set, so a hook fired at 45° carries about 100 m over flat ground, and with no air friction as far as that speed carries it at any other elevation". `GUN-06` reads it so:
+
+- **The speed it leaves at** is the hook's speed in the first frame after it leaves, where the check aims it (`arm`, `aim`): the game's own Fired event gives the speed of the gun's config, 31.3 m/s whatever the setting, before the mod's handler sets the setting's speed, so the speed is read after it. Within 2 % of `agh_gunSpeed`, at the default and at 20 m/s set.
+- **45°**: a target out of reach of the speed has `arm` aim at the elevation to the target, so a target 200 m out and 200 m above the muzzle gives 45° within 1°.
+- **"Carries about 100 m"**: the hook's first touch across the ground from where it left within 5 % of the range a flight with no air friction gives from there, v cos θ / g × (v sin θ + √((v sin θ)² + 2 g h)), with h the height it left from above the touch; at the default that range is 90 m to 110 m, "about 100 m". At 20 m/s it is about 42 m.
+
+## Load and the load slowdown multiplier
+
+CLB-04 multiplies hand climb speeds and the sideways speed by (1 − multiplier × load), never below the load factor floor and never above 1, the multiplier `agh_loadSlowdown`, 0.5 by default. Every check that times a hand climb or a walk reads the multiplier with the load and the floor (`US-003-4`, and M00's and M02's below). `CLB-04` times climbing up and down with a load of about 0.6 at the multiplier's default, at 0 and at 1 (factors about 0.7, 1 and 0.4, apart by more than the 10 % each is held to). A load that takes a climber to the floor at the default is 1.4, more than a backpack holds, so `acceptance/m02/CLB-04` sets the multiplier to 2 to read the floor.
+
+## The feet's brake on the face
+
+Section 1, "The feet's brake on the face": "Released at the far side of a walk, a climber swings back under the top, past it by no more than 0.25 m and back over no more than once, and is at rest within 10 s on a rope of 3 m to 10 m". `acceptance/m02/US-066-1` reads it at 6 m of rope above the hip and `CLB-11` at 10 m and 3 m, the ends of the range, from the release of move right held until gravity held p1:
+
+- **Past the top**: the most p1 goes across the face from below the rope's top to the side it did not walk to, at most 0.25 m.
+- **Back over once**: the times p1 goes over below the top from one side to the other, a side counted once p1 is more than 0.02 m out to it so the rest under the top is no crossing, at most two: past it, and back over once.
+- **At rest within 10 s**: M02's `still`, 1 s under 0.05 m/s, reached within 10 s of the swing's time, within 0.1 m of below the top.
+
+## The legs at the rope
+
+A slide and a climb by motor hold the legs at the rope (CLB-01, GUN-07): the slide "the legs together below the hip and the rope running between the boots ... off the face", the motor "the feet together either side of the rope below the seat and off the face"; CLB-03 keeps the feet on the wall "in every move but a slide and a climb by motor". The contract gives no bar in centimetres, so `GUN-07-CLB-01` reads each foot's drawn joint (`selectionPosition` of `leftfoot` and `rightfoot` through `modelToWorldVisualWorld`, as M02 and M05 read the feet) in every frame from 0.5 s after the move began, the time section 1 gives the motor's pose:
+
+- **Off the face**: more than 0.3 m out from it. M05 reads a foot on the wall as its joint within 0.3 m out of the face (`expectFeetOn`), so a foot beyond that is not on it.
+- **At the rope**: nearer the rope than the face, the rope being the line `agh_fnc_ropePose` gives, at the foot's height.
+- **Below the hip**: under the hip, 1 m above the unit's origin.
+
+Holding still before and after, the same joints are on the wall by M05's reading, so the check tells the two apart on the same face. On the mod of `3c5c2f0` the feet lay 0.40 m to 0.51 m out from the face and 0.19 m to 0.27 m from the rope while moving, and 0.05 m out at rest. How the poses look is the user's in G7.
 
 ## A catch from the gun
 
@@ -114,7 +144,9 @@ The readings of M17-008 (the loose end within 0.5 m of where the hook left) and 
 - **M01's throw** (`tests/_lib/acceptance_m01.sqf`, `arm`): the aim is set in the first frame after the round leaves and not in the check's own fired handler, because the mod's fired handler runs after it and sets the throw speed again. Every M01 check that throws uses it.
 - **`agh_fnc_ropePose` with a hip**: M17's exit criteria name its one-argument form. `acceptance/m01/ROPE-01`, `US-001-2`, `US-001-5`, `acceptance/m02/MP-06`, `US-066-1`, `US-067-1` and M03's `seenAlike` call `[anchor] call agh_fnc_ropePose`.
 - **`acceptance/m02/US-072-5`** reads US-072 criterion 5 as it stands: sliding down onto a ledge the rope runs through, p1 goes onto its feet on it, OFF, above the cube and within 0.1 m of the rope's line across the ground, not pushed out of it sideways; climbing up under it from the face's foot, p1 stops with its head 0.1 m under it, on the rope (above, "A surface over the head"). A sill too shallow to stand on, which criterion 5 says a climber passes, has no check (below, US-080 criterion 5).
-- **`acceptance/m02/US-066-1`** reads the walk at `agh_speedSide`, the setting, so the faster walk of CLB-11, 1.2 m/s, needs no change: the speed on average to 80 % of the way, the hold at 30° within 3° once p1 is at rest with the key held, which a walk that swings past 30° and back before it holds comes to, and the 1 s bound of the speed. `acceptance/m02/CLB-04` bounds a loaded walk by `agh_speedSide` times the floor.
+- **`acceptance/m02/US-066-1`** reads the walk at `agh_speedSide`, the setting, so the faster walk of CLB-11, 1.2 m/s, needs no change: the speed on average to 80 % of the way, the hold at 30° within 3° once p1 is at rest with the key held, which a walk that swings past 30° and back before it holds comes to, and the 1 s bound of the speed. The speed is slowed by load with the load slowdown multiplier, and the swing back after the release is read by the feet's brake on the face (above): past the top by no more than 0.25 m, back over at most once, at rest within 10 s, where it read a swing past the top and rest within 15 s. `acceptance/m02/CLB-04` bounds a loaded walk by `agh_speedSide` times the floor, with the multiplier set to 2 (above).
+- **The load slowdown multiplier** (M17-017): `acceptance/m00/CLB-02` and `acceptance/m02/US-006-1` time hand climbs by (1 − `agh_loadSlowdown` × load), within the floor and 1.
+- **The thrown hook's reach** (M17-017): `acceptance/m01/THR-01` throws at the default reach, 20 m (14.01 m/s), at 25 m and at 5 m, and M01's cleanup sets `agh_throwReachHorizontal` back to 20 m, its default.
 - **`acceptance/m02/US-071`** hangs p1 with 6.85 m of rope above its hip, its feet about 0.25 m above the ledge's top. With 6.6 m the feet hung 0.49 m to 0.51 m above it, at the 0.5 m bound of the reach to step off (section 1): the check failed in three of four runs, once with climb over offered and no refusal after the press, once with it never offered (`r-20261219-023908-76`, `r-20261219-050830-8`, `r-20261219-051510-9`). The lip now lies well inside the reach and well outside the 0.1 m of ground under the feet (CLB-16), and the check keeps p1's state before and after the press as evidence.
 - **`acceptance/m01/US-025-3`**: a touch is on a top when the level surface a ray down finds lies from 0.2 m under the touch to 0.05 m above it, since the game gives a touch on the fire geometry, up to some 0.2 m off the geometry LOD (the same allowance the face test makes). With 0.05 m either way, a touch on a container's top 0.07 m behind the lip and 0.1 m above the top the ray found was read as an underside, and the mod's catch counted against it (`r-20261219-020207-75`). With the allowance it passed (`r-20261219-051825-12`).
 - **`acceptance/m05/ITM-03`** holds the gun hooks' models and pictures as it holds every item's.
@@ -135,4 +167,5 @@ What needs a second player or a late joiner: MP-01 and MP-02 for the gun's rope,
 - **US-080 criterion 5 and US-072 criterion 5, a sill with no room for a crouch**: M00's face has no sill a cube can make without being a ledge itself, and the contract sizes none to build; it is G7's.
 - **US-080 criterion 6, climb over from beside the ledge**, is CLB-15's, held by `acceptance/m02/US-071`; **criterion 7, every rope**: the placed rope stands for every rope, as CLB-16 says it holds on every rope whatever put it up; US-078 holds the gun's rope climbed.
 - **PERF-02**, a cost per frame, is not read by these checks: a frame time on this machine with Shakedown attached says nothing a player's machine would show, and the backend measures it (`docs/milestones/m17.md`).
+- **THR-03's Take only for a hook that fits** (US-016 criterion 3) and **THR-01's vertical reach of 10 m**, which M17-017 names, are neither M17's stories nor its requirements: US-016 and THR-03 are M10's and THR-01 M01's (`acceptance/m01/THR-01` throws at the default reach), and a throw straight up needs the player to aim up, which a check cannot do (`m01-suite.md`, "Aiming").
 - **GUN-02 fired from a vehicle** is not staged: the checks fire from a rope and from the ground; a seat that lets a passenger fire a handgun was not built.

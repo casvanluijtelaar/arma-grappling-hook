@@ -8,7 +8,8 @@ raised_by: backend
 for: tester
 checks: [acceptance/m17/US-003-4-the-gun-put-away-halfway-up-climbs-by-hand-and-drawn-again-by-motor]
 stories: [US-003, US-016, US-042, US-066, US-076]
-addressed: []
+addressed:
+  - { by: "claude-code/tester", at: 2026-12-21T11:55:00+01:00, note: "The suite reads the contract (tests/acceptance/docs/m17-suite.md, \"The launch speed\", \"Load and the load slowdown multiplier\", \"The feet's brake on the face\", \"The legs at the rope\"). Changed: acceptance/m17/US-003-4, acceptance/m00/CLB-02, acceptance/m02/US-006-1 and acceptance/m02/US-066-1 time hand climbs and the walk by (1 - agh_loadSlowdown x load) within the floor and 1; acceptance/m02/CLB-04 sets the multiplier to 2 to reach the floor; US-066-1 reads the release by the feet's brake, past the top by no more than 0.25 m, back over at most once, at rest within 10 s; acceptance/m01/THR-01 throws at the default reach, 20 m, and M01's cleanup sets it back to 20 m; acceptance/m17/US-017-2-4's wording of the shot's flight. New: acceptance/m17/GUN-06 (the launch speed at its default and at 20 m/s, and the carry of a shot at 45 degrees), acceptance/m17/CLB-04 (the multiplier at 0.5, 0 and 1), acceptance/m17/CLB-11 (the brake on 10 m and 3 m of rope), acceptance/m17/GUN-07-CLB-01 (the feet at the rope off the face by motor and sliding, on the wall holding still). THR-03's Take for what fits (US-016) and THR-01's vertical reach are not M17's. Each passed 3 of 3 in sp-cba, run r-20261221-112826-4; the tag acceptance-m17 24 of 24 run, r-20261221-114430-5. No contract change disagrees with a story or requirement." }
 verified: []
 ---
 

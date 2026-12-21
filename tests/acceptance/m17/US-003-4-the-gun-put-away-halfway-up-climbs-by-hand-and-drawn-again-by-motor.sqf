@@ -1,5 +1,5 @@
 // @check US-003-4 Climbing up by motor, the climber who draws their main weapon halfway climbs on by hand, in a hand climb's states, at the hand speed and at the cost of stamina, and the motor takes them on again in its own pose when they draw the gun
-// @tags acceptance acceptance-m17 US-003 GUN-07 CLB-03 CLB-04 M17-012 M17-013 M17-016
+// @tags acceptance acceptance-m17 US-003 GUN-07 CLB-03 CLB-04 M17-012 M17-013 M17-016 M17-017
 // @setups sp-cba
 // @timeout 240
 //
@@ -14,7 +14,8 @@
 // 2. It draws the rifle, its main weapon, with its primary-weapon key, the press the hold takes
 //    (agh_fnc_weaponKey [unit, "primary"], docs/climbing.md, "Weapons on the rope"; CLB-03), climb
 //    key still held: the key switches, and the rifle is in hand; from 1.5 s after the switch, 3 s by
-//    hand: at agh_speedUp times (1 - load), never below agh_loadFloor, within 10 % (CLB-04), its
+//    hand: at agh_speedUp times (1 - agh_loadSlowdown x load), never below agh_loadFloor and never
+//    above 1, within 10 % (CLB-04; M17-017), its
 //    stamina falling, in a hand climb's states alone.
 // 3. It takes the gun in hand again with its sidearm key (agh_fnc_weaponKey [unit, "handgun"]);
 //    from 1.5 s on, 2.5 s by motor again at agh_speedMotor within 10 %, in the motor's pose alone.
@@ -31,9 +32,9 @@ private _m17 = call skd_lib_acceptance_m17;
 }, [_top]] call skd_fnc_step;
 
 ["by motor, by hand with the rifle, by motor again", {
-    private _v = ["p1", { [agh_speedMotor, agh_speedUp, agh_loadFloor, load player] }] call skd_fnc_on;
-    _v params ["_motor", "_hand", "_floor", "_load"];
-    private _handSpeed = _hand * ((1 - _load) max _floor);
+    private _v = ["p1", { [agh_speedMotor, agh_speedUp, agh_loadFloor, load player, agh_loadSlowdown] }] call skd_fnc_on;
+    _v params ["_motor", "_hand", "_floor", "_load", "_mult"];
+    private _handSpeed = _hand * (((1 - _mult * _load) max _floor) min 1);
     ["p1", { call ((call skd_lib_acceptance_m02) get "log"); call ((call skd_lib_acceptance_m05) get "statesLog") }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_climbUp", "down"] call skd_fnc_pressKey;
     private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
@@ -91,7 +92,7 @@ private _m17 = call skd_lib_acceptance_m17;
     [_w1 isNotEqualTo [] && { (_w1 findIf { !((toLower _x) in _poseM) }) < 0 }, "==", true, format ["with the gun in hand p1 climbs in the motor's pose, %1, alone", _poseM]] call skd_fnc_expect;
     [_w2 isNotEqualTo [] && { (_w2 findIf { !([_x] call (_m17 get "handClimb")) }) < 0 }, "==", true, "with the rifle in hand p1 climbs in a hand climb's states alone, not the motor's"] call skd_fnc_expect;
     [_w3 isNotEqualTo [] && { (_w3 findIf { !((toLower _x) in _poseM) }) < 0 }, "==", true, "with the gun in hand again p1 climbs in the motor's pose alone"] call skd_fnc_expect;
-    ["[motor rate, hand rate, motor rate again, stamina by motor [first, last], stamina by hand [first, last], states]; [motor, hand, floor, load]", [_r, _v]] call skd_fnc_evidence;
+    ["[motor rate, hand rate, motor rate again, stamina by motor [first, last], stamina by hand [first, last], states]; [motor, hand, floor, load, load slowdown multiplier]", [_r, _v]] call skd_fnc_evidence;
     [abs (((_r select 0) select 0) - _motor), "<=", 0.1 * _motor, format ["with the gun in hand p1 climbs at the motor speed, %1 m/s, within 10 %%", _motor]] call skd_fnc_expect;
     [abs (((_r select 1) select 0) - _handSpeed), "<=", 0.1 * _handSpeed, format ["with the rifle in hand p1 climbs at the hand speed, %1 m/s, within 10 %%", _handSpeed]] call skd_fnc_expect;
     [abs (((_r select 2) select 0) - _motor), "<=", 0.1 * _motor, format ["with the gun in hand again p1 climbs at the motor speed, %1 m/s, within 10 %%", _motor]] call skd_fnc_expect;

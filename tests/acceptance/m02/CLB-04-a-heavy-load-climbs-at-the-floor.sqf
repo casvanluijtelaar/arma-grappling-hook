@@ -1,11 +1,15 @@
 // @check CLB-04 A heavy load slows hand climbing and walking the wall to the load floor and no further; sliding is not slowed
-// @tags acceptance acceptance-m02 CLB-04 CLB-01 CLB-11 US-006 US-066 M02-004
+// @tags acceptance acceptance-m02 CLB-04 CLB-01 CLB-11 US-006 US-066 M02-004 M17-017
 // @setups sp-cba sp-cba-ace
 // @timeout 90
 //
 // CLB-04 (docs/climbing.md, "Stamina and load"): hand climbing and walking the wall run at their
-// speed times (1 - load), the game's load, never below agh_loadFloor. On the rope p1's backpack
-// is filled until its load is at least 0.85, so 1 - load is below the floor of 0.3. Each from
+// speed times (1 - multiplier x load), the game's load and the load slowdown multiplier
+// agh_loadSlowdown, never below agh_loadFloor. A load that takes a climber to the floor at the
+// default multiplier, 0.5, is 1.4, more than a backpack holds, so the check sets the multiplier to
+// 2, the most its range allows ("2 takes a half load to the floor", spec/04, section 1; M17-017).
+// On the rope p1's backpack is filled until its load is at least 0.85, so 1 - 2 x load is below
+// the floor of 0.3. Each from
 // rest straight below the rope's top, over 3 s each,
 // read in the swing's time (a frame over 0.05 s counts as 0.05 s),
 // climbing down runs at agh_speedDown times the floor, climbing up at agh_speedUp times it, both
@@ -20,10 +24,11 @@ private _acc = call skd_lib_acceptance_m02;
 ["with a heavy load", {
     params ["_top"];
     [_top - 8] call ((call skd_lib_acceptance_m02) get "holdAt");
-    private _set = ["p1", { [[0.85] call ((call skd_lib_acceptance_m02) get "load"), agh_loadFloor, agh_speedUp, agh_speedDown, agh_speedSlide, agh_speedSide] }] call skd_fnc_on;
-    _set params ["_load", "_floor", "_up", "_down", "_slide", "_side"];
-    ["load, floor, speeds up, down, slide, side", _set] call skd_fnc_evidence;
-    [1 - _load, "<", _floor, "p1's load is heavy enough that the floor applies"] call skd_fnc_expect;
+    ["agh_loadSlowdown", 2] call ((call skd_lib_acceptance_m02) get "setting");
+    private _set = ["p1", { [[0.85] call ((call skd_lib_acceptance_m02) get "load"), agh_loadFloor, agh_speedUp, agh_speedDown, agh_speedSlide, agh_speedSide, agh_loadSlowdown] }] call skd_fnc_on;
+    _set params ["_load", "_floor", "_up", "_down", "_slide", "_side", "_mult"];
+    ["load, floor, speeds up, down, slide, side, load slowdown multiplier", _set] call skd_fnc_evidence;
+    [1 - _mult * _load, "<", _floor, "p1's load is heavy enough that the floor applies"] call skd_fnc_expect;
     // Each rate is read over the swing's time, in which a frame longer than 0.05 s counts as
     // 0.05 s (spec/04-functional-requirements.md, section 1, "The climber's swing"), from p1's log,
     // which holdAt started; so a stutter of p1's machine is not read as a slow climb. Returns

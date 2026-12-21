@@ -1,5 +1,5 @@
 // @check US-017-2 Fired where nothing lies within its rope's length, short or long, the gun hook flies on past its rope as the shot takes it and lies where it comes down with all its rope, nothing of it left at the shooter; picked up, it is the gun hook of the same version, its loose rope goes with it, it is no throwable, and it loads and fires again
-// @tags acceptance acceptance-m17 US-017 US-076 GUN-03 GUN-04 GUN-06 ITM-04 ROPE-11 THR-03 M17-012 M17-013 M17-015
+// @tags acceptance acceptance-m17 US-017 US-076 GUN-03 GUN-04 GUN-06 ITM-04 ROPE-11 THR-03 M17-012 M17-013 M17-015 M17-017
 // @setups sp-cba
 // @timeout 300
 //
@@ -40,7 +40,9 @@ private _sky = {
     ["p1", { { player addMagazine _x } forEach acc_m17_kept; true }] call skd_fnc_on;
     private _len = ["server", { [agh_ropeLengthShort, agh_ropeLengthLong] select ((_this select 0) isEqualTo "agh_gunhook_long") }, [_mag]] call skd_fnc_on;
     private _seen = count (["server", "agh_decided"] call skd_fnc_events);
-    // At the gun's speed, about 45 degrees up, the hook is in the air some 12 s.
+    // The target lies out of reach of the gun's speed, so the hook goes at 45 degrees from where it
+    // leaves (lib "arm"); at the launch speed, 31.3 m/s by default, it is in the air some 4.5 s and
+    // comes down about 100 m away (GUN-06), past either rope.
     private _shot = [_here vectorAdd [0, 100, 101.5], 40] call (_m17 get "fire");
     private _dec = [_seen, 40] call ((call skd_lib_acceptance_m01) get "decided");
     private _far = ["p1", { private _o = (acc_m17_shot get "fire") select 1; private _d = 0; private _b = 0; { _d = _d max ((_x select 1) distance _o); if ((_x select 4) isNotEqualTo []) then { _b = _b max (((_x select 4) select 1) distance _o) } } forEach (acc_m17_shot get "rows"); [_b, count (acc_m17_shot get "rows"), _d] }] call skd_fnc_on;

@@ -1,5 +1,5 @@
 // @check THR-01 The thrown hook is a throwable the game's own selection picks, thrown with the speed the horizontal reach setting gives and no air friction
-// @tags acceptance acceptance-m01 THR-01 US-001
+// @tags acceptance acceptance-m01 THR-01 US-001 M17-017
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 90
 //
@@ -7,8 +7,9 @@
 // game's Throw (spec/07-tech-stack.md, 6.1), and with a hook as the only throwable p1 carries,
 // the game's throwable selection holds it. Thrown with the game's throw as the game aims it,
 // about 11 degrees above level from a standing soldier, it leaves at the speed that carries it
-// the horizontal reach at 45 degrees, sqrt (g x agh_throwReachHorizontal): 12.13 m/s by
-// default, and 15.66 m/s and 7.00 m/s with the setting at 25 m and 5 m, set on the server
+// the horizontal reach at 45 degrees, sqrt (g x agh_throwReachHorizontal): 14.01 m/s at the
+// default, 20 m (spec/04, section 1, "Thrown hook reach"; M17-017), and 15.66 m/s and 7.00 m/s
+// with the setting at 25 m and 5 m, set on the server
 // (CFG-01). It flies with no air friction: its speed across the ground stays within 1 %, and it
 // falls at g, within 5 %. A throw above 45 degrees, whose speed THR-01 also fixes, needs the
 // player to aim up, which a check cannot do: the user throws at 45 degrees and straight up in
@@ -73,4 +74,4 @@ private _y0 = _acc get "Y";
         call (_acc get "takeDown");
         ["server", { { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder"); true }] call skd_fnc_on;
     }, [_reach, _item, _x0, _y0]] call skd_fnc_step;
-} forEach [[15, "agh_hook_short"], [25, "agh_hook_long"], [5, "agh_hook_short"]];
+} forEach [[20, "agh_hook_short"], [25, "agh_hook_long"], [5, "agh_hook_short"]];

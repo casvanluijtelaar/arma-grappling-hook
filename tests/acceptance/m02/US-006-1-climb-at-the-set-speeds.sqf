@@ -1,12 +1,13 @@
 // @check US-006-1 Holding climb up, climb down and slide moves p1 at the climb-up, climb-down and slide speeds
-// @tags acceptance acceptance-m02 US-006 CLB-01 CLB-04 CTL-01
+// @tags acceptance acceptance-m02 US-006 CLB-01 CLB-04 CTL-01 M17-017
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 240
 //
 // On the rope of M00's face, p1 holds each key down with skd_fnc_pressKey for a while and the
 // check reads p1's rate up or down the face from its own frame log, against the settings
 // (spec/04-functional-requirements.md, section 1): climb up agh_speedUp and climb down
-// agh_speedDown times (1 - load), never below agh_loadFloor (CLB-04), and slide agh_speedSlide,
+// agh_speedDown times (1 - agh_loadSlowdown x load), never below agh_loadFloor and never above 1
+// (CLB-04; M17-017), and slide agh_speedSlide,
 // which load does not slow. The rope hangs straight down the face, so the rate of the feet up or
 // down is the rate the rope above the hip shortens or lengthens (CLB-01). Each within 10 %, read in
 // the swing's time, in which a frame longer than 0.05 s counts as 0.05 s (spec/04, section 1, "The
@@ -37,13 +38,13 @@ private _rate = {
 
 ["the rates against the settings", {
     params ["_rate", "_top"];
-    private _set = ["p1", { [agh_speedUp, agh_speedDown, agh_speedSlide, agh_loadFloor, load player] }] call skd_fnc_on;
-    _set params ["_up", "_down", "_slide", "_floor", "_load"];
-    private _f = (1 - _load) max _floor;
+    private _set = ["p1", { [agh_speedUp, agh_speedDown, agh_speedSlide, agh_loadFloor, load player, agh_loadSlowdown] }] call skd_fnc_on;
+    _set params ["_up", "_down", "_slide", "_floor", "_load", "_mult"];
+    private _f = ((1 - _mult * _load) max _floor) min 1;
     private _d = ["agh_climbDown", "CLIMBING_DOWN", 6] call _rate;
     private _u = ["agh_climbUp", "CLIMBING_UP", 6] call _rate;
     private _s = ["agh_slide", "SLIDING", 2] call _rate;
-    ["settings [up, down, slide, floor, load], and the rates read [m/s, frames, load] down, up, slide", [_set, _d, _u, _s]] call skd_fnc_evidence;
+    ["settings [up, down, slide, floor, load, load slowdown multiplier], and the rates read [m/s, frames, load] down, up, slide", [_set, _d, _u, _s]] call skd_fnc_evidence;
     [abs (-(_d select 0) - _down * _f) / (_down * _f), "<", 0.1, format ["climb down at the climb-down speed slowed by load, %1 m/s", _down * _f]] call skd_fnc_expect;
     [abs ((_u select 0) - _up * _f) / (_up * _f), "<", 0.1, format ["climb up at the climb-up speed slowed by load, %1 m/s", _up * _f]] call skd_fnc_expect;
     [abs (-(_s select 0) - _slide) / _slide, "<", 0.1, format ["slide at the slide speed, not slowed by load, %1 m/s", _slide]] call skd_fnc_expect;
