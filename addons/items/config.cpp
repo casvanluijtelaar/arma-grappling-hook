@@ -58,8 +58,8 @@ class CfgAmmo {
 
 class CfgMagazines {
     class HandGrenade;
-    // The thrown hook, short and long (ITM-02). initSpeed is the speed of a throw up to 45 degrees with the default
-    // reach settings; the thrower's machine sets each throw's speed from the settings (agh_fnc_thrown).
+    // The thrown hook, short and long (ITM-02). initSpeed is the default of the launch speed setting agh_throwSpeed;
+    // the thrower's machine sets each throw out at the setting (THR-01, agh_fnc_thrown).
     class agh_hook_short: HandGrenade {
         author = "arma-grappling-hook authors";
         scope = 2;
