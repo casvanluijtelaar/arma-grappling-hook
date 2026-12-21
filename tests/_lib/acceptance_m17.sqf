@@ -133,40 +133,66 @@ _m set ["dropGun", {
     [_ok, "==", true, "p1 drops the gun"] call skd_fnc_expect;
 }];
 
-// (body) p1, on a rope, climbs down as the climb-down key does (agh_fnc_setClimbInput "down")
-// until it stands on something tied (ON_FOOT), lets go of the rope, or its feet pass _z ASL; the
-// input is set to none in the frame that happens. Each frame goes into acc_m17_down [tick, climb
-// state, feet]. Returns [climb state, feet, the climb states seen].
+// (body) p1, on a rope, climbs down as the climb-down key does (agh_fnc_setClimbInput "down"), or
+// slides with _how "slide", until it is off the rope (OFF: solid ground under its feet, CLB-16, or
+// the rope's foot), stops at the rope's end, or its feet pass _z ASL; the input is set to none in
+// the frame that happens while it is still on the rope. Each frame goes into acc_m17_down [tick,
+// climb state, feet]. Returns [climb state, feet, the climb states seen].
 _m set ["downTo", {
-    params ["_z", ["_ceiling", 30]];
+    params ["_z", ["_ceiling", 30], ["_how", "down"]];
     ["p1", {
-        params ["_z"];
+        params ["_z", "_how"];
         acc_m17_down = [];
         acc_m17_downZ = _z;
-        [player, "down"] call agh_fnc_setClimbInput;
+        [player, _how] call agh_fnc_setClimbInput;
         if (!isNil "acc_m17_downEh") then { removeMissionEventHandler ["EachFrame", acc_m17_downEh] };
         acc_m17_downEh = addMissionEventHandler ["EachFrame", {
             private _s = player getVariable ["agh_climbState", "OFF"];
             acc_m17_down pushBack [diag_tickTime, _s, getPosASL player];
-            if (_s in ["ON_FOOT", "OFF", "AT_END"] || { ((getPosASL player) select 2) <= acc_m17_downZ }) then {
-                if !(_s in ["ON_FOOT", "OFF"]) then { [player, "none"] call agh_fnc_setClimbInput };
+            if (_s in ["OFF", "AT_END"] || { ((getPosASL player) select 2) <= acc_m17_downZ }) then {
+                if (_s isNotEqualTo "OFF") then { [player, "none"] call agh_fnc_setClimbInput };
                 removeMissionEventHandler ["EachFrame", _thisEventHandler];
                 acc_m17_downEh = nil;
             };
         }];
         true
-    }, [_z]] call skd_fnc_on;
-    ["p1", { isNil "acc_m17_downEh" }, format ["p1 climbs down to stand or to feet at %1 m", _z], _ceiling] call skd_fnc_waitUntil;
+    }, [_z, _how]] call skd_fnc_on;
+    ["p1", { isNil "acc_m17_downEh" }, format ["p1 climbs down until off the rope or to feet at %1 m", _z], _ceiling] call skd_fnc_waitUntil;
     ["p1", { private _s = acc_m17_down apply { _x select 1 }; [player getVariable ["agh_climbState", "OFF"], getPosASL player, _s arrayIntersect _s] }] call skd_fnc_on
 }];
 
-// (body) The ledge of US-079: M00's 18 m face, five 1 m cubes side by side against it under the
+// (body) Watches p1 for _secs s from now: its feet each frame. Returns [climb state, stance, feet,
+// the most its feet moved from the first frame, the lowest its feet went, frames, the rope it holds].
+_m set ["steady", {
+    params [["_secs", 2]];
+    ["p1", {
+        acc_m17_steady = [];
+        if (!isNil "acc_m17_watchEh") then { removeMissionEventHandler ["EachFrame", acc_m17_watchEh] };
+        acc_m17_watchEh = addMissionEventHandler ["EachFrame", { if (count acc_m17_steady < 3000) then { acc_m17_steady pushBack getPosASL player } }];
+        true
+    }] call skd_fnc_on;
+    [_secs, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
+    ["p1", {
+        removeMissionEventHandler ["EachFrame", acc_m17_watchEh]; acc_m17_watchEh = nil;
+        private _p0 = acc_m17_steady select 0;
+        [player getVariable ["agh_climbState", "OFF"], stance player, getPosASL player, selectMax (acc_m17_steady apply { _x distance _p0 }), selectMin (acc_m17_steady apply { _x select 2 }), count acc_m17_steady, player getVariable ["agh_onRope", objNull]]
+    }] call skd_fnc_on
+}];
+
+// (body) The rope _a as the server has it: [up, holder, length, bottom ASL, anchor ASL].
+_m set ["ropeState", {
+    params ["_a"];
+    ["server", { params ["_a"]; [!isNull _a, _a getVariable ["agh_holder", objNull], _a getVariable ["agh_length", -1], _a getVariable ["agh_bottomASL", []], getPosASL _a] }, [_a]] call skd_fnc_on
+}];
+
+// (body) The ledge of US-080: M00's 18 m face, five 1 m cubes side by side against it under the
 // rope, x 98 to 102, their tops 8 m above the ground with room above; the long rope placed from
-// the top, p1 with the gun in hand on it from the top, climbing down until it stands on the ledge.
+// the top, p1 with the gun in hand on it from the top, climbing down (or sliding with _how
+// "slide") until solid ground under its feet takes it off the rope onto the ledge (CLB-16).
 // p1 carries the hooks _mags and with _rifle the MX. Returns [top ASL, ground ASL, anchor, what
-// "downTo" returned].
+// "downTo" returned, the rope as "ropeState" read it before the climb down].
 _m set ["ledge", {
-    params [["_mags", []], ["_rifle", false]];
+    params [["_mags", []], ["_rifle", false], ["_how", "down"]];
     private _m17 = call skd_lib_acceptance_m17;
     private _m0 = call skd_lib_acceptance_m00;
     [_mags, _rifle] call (_m17 get "begin");
@@ -174,13 +200,13 @@ _m set ["ledge", {
     private _g = _top - 18;
     { ["Land_VR_Shape_01_cube_1m_F", [_x, 124.25, _g + 7]] call ((call skd_lib_acceptance_m02) get "make") } forEach [98, 99, 100, 101, 102];
     private _a = [_top] call (_m0 get "putUp");
+    private _before = [_a] call (_m17 get "ropeState");
     ["p1", { player selectWeapon "agh_gun"; (currentWeapon player) isEqualTo "agh_gun" }, "p1 has the gun in hand", 10] call skd_fnc_waitUntil;
     [_top] call (_m0 get "getOnTop");
-    private _r = [_g + 6] call (_m17 get "downTo");
-    ["climbed down onto the ledge: [climb state, feet, climb states seen]", _r] call skd_fnc_evidence;
-    [_r select 0, "==", "ON_FOOT", "p1 stands up on the ledge, still tied"] call skd_fnc_expect;
-    [1, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
-    [_top, _g, _a, _r]
+    private _r = [_g + 6, 40, _how] call (_m17 get "downTo");
+    [format ["%1 onto the ledge: [climb state, feet, climb states seen]", _how], _r] call skd_fnc_evidence;
+    [_r select 0, "==", "OFF", format ["p1 is off the rope on the ledge (%1)", _how]] call skd_fnc_expect;
+    [_top, _g, _a, _r, _before]
 }];
 
 // (p1) Arms the next hook p1 fires or throws: a one-shot Fired handler for agh_ammo_hook keeps,
@@ -355,7 +381,7 @@ _m set ["walk", {
 _m set ["stop", {
     acc_m17_walk = false;
     if (!isNil "acc_m17_walkEh") then { removeMissionEventHandler ["EachFrame", acc_m17_walkEh]; acc_m17_walkEh = nil };
-    if ((player getVariable ["agh_climbState", "OFF"]) in ["OFF", "ON_FOOT"]) then {
+    if ((player getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF") then {
         private _w = ["non", "pst", "rfl"] select (([handgunWeapon player, primaryWeapon player] find (currentWeapon player)) + 1);
         player playMoveNow (["AmovPercMstpSnonWnonDnon", "AmovPercMstpSrasWpstDnon", "AmovPercMstpSrasWrflDnon"] select (["non", "pst", "rfl"] find _w));
     };
@@ -513,14 +539,29 @@ _m set ["climb", {
 // "worstHook" their rows [s, hook end, free end, bare hook, projectile]; "lengths" the rope
 // lengths read; "with" rows with a rope; "rows"; "bareRows" rows with a bare hook drawn; "shown"
 // rows with the projectile not hidden while a bare hook is drawn; "model" the drawn hook's model
-// in the first row with one.
+// in the first row with one; "overBar" the most the hook end lay beyond its bar to the projectile,
+// 2.5 m or the hook's travel since the frame before and 0.3 m if more, m (at most 0 holds), and "worstBar"
+// that row with [bar, frame time] after it.
 _m set ["flight", {
     private _fire = acc_m17_shot get "fire";
     private _rows = acc_m17_shot getOrDefault ["rows", []];
     private _t0 = _fire select 0;
-    private _out = createHashMapFromArray [["first", -1], ["bareFirst", false], ["toBare", 0], ["toHook", 0], ["worstBare", []], ["worstHook", []], ["lengths", []], ["with", 0], ["rows", count _rows], ["bareRows", 0], ["shown", 0], ["model", ""]];
+    private _out = createHashMapFromArray [["first", -1], ["bareFirst", false], ["toBare", 0], ["toHook", 0], ["worstBare", []], ["worstHook", []], ["lengths", []], ["with", 0], ["rows", count _rows], ["bareRows", 0], ["shown", 0], ["model", ""], ["overBar", -1e9], ["worstBar", []]];
+    private _tPrev = _t0;
+    private _pPrev = _fire select 1;
     {
-        _x params ["_t", "_pos", "", "_ri", "_bare", "_hidden"];
+        _x params ["_t", "_pos", "_vel", "_ri", "_bare", "_hidden"];
+        // The bar to the hook itself is 2.5 m, "a frame's travel at the gun's speed" (spec/04,
+        // section 1), with the end held 0.3 m behind the hook ("The loose rope's physics"): where
+        // the hook went further than 2.2 m since the frame drawn before, that frame's travel and
+        // the 0.3 m (tests/acceptance/docs/m17-suite.md, "How the loose rope is read"; finding
+        // M17-014), and 0.01 m for the rounding of positions read in different frames. The first
+        // drawn frame's travel runs from where the hook left.
+        private _dtF = _t - _tPrev;
+        private _travel = _pos distance _pPrev;
+        _tPrev = _t;
+        _pPrev = _pos;
+        private _bar = 2.5 max (_travel + 0.3 + 0.01);
         if (_bare isNotEqualTo []) then {
             if ((_out get "bareRows") == 0) then { _out set ["bareFirst", _ri isNotEqualTo []]; _out set ["model", _bare select 0] };
             _out set ["bareRows", (_out get "bareRows") + 1];
@@ -539,6 +580,7 @@ _m set ["flight", {
             };
             private _dp = _end distance _pos;
             if (_dp > (_out get "toHook")) then { _out set ["toHook", _dp]; _out set ["worstHook", _row] };
+            if ((_dp - _bar) > (_out get "overBar")) then { _out set ["overBar", _dp - _bar]; _out set ["worstBar", _row + [_bar, _dtF]] };
         };
     } forEach _rows;
     // As [key, value] pairs, which pass between machines as any array does; a check takes them

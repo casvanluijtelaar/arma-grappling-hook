@@ -10,7 +10,7 @@
 // mouse, tests/acceptance/docs/m17-suite.md):
 // 1. the short hook from 10 m: the server decides a catch and puts the rope up on the lip,
 //    source gun, item agh_gunhook_short, length agh_ropeLengthShort (ROPE-02, GUN-06), the rope
-//    count one higher, agh_holder objNull and agh_onFoot false (spec/04, section 1, "The grapple
+//    count one higher, agh_holder objNull (spec/04, section 1, "The grapple
 //    gun as a check times it": "a catch from the gun hangs a rope held by nobody, the shooter
 //    OFF"); p1's machine draws it (agh_ropeDrawn) within 1 s of the hook touching (FB-01), from
 //    the lip down the face to the ground; p1 is OFF on no rope, its feet within 0.05 m of where
@@ -59,14 +59,14 @@ private _shoot = {
     private _len = ["server", { [agh_ropeLengthShort, agh_ropeLengthLong] select ((_this select 0) isEqualTo "agh_gunhook_long") }, [_mag]] call skd_fnc_on;
     private _s = ["server", {
         params ["_a"];
-        [_a getVariable ["agh_source", ""], _a getVariable ["agh_item", ""], _a getVariable ["agh_length", -1], _a getVariable ["agh_holder", objNull], _a getVariable ["agh_onFoot", false], getPosASL _a, missionNamespace getVariable ["agh_ropeCount", -1]]
+        [_a getVariable ["agh_source", ""], _a getVariable ["agh_item", ""], _a getVariable ["agh_length", -1], _a getVariable ["agh_holder", objNull], getPosASL _a, missionNamespace getVariable ["agh_ropeCount", -1]]
     }, [_a]] call skd_fnc_on;
-    [format ["%1: the rope on the server [source, item, length, holder, on foot, anchor ASL, rope count]", _label], _s] call skd_fnc_evidence;
+    [format ["%1: the rope on the server [source, item, length, holder, anchor ASL, rope count]", _label], _s] call skd_fnc_evidence;
     [_s select [0, 2], "==", ["gun", _mag], format ["the rope's source is gun and its item the %1 (%2)", _mag, _label]] call skd_fnc_expect;
     [abs ((_s select 2) - _len), "<", 0.01, format ["the rope is as long as the %1's rope, %2 m (%3)", _mag, _len, _label]] call skd_fnc_expect;
-    [_s select [3, 2], "==", [objNull, false], format ["the rope is held by nobody (%1)", _label]] call skd_fnc_expect;
-    [abs (((_s select 5) select 1) - _fy) < 0.5 && { abs (((_s select 5) select 2) - _top) < 0.5 }, "==", true, format ["the rope hangs from the lip (%1)", _label]] call skd_fnc_expect;
-    [_s select 6, "==", _count + 1, format ["the rope count is one higher (%1)", _label]] call skd_fnc_expect;
+    [_s select 3, "==", objNull, format ["the rope is held by nobody (%1)", _label]] call skd_fnc_expect;
+    [abs (((_s select 4) select 1) - _fy) < 0.5 && { abs (((_s select 4) select 2) - _top) < 0.5 }, "==", true, format ["the rope hangs from the lip (%1)", _label]] call skd_fnc_expect;
+    [_s select 5, "==", _count + 1, format ["the rope count is one higher (%1)", _label]] call skd_fnc_expect;
     [1, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
     private _p = ["p1", { params ["_a"]; [player getVariable ["agh_climbState", "OFF"], player getVariable ["agh_onRope", objNull], getPosASL player, _a getVariable ["agh_ropeDrawn", []]] }, [_a]] call skd_fnc_on;
     _p params ["_state", "_rope", "_now", "_pts"];

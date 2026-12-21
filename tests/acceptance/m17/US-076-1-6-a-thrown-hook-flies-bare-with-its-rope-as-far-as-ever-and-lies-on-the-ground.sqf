@@ -1,5 +1,5 @@
 // @check US-076-1 A thrown hook flies as the bare hook with the game's rope trailing from it, goes as far as the reach settings say, and when it misses on the ground lies there with that rope tied to it
-// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-01 THR-03 M17-001 M17-012
+// @tags acceptance acceptance-m17 US-076 ROPE-11 THR-01 THR-03 M17-001 M17-012 M17-014
 // @setups sp-cba
 // @timeout 240
 //
@@ -44,7 +44,7 @@ private _m17 = call skd_lib_acceptance_m17;
     [_f get "shown", "==", 0, "the projectile itself is hidden while the bare hook is drawn"] call skd_fnc_expect;
     [_f get "bareFirst", "==", true, "the game's rope is there in the first frame the hook is drawn"] call skd_fnc_expect;
     [_f get "toBare", "<=", 0.3, "the rope's end at the hook lies within 0.3 m of the drawn hook every frame"] call skd_fnc_expect;
-    [_f get "toHook", "<=", 2.5, "the rope's end at the hook lies within 2.5 m of the hook itself every frame"] call skd_fnc_expect;
+    [_f get "overBar", "<=", 0, "the rope's end at the hook lies within 2.5 m of the hook itself, or a longer frame's travel, every frame"] call skd_fnc_expect;
     [(_f get "lengths") isNotEqualTo [] && { ((_f get "lengths") findIf { abs (_x - _len) > 0.05 * _len }) < 0 }, "==", true, format ["the loose rope is as long as the short rope, %1 m", _len]] call skd_fnc_expect;
     [_r select 0, "==", [], "the game's rope lies tied to the missed hook at its eye, as long as the short rope"] call skd_fnc_expect;
 }] call skd_fnc_step;

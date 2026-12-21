@@ -1,5 +1,5 @@
 // @check US-017-1 A grapple gun shot that does not catch flies as the bare hook with the game's rope behind it, falls and lies with that rope tied to it at the foot of the wall, the miss sound plays once, and the shooter is not moved
-// @tags acceptance acceptance-m17 US-017 US-076 GUN-02 GUN-04 ROPE-11 FB-01 FB-02 THR-03 M17-001 M17-012
+// @tags acceptance acceptance-m17 US-017 US-076 GUN-02 GUN-04 ROPE-11 FB-01 FB-02 THR-03 M17-001 M17-012 M17-014
 // @setups sp-cba
 // @timeout 180
 //
@@ -12,7 +12,8 @@
 // 2. The flight: the hook flies as the bare hook (a simple object of hook_bare_fly, the
 //    projectile hidden) with the game's own rope on this machine (agh_looseRope, a rope object),
 //    there in the first frame the bare hook is drawn, its end at the hook within 0.3 m of the
-//    drawn hook and within 2.5 m of the projectile in every frame, as long as the short rope.
+//    drawn hook and within 2.5 m of the projectile, or the frame's travel in a longer frame, in
+//    every frame (m17-suite.md, "How the loose rope is read"), as long as the short rope.
 // 3. The hook lies at the foot of the wall, within 2 m of the face and 0.3 m of the ground,
 //    laid (agh_hook_laid), holding agh_gunhook_short, its loose rope tied to it: the game's rope
 //    (agh_looseRope on the holder) hanging from agh_loose_end, its end at the hook's eye, as long
@@ -80,6 +81,6 @@ private _shot = [[100, _fy, _g + 4]] call (_m17 get "fire");
     [_f get "shown", "==", 0, "the projectile itself is hidden while the bare hook is drawn"] call skd_fnc_expect;
     [_f get "bareFirst", "==", true, "the game's rope is there in the first frame the hook is drawn"] call skd_fnc_expect;
     [_f get "toBare", "<=", 0.3, "the rope's end at the hook lies within 0.3 m of the drawn hook every frame"] call skd_fnc_expect;
-    [_f get "toHook", "<=", 2.5, "the rope's end at the hook lies within 2.5 m of the hook itself every frame"] call skd_fnc_expect;
+    [_f get "overBar", "<=", 0, "the rope's end at the hook lies within 2.5 m of the hook itself, or a longer frame's travel, every frame"] call skd_fnc_expect;
     [(_f get "lengths") isNotEqualTo [] && { ((_f get "lengths") findIf { abs (_x - _len) > 0.05 * _len }) < 0 }, "==", true, format ["the loose rope is as long as the short rope, %1 m", _len]] call skd_fnc_expect;
 }] call skd_fnc_step;

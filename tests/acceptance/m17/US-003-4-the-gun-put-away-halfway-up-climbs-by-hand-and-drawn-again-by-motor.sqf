@@ -1,5 +1,5 @@
 // @check US-003-4 Climbing up by motor, the climber who draws their main weapon halfway climbs on by hand, in a hand climb's states, at the hand speed and at the cost of stamina, and the motor takes them on again in its own pose when they draw the gun
-// @tags acceptance acceptance-m17 US-003 GUN-07 CLB-04 M17-012
+// @tags acceptance acceptance-m17 US-003 GUN-07 CLB-03 CLB-04 M17-012 M17-013 M17-016
 // @setups sp-cba
 // @timeout 240
 //
@@ -11,12 +11,15 @@
 // below the top, its stamina set to 40, and holds the climb up key all the way:
 // 1. 2.5 s by motor: at agh_speedMotor within 10 %, its stamina moving by no more than 0.5, from
 //    0.5 s on in the motor's pose alone (agh_rope_motor, or agh_rope_swing_climb_gun off the wall).
-// 2. It draws the rifle, its main weapon, as its primary-weapon key does (selectWeapon), key
-//    still held; from 1.5 s after the switch, 3 s by hand: at agh_speedUp times (1 - load), never
-//    below agh_loadFloor, within 10 % (CLB-04), its stamina falling, in a hand climb's states
-//    alone (docs/climbing.md, "Weapons on the rope").
-// 3. It takes the gun in hand again; from 1.5 s on, 2.5 s by motor again at agh_speedMotor within
-//    10 %, in the motor's pose alone.
+// 2. It draws the rifle, its main weapon, with its primary-weapon key, the press the hold takes
+//    (agh_fnc_weaponKey [unit, "primary"], docs/climbing.md, "Weapons on the rope"; CLB-03), climb
+//    key still held: the key switches, and the rifle is in hand; from 1.5 s after the switch, 3 s by
+//    hand: at agh_speedUp times (1 - load), never below agh_loadFloor, within 10 % (CLB-04), its
+//    stamina falling, in a hand climb's states alone.
+// 3. It takes the gun in hand again with its sidearm key (agh_fnc_weaponKey [unit, "handgun"]);
+//    from 1.5 s on, 2.5 s by motor again at agh_speedMotor within 10 %, in the motor's pose alone.
+// 4. Released, holding still: the primary-weapon key draws the rifle and the sidearm key the gun,
+//    each within 5 s, and p1 stays on the rope.
 
 private _m17 = call skd_lib_acceptance_m17;
 ([[], true] call (_m17 get "placed")) params ["_top", "_a"];
@@ -35,10 +38,16 @@ private _m17 = call skd_lib_acceptance_m17;
     ["p1", "Grappling hooks", "agh_climbUp", "down"] call skd_fnc_pressKey;
     private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
     [2.5, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
-    private _t1 = ["p1", { player selectWeapon (primaryWeapon player); diag_tickTime }] call skd_fnc_on;
+    // The player's primary-weapon key, as the hold takes its press (agh_fnc_weaponKey, CLB-03).
+    (["p1", { [diag_tickTime, [player, "primary"] call agh_fnc_weaponKey] }] call skd_fnc_on) params ["_t1", "_k1"];
     [4.5, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
-    private _t2 = ["p1", { player selectWeapon "agh_gun"; diag_tickTime }] call skd_fnc_on;
+    private _w1now = ["p1", { currentWeapon player }] call skd_fnc_on;
+    // The player's sidearm key brings the gun back.
+    (["p1", { [diag_tickTime, [player, "handgun"] call agh_fnc_weaponKey] }] call skd_fnc_on) params ["_t2", "_k2"];
     [4, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
+    ["the weapon keys while climbing: [primary key switched, weapon 4.5 s on, sidearm key switched]", [_k1, _w1now, _k2]] call skd_fnc_evidence;
+    [[_k1, _w1now], "==", [true, "arifle_MX_F"], "the primary-weapon key draws the rifle while climbing by motor"] call skd_fnc_expect;
+    [_k2, "==", true, "the sidearm key draws the gun again while climbing by hand"] call skd_fnc_expect;
     private _t3 = ["p1", { diag_tickTime }] call skd_fnc_on;
     ["p1", "Grappling hooks", "agh_climbUp", "up"] call skd_fnc_pressKey;
     private _r = ["p1", {
@@ -88,4 +97,17 @@ private _m17 = call skd_lib_acceptance_m17;
     [abs (((_r select 2) select 0) - _motor), "<=", 0.1 * _motor, format ["with the gun in hand again p1 climbs at the motor speed, %1 m/s, within 10 %%", _motor]] call skd_fnc_expect;
     [count (_r select 3) == 3 && { abs (((_r select 3) select 1) - ((_r select 3) select 0)) <= 0.5 }, "==", true, "by motor p1's stamina moves by no more than 0.5"] call skd_fnc_expect;
     [count (_r select 4) == 3 && { ((_r select 4) select 1) < ((_r select 4) select 0) - 0.5 }, "==", true, "by hand p1's stamina falls"] call skd_fnc_expect;
+}] call skd_fnc_step;
+
+["holding still, the weapon keys switch weapons", {
+    ["p1", { (player getVariable ["agh_climbState", "OFF"]) in ["HOLDING", "AT_TOP"] }, "p1 holds still on the rope", 5] call skd_fnc_waitUntil;
+    private _k1 = ["p1", { [player, "primary"] call agh_fnc_weaponKey }] call skd_fnc_on;
+    private _r1 = ["p1", { (currentWeapon player) isEqualTo (primaryWeapon player) }, "the primary-weapon key draws the rifle", 5] call skd_fnc_tryWaitUntil;
+    private _k2 = ["p1", { [player, "handgun"] call agh_fnc_weaponKey }] call skd_fnc_on;
+    private _r2 = ["p1", { (currentWeapon player) isEqualTo "agh_gun" }, "the sidearm key draws the gun", 5] call skd_fnc_tryWaitUntil;
+    private _s = ["p1", { [player getVariable ["agh_climbState", "OFF"], currentWeapon player] }] call skd_fnc_on;
+    ["holding still: [primary key switched, rifle in hand, sidearm key switched, gun in hand, [climb state, weapon]]", [_k1, _r1, _k2, _r2, _s]] call skd_fnc_evidence;
+    [[_k1, _r1], "==", [true, true], "holding still, the primary-weapon key draws the rifle"] call skd_fnc_expect;
+    [[_k2, _r2], "==", [true, true], "holding still, the sidearm key draws the gun"] call skd_fnc_expect;
+    [(_s select 0) in ["HOLDING", "AT_TOP"], "==", true, "p1 stays on the rope through the switches"] call skd_fnc_expect;
 }] call skd_fnc_step;
