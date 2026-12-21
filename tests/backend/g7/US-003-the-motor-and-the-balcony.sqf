@@ -1,4 +1,4 @@
-// @check US-003 The user fires the grapple gun at an edge, rides the motor up, switches to the main weapon with their own key, swings onto a balcony and steps off the rope there, and cannot climb through it
+// @check US-003 The user fires the grapple gun at an edge, rides the motor up seated in the harness, switches to the main weapon with their own key, slides down as a fast-roper, sees the feet brake a released walk, swings onto a balcony and steps off the rope there, and cannot climb through it
 // @tags G7 G7-m17
 // @setups sp-cba
 // @timeout 180
@@ -51,9 +51,11 @@ private _ground = _scene get "ground";
 ["p1", [
     "You stand 10 m south of the stack, the grapple gun in hand and loaded with a long gun hook, a second long gun hook and an MX on you. On the stack a long rope hangs at the left lip, and a balcony stands out from the stack's face to its right.",
     "1. Fire the gun at the stack's top edge: the rope hangs from the lip down the face as a thrown hook's does, and you are tied to nothing.",
-    "2. Walk to the wall under that rope and get on with the gun in hand. Climb up with the climb-up key: the motor hauls you up at its speed in a pose of its own, leant back with your legs straight and your soles flat on the face, gliding up it, not a hand-over-hand climb. Let go of the key: you hold still where you stopped, with no bob.",
+    "2. Walk to the wall under that rope and get on with the gun in hand. Climb up with the climb-up key: the motor hauls you up at its speed in a pose of its own, as a soldier rides a powered ascender: sat in the harness under the rope, knees bent and lower legs hanging, your feet together either side of the rope below the seat and off the face, not a hand-over-hand climb. Let go of the key: you hold still where you stopped, with no bob.",
     "3. Halfway up, press your own key for the primary weapon (1 by default), holding still and while the motor climbs: the switch plays and you have the MX, and you climb on hand over hand, at the hand speed. Press your key for the sidearm (2): the gun comes back and the motor takes you on. Climb over at the top.",
-    "4. Go to the long rope at the left lip, get on, climb down to the height of the balcony and walk the wall toward it with your move keys: the walk is quicker and swings out further than before. Push off toward the balcony: your feet come down on its floor and you stand on it off the rope, as at the rope's foot, and the rope stays hanging where it was. Walk about the balcony: nothing holds you. Try the same from a climb straight down onto it.",
-    "5. Load the second gun hook and fire it over the balcony at the stack's top edge above it: the rope runs straight down through the balcony. Get on it at the ground below and climb up: you stop with your head under the balcony's floor, and never climb through it.",
-    "6. Tell the round what you see."
+    "4. Get on the gun's rope again from the top and slide down with the slide key: you slide as a fast-roper does, upright under your hands, your legs together below the hip and the rope running between your boots, off the face. Stop the slide halfway down and the feet go back onto the wall.",
+    "5. Go to the long rope at the left lip, get on, climb down to the height of the balcony and walk the wall away from the balcony with your move keys as far as it goes, then let go of the key: your feet on the face brake the swing, and you swing back under the top, past it a little at most, and hold still within a swing or two.",
+    "6. Walk the wall toward the balcony: you walk a little slower the more you carry, by half your load. Push off toward the balcony: your feet come down on its floor and you stand on it off the rope, as at the rope's foot, and the rope stays hanging where it was. Walk about the balcony: nothing holds you. Try the same from a climb straight down onto it.",
+    "7. Load the second gun hook and fire it over the balcony at the stack's top edge above it: the rope runs straight down through the balcony. Get on it at the ground below and climb up: you stop with your head under the balcony's floor, and never climb through it.",
+    "8. Tell the round what you see."
 ]] call skd_fnc_handOver;

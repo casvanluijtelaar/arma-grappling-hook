@@ -133,17 +133,11 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_main_speedUpTip">
             <English>How fast a player climbs up a rope by hand.</English>
         </Key>
-        <Key ID="STR_agh_main_throwReachHorizontal">
-            <English>Thrown hook reach, horizontal (m)</English>
+        <Key ID="STR_agh_main_throwSpeed">
+            <English>Thrown hook launch speed (m/s)</English>
         </Key>
-        <Key ID="STR_agh_main_throwReachHorizontalTip">
-            <English>How far a hook thrown at 45 degrees flies over flat ground.</English>
-        </Key>
-        <Key ID="STR_agh_main_throwReachVertical">
-            <English>Thrown hook reach, vertical (m)</English>
-        </Key>
-        <Key ID="STR_agh_main_throwReachVerticalTip">
-            <English>How high a hook thrown straight up rises above the hand.</English>
+        <Key ID="STR_agh_main_throwSpeedTip">
+            <English>How fast a thrown hook leaves the hand, at every elevation. At 14 m/s a throw at 45 degrees carries about 20 m over flat ground.</English>
         </Key>
     </Package>
 </Project>

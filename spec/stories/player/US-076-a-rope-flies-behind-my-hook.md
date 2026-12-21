@@ -20,4 +20,4 @@ As a player, I want the hook I throw or fire to pull a rope behind it, so that i
 3. When it misses, the rope stays tied to the hook, falls with it and lies with it where the game's physics lays it; on a roof the part of it that is not on the hook may hang through the roof, as the game's rope meets the ground and not buildings.
 4. Every other player sees the hook fly with a rope behind it and lie in the same place as I do, its rope tied to it, a player who joins later included. How the loose rope flies and lies may differ from player to player; from the catch on, the climbing rope is the same for everyone.
 5. Nobody can get on the loose rope or retrieve it; picking the hook up takes it away for everyone.
-6. My throw goes as far as the reach settings say: the rope does not shorten it.
+6. My throw goes as far as its launch speed carries it: the rope does not shorten it.

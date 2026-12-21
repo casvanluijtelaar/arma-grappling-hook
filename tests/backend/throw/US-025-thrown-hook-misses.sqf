@@ -17,7 +17,7 @@
 // rope; one agh_snd_miss within 1.5 m of the touched point. A hook may pass through a wire fence's wires or a
 // tree's leaves, so those throws come down at 30 degrees and land within reach either way; the server's edge
 // check on landings that touch them is backend/throw/ROPE-03-edge-finder-targets. The throw as thrown leaves at the speed
-// agh_fnc_throwSpeed gives for its elevation and lands where a throw at that speed with no air friction lands.
+// the launch speed setting agh_throwSpeed gives at every elevation and lands where a throw at that speed with no air friction lands.
 // p1 takes that hook back with the game's Take, and every other missed hook still lies there with its hook.
 
 call skd_lib_backend_rope;
@@ -104,8 +104,8 @@ private _miss = {
 
 private _ground1 = ["a hook thrown onto open ground as the game throws it misses with noEdge, at the speed of THR-01", {
     private _t = ["ground", [], 45, 225, "byReach"] call _miss;
-    private _want = [_t get "sin"] call agh_fnc_throwSpeed;
-    [_t get "speed", "~=", [_want, 0.5], "the hook leaves at agh_fnc_throwSpeed's speed for its elevation (THR-01)"] call skd_fnc_expect;
+    private _want = agh_throwSpeed;
+    [_t get "speed", "~=", [_want, 0.5], "the hook leaves at the launch speed setting (THR-01)"] call skd_fnc_expect;
     // With no air friction it lands where that speed carries it from where it was when the speed was read.
     private _o = _t get "at";
     private _report = _t get "report";

@@ -99,7 +99,7 @@ private _bottom = [_cm, { (getPosASL (_this select 0)) select 2 }, [_cu]] call s
     private _up = [_cm, { [_this select 0, "up", 3 - ((getPosASL (_this select 0)) select 2) + (_this select 1)] call (call skd_lib_backend_rope get "climb") }, [_cu, _bottom], 30] call skd_fnc_on;
     [_up select 0, "==", "CLIMBING_UP", "the climb state is CLIMBING_UP on the way up"] call skd_fnc_expect;
     // The hand climb is slowed by the load the climber carries (CLB-04).
-    private _load = [_cm, { ((1 - load (_this select 0)) max agh_loadFloor) min 1 }, [_cu]] call skd_fnc_on;
+    private _load = [_cm, { ((1 - agh_loadSlowdown * load (_this select 0)) max agh_loadFloor) min 1 }, [_cu]] call skd_fnc_on;
     ["the climb up: result, start and end above the bottom, the hold's length, range, tiredness and the load factor", [_up, _start - _bottom,
         [_cm, { params ["_u", "_b"]; [((getPosASL _u) select 2) - _b, agh_climb_hold get "len", agh_climb_hold get "lenTop", agh_climb_hold get "lenMax", agh_climb_hold get "tired", getStamina _u] }, [_cu, _bottom]] call skd_fnc_on, _load]] call skd_fnc_evidence;
     private _upWant = (3 - (_start - _bottom)) / (agh_speedUp * _load);
@@ -110,7 +110,7 @@ private _bottom = [_cm, { (getPosASL (_this select 0)) select 2 }, [_cu]] call s
 ["the climber climbs 1 m down at agh_speedDown", {
     private _down = [_cm, { [_this select 0, "down", 1] call (call skd_lib_backend_rope get "climb") }, [_cu], 20] call skd_fnc_on;
     [_down select 0, "==", "CLIMBING_DOWN", "the climb state is CLIMBING_DOWN on the way down"] call skd_fnc_expect;
-    private _load = [_cm, { ((1 - load (_this select 0)) max agh_loadFloor) min 1 }, [_cu]] call skd_fnc_on;
+    private _load = [_cm, { ((1 - agh_loadSlowdown * load (_this select 0)) max agh_loadFloor) min 1 }, [_cu]] call skd_fnc_on;
     [_down select 1, "~=", [1 / (agh_speedDown * _load), 0.5], "1 m down takes 1 / agh_speedDown s, slowed by the load"] call skd_fnc_expect;
     [_cm, { ((_this select 0) getVariable ["agh_climbState", ""]) isEqualTo "HOLDING" }, "the climber holds at 2 m", 5, [_cu]] call skd_fnc_waitUntil;
     [_cm, { ((getPosASL (_this select 0)) select 2) - (_this select 1) }, "~=", [2, 0.1], "the climber is 2 m up", 10, [_cu, _bottom]] call skd_fnc_expectOn;

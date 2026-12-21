@@ -72,7 +72,7 @@ class CfgMagazines {
         // The hook with its rope coiled round it, which a missed hook shows on the ground (THR-03).
         model = QPATHTOF(data\hook.p3d);
         ammo = "agh_ammo_hook";
-        initSpeed = 14.01;
+        initSpeed = 14;
         mass = 35;
         // The version of the rope it leaves, "short" or "long" (ITM-02).
         agh_version = "short";

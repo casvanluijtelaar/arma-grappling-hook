@@ -42,7 +42,6 @@ class CfgFunctions {
     class agh {
         class throw {
             AGH_CFGFUNC(thrown,thrown);
-            AGH_CFGFUNC(throwSpeed,throwspeed);
             AGH_CFGFUNC(hookContact,hookcontact);
             AGH_CFGFUNC(looseStart,loosestart);
             AGH_CFGFUNC(looseFrame,looseframe);

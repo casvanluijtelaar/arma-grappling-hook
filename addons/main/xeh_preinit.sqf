@@ -83,16 +83,11 @@ private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categ
 
 private _throw =[localize "STR_agh_main_category", localize "STR_agh_main_categoryThrow"];
 
+// The thrown hook's launch speed, used as set at every elevation (THR-01).
 [
-    "agh_throwReachHorizontal", "SLIDER",
-    [localize "STR_agh_main_throwReachHorizontal", localize "STR_agh_main_throwReachHorizontalTip"],
-    _throw, [5, 40, 20, 1], 1
-] call CBA_fnc_addSetting;
-
-[
-    "agh_throwReachVertical", "SLIDER",
-    [localize "STR_agh_main_throwReachVertical", localize "STR_agh_main_throwReachVerticalTip"],
-    _throw, [2, 20, 10, 1], 1
+    "agh_throwSpeed", "SLIDER",
+    [localize "STR_agh_main_throwSpeed", localize "STR_agh_main_throwSpeedTip"],
+    _throw, [5, 30, 14, 1], 1
 ] call CBA_fnc_addSetting;
 
 // The grapple gun: its launch speed (GUN-06), and its motor (GUN-07).

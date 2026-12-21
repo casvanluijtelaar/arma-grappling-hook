@@ -85,5 +85,11 @@ private _report = ["a real throw onto open ground is decided once, and its own r
 
 ["a forged report naming the long hook for a throw of the short one counts for nothing; the short hook's own report is decided", {
     private _o = [_throw, ["agh_hook_short", ["agh_hook_long", _hand vectorAdd [0, -8, -1.5]]]] call (bk_throw get "outcome");
-    ["wrong item", _o, [[_p1, "agh_hook_short", "miss", "noEdge"]], [["agh_hook_short"]], 0] call _judge;
+    // The short hook's own report is decided as the real throw's above: noEdge within the short rope of its origin,
+    // outOfReach beyond, as far as the launch speed carries it (THR-01).
+    private _own = ((_o select 0) get "report") param [3, []];
+    private _d = if (_own isEqualTo []) then { 0 } else { _own distance (((_o select 0) get "report") select 2) };
+    private _why = ["noEdge", "outOfReach"] select (_d > agh_ropeLengthShort);
+    ["wrong item: the short hook's touch from its origin, and the reason it gives", [_d, _why]] call skd_fnc_evidence;
+    ["wrong item", _o, [[_p1, "agh_hook_short", "miss", _why]], [["agh_hook_short"]], 0] call _judge;
 }] call skd_fnc_step;

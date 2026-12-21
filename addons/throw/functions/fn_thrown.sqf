@@ -6,8 +6,8 @@
 // hook in flight, a thrown hook from the hand or a gun hook fired by the grapple gun (C9). The server notes each throw it sees, when, where the thrower
 // stood, which item and whether the gun fired it: a landing report
 // counts only for a throw noted here that no report has answered yet (AUTH-03, agh_fnc_srvLanding).
-// The thrower's machine alone records where the hook left the hand, gives the throw its speed from the reach
-// settings (THR-01, agh_fnc_throwSpeed), and follows the hook to its first contact (agh_fnc_hookContact).
+// The thrower's machine alone records where the hook left the hand, gives the throw the launch speed setting
+// (THR-01), and follows the hook to its first contact (agh_fnc_hookContact).
 #include "..\script_component.hpp"
 
 params ["_unit", "_weapon", "", "", "_ammo", "_magazine", "_projectile"];
@@ -25,10 +25,10 @@ if (isNull _projectile) exitWith {};
 // loose rope, once the hook has its speed and place below (ROPE-11, C18).
 if (!local _unit) exitWith { [_projectile, _magazine, false] call agh_fnc_looseStart };
 
-// A throw takes its speed from the reach settings; the grapple gun fires the hook at its launch speed setting (C9, GUN-06).
+// A throw leaves at the thrown hook's launch speed setting (THR-01); the grapple gun fires the hook at its own (C9, GUN-06).
 if (_weapon isEqualTo "Throw") then {
     private _dir = vectorNormalized (velocity _projectile);
-    _projectile setVelocity (_dir vectorMultiply ([_dir select 2] call agh_fnc_throwSpeed));
+    _projectile setVelocity (_dir vectorMultiply agh_throwSpeed);
 } else {
     // The grapple gun fires every gun hook at its launch speed setting (GUN-06), where its shooter aims, from 0.8 m before the eyes along
     // it (C9), so the hook goes where the crosshair is, whatever way the gun's model points in the frame of the shot,
