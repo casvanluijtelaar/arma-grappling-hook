@@ -6,7 +6,8 @@
 // US-007 criterion 2, CLB-08. p1 climbs from mid-rope to the top, AT_TOP, and presses the climb
 // over key, Ctrl+C by default (agh_climbOver). It goes through CLIMBING_OVER, and ends off the
 // rope, OFF, crouched on the top behind the lip, with the weapon it held on the rope in its hands;
-// the server has the rope free, and it hangs from its anchor as before. Then, as a second case,
+// the server has the rope free, and it hangs from the hook's eye at the lip as before (ROPE-05,
+// M17-019 round). Then, as a second case,
 // p1 holds its pistol on the rope and keeps it over the top.
 
 private _acc = call skd_lib_acceptance_m02;
@@ -31,7 +32,9 @@ private _over = {
     [_r select 2, "==", _w, "p1 holds the weapon it held on the rope"] call skd_fnc_expect;
     [abs (((_r select 3) select 2) - _top) < 0.3 && { ((_r select 3) select 1) > 124.75 }, "==", true, "p1 is on the top, behind the lip"] call skd_fnc_expect;
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "==", true, "the server has the rope free", 5, [_anchor]] call skd_fnc_expectOn;
-    ["p1", { private _p = (_this select 0) getVariable ["agh_ropeDrawn", []]; count _p > 2 && { ((_p select 0) select 2) > (_this select 1) - 0.3 } && { ((_p select 2) select 2) < ((_p select 0) select 2) } }, "==", true, "the rope hangs from its anchor down the face", 5, [_anchor, _top]] call skd_fnc_expectOn;
+    // The rope's first drawn point is the bare hook's eye, 0.05 m above the lip to 0.6 m below it
+    // (ROPE-05; tests/acceptance/docs/m01-suite.md, "hangs"), and the rope runs down from there.
+    ["p1", { private _p = (_this select 0) getVariable ["agh_ropeDrawn", []]; count _p > 2 && { ((_p select 0) select 2) > (_this select 1) - 0.6 } && { ((_p select 0) select 2) < (_this select 1) + 0.05 } && { ((_p select 2) select 2) < ((_p select 0) select 2) } }, "==", true, "the rope hangs from the hook's eye at the lip down the face", 5, [_anchor, _top]] call skd_fnc_expectOn;
 };
 
 ["climb up to the top and climb over with the rifle", {
