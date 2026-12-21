@@ -44,11 +44,19 @@ if (_deep < 0) exitWith { [false] };
 private _e = _at vectorAdd (_out vectorMultiply AGH_FOOT_EDGE);
 private _he = (lineIntersectsSurfaces [_e vectorAdd [0, 0, 0.05], _e vectorAdd [0, 0, -0.05], _unit, objNull, true, 16, "GEOM", "VIEW"]) select _notOurs;
 if (_he isEqualTo [] || { (((_he select 0) select 1) select 2) < agh_edgeTopNormal }) exitWith { [false] };
+// And it goes on AGH_FOOT_SIDE along the face both ways, within 0.05 m of its height: a walk along the wall reaches
+// a floor beside the rope at its side edge, and a soldier stood there falls past the edge into the floor. The walk
+// goes on until the feet are that far onto it.
+private _side = [-(_out select 1), _out select 0, 0];
+if ([AGH_FOOT_SIDE, -AGH_FOOT_SIDE] findIf {
+    private _p = _at vectorAdd (_side vectorMultiply _x);
+    private _h = (lineIntersectsSurfaces [_p vectorAdd [0, 0, 0.05], _p vectorAdd [0, 0, -0.05], _unit, objNull, true, 16, "GEOM", "VIEW"]) select _notOurs;
+    _h isEqualTo [] || { (((_h select 0) select 1) select 2) < agh_edgeTopNormal }
+} >= 0) exitWith { [false] };
 // The room above it, once for each surface.
 private _key = [_obj, round ((_at select 2) * 10)];
 private _seen = _m getOrDefault ["feetSeen", []];
 if (_seen isNotEqualTo [] && { (_seen select 0) isEqualTo _key }) exitWith { [(_seen select 1) >= 0, _at, (_seen select 1) == 1] };
-private _side = [-(_out select 1), _out select 0, 0];
 private _clear = {
     params ["_height"];
     ([[0, 0, 0], _side vectorMultiply 0.3, _side vectorMultiply -0.3] findIf {

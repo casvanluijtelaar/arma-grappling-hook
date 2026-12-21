@@ -111,3 +111,6 @@
 #define AGH_STAND_HEIGHT 1.9
 // How far out from the face the ground under a climber's feet goes on for them to stand on it (CLB-16).
 #define AGH_FOOT_EDGE 0.15
+// How far along the face either way the ground under a climber's feet goes on for them to stand on it (CLB-16): a
+// soldier stood at the side edge of a floor, as a walk along the wall reaches it, falls past the edge into it.
+#define AGH_FOOT_SIDE 0.25
