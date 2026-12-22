@@ -5,6 +5,7 @@ description: "Which Arma 3 commands find surfaces and with which LODs and limits
 status: stable
 generated: { by: "claude-code/research", at: 2026-10-30T23:59:00+01:00 }
 sources:
+  - { id: s120, resource: "https://dev.arma3.com/post/spotrep-00120", read: 2026-12-22 }
   - { id: lis, resource: "https://web.archive.org/web/20250321061948/https://community.bistudio.com/wiki/lineIntersectsSurfaces (oldid 373028)", read: 2026-10-30 }
   - { id: lio, resource: "https://web.archive.org/web/20250120090751/https://community.bistudio.com/wiki/lineIntersectsObjs (oldid 370337)", read: 2026-10-30 }
   - { id: liw, resource: "https://web.archive.org/web/20250214234322/https://community.bistudio.com/wiki/lineIntersectsWith (oldid 370336)", read: 2026-10-30 }
@@ -68,7 +69,7 @@ Notes on the table:
 - `lineIntersectsSurfaces` is the only command that returns the hit **position and normal** for both objects and terrain; for terrain the object is `objNull`[^lis]. Every edge test below is built on it `(inference)`.
 - The wiki's example for glass windows and wire fences uses `"GEOM"` with `"NONE"` as the second LOD[^lis]. Since the second LOD is only used when the first is missing on a model[^lis], `["GEOM","NONE"]` means "geometry or nothing" and `["GEOM","VIEW"]` means "geometry, else view geometry" `(inference)`.
 - The LOD names map to model LODs: Geometry, Geometry Phys (PhysX), Road Way, View Geometry, Fire Geometry[^lod]. `ROADWAY` is the walkable surface and is hit only from above[^lis][^lod].
-- **Cost.** The wiki gives no cost per call. A community note calls `terrainIntersectASL` "CPU intensive"[^tia] `(unconfirmed)`. The 2.20 alternative syntax runs many lines "in parallel, faster than multiple calls"[^lis][^lio][^liw]. Cost is measured by test `edge-probe`[^t-edge].
+- **Cost.** The wiki gives no cost per call. A community note calls `terrainIntersectASL` "CPU intensive"[^tia] `(unconfirmed)`. The 2.20 alternative syntax runs many lines "in parallel, faster than multiple calls"[^lis][^lio][^liw]. Game 2.22 removed the multithreading of `lineIntersects` and `lineIntersectsSurfaces` and kept the syntax[^s120], so no gain is counted on. Cost is measured by test `edge-probe`[^t-edge].
 - Community notes: `lineIntersectsSurfaces` misses the glass roof panels of the dome buildings[^lis]; `intersect` spams the RPT for objects with no skeleton[^intersect]; `lineIntersectsObjs` sorts by model centre, not hit point[^lio]; `terrainIntersectASL`/`AtASL` report a hit whenever one end is below sea level[^tia][^tiat]. All `(unconfirmed)`.
 
 ## 2. Telling an edge from what is not an edge
@@ -211,6 +212,7 @@ So the editor flow above works on one container, and the Zeus flow refuses as pr
 - The live wiki could not be read (HTTP 403); pages edited after their snapshots should be re-read when it is reachable.
 
 [^lis]: https://web.archive.org/web/20250321061948/https://community.bistudio.com/wiki/lineIntersectsSurfaces (oldid 373028)
+[^s120]: https://dev.arma3.com/post/spotrep-00120 (Game Update 2.22, 11 August 2026)
 [^lio]: https://web.archive.org/web/20250120090751/https://community.bistudio.com/wiki/lineIntersectsObjs (oldid 370337)
 [^liw]: https://web.archive.org/web/20250214234322/https://community.bistudio.com/wiki/lineIntersectsWith (oldid 370336)
 [^intersect]: https://web.archive.org/web/20250326140900/https://community.bistudio.com/wiki/intersect (oldid 369155)
