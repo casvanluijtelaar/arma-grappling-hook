@@ -7,8 +7,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// US-057 1 to 3, US-046 3 and US-030 3 (docs/multiplayer.md, "What a watcher sees"). Waits on another
-// machine (DEF-07). p1 gets on the long rope A from the foot of the face; then p2 joins. p2 records, every
+// US-057 1 to 3, US-046 3 and US-030 3 (docs/multiplayer.md, "What a watcher sees"), run for DEF-07.
+// p1 gets on the long rope A from the foot of the face; then p2 joins. p2 records, every
 // frame, where it draws p1's unit while p1 climbs 2 m up and holds: no move from one frame to the next is
 // longer than 0.25 m, the unit never goes back down more than 0.05 m on the way up, and once p1 is at rest
 // p2 draws p1 within 0.1 m of where p1's own machine has it. p1 lets go; p2 gets on with the scroll menu,

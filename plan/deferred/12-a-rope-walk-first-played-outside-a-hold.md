@@ -39,7 +39,7 @@ Once started it holds for the rest of the session, whichever unit played the wal
 
 ## The gap
 
-A rope walk state is played on a unit with no hold on its machine, from the start of the state, wherever `PLAT-04-own-states` plays the states and wherever `agh_fnc_srvAnim` and `agh_fnc_clAnim` show a remote climber's state on another machine with `switchMove [move]`. If that first play is what starts it, a machine that has seen another climber walk the wall may draw its own turned walks, and the remote climber's, with the feet off the wall after a loop. The setups this machine runs show none of that: `PLAT-04-own-states` is the only test that plays a walk with no hold, and the two-player setups run on another machine (DEF-07).
+A rope walk state is played on a unit with no hold on its machine, from the start of the state, wherever `PLAT-04-own-states` plays the states and wherever `agh_fnc_srvAnim` and `agh_fnc_clAnim` show a remote climber's state on another machine with `switchMove [move]`. If that first play is what starts it, a machine that has seen another climber walk the wall may draw its own turned walks, and the remote climber's, with the feet off the wall after a loop. No test shows that: `PLAT-04-own-states` is the only test that plays a walk with no hold, and no test on the two-player setups (DEF-07) has a climber walk the wall while another machine watches.
 
 A change of state does not hold it either. Each of these was tried on 2026-12-19, in `sp-cba` after `PLAT-04-own-states`, on the mod as built otherwise:
 
@@ -60,7 +60,7 @@ With the first change, a frame-by-frame record of the walk turned −60° shows 
 
 ## Recommendation
 
-Option 2. Option 1's changes of state through another state and with a blend do not hold, which leaves the walk with no place the mod puts it at once it loops: a looped state per row of each walk, laid out by `tools/anim_poses.py` as it lays out the rows (`docs/animations.md`), plays its loop by itself, and the mod puts a walk at a place only as it starts. A test on a two-player setup (DEF-07) then shows whether a watcher's machine starts it through `agh_fnc_srvAnim` and `agh_fnc_clAnim`; that test waits on the machine that runs those setups. Option 4 only hides it.
+Option 2. Option 1's changes of state through another state and with a blend do not hold, which leaves the walk with no place the mod puts it at once it loops: a looped state per row of each walk, laid out by `tools/anim_poses.py` as it lays out the rows (`docs/animations.md`), plays its loop by itself, and the mod puts a walk at a place only as it starts. A test on a two-player setup (DEF-07) then shows whether a watcher's machine starts it through `agh_fnc_srvAnim` and `agh_fnc_clAnim`; the machine that holds the checkout runs those setups (DEF-07). Option 4 only hides it.
 
 ## Acceptance criteria
 

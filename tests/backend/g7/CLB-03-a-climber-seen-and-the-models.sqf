@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // M05's G7 (plan/milestones/m05.md; docs/milestones/m05.md, "G7"), from a watcher: a watcher who is a second
-// player waits on another machine (DEF-07), so the climber here is a soldier of p1's group on p1's machine,
+// player is the look carried to M06 (DEF-07), so the climber here is a soldier of p1's group on p1's machine,
 // which runs the hold as a climber's own machine does. The check builds the stack of containers with a placed
 // long rope, puts that soldier on it with an MX in hand, and has it climb, hold, switch to its P07, walk the
 // wall, turn to both sides and push off in a loop the user watches. An AI patrol walks past the foot of the rope. On the ground in

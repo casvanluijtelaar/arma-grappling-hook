@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // M03's G7, a climber seen from a client that joined late (plan/milestones/m03.md; docs/milestones/m03.md,
-// "G7"). Waits on another machine with dedicated-late-cba (DEF-07). p1 gets on the long rope A from the
+// "G7"). In dedicated-late-cba, a look carried to M06 (DEF-07). p1 gets on the long rope A from the
 // foot of the face; then p2 joins, and p1 climbs and holds in a loop: up 3 m, hold 4 s, a push off, hold
 // 6 s, down 3 m, hold 4 s, for 10 minutes. Each hold is the point the climber's own machine stops at; the
 // user judges from p2 whether p1 stops there. Run it alone with the user at the machine:

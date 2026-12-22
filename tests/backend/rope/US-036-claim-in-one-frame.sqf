@@ -12,8 +12,8 @@
 // soldier's first and p1's second, which reach the server together. The soldier gets on; p1 is refused
 // with taken, and p1's climb state, recorded every frame from before the requests, never leaves OFF. On a
 // dedicated server both requests come over the network from p1's machine, the soldier's being local to it.
-// Two players' machines asking at once is backend/rope/US-036-two-players-grab-at-once, which waits on
-// another machine (DEF-07).
+// Two players' machines asking at once is backend/rope/US-036-two-players-grab-at-once, in dedicated-two-*
+// (DEF-07).
 
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");

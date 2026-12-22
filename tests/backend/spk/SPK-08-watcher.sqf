@@ -7,8 +7,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// SPK-08's watcher, as far as this machine runs it: the setups with a second player wait on another machine
-// (plan/deferred/07-multi-player-setups-on-another-machine.md, DEF-07). p1 climbs on a dedicated server and
+// SPK-08's watcher on the server and the headless client; a second player who watches is DEF-07's
+// (plan/deferred/07-multi-player-setups-on-another-machine.md). p1 climbs on a dedicated server and
 // pushes off straight and to the side, and walks the wall. On the server and the headless client, which see
 // p1 only through the engine's sync, p1's drawn position (getPosASLVisual) is read every frame: from one frame
 // to the next it changes by no more than 0.1 m more or less than it changed the frame before, over more than

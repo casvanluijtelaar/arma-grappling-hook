@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // US-036 1 and 2 between two players' machines, with US-019 1 and US-026 1 (docs/multiplayer.md, "The
-// claim"). Waits on another machine (DEF-07). p1 and p2 stand at the foot of the long rope A. Each
+// claim"), run for DEF-07. p1 and p2 stand at the foot of the long rope A. Each
 // machine sends its get-on request in the first frame its game clock passes the same server time, so
 // both reach the server at about one moment. Exactly one holds the rope on the server; the other's
 // machine hears taken once, and its climb state, recorded every frame from before the request, never

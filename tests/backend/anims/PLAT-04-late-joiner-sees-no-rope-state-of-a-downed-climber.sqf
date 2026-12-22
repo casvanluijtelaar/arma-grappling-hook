@@ -7,8 +7,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// PLAT-04, PLAT-08, CLB-05 (docs/animations.md, "Every machine shows the climber's state"). Waits on another
-// machine (DEF-07). p1 gets on the long rope A from the foot of the face and hangs 3 m up, is knocked
+// PLAT-04, PLAT-08, CLB-05 (docs/animations.md, "Every machine shows the climber's state"), run for
+// DEF-07. p1 gets on the long rope A from the foot of the face and hangs 3 m up, is knocked
 // unconscious, by ACE's own state where ACE is loaded, else the game's, and the server frees the rope; p1 wakes
 // and stands. Then p2 joins: for 5 s after it is in the game, p2 shows p1 in no rope state, as no rope state is
 // kept for a hold that ended going down. p1 gets on again, and p2 shows p1 in a rope state. p1 lets go.

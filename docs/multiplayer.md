@@ -52,7 +52,7 @@ A rope's state goes out only when it changes: up, down, or a new holder (PERF-03
 
 ## What a watcher sees
 
-The climber's machine moves the unit itself each frame where the swing has it, with half the swing's velocity and attached to nothing (C3, `docs/climbing.md`), so every other machine draws the unit smoothly along the climb and the swing, and stops it where the climber's machine stops it (MP-06, US-057; SPK-08, `docs/milestones/m05.md`).
+The climber's machine moves the unit itself each frame where the swing has it, with half the swing's velocity and attached to nothing (C3, `docs/climbing.md`), and every other machine draws the unit from the engine's updates of it and stops it where the climber's machine stops it (MP-06, US-057; SPK-08, `docs/milestones/m05.md`). Between those updates, about once a second, every other machine draws the climber falling, and puts them back on the next, so a watcher sees jumps of up to 1.4 m in a climb of 2 m: MP-06 does not hold on a dedicated server (`docs/milestones/m06.md`, "A watcher on a dedicated server sees the climber jump").
 
 ## A broken rope
 
