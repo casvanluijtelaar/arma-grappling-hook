@@ -15,14 +15,14 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 
 | Kind | Stories | Share |
 |---|---|---|
-| feature | 32 | 42% |
+| feature | 34 | 44% |
 | error | 11 | 14% |
 | mistake | 10 | 13% |
 | system fail | 16 | 21% |
 | malicious intent | 7 | 9% |
-| **all** | **76** | |
+| **all** | **78** | |
 
-Deprecated stories, US-077, are counted in none of these tables. 44 of 76 stories (58%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
+Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 of 78 stories (56%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
 
 ## Requirement to stories
 
@@ -30,8 +30,8 @@ Deprecated stories, US-077, are counted in none of these tables. 44 of 76 storie
 |---|---|
 | GEN-01 | US-033, US-046, US-056, US-075 |
 | GEN-02 | US-012 |
-| GEN-03 | US-063 |
-| GEN-04 | US-063 |
+| GEN-03 | US-063, US-081 |
+| GEN-04 | US-063, US-081 |
 | ITM-01 | US-038 |
 | ITM-02 | US-015 |
 | ITM-03 | US-015, US-038 |
@@ -106,6 +106,8 @@ Deprecated stories, US-077, are counted in none of these tables. 44 of 76 storie
 | CMP-06 | US-051 |
 | DOC-01 | US-054, US-062 |
 | DOC-02 | US-059, US-063 |
+| DOC-03 | US-081 |
+| DOC-04 | US-082 |
 | AUTH-01 | US-034 |
 | AUTH-02 | US-034 |
 | AUTH-03 | US-034, US-061, US-073 |

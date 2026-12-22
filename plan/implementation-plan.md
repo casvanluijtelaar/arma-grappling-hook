@@ -226,7 +226,7 @@ A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and 
 | M04 | `addons/gun`, the grapple gun's settings. |
 | M05 | `addons/anims`; `tools/` with the Blender and Object Builder scripts. |
 | M17 | The loose rope and the bare hook in flight in `addons/throw`; the bare hook's model in `tools/` and `addons/items`, on the lip, in flight and after a miss; the step off onto solid ground and the stop at a surface in `addons/climb`; the motor's own pose in `addons/anims`; `addons/gun` without its line, firing its own gun hooks from `addons/items`. |
-| M06 | The performance run, the release contents of GEN-03, the signing key, the server admin documentation. |
+| M06 | The performance run, the release contents of GEN-03, the server admin and player documentation, the Workshop page and its media of DOC-03, the change note of DOC-04, and the update of Workshop item 3123207499. |
 | M14 | The trace and its queue in `addons/rope`, ported from `prototypes/rope-lay/`; the rope's corners in its state; the climb by upright parts in `addons/climb`. |
 | M08 | The item switches and the rope limit. |
 | M09 | `addons/eden`. |

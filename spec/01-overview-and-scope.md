@@ -15,7 +15,7 @@ arma-grappling-hook is an Arma 3 multiplayer mod for milsim units. It gives play
 
 The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on load; ropes are visible to the enemy; hooks are quiet but not silent. Every rule is decided by the server (MP-04), and the mod behaves the same in singleplayer, on a player-hosted server and on a dedicated server, Windows or Linux (GEN-01).
 
-"arma-grappling-hook" is a working name. Nothing in the spec or the mod depends on it (GEN-04).
+"arma-grappling-hook" is a working name. The mod is released as Advanced Grappling, as an update of the Workshop item of that name, 3123207499, the predecessor's (`research/01-advanced-grappling.md`, `research/17-releasing-on-the-workshop.md`), by the user's decision of 2026-12-22 (`human:casvanluijtelaar`). Nothing in the spec or the mod depends on either name (GEN-04).
 
 ## Who it serves
 

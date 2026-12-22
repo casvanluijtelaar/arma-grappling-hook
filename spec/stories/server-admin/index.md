@@ -9,3 +9,4 @@
 * [US-062 Set up Animated Grenade Throwing for the hook](US-062-set-up-animated-grenade-throwing-for-the-hook.md) - As a server admin, I want to know exactly what to put in Animated Grenade Throwing's setting, so that my players can throw hooks with it.
 * [US-063 Know what the license lets my unit do](US-063-know-what-the-license-lets-my-unit-do.md) - As a server admin, I want to know what the license lets my unit do with the mod, so that I can repack it in our modpack without asking.
 * [US-065 Ropes do not slow my server](US-065-ropes-do-not-slow-my-server.md) - As a server admin, I want ropes to cost my server little, so that the mod does not drag down a full mission.
+* [US-082 Know what an update changes](US-082-know-what-an-update-changes.md) - As a server admin, I want each update to say what it adds, what it takes away and what I must do, so that my server and missions keep working when Steam updates the mod.
