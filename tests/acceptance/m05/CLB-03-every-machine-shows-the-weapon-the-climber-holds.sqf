@@ -1,14 +1,15 @@
 // @check CLB-03 Every other machine shows p1 on the rope in the state of the weapon it holds up, through a switch, and in the game's state of that weapon once it climbs over
 // @tags acceptance acceptance-m05 CLB-03 CLB-09 PLAT-04 US-008
-// @setups dedicated-hc-cba dedicated-hc-cba-ace
+// @setups dedicated-hc-cba dedicated-hc-cba-ace dedicated-two-cba
 // @timeout 180
 //
 // CLB-03 and US-008 as other machines see them. docs/animations.md, "Every machine shows the
 // climber's state": the climber's machine sends each rope state it reaches, and the game state it
-// leaves the rope in, through the server to every other machine. So the server and the headless
-// client show p1 in the state p1's own machine has it in: agh_rope_rfl with the rifle up at rest with the
-// feet on the wall, agh_rope_pst after the switch to the pistol, and the game's crouching state of the pistol after
-// the climb over (CLB-09).
+// leaves the rope in, through the server to every other machine. So every other machine, the
+// server and the headless client in dedicated-hc-*, the server and the second player p2 in
+// dedicated-two-cba (DEF-07), shows p1 in the state p1's own machine has it in: agh_rope_rfl with
+// the rifle up at rest with the feet on the wall, agh_rope_pst after the switch to the pistol, and
+// the game's crouching state of the pistol after the climb over (CLB-09).
 
 private _acc = call skd_lib_acceptance_m05;
 private _m2 = call skd_lib_acceptance_m02;
@@ -18,7 +19,8 @@ private _unit = ["p1"] call skd_fnc_player;
 private _seen = {
     params ["_unit", "_what"];
     private _own = ["p1", { animationState player }] call skd_fnc_on;
-    [["server", "hc1"], { animationState (_this select 0) }, "==", _own, format ["the server and the headless client show p1 in %1, as p1's machine (%2)", _own, _what], 5, [_unit]] call skd_fnc_expectEach;
+    private _others = ["server"] + ((call skd_fnc_machines) - ["server", "p1"]);
+    [_others, { animationState (_this select 0) }, "==", _own, format ["%1 show p1 in %2, as p1's machine (%3)", _others joinString " and ", _own, _what], 5, [_unit]] call skd_fnc_expectEach;
 };
 
 ["rifle up on the rope", {

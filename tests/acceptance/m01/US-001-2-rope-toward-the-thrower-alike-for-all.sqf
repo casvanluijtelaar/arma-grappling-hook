@@ -1,5 +1,5 @@
 // @check US-001-2 The rope runs from the lip toward the thrower, its spare length on the ground toward them in the same place for every player, and is not attached to them
-// @tags acceptance acceptance-m01 US-001 ROPE-01 THR-02
+// @tags acceptance acceptance-m01 US-001 ROPE-01 THR-02 M06-002
 // @setups sp-cba sp-cba-ace dedicated-two-cba dedicated-two-cba-ace
 // @timeout 90
 //

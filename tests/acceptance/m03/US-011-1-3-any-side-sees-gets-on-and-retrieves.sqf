@@ -76,9 +76,19 @@ private _unit = [_who] call skd_fnc_player;
 ["the player of the east retrieves the rope", {
     params ["_who", "_unit", "_m3"];
     private _f = _m3 get "FOOT";
-    [_who, { player removeItems "agh_placed_long"; true }] call skd_fnc_on;
+    private _fits = [_who, { player removeItems "agh_placed_long"; player canAdd "agh_placed_long" }] call skd_fnc_on;
     [_who, [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
     [_who, _unit, "Retrieve rope", 10] call skd_fnc_useAction;
     ["server", { allMissionObjects "agh_anchor" }, "==", [], "the rope is down", 10] call skd_fnc_expectOn;
-    [_who, { "agh_placed_long" in items player }, "==", true, "the east player carries the long hook", 10] call skd_fnc_expectOn;
+    // RET-01: "If it does not fit in their inventory it lies at their feet as a missed hook does."
+    // Whether it fits is the game's canAdd, read before the retrieve; p2's soldier of the
+    // generated mission has no room for it (tests/acceptance/docs/m03-suite.md).
+    [_who, { "agh_placed_long" in items player || { ((nearestObjects [player, ["agh_hook_holder", "WeaponHolder", "GroundWeaponHolder", "WeaponHolderSimulated"], 2]) findIf { "agh_placed_long" in ((itemCargo _x) + (magazineCargo _x)) }) >= 0 } }, format ["the east player gets the long hook (it fits: %1)", _fits], 10] call skd_fnc_tryWaitUntil;
+    private _got = [_who, { ["agh_placed_long" in items player, ((nearestObjects [player, ["agh_hook_holder", "WeaponHolder", "GroundWeaponHolder", "WeaponHolderSimulated"], 2]) findIf { "agh_placed_long" in ((itemCargo _x) + (magazineCargo _x)) }) >= 0] }] call skd_fnc_on;
+    ["the long hook fits (canAdd); [carried, at the feet]", [_fits, _got]] call skd_fnc_evidence;
+    if (_fits) then {
+        [_got select 0, "==", true, "the east player, with room for it, carries the long hook"] call skd_fnc_expect;
+    } else {
+        [(_got select 0) || { _got select 1 }, "==", true, "the east player, with no room for it, gets the long hook at its feet"] call skd_fnc_expect;
+    };
 }, [_who, _unit, _m3]] call skd_fnc_step;

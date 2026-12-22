@@ -1,7 +1,7 @@
 ---
 type: Documentation
 title: The acceptance suite of M17
-description: "How the test developer's checks of M17 fire the grapple gun and throw the bare hook as the player, read the game's loose rope in flight and lying, follow a hook that flies on past its rope, time the launch speed, the load slowdown multiplier and the feet's brake on the face, hang the gun's rope held by nobody, read the motor's and the slide's legs at the rope and the weapon keys, take a climber off the rope onto a ledge or a balcony and stop a climb under one, which earlier checks M17 brought in step, the readings the contract left open, and what goes to G7 and to DEF-07."
+description: "How the test developer's checks of M17 fire the grapple gun and throw the bare hook as the player, read the game's loose rope in flight and lying, follow a hook that flies on past its rope, time the launch speed, the load slowdown multiplier and the feet's brake on the face, hang the gun's rope held by nobody, read the motor's and the slide's legs at the rope and the weapon keys, take a climber off the rope onto a ledge or a balcony and stop a climb under one, which earlier checks M17 brought in step, the readings the contract left open, what goes to G7, and how a second player and a late joiner (DEF-07) see the loose rope and share the gun's rope."
 ---
 
 # The acceptance suite of M17
@@ -156,9 +156,22 @@ The readings of M17-008 (the loose end within 0.5 m of where the hook left) and 
 
 The looks the user checks (`plan/milestones/m17.md`, G7): whether a throw and a shot look thrown, the bare hook in flight, on the lip and on the ground, the dry click of an empty gun, the hint, the climb with the gun in hand and the motor's pose, the rifle drawn with the player's own key, the walk along the wall, quick and loose, the loose rope's lie (over a roof or through it, which no bar holds), a balcony swung and climbed onto without slide, jitter or sinking, and a hook thrown and fired at nothing flying on.
 
-## What goes to DEF-07
+## The second player and the late joiner
 
-What needs a second player or a late joiner: MP-01 and MP-02 for the gun's rope, PLAT-08 and PLAT-09 (a late joiner sees a missed hook with its loose rope; a shooter who leaves frees the rope), US-029, US-030, US-076-4 (every machine has the one loose rope), one holder at a time on the gun's rope (US-078-1), and another player climbing a rope whose climber stepped off onto a balcony.
+What needs a second player or a late joiner (DEF-07; `plan/milestones/m17.md`, "What only more machines show") is held by four checks that name `dedicated-two-cba` or `dedicated-late-cba` alone: none of their promises concerns ACE (`spec/07-tech-stack.md`, section 6.7, "A check names the setups it runs in").
+
+- **`US-076-4`** (`dedicated-two-cba`): p2 watches, in every frame it draws (`looseWatch`, a `Draw3D` handler, as `flight` reads p1's own), a thrown hook and a gun's hook fly and miss. ROPE-11's bar holds on every machine: "in flight its end at the hook is within 0.3 m of the bare hook the same machine draws in every frame", and "The bare hook is drawn at the rope's end, so the two are joined in every frame" (`spec/04-functional-requirements.md`, section 1). On p2 the hook in flight is the `hook_bare_fly` simple object p2 draws and the rope is any rope of an `agh_loose_end` p2 has, its end at the end object being the end at the hook (`ropeEndPosition`'s first, as `tiedTo` reads it). A frame is in flight when the bare hook p2 draws moved more than 0.01 m since the frame before: p2 goes on drawing the bare hook where it came down for a second or two before the missed hook takes its place. "Made once": no end object has more than one rope, and at most one rope's end lies within 1 m of the bare hook. Lying, every machine has the missed hook within 0.3 m of the server's place, laid, holding the item, `tiedTo` at the item's length, and one rope of an `agh_loose_end` within 1 m of it (`expectLying`). The flights are held after both lies, so that a flight that fails leaves the lies read.
+- **`US-030-2-US-076-4`** (`dedicated-late-cba`): the same lies held on p2 after it joins, for a thrown hook and a gun's hook that missed before it joined, with the server's rope count (US-030 criterion 2, PLAT-08).
+- **`US-078-1`** (`dedicated-two-cba`): the gun's rope climbed by its shooter by motor and then by p2 by hand, p2 refused `taken` while p1 holds it, both drawing it within 1 m of the server's rope with the holder the server has (M03's `seenAlike`), and p2 retrieving it. RET-01 gives the gun hook "or, if it does not fit in their inventory, it lies at their feet as a missed hook does": the check reads the game's `canAdd` for the hook on p2 before the retrieve, and holds the inventory when it fits and a holder of the game's or the mod's on the ground within 2 m of p2 when it does not. p2's soldier of the generated mission has no room for it: it lies at p2's feet in a `GroundWeaponHolder` (`r-20261222-223923-11`), which the check's cleanup deletes.
+- **`US-080-3`** (`dedicated-two-cba`): M17's ledge, p1 off the rope on it, then p2 gets on at the face's foot from the menu and climbs; p1 on the ledge and p2 draw the rope within 1 m of the server's and read p2 as its holder (US-080 criterion 3, CLB-16, MP-01).
+
+**Putting the second player.** On this machine the three game windows share one display and the one that holds the focus takes the mouse: p2's window held it, and p2's unit turned by itself, 7.9° to 173° within seconds, while no check ran. `skd_fnc_place` waits until the server sees the unit at the place and the facing given, and failed twice on p2 with the facing the mouse had turned it to (`r-20261222-223208-4`, `r-20261222-223513-7`). The checks of this section put p2 with `putAt`, which sets the place and the facing on p2's machine and waits for the place alone; no promise of theirs is about p2's facing.
+
+**PLAT-09 and US-029 for the gun's rope** are held by the placed rope: `acceptance/m04/US-029-1` and `acceptance/m03/PLAT-09` in `dedicated-two-*`. GUN-03: "The gun's rope is a rope in every way these requirements give a rope", and a holder who leaves is the rope's holder, whatever put the rope up.
+
+## What goes to G7 with a second player
+
+How another player sees a hook fly with its rope, a climber step off onto a balcony, and a climb by motor, and M06's G7 by hand with a second player (`plan/milestones/m06.md`): looks, which the user does from a second player's seat.
 
 ## What the checks do not hold and why
 

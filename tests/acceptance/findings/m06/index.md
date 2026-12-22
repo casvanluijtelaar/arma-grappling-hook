@@ -1,0 +1,5 @@
+# The findings of M06
+
+* [M06-001 Another player sees a hook fly metres ahead of its rope](001-another-player-sees-a-hook-fly-metres-ahead-of-its-rope.md) - On a dedicated server a second player draws a thrown or fired hook in flight 0.6 m to 6.2 m from its loose rope's end in every frame, against a bar of 0.3 m.
+* [M06-002 On a dedicated server a hook thrown at a lip sometimes misses where the same throw catches](002-on-a-dedicated-server-a-hook-thrown-at-a-lip-sometimes-misses-where-the-same-throw-catches.md) - With two players on a dedicated server, a hook on a flat top just behind its lip or on a container's face at its lip is now and then a miss, noEdge, where the same throw catches.
+* [M06-003 After a walk along the wall the players draw the rope 3 m from the server's](003-after-a-walk-along-the-wall-the-players-draw-the-rope-3-m-from-the-server-s.md) - As a climber swings back from a walk along the wall, both players draw the rope up to 3.1 m from the server's rope for about 3 s, against MP-01's 1 m.

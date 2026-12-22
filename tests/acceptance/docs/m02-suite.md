@@ -17,7 +17,7 @@ Every check is tagged `acceptance`, `acceptance-m02`, the IDs it holds the mod t
 
 - Every climb, swing and refusal: `sp-*` and `dedicated-hc-*`. On a dedicated server the server and the headless client also watch the swing (`watch`), the server's rope is read against p1's (MP-01), and the server decides each step off and refusal.
 - A check that only reads p1's own swing with nothing for another machine to show (US-067-2, -3, -7, US-066-4, CLB-04): `sp-*`.
-- A second player and a late joiner (MP-06, US-071-3): `dedicated-two-*` and `dedicated-late-*`, waiting on DEF-07.
+- A second player and a late joiner (MP-06, US-071-3): `dedicated-two-*` and `dedicated-late-*`, run on this machine since 2026-12-22 (DEF-07; tests/acceptance/coverage/m02.md).
 
 ## The scenes
 

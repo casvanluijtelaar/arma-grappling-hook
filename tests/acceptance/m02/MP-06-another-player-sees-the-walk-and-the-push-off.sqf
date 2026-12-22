@@ -1,5 +1,5 @@
 // @check MP-06 Another player, from the start or joining in progress, sees p1 walk the wall, push off and swing back smoothly on the path p1 takes, and draws the rope from the lip to p1's hip as p1 does, also when p1's client moves it beyond the rope
-// @tags acceptance acceptance-m02 MP-06 MP-01 US-066 US-067 US-070 US-073 US-074 AUTH-06
+// @tags acceptance acceptance-m02 MP-06 MP-01 US-066 US-067 US-070 US-073 US-074 AUTH-06 M06-003
 // @setups dedicated-two-cba dedicated-two-cba-ace dedicated-late-cba dedicated-late-cba-ace
 // @timeout 300
 //
@@ -23,14 +23,20 @@ if !("p2" in (call skd_fnc_machines)) then { ["p2"] call skd_fnc_join };
 
 private _readings = {
     params ["_anchor", "_unit"];
-    private _apart = []; private _off = [];
+    private _apart = []; private _off = []; private _apartP1 = []; private _hips = [];
     for "_i" from 1 to 10 do {
         private _pose = ["server", { [_this select 0] call agh_fnc_ropePose }, [_anchor]] call skd_fnc_on;
         _apart pushBack (["p2", { _this call ((call skd_lib_acceptance_m02) get "apart") }, [_anchor, _pose]] call skd_fnc_on);
+        // Evidence: p1's own drawn rope against the server's, and the hip the server's rope runs
+        // through against where p1 has itself, so a rope apart names which machine drew it off.
+        _apartP1 pushBack (["p1", { _this call ((call skd_lib_acceptance_m02) get "apart") }, [_anchor, _pose]] call skd_fnc_on);
+        private _hip = ["server", { [_this select 0] call agh_fnc_ropeHands }, [_anchor]] call skd_fnc_on;
+        private _p1at = ["p1", { (getPosASLVisual player) vectorAdd [0, 0, 1] }] call skd_fnc_on;
+        _hips pushBack (if (_hip isEqualTo []) then { -1 } else { (round ((_hip distance _p1at) * 100)) / 100 });
         private _own = ["p1", { getPosASLVisual player }] call skd_fnc_on;
         _off pushBack (["p2", { (getPosASLVisual (_this select 0)) distance (_this select 1) }, [_unit, _own]] call skd_fnc_on);
     };
-    [_apart, _off]
+    [_apart, _off, _apartP1, _hips]
 };
 
 {
@@ -43,7 +49,7 @@ private _readings = {
         private _r = [_anchor, _unit] call _readings;
         ["p1", { diag_tickTime > (_this select 0) + 8 && { call ((call skd_lib_acceptance_m02) get "still") } }, "p1 comes to rest", 30, [_t0]] call skd_fnc_waitUntil;
         private _w = ["p2", { call ((call skd_lib_acceptance_m02) get "watchStop") }] call skd_fnc_on;
-        [format ["%1: p2 [largest change of a frame's step, largest step, moving frames, fps]; rope apart from the server's, m; p1 apart from where p1 has itself, m", _what], [_w, _r]] call skd_fnc_evidence;
+        [format ["%1: p2 [largest change of a frame's step, largest step, moving frames, fps]; rope apart from the server's, m; p1 apart from where p1 has itself, m; p1's own rope apart from the server's, m; the server's rope's hip point from p1's own hip, m", _what], [_w, _r]] call skd_fnc_evidence;
         [_w select 0, "<=", 0.1, "p2 draws p1 without jumps"] call skd_fnc_expect;
         [selectMax (_r select 0), "<", 1, "p2 draws the rope within 1 m of the server's"] call skd_fnc_expect;
         [selectMax (_r select 1), "<", 0.5, "p2 draws p1 on the path p1 takes"] call skd_fnc_expect;

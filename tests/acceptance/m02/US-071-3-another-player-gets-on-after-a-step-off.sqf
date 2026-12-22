@@ -5,7 +5,9 @@
 //
 // US-071 criterion 3 and US-073 criterion 3 from another player's machine; waits on DEF-07 for
 // a machine that runs two players. The ledge of acceptance/m02/US-071 (two 1 m VR cubes beside
-// M00's face, x 102 to 104, top 15 m above the sea). p1 hangs with 6.6 m of rope above its hip;
+// M00's face, x 102 to 104, top 15 m above the sea). p1 hangs with 6.85 m of rope above its hip,
+// its feet about 0.25 m above the ledge's top, as acceptance/m02/US-071 hangs it: with 6.6 m the feet
+// hang at the 0.5 m bound of the reach to step off (tests/acceptance/docs/m17-suite.md);
 // p2's machine calls agh_fnc_srvClimbOver [p1] on the server: nothing happens, p1 stays on the
 // rope. p1 walks the wall to the ledge and steps off it with climb over. p2 sees the rope free
 // (agh_holder objNull) and hanging from the lip, stands at the top and gets on with "Get on rope":
@@ -17,7 +19,7 @@ private _acc = call skd_lib_acceptance_m02;
 (call (_acc get "onRope")) params ["_top", "_anchor"];
 private _p1 = ["p1"] call skd_fnc_player;
 private _p2 = ["p2"] call skd_fnc_player;
-[_top - 6.6 - 1.0] call (_acc get "holdAt");
+[_top - 6.85 - 1.0] call (_acc get "holdAt");
 
 ["a climb over for p1 forged on p2's machine does nothing", {
     params ["_anchor", "_p1"];

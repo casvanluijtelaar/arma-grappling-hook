@@ -49,8 +49,8 @@ A modified client is `p1`'s own machine sending section 6.5's server functions i
 - `sp-*` and `dedicated-hc-*` for every promise one player shows.
 - `dedicated-hc-*` alone for a death and a respawn (US-004-2-4; singleplayer has none), forged reports (GUN-06, AUTH-03) and players who leave (US-029-1, US-029-3).
 - `sp-cba` and `dedicated-hc-cba` alone for the stamina on the line (US-003-3-1): with ACE's advanced fatigue ACE keeps the stamina (DEF-02).
-- `dedicated-two-*`, waiting on DEF-07, where `p2` takes the other's or the enemy's part: US-013-3, US-028-4, US-029-1, US-029-3, US-049-1-2.
-- `dedicated-late-*`, waiting on DEF-07: US-030-1-3 and US-030-2.
+- `dedicated-two-*`, run on this machine since 2026-12-22 (DEF-07; tests/acceptance/coverage/), where `p2` takes the other's or the enemy's part: US-013-3, US-028-4, US-029-1, US-029-3, US-049-1-2.
+- `dedicated-late-*`, run on this machine since 2026-12-22 (DEF-07; tests/acceptance/coverage/): US-030-1-3 and US-030-2.
 
 ## What goes to G7
 

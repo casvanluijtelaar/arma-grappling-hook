@@ -14,8 +14,8 @@ Every check is tagged `acceptance`, `acceptance-m03` and the IDs it holds the mo
 
 - Singleplayer and the dedicated server with a headless client, `sp-*` and `dedicated-hc-*`, for every promise one player shows: the refusals, the claim, the forged and malformed requests, the actions after a mission's scripts, the keys, a broken rope. The same check with the same bars in both is GEN-01's and PLAT-01's "as in singleplayer" (US-046-1-2).
 - `dedicated-hc-*` alone for what needs a network: the headless client's requests (AUTH-02), the share rate (PERF-03), a player who leaves (US-031, PLAT-09), a respawn (US-053; singleplayer has none) and a watcher's view (US-057-1-2), where the server and `hc1` watch.
-- `dedicated-two-*`, waiting on DEF-07, where a second player is the promise: two players at once (US-036-2), and in US-011-1-3, US-019, US-026, US-031, PLAT-09, US-034-1-2, US-053 and US-057-1-2 `p2` takes the other's part.
-- `dedicated-late-*`, waiting on DEF-07: the late joiner's actions and keys (US-046-3) and view (US-057-3).
+- `dedicated-two-*`, run on this machine since 2026-12-22 (DEF-07; tests/acceptance/coverage/), where a second player is the promise: two players at once (US-036-2), and in US-011-1-3, US-019, US-026, US-031, PLAT-09, US-034-1-2, US-053 and US-057-1-2 `p2` takes the other's part.
+- `dedicated-late-*`, run on this machine since 2026-12-22 (DEF-07; tests/acceptance/coverage/): the late joiner's actions and keys (US-046-3) and view (US-057-3).
 
 ## The other on the rope
 

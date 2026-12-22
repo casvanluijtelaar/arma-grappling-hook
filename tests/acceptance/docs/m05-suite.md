@@ -1,7 +1,7 @@
 ---
 type: Documentation
 title: The acceptance suite of M05
-description: "How the test developer's checks of M05 use the climber's rifle and sidearm on the rope as the player, which engine commands stand in for the weapon keys and the mouse, how they read the climb's pace and the items' models, which setups they run in, and what goes to G7 and to DEF-07."
+description: "How the test developer's checks of M05 use the climber's rifle and sidearm on the rope as the player, which engine commands stand in for the weapon keys and the mouse, how they read the climb's pace and the items' models, which setups they run in, a second player among them, and what goes to G7."
 ---
 
 # The acceptance suite of M05
@@ -55,9 +55,9 @@ The game's state a climber is left in is read by its name, `amov` + `perc` or `p
 ## Setups
 
 - `sp-*` and `dedicated-hc-*` for US-008: the climber's own machine, singleplayer and a client of a dedicated server.
-- `dedicated-hc-*` alone for CLB-03's other machines: the server and the headless client show p1 in the state p1's machine has it in.
+- `dedicated-hc-*` and `dedicated-two-cba` for CLB-03's other machines: every machine but p1's, the server and the headless client, or the server and the second player p2 (DEF-07), shows p1 in the state p1's machine has it in. Its promise does not concern ACE, so it names no `dedicated-two-cba-ace`.
 - `sp-*` for US-008-2-3, US-008-2-4, US-072-1's boots, ROPE-01, ROPE-05, CLB-01's pace and CTL-02's menu, which are the climber's machine's alone; `sp-cba` for ITM-03, which reads the config.
-- Another player's game client watching, and a player who joins late, wait on DEF-07.
+- A player who joins late is given each climber's last rope state by its join-in-progress entry (`spec/07-tech-stack.md`, section 6.5, `agh_fnc_clAnim`); the backend's `PLAT-04-late-joiner-sees-no-rope-state-of-a-downed-climber` holds it in `dedicated-late-*`, and no M05 check names those setups.
 
 ## What goes to G7
 

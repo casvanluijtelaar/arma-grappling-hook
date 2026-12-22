@@ -1,5 +1,5 @@
 // @check ROPE-01 A rope shorter than the drop hangs its whole length straight down from the lip, alike for every player
-// @tags acceptance acceptance-m01 ROPE-01 US-001
+// @tags acceptance acceptance-m01 ROPE-01 US-001 M06-002
 // @setups sp-cba sp-cba-ace dedicated-two-cba dedicated-two-cba-ace
 // @timeout 90
 //
