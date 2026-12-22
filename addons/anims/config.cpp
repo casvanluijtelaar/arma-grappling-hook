@@ -93,6 +93,10 @@ class CfgMovesBasic {
         AGH_ACTIONS_WALK(agh_rope_down,LadderCivilActions);
         AGH_ACTIONS_SIDE(agh_rope_side_left,LadderCivilActions);
         AGH_ACTIONS_SIDE(agh_rope_side_right,LadderCivilActions);
+        AGH_ACTIONS_WALK(agh_rope_up_turned,LadderCivilActions);
+        AGH_ACTIONS_WALK(agh_rope_down_turned,LadderCivilActions);
+        AGH_ACTIONS_SIDE(agh_rope_side_left_turned,LadderCivilActions);
+        AGH_ACTIONS_SIDE(agh_rope_side_right_turned,LadderCivilActions);
         AGH_ACTIONS(agh_rope_rfl,RifleStandActions);
         AGH_ACTIONS(agh_rope_swing_rfl,RifleStandActions);
         AGH_ACTIONS(agh_rope_swing_climb_rfl,RifleStandActions);
@@ -104,6 +108,10 @@ class CfgMovesBasic {
         AGH_ACTIONS_WALK(agh_rope_down_rfl,RifleStandActions);
         AGH_ACTIONS_SIDE(agh_rope_side_left_rfl,RifleStandActions);
         AGH_ACTIONS_SIDE(agh_rope_side_right_rfl,RifleStandActions);
+        AGH_ACTIONS_WALK(agh_rope_up_rfl_turned,RifleStandActions);
+        AGH_ACTIONS_WALK(agh_rope_down_rfl_turned,RifleStandActions);
+        AGH_ACTIONS_SIDE(agh_rope_side_left_rfl_turned,RifleStandActions);
+        AGH_ACTIONS_SIDE(agh_rope_side_right_rfl_turned,RifleStandActions);
         AGH_ACTIONS(agh_rope_pst,PistolStandActions);
         AGH_ACTIONS(agh_rope_swing_pst,PistolStandActions);
         AGH_ACTIONS(agh_rope_swing_climb_pst,PistolStandActions);
@@ -115,6 +123,10 @@ class CfgMovesBasic {
         AGH_ACTIONS_WALK(agh_rope_down_pst,PistolStandActions);
         AGH_ACTIONS_SIDE(agh_rope_side_left_pst,PistolStandActions);
         AGH_ACTIONS_SIDE(agh_rope_side_right_pst,PistolStandActions);
+        AGH_ACTIONS_WALK(agh_rope_up_pst_turned,PistolStandActions);
+        AGH_ACTIONS_WALK(agh_rope_down_pst_turned,PistolStandActions);
+        AGH_ACTIONS_SIDE(agh_rope_side_left_pst_turned,PistolStandActions);
+        AGH_ACTIONS_SIDE(agh_rope_side_right_pst_turned,PistolStandActions);
         // Climbing up and down by the grapple gun's motor, the gun in hand (GUN-07).
         AGH_ACTIONS(agh_rope_swing_climb_gun,PistolStandActions);
         AGH_ACTIONS(agh_rope_motor,PistolStandActions);
@@ -285,11 +297,13 @@ class CfgMovesBasic {
 
 // How an animation is laid out, for the script that picks the place in it by the climber's turn from the wall
 // (agh_fnc_turnPlace; tools/anim_poses.py, "turned", "rows" and "mixed"): the pose plays the same at every turn; a
-// still pose at every turn; a walk, or half a weapon switch, with a row for every turn.
+// still pose at every turn; a walk, or half a weapon switch, with a row for every turn; a walk facing the wall, its
+// loop over and over (tools/anim_ahead.py).
 #define AGH_TURNS_NONE 0
 #define AGH_TURNS_STILL 1
 #define AGH_TURNS_WALK 2
 #define AGH_TURNS_SWITCH 3
+#define AGH_TURNS_AHEAD 4
 // A still pose stays at the place the script picks: so slow that it does not move on by itself.
 #define AGH_STILL 0.00001
 // Each half of a weapon switch takes half a second: its animation is 324 frames long, and a row of it 11.
@@ -316,39 +330,35 @@ class CfgMovesBasic {
     interpolateFrom[] = {}; \
     interpolateWith[] = {}
 
-// A state of the same weapon in hand as hold, which it takes its links and its weapon's settings from.
-#define AGH_MOVE(state,hold,anim,tempo,drain,turns) \
+// A state of the same weapon in hand as hold, which it takes its links and its weapon's settings from. A state the
+// game blends into goes on at the place in its animation of the state it blends from (interpolationRestart 0), so
+// a walk goes on at the same step from one pace to another; a still pose starts at its first frame, facing the wall
+// (interpolationRestart 1), where it stays as the climber faces the wall, so the climber's machine need not put it
+// there, which every other machine would see as a fall (MP-06, docs/animations.md, "What other machines see of a
+// put").
+#define AGH_MOVE_FROM(state,hold,anim,tempo,drain,turns,restart) \
     class state: hold { \
         actions = QUOTE(DOUBLES(state,actions)); \
         file = QPATHTOF(data\anim.rtm); \
         speed = tempo; \
         stamina = drain; \
         agh_turns = turns; \
+        interpolationRestart = restart; \
     }
+#define AGH_MOVE(state,hold,anim,tempo,drain,turns) AGH_MOVE_FROM(state,hold,anim,tempo,drain,turns,0)
 // The ten paces of a walk: the name gives the loops a second, in hundredths, each the last times the square root
 // of two, and the state of the pace nearest the climber's speed plays (agh_fnc_holdAnim), so the feet keep their
-// place on the wall (CLB-01). An animation is 33.25 loops long, 25 rows of a loop and what follows on, so a state's speed
-// is its pace over that.
-#define AGH_WALK(walk,hold) \
-    AGH_MOVE(DOUBLES(walk,013),hold,walk,0.003759,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,018),hold,walk,0.005317,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,025),hold,walk,0.007519,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,035),hold,walk,0.010635,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,050),hold,walk,0.015038,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,071),hold,walk,0.021266,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,100),hold,walk,0.030075,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,141),hold,walk,0.042532,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,200),hold,walk,0.060150,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,283),hold,walk,0.085064,AGH_STAMINA_CLIMB,AGH_TURNS_WALK)
-#define AGH_WALK_SIDE(walk,hold) \
-    AGH_MOVE(DOUBLES(walk,025),hold,walk,0.007519,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,035),hold,walk,0.010635,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,050),hold,walk,0.015038,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,071),hold,walk,0.021266,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,100),hold,walk,0.030075,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,141),hold,walk,0.042532,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,200),hold,walk,0.060150,AGH_STAMINA_CLIMB,AGH_TURNS_WALK); \
-    AGH_MOVE(DOUBLES(walk,283),hold,walk,0.085064,AGH_STAMINA_CLIMB,AGH_TURNS_WALK)
+// place on the wall (CLB-01). An animation is 33.25 loops long, so a state's speed is its pace over that. Each pace
+// comes twice: facing the wall, agh_rope_<walk>_<pace>, which plays the loop facing the wall over and over
+// (tools/anim_ahead.py) and goes on by itself, so the climber's machine puts it back only once in 33 loops; and
+// turned from the wall, agh_rope_<walk>_turned_<pace>, whose animation has 25 rows of a loop and what follows on, one
+// for each turn, and which the climber's machine puts back each loop (agh_fnc_turnPose). Every other machine draws a
+// climber put back in their animation falling until its next update of them, so a walk facing the wall, the walk a
+// climb or a walk along the wall mostly is, is put back so seldom (MP-06).
+#define AGH_PACES(walk,hold,anim,turns)     AGH_MOVE(DOUBLES(walk,013),hold,anim,0.003759,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,018),hold,anim,0.005317,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,025),hold,anim,0.007519,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,035),hold,anim,0.010635,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,050),hold,anim,0.015038,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,071),hold,anim,0.021266,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,100),hold,anim,0.030075,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,141),hold,anim,0.042532,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,200),hold,anim,0.060150,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,283),hold,anim,0.085064,AGH_STAMINA_CLIMB,turns)
+#define AGH_PACES_SIDE(walk,hold,anim,turns)     AGH_MOVE(DOUBLES(walk,025),hold,anim,0.007519,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,035),hold,anim,0.010635,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,050),hold,anim,0.015038,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,071),hold,anim,0.021266,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,100),hold,anim,0.030075,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,141),hold,anim,0.042532,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,200),hold,anim,0.060150,AGH_STAMINA_CLIMB,turns);     AGH_MOVE(DOUBLES(walk,283),hold,anim,0.085064,AGH_STAMINA_CLIMB,turns)
+#define AGH_WALK(walk,hold)     AGH_PACES(walk,hold,DOUBLES(walk,ahead),AGH_TURNS_AHEAD);     AGH_PACES(DOUBLES(walk,turned),hold,walk,AGH_TURNS_WALK)
+#define AGH_WALK_SIDE(walk,hold)     AGH_PACES_SIDE(walk,hold,DOUBLES(walk,ahead),AGH_TURNS_AHEAD);     AGH_PACES_SIDE(DOUBLES(walk,turned),hold,walk,AGH_TURNS_WALK)
 // What a climber does on the rope with one kind of weapon in hand, from how they hold still with it:
 //   swing: hanging with no wall at the feet, the legs loose, a 2 s sway; _climb: the same while the climber moves
 //   up or down, which takes the stamina of those moves (CLB-04);
@@ -374,6 +384,7 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         class agh_rope_hold: LadderCivilStatic {
             AGH_ROPE_STATE(agh_rope_hold,agh_rope_hold,AGH_TURNS_STILL);
             speed = AGH_STILL;
+            interpolationRestart = 1;
             stamina = AGH_STAMINA_REST;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_LINKS_NONE};
@@ -381,6 +392,7 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         class agh_rope_rfl: AmovPercMstpSrasWrflDnon {
             AGH_ROPE_STATE(agh_rope_rfl,agh_rope_rfl,AGH_TURNS_STILL);
             speed = AGH_STILL;
+            interpolationRestart = 1;
             stamina = AGH_STAMINA_REST;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_LINKS_RFL, "agh_rope_rfl_pst", 0.02};
@@ -388,6 +400,7 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         class agh_rope_pst: AmovPercMstpSrasWpstDnon {
             AGH_ROPE_STATE(agh_rope_pst,agh_rope_pst,AGH_TURNS_STILL);
             speed = AGH_STILL;
+            interpolationRestart = 1;
             stamina = AGH_STAMINA_REST;
             ConnectTo[] = {};
             InterpolateTo[] = {AGH_LINKS_PST, "agh_rope_pst_rfl", 0.02};
@@ -396,8 +409,8 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_MOVE(agh_rope_swing_climb,agh_rope_hold,agh_rope_swing,0.5,AGH_STAMINA_CLIMB,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_swing_slide,agh_rope_hold,agh_rope_slide,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_slide,agh_rope_hold,agh_rope_slide,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_push,agh_rope_hold,agh_rope_push,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
-        AGH_MOVE(agh_rope_side,agh_rope_hold,agh_rope_hold,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
+        AGH_MOVE_FROM(agh_rope_push,agh_rope_hold,agh_rope_push,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL,1);
+        AGH_MOVE_FROM(agh_rope_side,agh_rope_hold,agh_rope_hold,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL,1);
         AGH_WALK(agh_rope_up,agh_rope_hold);
         AGH_WALK(agh_rope_down,agh_rope_hold);
         AGH_WALK_SIDE(agh_rope_side_left,agh_rope_hold);
@@ -406,8 +419,8 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_MOVE(agh_rope_swing_climb_rfl,agh_rope_rfl,agh_rope_swing_rfl,0.5,AGH_STAMINA_CLIMB,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_swing_slide_rfl,agh_rope_rfl,agh_rope_slide_rfl,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_slide_rfl,agh_rope_rfl,agh_rope_slide_rfl,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_push_rfl,agh_rope_rfl,agh_rope_push_rfl,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
-        AGH_MOVE(agh_rope_side_rfl,agh_rope_rfl,agh_rope_rfl,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
+        AGH_MOVE_FROM(agh_rope_push_rfl,agh_rope_rfl,agh_rope_push_rfl,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL,1);
+        AGH_MOVE_FROM(agh_rope_side_rfl,agh_rope_rfl,agh_rope_rfl,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL,1);
         AGH_WALK(agh_rope_up_rfl,agh_rope_rfl);
         AGH_WALK(agh_rope_down_rfl,agh_rope_rfl);
         AGH_WALK_SIDE(agh_rope_side_left_rfl,agh_rope_rfl);
@@ -416,8 +429,8 @@ class CfgMovesMaleSdr: CfgMovesBasic {
         AGH_MOVE(agh_rope_swing_climb_pst,agh_rope_pst,agh_rope_swing_pst,0.5,AGH_STAMINA_CLIMB,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_swing_slide_pst,agh_rope_pst,agh_rope_slide_pst,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
         AGH_MOVE(agh_rope_slide_pst,agh_rope_pst,agh_rope_slide_pst,AGH_STILL,AGH_STAMINA_KEEP,AGH_TURNS_NONE);
-        AGH_MOVE(agh_rope_push_pst,agh_rope_pst,agh_rope_push_pst,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
-        AGH_MOVE(agh_rope_side_pst,agh_rope_pst,agh_rope_pst,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL);
+        AGH_MOVE_FROM(agh_rope_push_pst,agh_rope_pst,agh_rope_push_pst,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL,1);
+        AGH_MOVE_FROM(agh_rope_side_pst,agh_rope_pst,agh_rope_pst,AGH_STILL,AGH_STAMINA_CLIMB,AGH_TURNS_STILL,1);
         AGH_WALK(agh_rope_up_pst,agh_rope_pst);
         AGH_WALK(agh_rope_down_pst,agh_rope_pst);
         AGH_WALK_SIDE(agh_rope_side_left_pst,agh_rope_pst);

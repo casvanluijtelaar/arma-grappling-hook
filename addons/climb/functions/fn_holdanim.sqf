@@ -14,6 +14,8 @@
 // stay on the wall at every turn the climber can make there: each state starts, and stays, at
 // the place in its animation for the climber's turn (agh_fnc_turnPlace, agh_fnc_turnPose). A change of state blends
 // from a rope state; the first state, and a state the game has not reached within AGH_ANIM_SETTLE, is put at once.
+// Every switch of the climber's own state goes through agh_fnc_holdSwitch, so other machines keep drawing them on the
+// rope (MP-06).
 // Each rope state the unit reaches is sent to every other machine (agh_fnc_animSend), as the game shows a remote
 // unit only in states its own moves lead to.
 #include "..\script_component.hpp"
@@ -29,6 +31,10 @@ private _tail = switch ([_unit] call agh_fnc_weaponKind) do {
 private _still = "agh_rope" + (["_hold", _tail] select (_tail isNotEqualTo ""));
 // A walk on the wall at the pace nearest the climber's: a loop of it is so much rope or wall, and the paces go up by
 // a factor of the square root of two. The pace that plays is kept until another is clearly nearer.
+// Facing the wall it plays the walk whose loop goes on by itself; turned from the wall more than half a row's turn, the
+// walk with a row for each turn, which the climber's machine puts back each loop (agh_fnc_turnPose, MP-06).
+private _now = animationState _unit;
+private _turn = _m getOrDefault ["turn", 0];
 private _walk = {
     params ["_move", "_speed", "_loop", ["_from", 0], ["_to", 9], ["_tail", _tail]];
     private _at = 6 + 2 * (log ((_speed / _loop) max 0.01) / log 2);
@@ -36,7 +42,8 @@ private _walk = {
     if (_i < 0 || { abs (_at - _i) > 0.65 }) then { _i = round _at };
     _i = _from max _i min _to;
     _m set ["pace", _i];
-    format ["agh_rope_%1%2_%3", _move, _tail, AGH_ANIM_PACES select _i]
+    private _turned = abs _turn > AGH_TURN_ROW * ([0.55, 0.45] select ("_turned_" in _now));
+    format ["agh_rope_%1%2%3_%4", _move, _tail, ["", "_turned"] select _turned, AGH_ANIM_PACES select _i]
 };
 private _motor = (_m getOrDefault ["motor", false]) && { _state in ["CLIMBING_UP", "CLIMBING_DOWN"] };
 private _want = switch (true) do {
@@ -68,18 +75,18 @@ private _want = switch (true) do {
     default { _still };
 };
 
-private _now = animationState _unit;
 // The game plays a weapon switch on the ground in the gesture layer, as a standing state's move ("amov..."). A
 // unit put in a rope state while it plays keeps that gesture's last state, which never ends and holds the
 // trigger dead (M05-003); the rope's own switch plays in the mod's states, so a standing gesture on the rope is
 // always such a leftover and is ended (CLB-03).
 if ((gestureState _unit select [0, 4]) isEqualTo "amov") then { _unit switchGesture ["<none>"] };
-private _turn = _m getOrDefault ["turn", 0];
 // Where the state starts: at the climber's turn, and from one walk to another with the feet where they are.
+private _kindNow = getNumber (configFile >> "CfgMovesMaleSdr" >> "States" >> _now >> "agh_turns");
+private _kindWant = getNumber (configFile >> "CfgMovesMaleSdr" >> "States" >> _want >> "agh_turns");
 private _start = {
     private _from = -1;
-    if (getNumber (configFile >> "CfgMovesMaleSdr" >> "States" >> _now >> "agh_turns") == 2 && { getNumber (configFile >> "CfgMovesMaleSdr" >> "States" >> _want >> "agh_turns") == 2 }) then { _from = (getUnitMovesInfo _unit) select 0 };
-    ([_want, _turn, _from] call agh_fnc_turnPlace) max 0
+    if (_kindNow in [2, 4] && { _kindWant in [2, 4] }) then { _from = (getUnitMovesInfo _unit) select 0 };
+    ([_want, _turn, _from, [-1, _kindNow] select (_from >= 0)] call agh_fnc_turnPlace) max 0
 };
 if ((_now select [0, 9]) isEqualTo "agh_rope_") then { [_unit, _now] call agh_fnc_animSend };
 if (_now isEqualTo _want) exitWith {
@@ -99,21 +106,27 @@ if (_now in ["agh_rope_rfl_pst", "agh_rope_rfl_pst_end", "agh_rope_pst_rfl", "ag
 if (_asked isNotEqualTo _want) then {
     _unit setVariable ["agh_anim_want", [_want, time]];
     if ((_now select [0, 9]) isEqualTo "agh_rope_" && { _state isNotEqualTo "CLIMBING_OVER" }) then {
-        // Between the rifle's states and the sidearm's the game's own way leads through the switch states (CLB-03).
-        if ("_rfl" in _now && { "_pst" in _want } || { "_pst" in _now && { "_rfl" in _want } }) then {
+        // Between the rifle's states and the sidearm's the game's own way leads through the switch states (CLB-03). A
+        // state that starts at the start of its animation, as every one does facing the wall, blends in as the game
+        // plays it, which costs other machines nothing (MP-06); one that starts elsewhere in it is switched to.
+        // A still pose's last frame comes round to its first: a climber a hair to the left of facing the wall is at it.
+        // From one pace of the walk facing the wall to another the game goes on at the same step as it blends in.
+        private _from = call _start;
+        private _near = AGH_TURN_NEAR / (AGH_TURN_FINE * (2 * AGH_TURN_MAX / AGH_TURN_FINE + 1));
+        if (_from < _near || { _from > 1 - _near } || { _kindNow == 4 && { _kindWant == 4 } } || { "_rfl" in _now && { "_pst" in _want } } || { "_pst" in _now && { "_rfl" in _want } }) then {
             _unit playMoveNow _want;
         } else {
-            _unit switchMove [_want, call _start, 0, false];
+            [_unit, [_want, _from, 0, false]] call agh_fnc_holdSwitch;
         };
     } else {
         // A state put at once is reached at once, and sent now: the climb over is put once and not looked at again.
-        _unit switchMove [_want, call _start, 1, false];
+        [_unit, [_want, call _start, 1, false]] call agh_fnc_holdSwitch;
         [_unit, _want] call agh_fnc_animSend;
     };
 } else {
     if (time - _at > AGH_ANIM_SETTLE) then {
         _unit setVariable ["agh_anim_want", [_want, time]];
-        _unit switchMove [_want, call _start, 1, false];
+        [_unit, [_want, call _start, 1, false]] call agh_fnc_holdSwitch;
         [_unit, _want] call agh_fnc_animSend;
     };
 };

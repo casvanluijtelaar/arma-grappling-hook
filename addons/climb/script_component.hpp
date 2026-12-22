@@ -72,6 +72,9 @@
 #define AGH_WALK_ROW 16
 #define AGH_WALK_LOOP 12
 #define AGH_SWITCH_ROW 13
+// A walk facing the wall plays its loop over and over, 33.25 loops in all, and is put back after this many
+// (tools/anim_ahead.py, agh_fnc_turnPose).
+#define AGH_AHEAD_LOOPS 33
 // The soles of the poses on the wall are this far in front of the hip, and those of the push off's this far; the
 // outer edge of the left boot is this far to the left of the hip and of the right one this far to the right
 // (tools/anim_poses.py, agh_fnc_wallPose).
@@ -97,6 +100,21 @@
 #define AGH_KICK_TIME 0.5
 // The share of the swing's velocity the unit carries for other machines to draw it on by (agh_fnc_holdMove, MP-06).
 #define AGH_DRAW_VEL 0.5
+// A switch of state on the climber's own machine (switchMove) leaves every other machine drawing the climber falling
+// from the first update of them it gets until the next, which the game sends only once the climber's move strays from
+// what it sent: up to a second on the rope, and the whole drop to the ground at rest (docs/milestones/m06.md). In the
+// frame of each such switch the unit carries this much more velocity upward, in metres a second, so the next update
+// follows within a few frames and the fall stays at about 3 cm; 1 m/s left it at up to 0.1 m and 0.2 m/s near a
+// second (agh_fnc_holdMove, agh_fnc_holdSwitch, MP-06).
+#define AGH_NET_KICK 1.5
+// The climber's own machine switches the pose of a turn on the wall no more often than once in this many seconds, so
+// each switch's kick has brought the next update before the next switch (agh_fnc_turnPose, MP-06). A walk's loop
+// goes back at its end whatever the time.
+#define AGH_SWITCH_GAP 0.15
+// A still pose drawn for a turn within this many degrees of the climber's is kept, and a state facing the wall within
+// it starts as the game plays it, with no switch (agh_fnc_turnPose, agh_fnc_holdAnim, MP-06): the feet then stand
+// within 1.2 cm of where the pose for the very turn has them, at the 0.7 m the hip is off the wall.
+#define AGH_TURN_NEAR 1
 // The game's own states a climber leaves the rope in (agh_fnc_weaponMove), which the mod shows on other
 // machines with its rope states (agh_fnc_animOk).
 #define AGH_LEAVE_MOVES ["amovpercmstpsraswrfldnon", "amovpercmstpsraswpstdnon", "amovpercmstpsraswlnrdnon", "amovpercmstpsnonwnondnon", "amovpknlmstpsraswrfldnon", "amovpknlmstpsraswpstdnon", "amovpknlmstpsraswlnrdnon", "amovpknlmstpsnonwnondnon"]
