@@ -4,7 +4,7 @@ title: Taking back a missed hook from its rope
 description: "Letting a player take back a missed hook, thrown or fired, from any point of the loose rope that lies tied to it, and not only at the hook itself, the user's wish of 2026-12-20."
 id: DEF-15
 state: open
-milestone: null
+milestone: M14
 generated: { by: "claude-code/backend", at: 2026-12-20T23:30:00+01:00 }
 ---
 
@@ -12,7 +12,7 @@ generated: { by: "claude-code/backend", at: 2026-12-20T23:30:00+01:00 }
 
 ## Summary
 
-A hook that misses lies on what it came down on with its loose rope tied at its eye (THR-03, GUN-04, ROPE-11), and a player takes it back with the game's Take, or ACE's "Pick up hook", at the hook. The user wishes to take it back from the rope as well: "I would like to be able to pick up a missed hook, not only from the hook aprt, but also from the rope" (`human:casvanluijtelaar`, 2026-12-20, from their look at US-076). They named it "a future nice to have not a fix for this round", so it is not built in M17's G7 fix round.
+A hook that misses lies on what it came down on with its loose rope tied at its eye (THR-03, GUN-04, ROPE-11), and a player takes it back with the game's Take, or ACE's "Pick up hook", at the hook. The user wishes to take it back from the rope as well: "I would like to be able to pick up a missed hook, not only from the hook aprt, but also from the rope" (`human:casvanluijtelaar`, 2026-12-20, from their look at US-076). They named it "a future nice to have not a fix for this round", so it is not built in M17's G7 fix round. M14 takes it up, by the user's decision of 2026-12-22 (`human:casvanluijtelaar`): there every hook that lies still has a laid rope, the same on every machine, and it is taken back from any point along it (`plan/milestones/m14.md`).
 
 ## Current behaviour
 
@@ -30,7 +30,7 @@ The rope is up to 30 m long, and its free part may lie far from the hook, across
 
 ## Recommendation
 
-Option 1, after M17, with ACE's "Pick up hook" at the same points. It acts on what the player sees, as the user asked, and asks the server for nothing it cannot check.
+In M14, the server knows where the rope lies, so the action is offered along the laid rope and the server checks the player's distance to it. Should M14 not be built, option 1, with ACE's "Pick up hook" at the same points. It acts on what the player sees, as the user asked, and asks the server for nothing it cannot check.
 
 ## Acceptance criteria
 
