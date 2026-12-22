@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Rope laying prototype</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="/src/app/style.css" />
+  </head>
+  <body>
+    <canvas id="stage"></canvas>
+
+    <header>
+      <div class="group" role="group" aria-label="Go to" id="places"></div>
+      <div class="group" role="group" aria-label="Show">
+        <button id="show-rays" aria-pressed="true">Rays</button>
+        <button id="slow" aria-pressed="false">Slow rays</button>
+        <button id="again">Throw again</button>
+      </div>
+    </header>
+
+    <p id="hint">Drag anywhere to throw. Scroll to zoom, right-drag to move.</p>
+
+    <aside>
+      <div id="readout" aria-live="polite"></div>
+      <div id="sliders"></div>
+      <div class="group files">
+        <button id="defaults">Defaults</button>
+        <button id="bench">Compare 300 throws</button>
+      </div>
+      <div id="table"></div>
+    </aside>
+
+    <script type="module" src="/src/app/main.js"></script>
+  </body>
+</html>

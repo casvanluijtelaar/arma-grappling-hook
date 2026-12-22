@@ -182,6 +182,15 @@ A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and 
   - The gun's magazines: hidden twins of the thrown hooks that the gun's own reload swaps a thrown hook for, and the unload back (C9); a player sees one hook either way, and the spec does not change.
   The bare hook, the gun's motor and the rest of the gun's rope need nothing of this spike and are built whatever it shows. The user's look of `SPK-10-rope-physics` was not run: it hands over the rope's physics, which waits on DEF-03, and goes with the port's code.
 
+### SPK-11 A rope laid once over what is under the arc, tried in the browser
+
+- **Before:** the rewrite of SPK-07, M14 and DEF-03 round a rope that is laid and not simulated. **Serves:** ROPE-10, CLB-13, MP-01, PERF-02. It is no Shakedown check: it is an interactive 2D prototype, `prototypes/rope-lay/`, which the user asked for on 2026-12-22 (`human:casvanluijtelaar`) before any of it is built in the game.
+- **The user's decisions of 2026-12-22** (`human:casvanluijtelaar`) that it tries: the rope lies over the solid things under the hook's arc and is climbed on its vertical parts only; a thrown hook never misses, and its rope is laid wherever the hook comes to rest, over a wall too; the rope does not sway, which stays deferred; when it is built in the mod is decided later. The spec says otherwise until then (ROPE-03, ROPE-10, US-025), and is changed when the work is planned.
+- **Unproven:** whether the way of `research/16-laying-a-rope-over-obstacles.md` gives a rope that looks right over walls, balconies, sills, roofs and rocks, and how many rays it takes.
+- **Run:** the user throws in the prototype and changes its settings; its tests and its 300 random throws run without them.
+- **Pass:** the tests pass, and the user says the ropes lie right and names the settings to take into the game.
+- **Result:** open, the user has not yet looked. On 300 random throws at 0.25 m, rays down alone laid 109 ropes through something, and links and refining 1, a hook that bounced back over its own path, for a mean of 113 rays and at most 405. At 0.5 m they did as well for a mean of 70. What a ray costs in the game, and what the game's collision shapes do, is left to a spike in the game.
+
 ## 5. Stubs
 
 | Stubbed | Stand-in | Until |
