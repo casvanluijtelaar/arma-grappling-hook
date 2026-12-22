@@ -7,3 +7,4 @@
 .shakedown/
 .worktrees/
 __pycache__/
+.claude/
