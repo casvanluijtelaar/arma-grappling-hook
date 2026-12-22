@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// The rope laid once over what is under a hook's arc (research/16-laying-a-rope-over-obstacles.md): sample, link,
-// refine, simplify, pull taut, lay to length. Plain numbers, arrays and loops, so that SQF can take it over.
+// The rope laid once over what is under a hook's arc (research/16-laying-a-rope-over-obstacles.md): catch on an
+// edge near where the hook touches down, else where it lies still; sample, link, refine, simplify, pull taut, lay to length. Plain numbers, arrays and loops, so that SQF can take it over.
 // Points of the profile are { s, h }: metres along the throw from the thrower, and height.
 import { raycast, insideSolid, distanceToSurface } from "./world.js";
 
@@ -14,26 +14,85 @@ export const DEFAULTS = {
   standDepth: 0.6, // a top this deep is stood on; the rope is pulled taut over a shallower one
   bridge: 0.6, // the deepest dip the rope is pulled straight across
   ropeLength: 30,
+  hookEdges: true, // a hook that touches down near an edge catches on it; the next three are ROPE-03's settings
+  catchHeight: 1, // how far above a face it hits the lip may be, and how high a railing it is dragged over
+  catchDepth: 3, // how far back across a top it touches the lip may be, and twice that behind a railing
+  drop: 1.5, // what must be under a lip
 };
 
 const STEEP = 1.2; // rise over run, about 50 degrees: steeper is climbed, flatter is lain on
 const LIFT = 0.05; // a link runs this far above the surface
 const NUDGE = 0.002; // to either side of a wall's face
 const DROP = 500;
+const LEVEL = 0.7; // a normal this upright is a top
 export const CLIMB_MIN = 1.5; // the least height that counts as a climb
 
 export function layRope(world, path, options = {}) {
   const o = { ...DEFAULTS, ...options };
+  const rays = []; // every ray cast, in order, for drawing and counting
+  const touch = o.hookEdges ? path.touch : null;
+  if (touch) {
+    const flown = path.slice(0, touch.index + 1);
+    if (touch.ny > LEVEL) {
+      const rope = layAlong(world, flown, o, rays, { mustCatch: true });
+      if (rope) return rope;
+    } else if (touch.ny > -0.5) {
+      const lip = lipAbove(world, touch, o, rays);
+      if (lip) return layAlong(world, flown, o, rays, { lip });
+    }
+  }
+  return layAlong(world, path, o, rays, {});
+}
+
+const caster = (world, rays) => (kind, ax, ay, bx, by) => {
+  const hit = raycast(world, ax, ay, bx, by);
+  rays.push({ kind, ax, ay, bx: hit ? hit.x : bx, by: hit ? hit.y : by, hit: !!hit });
+  return hit;
+};
+
+// The lip above a face the hook hit, no higher than the catch height, or null. The arc never passes over it, so the
+// trace does not see it, and it takes rays of its own.
+function lipAbove(world, touch, o, rays) {
+  const cast = caster(world, rays);
+  const inward = touch.nx > 0 ? -1 : 1;
+  const out = touch.x - inward * LIFT, high = touch.y + o.catchHeight;
+  if (cast("catch", out, touch.y, out, high)) return null; // something leans out over the hook
+  for (const deep of [0.03, 0.3, 0.6]) {
+    const x = touch.x + inward * deep;
+    if (cast("catch", out, high, x, high)) return null; // the face runs on higher than the hook reaches
+    const top = cast("catch", x, high, x, touch.y);
+    if (!top || top.ny < LEVEL) continue; // a face that leans back: look further in
+    const face = cast("catch", out, top.y - 0.02, x, top.y - 0.02);
+    const below = cast("catch", out, touch.y, out, touch.y - o.drop);
+    if (below && top.y - below.y < o.drop) return null; // a step, not an edge
+    return { x: face ? face.x : x, y: top.y };
+  }
+  return null;
+}
+
+// The lip a hook lying at the end of these corners is dragged back to, as an index into them, or -1.
+export function lipBehind(points, o) {
+  const end = points[points.length - 1];
+  const steep = (i) => Math.abs(points[i].h - points[i - 1].h) > STEEP * (points[i].s - points[i - 1].s);
+  for (let i = points.length - 1; i > 0; i--) {
+    if (points[i - 1].h > end.h + o.catchHeight || end.s - points[i].s > 2 * o.catchDepth) return -1;
+    if (!steep(i) || points[i - 1].h > points[i].h) continue;
+    let foot = i - 1;
+    while (foot > 0 && steep(foot) && points[foot - 1].h < points[foot].h) foot--;
+    if (points[i].h - points[foot].h < o.drop) continue;
+    const railing = points[i].h > end.h + 0.3;
+    return end.s - points[i].s <= o.catchDepth * (railing ? 2 : 1) ? i : -1;
+  }
+  return -1;
+}
+
+// Lays the rope along one flight. `lip` is one already found above the flight's end; with `mustCatch` there is a
+// rope only if an edge lies behind that end, and only that far back is looked at until one does.
+function layAlong(world, path, o, rays, { lip = null, mustCatch = false }) {
   const from = path[0], rest = path[path.length - 1];
   const dir = rest.x < from.x ? -1 : 1;
   const span = Math.abs(rest.x - from.x);
-  const rays = []; // every ray cast, in order, for drawing and counting
-
-  const cast = (kind, ax, ay, bx, by) => {
-    const hit = raycast(world, ax, ay, bx, by);
-    rays.push({ kind, ax, ay, bx: hit ? hit.x : bx, by: hit ? hit.y : by, hit: !!hit });
-    return hit;
-  };
+  const cast = caster(world, rays);
 
   // The arc's height at s, the first time the hook passed it.
   const arc = [{ s: 0, h: from.y }];
@@ -86,18 +145,33 @@ export function layRope(world, path, options = {}) {
     return found;
   };
 
-  // 1. Sample. The last point is under the hook itself.
+  // 1, 2 and 3. Sample a stretch of the throw, then link and refine it. `end` is the point it runs up to.
+  const stretch = (start, end) => {
+    const n = Math.max(1, Math.ceil((end.s - start) / o.spacing));
+    const profile = [down(start)];
+    for (let i = 1; i <= n; i++) {
+      const next = i < n ? down(start + ((end.s - start) * i) / n) : end;
+      profile.push(...between(profile[profile.length - 1], next, 0), next);
+    }
+    return profile;
+  };
   // Ground further back from the hook than the rope is long is never reached, so it is not looked at.
   const first = Math.max(0, span - o.ropeLength - 1);
-  const n = Math.max(1, Math.ceil((span - first) / o.spacing));
-  const samples = [];
-  for (let i = 0; i < n; i++) samples.push(down(first + ((span - first) * i) / n));
   const under = cast("down", rest.x, rest.y, rest.x, rest.y - DROP);
-  samples.push({ s: span, h: under ? under.y : rest.y });
-
-  // 2 and 3. Link and refine.
-  const profile = [samples[0]];
-  for (let i = 1; i < samples.length; i++) profile.push(...between(samples[i - 1], samples[i], 0), samples[i]);
+  const end = { s: span, h: under ? under.y : rest.y };
+  const near = mustCatch ? Math.max(first, span - 2 * o.catchDepth - 0.5) : first;
+  let profile = stretch(near, end);
+  let caught = !!lip;
+  const catchBehind = () => {
+    const corners = simplify(profile, o.tolerance), at = lipBehind(corners, o);
+    if (at < 0) return false;
+    profile = profile.slice(0, profile.indexOf(corners[at]) + 1);
+    return true;
+  };
+  if (lip) profile.push({ s: Math.max(span + NUDGE, (lip.x - from.x) * dir), h: lip.y });
+  else if (o.hookEdges) caught = catchBehind();
+  if (mustCatch && !caught) return null;
+  if (near > first) profile = [...stretch(first, profile[0]).slice(0, -1), ...profile];
 
   // 4 and 5. Simplify, then pull taut.
   const corners = pullTaut(simplify(profile, o.tolerance), o);
@@ -111,6 +185,9 @@ export function layRope(world, path, options = {}) {
     climbs: findClimbs(laid),
     profile: profile.map(toWorld),
     rays,
+    caught,
+    dir,
+    flown: path.length, // how much of the flight there was before the hook caught or lay still
   };
 }
 

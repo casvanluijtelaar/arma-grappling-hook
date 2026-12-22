@@ -10,7 +10,7 @@ In this folder, with Node 22.12 or newer: `npm start`. It opens http://127.0.0.1
 
 - Drag from any open spot: the drag is the throw, its length the speed. Space throws the same again, Esc cancels a drag.
 - Scroll zooms, a right-drag moves the view, and the buttons go to each part of the scene.
-- Red rays go down from the arc, blue ones from hit to hit, purple ones pin down edges. "Slow rays" plays them back one by one.
+- Red rays go down from the arc, blue ones from hit to hit, purple ones pin down edges, and green ones look for a lip above a wall the hook hit. "Slow rays" plays them back one by one.
 - The rope is yellow, and green where it is climbed. A red dot is where it runs through something, which the trace missed.
 - Every setting lays the last throw's rope again at once. "Compare 300 throws" runs the same 300 random throws through five ways of tracing.
 - The throw is in the page's address, so a reload or a copied link shows it again.
@@ -26,6 +26,8 @@ In this folder, with Node 22.12 or newer: `npm start`. It opens http://127.0.0.1
 | `flight.js` | Flies the hook until it lies still | The game's engine |
 | `world.js` | A ray against polygons | `lineIntersectsSurfaces` |
 | `scene.js`, `bench.js` | The scene, and the 300 throws | Not in the mod |
+
+A hook catches on an edge near where it first touches down, with ROPE-03's values: a lip up to 1 m above a face it hits, or up to 3 m back across a top it lands on, twice that behind a railing, with 1.5 m of drop below. Where there is none it falls or slides until it lies still, and hooks there if an edge is that near. The rope is laid either way. The edge behind a landing comes out of the rays the rope needs anyway; only a hit face takes up to 9 of its own.
 
 A rope of 30 m reaches at most 30 m back from its hook, so nothing further back is traced. A rope that runs out on its way up something falls back to the foot of it.
 

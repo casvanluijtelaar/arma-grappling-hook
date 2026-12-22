@@ -13,7 +13,7 @@ import { randomThrows, bench } from "../trace/bench.js";
 
 const $ = (id) => document.getElementById(id);
 const FILL = { ground: 0xe9e6df, wall: 0xdfe3e6, building: 0xf3f4f5, rock: 0xd9d4cb, thin: 0x8a949c };
-const RAY = { down: 0xd8352a, link: 0x2f6fd0, refine: 0x9a3fc4 };
+const RAY = { down: 0xd8352a, link: 0x2f6fd0, refine: 0x9a3fc4, catch: 0x12877f };
 const ROPE = 0xe0a100, CLIMB = 0x1f8a4c, INK = 0x1d2329;
 const MAX_SPEED = 45;
 
@@ -26,11 +26,15 @@ const SLIDERS = [
   ["standDepth", "Depth to stand on", 0.1, 2, 0.1, "m"],
   ["bridge", "Dip pulled straight across", 0, 2, 0.1, "m"],
   ["ropeLength", "Rope length", 5, 60, 1, "m"],
+  ["catchHeight", "Catches a lip this far above", 0.3, 2, 0.1, "m"],
+  ["catchDepth", "Catches a lip this far back", 0.5, 10, 0.5, "m"],
+  ["drop", "Drop an edge needs", 0.5, 5, 0.5, "m"],
   ["power", "Throw speed per metre dragged", 0.5, 5, 0.1, "m/s"],
   ["raysPerFrame", "Rays a frame", 1, 100, 1, ""],
   ["rayMs", "Cost of a ray in Arma (a guess)", 0.01, 0.2, 0.01, "ms"],
 ];
 const CHECKS = [
+  ["hookEdges", "Hook catches on near edges"],
   ["link", "Rays between hits (thin walls)"],
   ["refine", "Halve the gap at edges"],
 ];
@@ -58,6 +62,7 @@ const materials = {
   aim: fatLine(INK, 2),
   rope: fatLine(ROPE, 5),
   climb: fatLine(CLIMB, 6),
+  hook: fatLine(INK, 3.5),
 };
 let dirty = true;
 
@@ -127,13 +132,13 @@ function throwHook(from, velocity, instant = false) {
   Object.values(layers).forEach(clear);
   location.hash = [from.x, from.y, velocity.x, velocity.y].map((v) => v.toFixed(3)).join(",");
   play = instant ? null : { phase: "fly", at: 0 };
-  if (instant) { drawArc(current.path.length); drawRays(Infinity); drawRope(); }
+  if (instant) { drawArc(current.result.flown); drawRays(Infinity); drawRope(); }
   readout();
 }
 
 function drawArc(count) {
   clear(layers.arc);
-  const points = current.path.slice(0, Math.max(2, count));
+  const points = current.path.slice(0, Math.min(current.result.flown, Math.max(2, count)));
   layers.arc.add(pathLine(points.filter((_, i) => i % 3 === 0 || i === points.length - 1), materials.arc, 0.3));
   const end = points[points.length - 1];
   layers.arc.add(dot(end.x, end.y, 5 * pixel(), INK));
@@ -156,10 +161,19 @@ function drawRays(count) {
 
 function drawRope() {
   clear(layers.rope);
-  const { rope, climbs, spare } = current.result;
+  const { rope, climbs, spare, caught, dir } = current.result;
   if (rope.length > 1) layers.rope.add(pathLine(rope, materials.rope, 0.4));
   for (const [a, b] of climbs) layers.rope.add(pathLine(rope.slice(a, b + 1), materials.climb, 0.5));
   for (const p of rope) layers.rope.add(dot(p.x, p.y, 3.5 * pixel(), INK));
+  if (caught) {
+    // The hook over the lip: its shank on the rope's side, its prong over the top. Drawn at a size that shows.
+    const r = Math.max(0.22, 9 * pixel()), { x, y } = rope[0];
+    const prong = Array.from({ length: 13 }, (_, i) => {
+      const a = Math.PI * (1 - i / 12);
+      return { x: x + dir * (r * 0.6 + Math.cos(a) * r), y: y + Math.sin(a) * r };
+    });
+    layers.rope.add(pathLine([{ x: prong[0].x, y: y - r }, ...prong], materials.hook, 0.9));
+  }
   if (spare > 0.5) {
     // The rest of the rope as a coil, its size a sign and not a measure.
     const end = rope[rope.length - 1], size = 0.25 + Math.min(spare, 30) * 0.015;
@@ -174,21 +188,24 @@ function drawRope() {
 
 function redraw() {
   if (!current || play) return;
-  drawArc(current.path.length); drawRays(Infinity); drawRope();
+  drawArc(current.result.flown); drawRays(Infinity); drawRope();
 }
 
 function readout() {
   if (!current) { $("readout").innerHTML = "<span>No throw yet</span><b></b>"; return; }
   const { result, velocity, clips, micros } = current;
+  const hook = result.caught ? "caught on an edge" : "lies where it stopped";
   const count = (kind) => result.rays.filter((r) => r.kind === kind).length;
   const total = result.rays.length, ms = total * settings.rayMs, frames = Math.ceil(total / settings.raysPerFrame);
   const used = settings.ropeLength - result.spare;
   const rows = [
     ["Throw", `${Math.hypot(velocity.x, velocity.y).toFixed(1)} m/s`],
+    ["Hook", hook],
     ["Rays", total, "main"],
     ["down (red)", count("down"), "sub"],
     ["between hits (blue)", count("link"), "sub"],
     ["at edges (purple)", count("refine"), "sub"],
+    ["above a hit wall (green)", count("catch"), "sub"],
     null,
     ["In Arma, once per throw", `about ${ms.toFixed(1)} ms`],
     [`spread over ${frames} frame${frames === 1 ? "" : "s"}`, `${(ms / frames).toFixed(2)} ms each`, "sub"],
@@ -338,7 +355,7 @@ function frame(now) {
   if (play?.phase === "fly") {
     play.at += dt * 120 * 1.5;
     drawArc(Math.floor(play.at));
-    if (play.at >= current.path.length) { play = { phase: "rays", at: 0 }; owed = 0; }
+    if (play.at >= current.result.flown) { play = { phase: "rays", at: 0 }; owed = 0; }
   } else if (play?.phase === "rays") {
     const slow = $("slow").getAttribute("aria-pressed") === "true";
     owed += dt * 60;

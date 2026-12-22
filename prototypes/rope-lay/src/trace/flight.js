@@ -12,7 +12,7 @@ const LEVEL = 0.7; // a surface whose normal is this upright holds a hook
 export function flyHook(world, from, velocity) {
   let { x, y } = from, { x: vx, y: vy } = velocity;
   const path = [{ x, y }];
-  let touches = 0;
+  let touches = 0; // path.touch is the first: where the hook may catch
   for (let i = 0; i < 30 / STEP; i++) {
     vy -= GRAVITY * STEP;
     const nx = x + vx * STEP, ny = y + vy * STEP;
@@ -24,6 +24,7 @@ export function flyHook(world, from, velocity) {
     x = hit.x + hit.nx * STAND_OFF;
     y = hit.y + hit.ny * STAND_OFF;
     path.push({ x, y });
+    path.touch ??= { index: path.length - 1, x: hit.x, y: hit.y, nx: hit.nx, ny: hit.ny };
     const into = vx * hit.nx + vy * hit.ny;
     const level = hit.ny > LEVEL;
     if (++touches > 300 || (level && Math.hypot(vx, vy) < 2)) break;
