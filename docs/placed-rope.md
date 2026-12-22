@@ -80,5 +80,5 @@ Every server function above runs the request checks first (AUTH-02, AUTH-03): th
 
 ## Not built yet
 
-- The rope does not sway or swing below the climber's hip, and runs straight down through anything that sticks out below the lip; the rope that swings and lies over those lips is M14 (`plan/milestones/m14.md`).
+- The rope does not sway or swing below the climber's hip, and runs straight down through anything that sticks out below the lip; the rope that lies over those lips is M14 (`plan/milestones/m14.md`), and one that sways is deferred (DEF-03).
 - On `Land_Cargo_HQ_V1_F` and `Land_Cargo_Tower_V1_F` a few placements behind a railing find no lip within the placing reach. On the backend test's placements each kind still finds at least 85%, the bar of ROPE-03 by the user's choice of 2026-12-09, so no change of the scan is planned for them (`docs/milestones/m01.md`, "The user's answer to SPK-03"). Every item is switched on and there is no rope limit until M08.

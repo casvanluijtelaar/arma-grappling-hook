@@ -44,8 +44,8 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 
 - RHS, CUP and 3CB launchers and buildings (CMP-03, DEF-01).
 - Climbing that drains ACE's advanced fatigue reserves (DEF-02).
-- Ropes with physics of the mod's own: a rope that swings and settles, lies on what it meets without passing through it, and flies as a thrown rope behind its hook (ROPE-09, ROPE-10, DEF-03). Release 0.1.0 ships the posed rope, the user's decision of 2026-12-18 (`human:casvanluijtelaar`) after SPK-10 measured the physics at several times its budget; the user discusses the physics before it is planned.
-- A rope with a player on it that lies over every edge below its anchor, and is climbed past them (ROPE-10, CLB-13), in M14 with release 1.1.0, after the rope's physics.
+- Ropes with physics of the mod's own: a rope that swings and settles, lies on what it meets without passing through it, and flies as a thrown rope behind its hook (ROPE-09, ROPE-10, DEF-03). Release 0.1.0 ships the posed rope, the user's decision of 2026-12-18 (`human:casvanluijtelaar`) after SPK-10 measured the physics at several times its budget; the swaying stays deferred, the user's decision of 2026-12-22 (`human:casvanluijtelaar`).
+- A rope with a player on it that lies over every edge below its anchor, and is climbed past them (ROPE-10, CLB-13), in M14 with release 0.2.0 (`plan/milestones/m14.md`).
 - A rope that falls when its anchor is destroyed.
 - Climbing over into a standing, crouching or prone end pose, chosen by the room above the edge.
 - AI that notices hooks and ropes and reacts to them.

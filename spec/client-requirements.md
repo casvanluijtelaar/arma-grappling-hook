@@ -168,7 +168,7 @@ These are wanted, but not required for the first version.
 
 - **CMP-03** The 40mm grapple round fires from the 40mm launchers of RHS, CUP and 3CB, and hooks catch on the buildings of those mods. Deferred as DEF-01, `plan/deferred/01-rhs-cup-3cb-compatibility.md`.
 - Climbing drains ACE's advanced fatigue reserves when ACE fatigue is on, as climbing drains vanilla stamina (CLB-04). Deferred as DEF-02, `plan/deferred/02-ace-fatigue-on-the-rope.md`.
-- **CLB-13** A rope with a player on it lies over the edges below its anchor too (ROPE-10), and the player climbs past such an edge: they stop on a top deep enough to stand on, and pass a small step without stopping. Planned as M14, after the first version (`plan/milestones/m14.md`).
+- **CLB-13** A rope with a player on it lies over the edges below its anchor too (ROPE-10), and the player climbs past such an edge: they stop on a top deep enough to stand on, and pass a small step without stopping. Planned as M14, right after release 0.1.0 (`plan/milestones/m14.md`).
 - A rope falls when its anchor is destroyed, such as a building that collapses, and a player on it falls with it.
 - AI that notices hooks and ropes and reacts to them.
 - Climbing over into a standing, crouching or prone end pose, chosen by the room above the edge.

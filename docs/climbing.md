@@ -118,5 +118,5 @@ The settings are `agh_speedUp`, `agh_speedDown`, `agh_speedSlide`, `agh_speedSid
 
 ## Not built yet
 
-- The rope below the hip hangs straight down and does not swing; the rope that swings is M14.
+- The rope below the hip hangs straight down and does not swing; a rope that sways is deferred (DEF-03).
 - How the swing looks from a second player's machine and a late joiner's is checked on another machine (DEF-07).
