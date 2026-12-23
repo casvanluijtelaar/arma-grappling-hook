@@ -35,3 +35,21 @@ agh_rope_drawEh = -1;
     agh_rope_cache = [-1, objNull, objNull, objNull];
     ["agh_ropeDown", _this] call CBA_fnc_localEvent;
 }] call CBA_fnc_addEventHandler;
+
+// The laid rope (SPK-07, plan/implementation-plan.md, section 4). Off: a landing is decided by agh_fnc_landingDecide
+// and no code of the laid rope runs but the reading of this variable there. A check turns it on, on the server, to
+// lay a rope for every accepted landing, which nobody can climb.
+agh_lay_live = false;
+// Metres between two rays down, and the units of work a frame, rays with the script around them.
+agh_lay_spacing = 0.25;
+agh_lay_budget = 24;
+agh_lay_queue = [];
+agh_lay_eh = -1;
+agh_lay_anchors = [];
+// What this machine draws the laid ropes with, by the anchor's netId.
+agh_lay_drawn = createHashMap;
+["agh_lay_up", { _this call agh_fnc_layDraw }] call CBA_fnc_addEventHandler;
+["agh_lay_clear", {
+    { { deleteVehicle _x } forEach _y } forEach agh_lay_drawn;
+    agh_lay_drawn = createHashMap;
+}] call CBA_fnc_addEventHandler;

@@ -23,6 +23,10 @@
 #include "..\script_component.hpp"
 
 params ["_unit", "_item", "_origin", "_touched", "_normal", "_arrival", "_at", ["_object", objNull], ["_sender", "local"], ["_source", "thrown"]];
+// The laid rope of SPK-07, off in every build: a landing whose origin is within the report tolerance leaves its rope.
+if (agh_lay_live && { (_at distance _origin) <= 5 || { ((getPosASL _unit) distance _origin) <= 5 } }) exitWith {
+    [_unit, _item, _origin, _touched, _normal, _arrival, _object, _source] call agh_fnc_layQueue;
+};
 private _length = [agh_ropeLengthShort, agh_ropeLengthLong] select (getText (configFile >> "CfgMagazines" >> _item >> "agh_version") == "long");
 
 private _decision = call {

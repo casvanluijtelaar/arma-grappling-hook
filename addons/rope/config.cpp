@@ -79,6 +79,26 @@ class CfgFunctions {
             AGH_CFGFUNC(setHolder,setholder);
             AGH_CFGFUNC(ropeInReach,ropeinreach);
             AGH_CFGFUNC(addActions,addactions);
+            // The laid rope of SPK-07, off (agh_lay_live).
+            AGH_CFGFUNC(layOptions,layoptions);
+            AGH_CFGFUNC(layArc,layarc);
+            AGH_CFGFUNC(layLanding,laylanding);
+            AGH_CFGFUNC(layAdvance,layadvance);
+            AGH_CFGFUNC(layTouch,laytouch);
+            AGH_CFGFUNC(layAbove,layabove);
+            AGH_CFGFUNC(layNew,laynew);
+            AGH_CFGFUNC(layStep,laystep);
+            AGH_CFGFUNC(layPast,laypast);
+            AGH_CFGFUNC(laySimplify,laysimplify);
+            AGH_CFGFUNC(layLip,laylip);
+            AGH_CFGFUNC(layTaut,laytaut);
+            AGH_CFGFUNC(layLength,laylength);
+            AGH_CFGFUNC(layClimbs,layclimbs);
+            AGH_CFGFUNC(layQueue,layqueue);
+            AGH_CFGFUNC(layTick,laytick);
+            AGH_CFGFUNC(layPlace,layplace);
+            AGH_CFGFUNC(layDraw,laydraw);
+            AGH_CFGFUNC(layRemove,layremove);
         };
     };
 };

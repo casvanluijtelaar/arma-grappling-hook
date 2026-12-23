@@ -5,3 +5,5 @@
 #define COMPONENT rope
 #include "\z\agh\addons\main\script_mod.hpp"
 #include "\z\agh\addons\main\script_macros.hpp"
+// A hook that fell for the laid rope lies still once it has not moved 1 cm for this long, s (SPK-07, agh_fnc_layTick).
+#define AGH_LAY_STILL 0.2
