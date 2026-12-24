@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m01/ROPE-01-shorter-than-the-drop-hangs-its-length, acceptance/m01/US-001-2-rope-toward-the-thrower-alike-for-all]
 stories: [US-001]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-24T16:50:00+01:00, note: "A dedicated server has each loose rope as every machine does, and its edge rays met the rope's segments lying by the touched point and over the lip; the edge finder's rays look past the game's rope on every machine now (docs/thrown-hook.md, 'The edge finder'). backend/rope/ROPE-03-a-dedicated-server-s-edge-rays-look-past-a-loose-rope failed without the change (r-20261222-233255-1, 14 of 20 rays met a segment) and passes (r-20261224-161853-6). shakedown run --tag M06-002 --repeat 3 in dedicated-two-cba: r-20261222-234130-11 and, after the rebase on ed4f2f2, r-20261224-164138-11, each 6 of 6 pass." }
 verified: []
 ---
 

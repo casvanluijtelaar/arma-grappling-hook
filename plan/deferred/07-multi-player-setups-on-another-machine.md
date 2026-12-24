@@ -23,7 +23,25 @@ The backend's checks that name these setups ran on 2026-12-22, one `shakedown ru
 
 The failure was not the late joiner's. A put of the climber's animation on their own machine had every other machine draw them falling until the engine's next update after it, and since the rope states of the turn on the wall (CLB-03) the climber's machine put it each loop of a walk; the server and the headless client drew it the same way (`docs/milestones/m06.md`, "A watcher on a dedicated server saw the climber jump"). The climber's machine now puts the climber as seldom as it can and kicks the unit at each put that is left (`docs/animations.md`, "What other machines see of a put"); every backend check that names a dedicated setup with a watcher or a late joiner passes with it, `US-057-late-joiner-sees-a-smooth-climb` in both `dedicated-late-*` setups with no move back down (`r-20261222-213200-44`, `r-20261222-213504-45`), and the five of `dedicated-two-*` pass in both (`r-20261222-212655-42`, `r-20261222-212916-43`). A climber walking turned more than 5.5° from the wall, or turning on it, is drawn up to about 0.1 m low for a few frames at each put, which MP-06 leaves open (the report, "What MP-06 leaves open").
 
-No check of the acceptance suite has run in these setups yet; a test developer runs them after the backend. The G7 hand overs `backend/g7/US-057-watch-a-climber` (`dedicated-two-cba`) and `backend/g7/US-057-watch-a-climber-after-joining-late` (`dedicated-late-cba`) wait for the user.
+The acceptance suite's checks in these setups ran on 2026-12-22 and raised M06-001 to M06-003: another player saw a hook fly metres ahead of its rope, a dedicated server's edge rays met the loose rope lying over the lip and missed throws they should have caught, and the server's rope of the contract, `[anchor] call agh_fnc_ropePose`, left out the hip. All three are fixed and their checks pass (`docs/milestones/m06.md`, "M06-001 to M06-003").
+
+Every look with a second player below has its G7 hand over, which waits for the user, each run alone with `shakedown run --setup <setup> <id>`, `shakedown list --tag G7-m06` listing those of M06:
+
+| Look (Recommendation) | Hand over | Setup |
+|---|---|---|
+| M01: the catch and miss sounds about 50 m away | `backend/g7/FB-02-catch-and-miss-heard-by-a-second-player` | `dedicated-two-cba` |
+| M02: the swing, walking the wall, pushing off, letting go, from a watcher's seat | `backend/g7/MP-06-watch-a-swing-a-walk-and-a-push-off`; the swing onto a balcony is M17's below | `dedicated-two-cba` |
+| M03: a climber seen by a second player and by a late joiner | `backend/g7/US-057-watch-a-climber`, `backend/g7/US-057-watch-a-climber-after-joining-late` | `dedicated-two-cba`, `dedicated-late-cba` |
+| M03: the crash of a player who put a rope up | `backend/g7/US-031-a-placer-s-crash-leaves-the-rope-for-another-player`, the crash by hand (DEF-05) | `dedicated-two-cba` |
+| M04: the grapple gun's shot heard by a second player | `backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player` | `dedicated-two-cba` |
+| M05: every rope state, the hip and the turn on the wall from a second seat | `backend/g7/PLAT-04-watch-every-rope-state-from-a-second-seat` | `dedicated-two-cba` |
+| M06: a turned climber walking and turning, and the dip MP-06 leaves open | `backend/g7/CLB-03-watch-a-turned-climber-walk-and-turn` | `dedicated-two-cba` |
+| M17: a hook flying with its rope, seen by a second player | `backend/g7/US-076-watch-hooks-fly-from-a-second-seat` | `dedicated-two-cba` |
+| M17: a climber stepping off the rope onto a balcony | `backend/g7/CLB-15-watch-a-step-off-onto-a-balcony` | `dedicated-two-cba` |
+| M17: a climb by motor | `backend/g7/GUN-07-watch-a-motor-climb` | `dedicated-two-cba` |
+| M17: a late joiner who sees missed hooks with their ropes | `backend/g7/US-076-a-late-joiner-sees-missed-hooks-with-their-ropes` | `dedicated-late-cba` |
+
+M02's look named letting go into a doorway: the stack of containers has none, so `MP-06-watch-a-swing-a-walk-and-a-push-off` lets go 1 m above the ground, and the user judges a let go into a doorway on the release's server by hand, in M06's G7.
 
 ## The gap
 

@@ -19,21 +19,28 @@ private _hook = objNull;
 if (hasInterface) then {
     _projectile hideObject true;
     _hook = createSimpleObject [AGH_BARE_HOOK_DRAWN, _origin, true];
+    // Another machine's hook shows once its rope is here, at the rope's end, so it never flies without it.
+    if (!_maker) then { _hook hideObject true };
 };
 private _end = objNull;
 private _rope = objNull;
+// Who threw or fired it, as every machine reads it from its own copy of the hook: the maker marks the rope's end with
+// it, so every other machine finds the end of this hook's rope among the ends it has (agh_fnc_looseFrame).
+private _by = (getShotParents _projectile) param [0, objNull];
 if (_maker) then {
     private _v = velocity _projectile;
     private _back = if (vectorMagnitude _v > 0.5) then { vectorNormalized (_v vectorMultiply -1) } else { [0, 0, 1] };
     ([_origin vectorAdd (_back vectorMultiply AGH_LOOSE_BACK), _len] call agh_fnc_looseRope) params ["_e", "_r"];
     _end = _e;
     _rope = _r;
+    _end setVariable ["agh_loose_by", _by, true];
 };
 
 agh_loose_next = agh_loose_next + 1;
 private _key = agh_loose_next;
 private _l = createHashMapFromArray [
     ["key", _key], ["proj", _projectile], ["holder", objNull], ["hook", _hook], ["end", _end], ["rope", _rope],
+    ["far", objNull], ["farSeen", false], ["by", _by],
     ["len", _len], ["origin", _origin], ["eye", _origin], ["state", "flying"], ["landAt", -1], ["restSince", -1],
     ["moving", true]
 ];

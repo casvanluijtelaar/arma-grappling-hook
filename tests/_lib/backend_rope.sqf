@@ -271,6 +271,24 @@ bk_rope = createHashMapFromArray [
         [_step call (bk_rope get "r"), _back call (bk_rope get "r"), count _log]
     }],
 
+    // [] call g7RopesDown, on the server, for a G7 hand over that puts ropes up in a loop: for 15 minutes, takes each
+    // rope down 8 s after the server first lists it, as a retrieve does (agh_fnc_ropeRemove), so the loop's catches never
+    // pile up at one lip. Returns its script handle.
+    ["g7RopesDown", {
+        [] spawn {
+            private _seen = createHashMap;
+            private _t0 = diag_tickTime;
+            while { diag_tickTime - _t0 < 900 } do {
+                {
+                    private _k = netId _x;
+                    if !(_k in _seen) then { _seen set [_k, diag_tickTime] };
+                    if (diag_tickTime - (_seen get _k) > 8) then { [_x, "retrieved"] call agh_fnc_ropeRemove };
+                } forEach (allMissionObjects "agh_anchor");
+                sleep 1;
+            };
+        }
+    }],
+
     // --- in the body ---------------------------------------------------------------------------------
 
     // [] call players (body): the machines with a player that run now.
