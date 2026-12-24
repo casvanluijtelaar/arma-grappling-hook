@@ -5,6 +5,7 @@
 .biprivatekey
 *.biprivatekey
 .shakedown/
+shakedown.local.toml
 .worktrees/
 __pycache__/
 .claude/

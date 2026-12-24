@@ -6,18 +6,20 @@ description: "How the one Shakedown project is set up, its mods, pins, setups an
 
 # Testing with Shakedown
 
-Every check and every gate from G3 to G7 runs on Shakedown 0.2.1 (`spec/07-tech-stack.md`, sections 5 and 6.7). G1 is HEMTT's build (`docs/building.md`).
+Every check and every gate from G3 to G7 runs on Shakedown 0.2.5 (`spec/07-tech-stack.md`, sections 5 and 6.7). G1 is HEMTT's build (`docs/building.md`).
 
 ## Installing Shakedown
 
-Install the release `v0.2.1` with its installer, in PowerShell:
+Install the release `v0.2.5` with its installer, in PowerShell:
 
 ```
-$env:SHAKEDOWN_VERSION = '0.2.1'
-irm https://github.com/casvanluijtelaar/shakedown/releases/download/v0.2.1/install.ps1 | iex
+$env:SHAKEDOWN_VERSION = '0.2.5'
+irm https://github.com/casvanluijtelaar/shakedown/releases/download/v0.2.5/install.ps1 | iex
 ```
 
-It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the user's `PATH`; a terminal opened afterwards runs `shakedown version`, which prints `shakedown 0.2.1`.
+It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the user's `PATH`; a terminal opened afterwards runs `shakedown version`, which prints `shakedown 0.2.5`.
+
+The installer changes nothing while a `shakedown.exe` of that folder runs, and names each one: stop a session with `shakedown session stop`, whose runner exits within 60 s, and end the Claude Code sessions opened in this repository, since each runs `shakedown mcp` for its agent tools (`.mcp.json`).
 
 ## The project
 
@@ -25,16 +27,39 @@ It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the
 
 | Key | Value |
 |---|---|
-| `game` | `C:\SteamLibrary\steamapps\common\Arma 3`, the game folder on the machine |
 | `tests`, `lib` | `tests`, `tests/_lib` |
 | `slow_step` | 10 |
-| `mods.cba` | the Workshop folder of item 450814997, `patch = "cba_main"`, `version = "3.20.0.261124"` |
-| `mods.ace` | the Workshop folder of item 463939057, `patch = "ace_main"`, `version = "3.21.4.117"` |
+| `mods.cba` | Workshop item 450814997: `patch = "cba_main"`, `version = "3.20.0.261124"` |
+| `mods.ace` | Workshop item 463939057: `patch = "ace_main"`, `version = "3.21.4.117"` |
 | `mods.agh` | `.hemttout\build`, `patch = "agh_main"`, `source = 'addons'`, `prefix = 'z\agh\addons'`, `rebuild` below |
 | `setups.sp-cba`, `setups.sp-cba-ace` | singleplayer on `VR`, `p1`; mods `cba`, `agh` and `cba`, `ace`, `agh` |
 | `setups.dedicated-hc-cba`, `setups.dedicated-hc-cba-ace` | dedicated on `VR`, `server`, `p1`, `hc1`; the same mods |
 | `setups.dedicated-two-cba`, `setups.dedicated-two-cba-ace` | dedicated on `VR`, `server`, `p1`, `p2`; the same mods |
 | `setups.dedicated-late-cba`, `setups.dedicated-late-cba-ace` | dedicated on `VR`, `server`, `p1`, and `p2`, which a check joins late; the same mods |
+
+### One machine's folders
+
+The game and the Workshop mods lie in another Steam library on each machine, so `shakedown.toml` names none of them. Each machine names its own in `shakedown.local.toml` beside it, which git ignores:
+
+```toml
+game = 'C:\SteamLibrary\steamapps\common\Arma 3'
+
+[mods.cba]
+path = 'C:\SteamLibrary\steamapps\workshop\content\107410\450814997'
+
+[mods.ace]
+path = 'C:\SteamLibrary\steamapps\workshop\content\107410\463939057'
+```
+
+Write each folder in single quotes, which the rebuild below reads. The file also takes `base_port`, for a machine on which another program holds the server's ports, and no other key. A new worktree has no copy of it; copy the main checkout's when making one, from the main checkout:
+
+```
+cp shakedown.local.toml .worktrees/<worktree>/
+```
+
+Without the file every command that reads the project ends with exit code 3, naming `game` and the file to write it in.
+
+### The setups
 
 No setup runs more than three games at once, the late client counted while it is in the game: the user's decision of 2026-12-08, since four games fill the machine's memory and it pages (`spec/07-tech-stack.md`, section 6.7, "Three games at most"). Each dedicated shape shows one kind of promise: `dedicated-hc-*` the server's authority and the headless client, `dedicated-two-*` two players at once, `dedicated-late-*` a player who joins in progress.
 
@@ -46,7 +71,7 @@ The library folder `tests/_lib/` holds the helpers of both roles, `backend_<name
 
 ## The rebuild and the loose copy
 
-The game loads the build `.hemttout\build` and, through file patching, reads the loose files below `z\agh\addons` in the game folder first. `tests\backend\rebuild.cmd <game folder>` serves both:
+The game loads the build `.hemttout\build` and, through file patching, reads the loose files below `z\agh\addons` in the game folder first. `tests\backend\rebuild.cmd` serves both. It takes no argument: it reads the game folder from `shakedown.local.toml` of its own checkout, and exits 2 with nothing written when the file names none or the folder holds no `arma3_x64.exe`.
 
 - When no `arma3_x64.exe` or `arma3server_x64.exe` runs, as at a game restart, it runs `hemtt build`, which binarizes the models and animations (`docs/building.md`).
 - Then it mirrors `addons\` into `<game>\z\agh\addons` with `robocopy /MIR`, which copies only the files whose size or time changed and removes what `addons\` no longer holds. It writes nothing the game holds, since a reload runs it once the game has let go of the changed files.
@@ -55,7 +80,7 @@ The game loads the build `.hemttout\build` and, through file patching, reads the
 `shakedown reload` runs it and writes its output to `rebuild-agh.log` in the session folder. A turn runs it by hand before its first `session start`, so the loose copy is its own worktree's:
 
 ```
-cmd /C tests\backend\rebuild.cmd "C:\SteamLibrary\steamapps\common\Arma 3"
+cmd /C tests\backend\rebuild.cmd
 ```
 
 | Change | Reload level | Seen on 2026-12-08, `sp-cba` |
@@ -201,7 +226,7 @@ shakedown run --setup dedicated-hc-cba backend/start/G3-failure-caught
 
 ### The in-game checks of G7
 
-Each `G7` check builds its situation, waits until what the user is to judge is there, and hands `p1`'s window to the user with the list of what to look for (`spec/07-tech-stack.md`, section 6.7, "In-game checks (G7)"). They carry the tags `G7` and `G7-mNN` alone, no `backend`, area, milestone or ID tag, which G2 holds (`docs/building.md`, "The name check"), so no selection but `--tag G7`, `--tag G7-mNN` or their ids starts a hand over, and each runs alone with the user at the machine; the session then stays up until the round stops it:
+Each `G7` check builds its situation, waits until what the user is to judge is there, and hands `p1`'s window to the user with the list of what to look for (`spec/07-tech-stack.md`, section 6.7, "In-game checks (G7)"). They carry the tags `G7` and `G7-mNN` alone, no `backend`, area, milestone or ID tag, which G2 holds (`docs/building.md`, "The name check"), so no selection but `--tag G7`, `--tag G7-mNN` or their ids starts a hand over, and each runs alone with the user at the machine; Ctrl+Shift+H in `p1`'s window hides the list and shows it again; the session then stays up until the round stops it:
 
 ```
 shakedown run --setup sp-cba backend/g7/ROPE-05-rope-seen-far
@@ -265,7 +290,7 @@ The round then runs the two greps with `--run <run id> --check backend/start/G5-
 | `server` | the three lines | the engine's line only | the near miss and the other warning box fail; the engine's line does not |
 | `p1`, `hc1` | the engine's line | not run | it fails |
 
-Without the rule, the first grep alone, the engine's line on `server` fails G5 as it does in every dedicated start. Shakedown 0.2.1 gives a check no way to read a machine's log, so the verdict is the round's reading of the two greps, not the check's outcome; the check itself passes once it has written its lines.
+Without the rule, the first grep alone, the engine's line on `server` fails G5 as it does in every dedicated start. Shakedown 0.2.5 gives a check no way to read a machine's log, so the verdict is the round's reading of the two greps, not the check's outcome; the check itself passes once it has written its lines.
 
 ## Agent tools
 

@@ -7,7 +7,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// The crash half of US-029 1, US-031 1 and PLAT-09, which a check cannot cause under Shakedown 0.2.1, done
+// The crash half of US-029 1, US-031 1 and PLAT-09, which a check cannot cause under Shakedown 0.2.5, done
 // by hand in M03's G7: DEF-05's fallback (plan/deferred/05-a-crash-a-check-can-cause.md;
 // docs/milestones/m03.md, "G7"). p1 places the long rope A and hangs on it 4 m up. The server starts a
 // watch that writes to its log, with the time since the hand over: AGH-G7|US-029|held while p1 holds the
