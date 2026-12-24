@@ -30,6 +30,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "the rope is free", 10, [_a]] call skd_fnc_waitUntil;
     private _new = ["p1", { player }] call skd_fnc_on;
     ["p1", { _this call (call skd_lib_backend_rope get "give") }, [_new, ["agh_placed_short"]]] call skd_fnc_on;
+    ["p1", { "agh_placed_short" in items player }, "p1 carries the short placed hook the text promises", 10] call skd_fnc_waitUntil;
     ["p1", _scene get "belowA", 0] call skd_fnc_place;
     ["p1", { [player, "Get on rope"] call (call skd_lib_backend_rope get "offered") }, "==", true, "Get on rope is offered to the new unit", 10] call skd_fnc_expectOn;
 }] call skd_fnc_step;

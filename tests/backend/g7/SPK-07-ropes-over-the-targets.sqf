@@ -22,16 +22,25 @@ call skd_lib_backend_lay;
     private _u = ["p1"] call skd_fnc_player;
     ["p1", {
         params ["_u"];
-        _u addBackpack "B_Carryall_rgr";
-        for "_i" from 1 to 8 do { _u addMagazine "agh_hook_long" };
+        // A light kit and a Bergen, which holds seven long hooks, so one taken back fits in.
+        removeAllWeapons _u;
+        removeVest _u;
+        { _u removeItemFromUniform _x } forEach uniformItems _u;
+        removeBackpackGlobal _u;
+        _u addBackpackGlobal "B_Bergen_mcamo_F";
+        _u removeMagazines "agh_hook_long";
+        _u addMagazines ["agh_hook_long", 6];
         true
     }, [_u]] call skd_fnc_on;
+    // magazinesAmmoFull, as magazines leaves out the thrown hook the game holds ready in its Throw muzzle.
+    ["p1", { ({ (_x select 0) == "agh_hook_long" } count magazinesAmmoFull (_this select 0)) == 6 }, "p1 carries the six long hooks the text promises", 10, [_u]] call skd_fnc_waitUntil;
+    ["p1's load, a share of the most a soldier carries", ["p1", { load (_this select 0) }, [_u]] call skd_fnc_on] call skd_fnc_evidence;
 }] call skd_fnc_step;
 ["p1", [
     "Nine targets stand in a row to your right: a shop with a flat roof, a house with a balcony, a headquarters with a parapet, a pitched stone house, a compound wall, a cargo tower, a container, a patrol tower on legs and a rock. Each has up to three ropes, laid by the mod for a hook that landed there.",
     "1. Walk along the row and round each target. Look at every rope: it lies on roofs, balconies and ground and hangs straight down from edges, as a rope would that was thrown there and pulled tight.",
     "2. Look for a rope that goes through a wall, a roof, a floor or a rock, that hangs in the air where it should lie on something, or that bends where nothing is under it.",
     "3. Look at the hooks: one caught lies over the edge it holds on to, one that missed lies on the ground or roof with its rope leading off over what is between.",
-    "4. Throw your own hooks at anything here: at a roof's edge, under a balcony, over the wall and right over a house. A second or so after your hook lies still, its rope is laid. Judge how long that takes and whether the rope lies where you threw it. The loose rope that flies with the hook is today's and stays for some seconds beside the new one.",
+    "4. You carry six long hooks in a backpack, and no rifle or vest. Select the hook with the game's throwable selection (default G) and throw it at anything here: at a roof's edge, under a balcony, over the wall and right over a house. A second or so after your hook lies still, its rope is laid. Judge how long that takes and whether the rope lies where you threw it. The loose rope that flies with the hook is today's and stays for some seconds beside the new one.",
     "5. These ropes cannot be climbed, and have no actions: that is M14's. Tell the round what you see, and which target and rope it is at."
 ]] call skd_fnc_handOver;

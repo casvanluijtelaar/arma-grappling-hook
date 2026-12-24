@@ -121,6 +121,11 @@ private _p1 = ["p1"] call skd_fnc_player;
         _u addItem "agh_placed_short";
         true
     }, [_p1, _stand]] call skd_fnc_on;
+    // magazinesAmmoFull, as magazines leaves out the thrown hook the game holds ready in its Throw muzzle.
+    ["p1", {
+        params ["_u"];
+        "agh_placed_short" in items _u && { ((magazinesAmmoFull _u) findIf { (_x select 0) == "agh_hook_short" }) >= 0 }
+    }, "p1 carries the thrown hook and the placed hook the text promises", 10, [_p1]] call skd_fnc_waitUntil;
 }] call skd_fnc_step;
 
 ["p1", [
