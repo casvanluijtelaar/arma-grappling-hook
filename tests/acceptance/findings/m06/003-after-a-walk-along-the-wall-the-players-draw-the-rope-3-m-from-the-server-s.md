@@ -10,7 +10,8 @@ checks: [acceptance/m02/MP-06-another-player-sees-the-walk-and-the-push-off]
 stories: [US-066]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-24T16:50:00+01:00, note: "The server's rope of the contract, [anchor] call agh_fnc_ropePose (spec/07-tech-stack.md, section 6.5), posed the rope with no hip when the hip was left out, straight from the lip, while every machine drew it through the climber's hip out at the side; with the hip left out it now poses through agh_fnc_ropeHands of that machine (docs/placed-rope.md, 'The pose'). Logged on every machine through the check's run, p2's drawn rope lay within 0.3 m of the server's pose through the hip in every time-matched reading. backend/rope/MP-01-the-server-s-rope-runs-through-the-hip-it-sees failed without the change (r-20261222-234822-15, 3.39 m) and passes in sp-cba and dedicated-hc-cba (r-20261224-161853-6). shakedown run --tag M06-003: dedicated-two-cba r-20261224-164032-10 and dedicated-late-cba r-20261224-164456-13 pass." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-24T18:24:00+01:00 }
 ---
 
 # M06-003 After a walk along the wall the players draw the rope 3 m from the server's

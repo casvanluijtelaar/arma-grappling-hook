@@ -709,7 +709,9 @@ _m set ["putAt", {
 // to the first bare hook, m (-1 with no bare hook or no rope), the ropes whose end at the end
 // object lies within 1 m of that bare hook, their lengths, the most ropes on one end object, the
 // ropes on every end object, the first bare hook's drawn position ASL or [], the nearest rope's
-// length (-1 for none)].
+// length (-1 for none), the bare hooks this machine has but hides]. A hidden bare hook is not one
+// this machine draws: every machine but the thrower's shows it from the first frame the end of its
+// rope is there, and hides it until then (docs/thrown-hook.md, "The loose rope").
 _m set ["looseWatch", {
     params [["_secs", 20]];
     acc_m17_lw = [];
@@ -717,7 +719,8 @@ _m set ["looseWatch", {
     if (!isNil "acc_m17_lwEh") then { removeMissionEventHandler ["Draw3D", acc_m17_lwEh] };
     acc_m17_lwEh = addMissionEventHandler ["Draw3D", {
         if (diag_tickTime > acc_m17_lwEnd || { count acc_m17_lw > 3000 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_lwEh = nil };
-        private _bare = (allSimpleObjects []) select { "hook_bare_fly" in toLower ((getModelInfo _x) select 0) };
+        private _all = (allSimpleObjects []) select { "hook_bare_fly" in toLower ((getModelInfo _x) select 0) };
+        private _bare = _all select { !isObjectHidden _x };
         private _ropes = [];
         private _most = 0;
         { private _rs = ropes _x; _most = _most max (count _rs); _ropes append _rs } forEach (allMissionObjects "agh_loose_end");
@@ -735,7 +738,7 @@ _m set ["looseWatch", {
                 };
             } forEach _ropes;
         };
-        acc_m17_lw pushBack [diag_tickTime, count _bare, _nearest, count _near, _near, _most, count _ropes, _b, _nearestLen];
+        acc_m17_lw pushBack [diag_tickTime, count _bare, _nearest, count _near, _near, _most, count _ropes, _b, _nearestLen, (count _all) - (count _bare)];
     }];
     true
 }];
@@ -748,7 +751,8 @@ _m set ["looseWatch", {
 // "firstFly" and "firstRope" the ticks of the first row in flight and of the first with a rope;
 // "near" the least and the most ropes within 1 m of the bare hook in a row in flight; "lengths"
 // the lengths of the nearest rope in the rows in flight with one; "most" the most ropes on one end object in any row; "series" each
-// row with a bare hook drawn as [s from the first, the nearest rope's end m, in flight].
+// row with a bare hook drawn as [s from the first, the nearest rope's end m, in flight]; "hidden"
+// the rows in which this machine had a bare hook but drew none.
 _m set ["looseRead", {
     if (!isNil "acc_m17_lwEh") then { removeMissionEventHandler ["Draw3D", acc_m17_lwEh]; acc_m17_lwEh = nil };
     private _drawn = acc_m17_lw select { (_x select 1) > 0 };
@@ -776,7 +780,8 @@ _m set ["looseRead", {
         ["firstRope", if (_with isEqualTo []) then { -1 } else { (_with select 0) select 0 }],
         ["near", if (_nears isEqualTo []) then { [] } else { [selectMin _nears, selectMax _nears] }],
         ["lengths", _lens],
-        ["most", selectMax ([0] + (acc_m17_lw apply { _x select 5 }))]
+        ["most", selectMax ([0] + (acc_m17_lw apply { _x select 5 }))],
+        ["hidden", { (_x select 1) == 0 && { (_x param [9, 0]) > 0 } } count acc_m17_lw]
     ]
 }];
 
