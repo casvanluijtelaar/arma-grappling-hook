@@ -26,6 +26,8 @@ bk_lay = createHashMapFromArray [
         ["Land_Cargo_Patrol_V1_F", "tower on legs"],
         ["Land_BluntRock_wallH", "rock cliff"],
         ["Land_SharpRock_monolith", "rock cliff"],
+        ["Land_StoneSharp_wall", "rock cliff"],
+        ["Land_BluntRock_spike", "rock cliff"],
         ["Land_VR_Slope_01_F", "slope"]
     ]],
 
@@ -82,7 +84,9 @@ bk_lay = createHashMapFromArray [
                 private _t1 = diag_tickTime;
                 private _myLip = [_c, _o] call agh_fnc_layLip;
                 private _t2 = diag_tickTime;
-                private _myTaut = [+_c, _o get "standDepth", _o get "bridge"] call agh_fnc_layTaut;
+                private _pull = [+_c, _o get "standDepth", _o get "bridge"];
+                while { (_pull param [3, 0]) < 3 } do { [_pull, 12] call agh_fnc_layTaut };
+                private _myTaut = _pull select 0;
                 private _t3 = diag_tickTime;
                 private _back = +_myTaut;
                 reverse _back;
@@ -207,6 +211,37 @@ bk_lay = createHashMapFromArray [
         _out
     }],
 
+    // [origin, flight] call runsOn: whether something higher than the catch height stands between the touch of a flight
+    // (fly) and the lip, so that ROPE-03 sees no edge there: a level ray 1.06 m above the touch, for a face from 0.5 m
+    // out to 0.1 m behind it, as a face that runs on does; for a top from the touch 3 m back toward the thrower, the
+    // catch depth, as a hook is dragged over nothing higher.
+    ["runsOn", {
+        params ["_from", "_f"];
+        _f params ["_at", "_n"];
+        private _p = _at vectorAdd [0, 0, 1.06];
+        private _ends = if (abs (_n select 2) > 0.7) then {
+            private _w = _from vectorDiff _at;
+            _w set [2, 0];
+            [_p, _p vectorAdd ((vectorNormalized _w) vectorMultiply 3)]
+        } else {
+            private _flat = vectorNormalized [_n select 0, _n select 1, 0];
+            [_p vectorAdd (_flat vectorMultiply 0.5), _p vectorAdd (_flat vectorMultiply -0.1)]
+        };
+        (_ends call (bk_lay get "ray")) isNotEqualTo []
+    }],
+
+    // [origin, aim, lip] call realLip: whether a rock's lip (lips) is a real one, which ROPE-03 holds the rock cliff to:
+    // where the flight crosses it a top, level by the top-normal setting, reaches the top-depth setting back at the
+    // lip's height, and nothing lies within the drop setting below it 0.3 m out.
+    ["realLip", {
+        params ["_from", "_aim", "_l"];
+        _l params ["_lip", "_u"];
+        private _down = { params ["_d"]; private _p = _lip vectorAdd (_u vectorMultiply _d); [_p vectorAdd [0, 0, 0.3], _p vectorAdd [0, 0, -agh_edgeDrop]] call (bk_lay get "ray") };
+        private _back = [[-0.03] call _down, [-agh_edgeTopDepth] call _down];
+        private _level = _back findIf { _x isEqualTo [] || { ((_x select 1) select 2) < agh_edgeTopNormal } || { abs (((_x select 0) select 2) - (_lip select 2)) > 0.1 } };
+        _level < 0 && { ([0.3] call _down) isEqualTo [] }
+    }],
+
     // [origin, aim, high] call fly: the flight of a hook thrown at 14 m/s, or fired at 31.3 m/s where a throw does not
     // reach, onto the aim, on its low or its high arc, cast by rays of 1/60 s on the geometry a projectile meets.
     // Returns [touchedASL, normal, arrival, object, speed], or [] for a flight that meets nothing.
@@ -261,32 +296,30 @@ bk_lay = createHashMapFromArray [
     }],
 
     // [origin, flight, spacing, budget] call lay: the rope of a computed flight (fly) through the mod's own
-    // agh_fnc_layAdvance, budget units at a time, all at once. Returns [landing, ms, most units in one turn].
+    // agh_fnc_layAdvance, budget units at a time, all at once. Returns [landing, ms, each turn as [what it began on, units, ms]].
     ["lay", {
-        params ["_o", "_f", "_spacing", ["_budget", 24]];
+        params ["_o", "_f", "_spacing", ["_budget", 4]];
         _f params ["_at", "_n", "_v", "_obj"];
         private _l = [_o, _at, _n, _v, _obj, [_spacing, 30] call agh_fnc_layOptions] call agh_fnc_layLanding;
         private _ms = 0;
-        private _most = 0;
-        private _turns = 0;
-        while { (_l get "stage") isNotEqualTo "done" && { _turns < 2000 } } do {
-            _turns = _turns + 1;
+        private _turns = [];
+        while { (_l get "stage") isNotEqualTo "done" && { count _turns < 2000 } } do {
             if ((_l get "stage") isEqualTo "fall") then {
                 _l set ["rest", [_at, _n] call (bk_lay get "restAt")];
                 _l set ["stage", "trace"];
             };
-            private _t = diag_tickTime;
-            private _u = [_l, _budget] call agh_fnc_layAdvance;
-            _ms = _ms + (diag_tickTime - _t) * 1000;
-            _most = _most max _u;
+            private _on = (_l get "trace") getOrDefault ["phase", _l get "stage"];
+            private _t = (diag_codePerformance [{ bk_layTook = _this call agh_fnc_layAdvance }, [_l, _budget], 1]) select 0;
+            _ms = _ms + _t;
+            _turns pushBack [_on, bk_layTook, _t];
         };
-        [_l, _ms, _most]
+        [_l, _ms, _turns]
     }],
 
     // [corners ASL, past] call through: where a laid rope passes through something, by rays both ways apart from the
-    // trace. Each straight of the rope is looked at in pieces of at most 0.5 m, 0.12 m short of its ends: raised 0.1 m,
-    // or, for one steeper than 45 degrees, moved 0.1 m to either side along the throw, where one side clear is enough,
-    // as the other lies in what it hangs on. Each piece that is not clear is [where, object, model, thickness between
+    // trace. Each straight of the rope is looked at in pieces of at most 0.5 m, 0.12 m short of its ends: raised 0.07 m
+    // and 0.15 m, where both are to be clear, or, for one steeper than 45 degrees, moved 0.1 m to
+    // each side along and across the throw, where one side clear is enough, as the others can lie in what it hangs on. Each piece that is not clear is [where, object, model, thickness between
     // the two rays' surfaces or -1, looked past by the trace as nothing that holds a rope].
     ["through", {
         params ["_c", "_past", ["_lod", "GEOM"]];
@@ -300,12 +333,13 @@ bk_lay = createHashMapFromArray [
             private _u = vectorNormalized (_b vectorDiff _a);
             private _s = _a vectorAdd (_u vectorMultiply 0.12);
             _len = _len - 0.24;
-            private _off = [[0, 0, 0.1]];
+            private _off = [[0, 0, 0.07], [0, 0, 0.15]];
+            private _either = abs (_u select 2) > 0.7071;
             if (abs (_u select 2) > 0.7071) then {
                 private _w = (_c select 0) vectorDiff (_c select -1);
                 _w set [2, 0];
                 _w = (if (vectorMagnitude _w < 0.01) then { [0, 1, 0] } else { vectorNormalized _w }) vectorMultiply 0.1;
-                _off = [_w, _w vectorMultiply -1];
+                _off = [_w, _w vectorMultiply -1, [_w select 1, -(_w select 0), 0], [-(_w select 1), _w select 0, 0]];
             };
             private _n = ceil (_len / 0.5);
             for "_k" from 0 to (_n - 1) do {
@@ -315,7 +349,7 @@ bk_lay = createHashMapFromArray [
                 {
                     private _f = [_p vectorAdd _x, _q vectorAdd _x, _lod] call _ray;
                     private _g = [_q vectorAdd _x, _p vectorAdd _x, _lod] call _ray;
-                    if (_f isEqualTo [] && { _g isEqualTo [] }) exitWith { _hits = [] };
+                    if (_f isEqualTo [] && { _g isEqualTo [] }) then { if (_either) then { _hits = []; break } else { continue } };
                     private _h = [_f, _g] select (_f isEqualTo []);
                     private _thick = if (_f isEqualTo [] || { _g isEqualTo [] }) then { -1 } else { (_f select 0) distance (_g select 0) };
                     _hits = [_h select 0, _h select 2, if (isNull (_h select 2)) then { "terrain" } else { (getModelInfo (_h select 2)) select 0 }, _thick, (_h select 2) in _past];
@@ -329,12 +363,15 @@ bk_lay = createHashMapFromArray [
     // [corners ASL, part] call facingOff: how far, in degrees, the facing the mod gave an upright part lies from the
     // normal of the wall it hangs on, found apart from the trace: at four heights 24 level rays through the rope from
     // 0.35 m out on every side, as the rope itself can lie a few millimetres inside an edge, and of those that begin in
-    // the open the upright surface nearest the rope. The middle one of the four, or -1 where none meets a wall.
+    // the open the upright surface nearest the rope. Returns [the middle one of the four, the least one to any surface
+    // within 0.1 m of the rope, as at a building's corner two faces are the wall it hangs on], or -1 where none meets a
+    // wall.
     ["facingOff", {
         params ["_c", "_part"];
         _part params ["_i", "_j", "_facing"];
         private _ray = bk_lay get "ray";
         private _dirs = [];
+        private _least = 180;
         {
             private _z = (((_c select _i) select 2) min ((_c select _j) select 2)) + _x * abs (((_c select _i) select 2) - ((_c select _j) select 2));
             private _p = [];
@@ -355,15 +392,20 @@ bk_lay = createHashMapFromArray [
                     _near = (_hit select 0) distance _p;
                     _best = _hit select 1;
                 };
+                if (_hit isNotEqualTo [] && { abs ((_hit select 1) select 2) < 0.7 } && { (_hit select 0) distance (_p vectorAdd _w) > 0.01 } && { (_hit select 0) distance _p < 0.1 }) then {
+                    private _off = abs ((((_hit select 1) select 0) atan2 ((_hit select 1) select 1)) - _facing) % 360;
+                    _least = _least min _off min (360 - _off);
+                };
             };
             if (_best isNotEqualTo []) then {
                 private _off = abs (((_best select 0) atan2 (_best select 1)) - _facing) % 360;
                 _dirs pushBack (_off min (360 - _off));
             };
         } forEach [0.3, 0.5, 0.7, 0.95];
-        if (_dirs isEqualTo []) exitWith { -1 };
+        if (_dirs isEqualTo []) exitWith { [-1, -1] };
         _dirs sort true;
-        _dirs select floor ((count _dirs - 1) / 2)
+        private _off = _dirs select floor ((count _dirs - 1) / 2);
+        [_off, _least min _off]
     }],
 
     // [corners ASL] call bends: the angle the rope turns by at each corner, in degrees.
@@ -378,12 +420,15 @@ bk_lay = createHashMapFromArray [
         _out
     }],
 
-    // [unit] call record, where the unit is local: keeps the path of the next hook that leaves the unit, a throw's or
-    // the gun's, a point a frame from the second frame on, after a check has turned it, with the first surface it
-    // meets, in bk_flight: [points ASL, origin as the mod has it, touched, normal, velocity].
+    // [unit, targetASL] call record, where the unit is local: keeps the path of the next hook that leaves the unit, a
+    // throw's or the gun's, a point a frame from the third frame on, with the first surface it meets, in bk_flight:
+    // [points ASL, origin, touched, normal, velocity]. The origin is the mod's own; with a target, for the gun, the
+    // hook is turned a frame after it left, where it is, onto the low arc to it at agh_gunSpeed, and the origin is
+    // that place, where its free flight begins.
     ["record", {
-        params ["_u"];
+        params ["_u", ["_target", []]];
         bk_flight = [[], [], [], [], []];
+        bk_flightAim = _target;
         _u addEventHandler ["FiredMan", {
             params ["_u", "", "", "", "", "", "_p"];
             _u removeEventHandler ["FiredMan", _thisEventHandler];
@@ -399,8 +444,20 @@ bk_lay = createHashMapFromArray [
             [{
                 params ["_p", "_h"];
                 if (isNull _p || { (bk_flight select 2) isNotEqualTo [] }) exitWith { [_h] call CBA_fnc_removePerFrameHandler };
+                if (diag_frameNo > bk_flightFrame && { bk_flightAim isNotEqualTo [] }) then {
+                    private _o = getPosASL _p;
+                    private _d = bk_flightAim vectorDiff _o;
+                    private _y = _d select 2;
+                    _d set [2, 0];
+                    private _dx = vectorMagnitude _d;
+                    private _v2 = agh_gunSpeed ^ 2;
+                    private _a = atan ((_v2 - sqrt (_v2 ^ 2 - 9.81 * (9.81 * _dx * _dx + 2 * _y * _v2))) / (9.81 * _dx));
+                    _p setVelocity (((vectorNormalized _d) vectorMultiply (agh_gunSpeed * cos _a)) vectorAdd [0, 0, agh_gunSpeed * sin _a]);
+                    bk_flight set [1, _o];
+                    bk_flightAim = [];
+                };
                 if (diag_frameNo < bk_flightFrame + 3) exitWith {};
-                bk_flight set [1, (_p getVariable ["agh_throw", [0, 0, []]]) param [2, []]];
+                if ((bk_flight select 1) isEqualTo []) then { bk_flight set [1, (_p getVariable ["agh_throw", [0, 0, []]]) param [2, []]] };
                 (bk_flight select 0) pushBack getPosASL _p;
             }, 0, _p] call CBA_fnc_addPerFrameHandler;
         }];

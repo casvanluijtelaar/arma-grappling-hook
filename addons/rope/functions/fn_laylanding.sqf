@@ -5,6 +5,7 @@
 // [originASL, touchedASL, normal, arrival, object, options, ignore] call agh_fnc_layLanding: a hook's landing for the
 // laid rope (SPK-07), a HashMap for agh_fnc_layAdvance to go on with, and nothing done yet. Its stage is:
 //   touch   the surface is to be found again and judged: a top, a face or neither
+//   above   on a face: a lip is looked for over it
 //   try     on a top: traced only as far back as a lip may lie, for a catch where the hook touched
 //   fall    no lip near: the hook falls or slides until it lies still; whoever runs it sets rest, the ASL position it
 //           lies at, and the stage trace

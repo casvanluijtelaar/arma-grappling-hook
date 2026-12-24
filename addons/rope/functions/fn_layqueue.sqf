@@ -4,8 +4,8 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, itemClass, originASL, touchedASL, normal, arrival, object, source] call agh_fnc_layQueue, on the server, in
 // place of the catch or miss of agh_fnc_landingDecide while agh_lay_live is on (SPK-07; off in every build): the
-// landing of an accepted report goes into the queue of the laid rope, which casts a fixed number of rays a frame for
-// all hooks together, the first come first (agh_fnc_layTick). The queue's EachFrame handler runs only while a
+// landing of an accepted report goes into the queue of the laid rope, which gives the trace a fixed share of a frame
+// for all hooks together, the longest ready first (agh_fnc_layTick). The queue's EachFrame handler runs only while a
 // landing is in it (PERF-01).
 #include "..\script_component.hpp"
 

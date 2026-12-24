@@ -7,6 +7,7 @@
 // SPK-11's: on a face, a lip up to the catch height above; on a top, a lip behind it within the catch depth, or twice
 // that behind a railing; where the hook touched first, then once more where it lies still.
 #include "..\script_component.hpp"
+#include "..\lay_component.hpp"
 
 params ["_l", "_budget"];
 private _used = 0;
@@ -32,16 +33,27 @@ while { _going && { _used < _budget } } do {
                 _l set ["trace", [_origin, _at vectorAdd [0, 0, 0.05], _l get "arc", _o, [], true, _solid, _past, _ign] call agh_fnc_layNew];
                 _l set ["stage", "try"];
             };
-            // The hook hit a ceiling from below. It is looked down on from just under that, and not from in it.
-            if (_nz <= -0.5) exitWith { private _arc = _l get "arc"; _arc set [1, (_arc select 1) - 0.05] };
+            // A ceiling the hook hit from below is looked down on from just under it, and not from in it.
+            if (_nz <= -0.5) then { private _arc = _l get "arc"; _arc set [1, (_arc select 1) - 0.05] };
             private _along = _at vectorDiff _origin;
             _along set [2, 0];
             if (vectorMagnitude _along < 0.01) exitWith {};
-            ([_at, _n, _origin, vectorNormalized _along, _o, _solid, _past, _ign] call agh_fnc_layAbove) params ["_s", "_h", "_rays"];
+            _l set ["face", [_at, _n, vectorNormalized _along]];
+            _l set ["stage", "above"];
+        };
+        case "above": {
+            if (_used > 0 && { _used + LAY_UNITS_ABOVE > _budget }) exitWith { _going = false };
+            private _solid = _l get "solid";
+            private _past = _l get "past";
+            private _ign = _l get "ign";
+            private _origin = _l get "origin";
+            (_l get "face") params ["_at", "_n", "_along"];
+            _l set ["stage", "fall"];
+            ([_at, _n, _origin, _along, _o, _solid, _past, _ign] call agh_fnc_layAbove) params ["_s", "_h", "_open", "_rays"];
             _used = _used + _rays;
             _l set ["rays", (_l get "rays") + _rays];
             if (_s < 0) exitWith {};
-            _l set ["trace", [_origin, _at vectorAdd (_n vectorMultiply 0.05), _l get "arc", _o, [_s, _h], false, _solid, _past, _ign] call agh_fnc_layNew];
+            _l set ["trace", [_origin, [(_origin select 0) + _open * (_along select 0), (_origin select 1) + _open * (_along select 1), _at select 2], _l get "arc", _o, [_s, _h], false, _solid, _past, _ign] call agh_fnc_layNew];
             _l set ["stage", "trace"];
         };
         case "try";

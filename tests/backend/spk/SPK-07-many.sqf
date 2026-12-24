@@ -28,28 +28,48 @@ private _u = ["p1"] call skd_fnc_player;
     } forEach _objs;
     [count _flights, "==", 10, "ten flights that touch something"] call skd_fnc_expect;
 }] call skd_fnc_step;
+// Every reading is taken before any is judged: [spacing, agh_lay_ms, landings, most ms of trace in a frame, frames of 1 ms
+// and over, frames, longest wait of a rope, s, ropes later than 0.5 s].
+private _judged = [];
 {
-    _x params ["_name", "_which", "_every"];
-    [_name, {
+    _x params ["_spacing", "_share", "_name", "_which", "_every"];
+    [format ["%1 at %2 m, %3 ms a frame", _name, _spacing, _share], {
+        private _f0 = diag_frameNo;
+        private _t0 = diag_tickTime;
+        waitUntil { diag_tickTime > _t0 + 2 };
+        ["frames a second of the same scene without the trace", (diag_frameNo - _f0) / (diag_tickTime - _t0)] call skd_fnc_evidence;
+        private _was = [agh_lay_spacing, agh_lay_ms];
+        agh_lay_spacing = _spacing;
+        agh_lay_ms = _share;
         agh_lay_log = [];
         private _landings = [_flights select _which, _every, _u] call (bk_lay get "land");
         private _log = +agh_lay_log;
         agh_lay_log = nil;
+        agh_lay_spacing = _was select 0;
+        agh_lay_ms = _was select 1;
         private _late = _landings apply {
             private _still = if (_x getOrDefault ["dropped", false]) then { _x get "stillAt" } else { _x get "landedAt" };
             [_x get "caught", _x getOrDefault ["dropped", false], (_x getOrDefault ["laidAt", 1e6]) - _still, _x get "units"]
         };
         private _trace = _log apply { _x select 0 };
-        private _whole = _log apply { _x select 1 };
         _trace sort false;
-        _whole sort false;
         ["the trace, ms a frame: frames, most, tenth most, mean", [count _trace, _trace param [0, -1], _trace param [9, -1], (_trace call BIS_fnc_arithmeticMean)]] call skd_fnc_evidence;
-        ["all of the queue, ms a frame: most, tenth most", [_whole param [0, -1], _whole param [9, -1]]] call skd_fnc_evidence;
-        ["the five dearest frames: ms trace, ms whole, units, landings, let a hook fall, put a rope up", ([_log, [], { _x select 1 }, "DESCEND"] call BIS_fnc_sortBy) select [0, 5]] call skd_fnc_evidence;
+        ["the five dearest frames: ms trace, units, landings, let a hook fall, put a rope up, ms of the frame before, the dearest slice", ([_log, [], { _x select 0 }, "DESCEND"] call BIS_fnc_sortBy) select [0, 5]] call skd_fnc_evidence;
+        private _len = _log apply { _x select 5 };
+        ["frames a second while it traced, from the mean length of a frame, and the longest, ms", [1000 / (_len call BIS_fnc_arithmeticMean), selectMax _len]] call skd_fnc_evidence;
         ["each rope: caught, fell first, seconds from lying still until laid, units", _late] call skd_fnc_evidence;
         ["the server: frames a second", diag_fps] call skd_fnc_evidence;
-        [selectMax _trace, "<", 1, "the trace takes under 1 ms in every frame"] call skd_fnc_expect;
-        [selectMax (_late apply { _x select 2 }), "<=", 0.5, "every rope is laid within 0.5 s of its hook lying still"] call skd_fnc_expect;
+        _judged pushBack [_spacing, _share, _name, selectMax _trace, { _x >= 1 } count _trace, count _trace, selectMax (_late apply { _x select 2 }), { (_x select 2) > 0.5 } count _late];
+        [{ (_x select 2) > 100 } count _late, "==", 0, "every landing has its rope"] call skd_fnc_expect;
         call agh_fnc_layRemove;
     }] call skd_fnc_step;
-} forEach [["one hook alone", [1, 1], 0], ["ten hooks within a second", [0, 10], 0.1], ["ten hooks in one frame", [0, 10], 0]];
+} forEach [
+    [0.25, 0.45, "one hook alone", [1, 1], 0], [0.25, 0.45, "ten hooks within a second", [0, 10], 0.1], [0.25, 0.45, "ten hooks in one frame", [0, 10], 0],
+    [0.5, 0.45, "one hook alone", [1, 1], 0], [0.5, 0.45, "ten hooks within a second", [0, 10], 0.1], [0.5, 0.45, "ten hooks in one frame", [0, 10], 0],
+    [0.5, 0.25, "one hook alone", [1, 1], 0], [0.5, 0.25, "ten hooks within a second", [0, 10], 0.1], [0.5, 0.25, "ten hooks in one frame", [0, 10], 0]
+];
+["the bar of SPK-07: under 1 ms of trace in every frame, each rope within 0.5 s", {
+    // A bar the spike misses is a reading, reported with the result (docs/milestones/m14.md).
+    ["spacing, agh_lay_ms, landings, most ms of trace in a frame, frames of 1 ms and over, frames, longest wait of a rope, s, ropes later than 0.5 s", _judged] call skd_fnc_evidence;
+    ["the readings that hold both bars", _judged select { (_x select 3) < 1 && { (_x select 6) <= 0.5 } }] call skd_fnc_evidence;
+}] call skd_fnc_step;

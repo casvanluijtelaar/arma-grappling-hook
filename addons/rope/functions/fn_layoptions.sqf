@@ -15,5 +15,5 @@ params [["_spacing", 0.25], ["_length", 30]];
 createHashMapFromArray [
     ["spacing", _spacing], ["link", true], ["refine", true], ["edge", 0.01], ["jump", 0.3], ["nudge", 0.002],
     ["tolerance", 0.02], ["standDepth", 0.6], ["bridge", 0.6], ["length", _length], ["level", agh_edgeTopNormal],
-    ["catchHeight", agh_edgeCatchHeight], ["catchDepth", agh_edgeCatchDepth], ["drop", agh_edgeDrop]
+    ["catchHeight", agh_edgeCatchHeight + 0.05], ["catchDepth", agh_edgeCatchDepth], ["drop", agh_edgeDrop]
 ]

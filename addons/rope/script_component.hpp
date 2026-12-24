@@ -6,4 +6,11 @@
 #include "\z\agh\addons\main\script_mod.hpp"
 #include "\z\agh\addons\main\script_macros.hpp"
 // A hook that fell for the laid rope lies still once it has not moved 1 cm for this long, s (SPK-07, agh_fnc_layTick).
-#define AGH_LAY_STILL 0.2
+#define AGH_LAY_STILL 0.15
+// Its trace begins this long, s, into that.
+#define AGH_LAY_SETTLE 0.03
+// The units of work of the laid rope done at a time (agh_fnc_layTick).
+#define AGH_LAY_SLICE 4
+// What a unit of the laid rope's work takes, ms, on the i5-6300HQ it was measured on, but for the dearest ones
+// (agh_fnc_layTick).
+#define AGH_LAY_UNIT_MS 0.08

@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // SPK-07 step 2 (plan/implementation-plan.md, section 4). VR has no town, so 12 houses of the ROPE-03 kinds stand
-// 15 m apart round the point the rays start from. Each reading is the mean of 40 runs of 100 rays from points 0.1 m
-// apart, half of them level and half down, as the trace casts them, in one frame.
+// 15 m apart round the point the rays start from. Each reading is the mean of 200 runs of 100 rays in one frame,
+// half of them level, all round, and half down onto the ground, as the trace casts them.
 
 call skd_lib_backend_lay;
 private _places = [["in the open", [600, 600]], ["in a town", [900, 600]], ["beside a large rock", [1200, 600]]];
@@ -29,13 +29,13 @@ private _places = [["in the open", [600, 600]], ["in a town", [900, 600]], ["bes
         _x params ["_name", "_xy"];
         {
             private _long = _x;
-            private _from = if (_name == "beside a large rock") then { [(_xy select 0) - 12, _xy select 1] } else { _xy };
+            private _from = if (_name == "beside a large rock") then { [(_xy select 0) - 8, _xy select 1] } else { _xy };
             private _z = getTerrainHeightASL _from;
             private _lines = [];
             for "_i" from 0 to 49 do {
                 private _a = [(_from select 0) + 0.1 * (_i mod 10), (_from select 1) + 0.1 * floor (_i / 10), _z + 2];
-                _lines pushBack [_a, _a vectorAdd [_long, 0, 0], objNull, objNull, true, 1, "GEOM", "VIEW"];
-                private _b = _a vectorAdd [0, 0, _long - 1.5];
+                _lines pushBack [_a, _a vectorAdd [_long * sin (_i * 7.2), _long * cos (_i * 7.2), 0], objNull, objNull, true, 1, "GEOM", "VIEW"];
+                private _b = _a vectorAdd [15 * sin (_i * 7.2), 15 * cos (_i * 7.2), _long - 2.5];
                 _lines pushBack [_b, _b vectorAdd [0, 0, -_long], objNull, objNull, true, 1, "GEOM", "VIEW"];
             };
             private _one = 0;
@@ -44,17 +44,17 @@ private _places = [["in the open", [600, 600]], ["in a town", [900, 600]], ["bes
             private _met = 0;
             isNil {
                 private _t = diag_tickTime;
-                for "_k" from 1 to 40 do { { private _h = lineIntersectsSurfaces _x } forEach _lines };
+                for "_k" from 1 to 200 do { { private _h = lineIntersectsSurfaces _x } forEach _lines };
                 _one = diag_tickTime - _t;
                 _t = diag_tickTime;
-                for "_k" from 1 to 40 do { private _h = lineIntersectsSurfaces [_lines] };
+                for "_k" from 1 to 200 do { private _h = lineIntersectsSurfaces [_lines] };
                 _many = diag_tickTime - _t;
                 _t = diag_tickTime;
-                for "_k" from 1 to 40 do { { private _h = _x } forEach _lines };
+                for "_k" from 1 to 200 do { { private _h = _x } forEach _lines };
                 _empty = diag_tickTime - _t;
                 _met = { (lineIntersectsSurfaces _x) isNotEqualTo [] } count _lines;
             };
-            _rows pushBack [_name, _long, _one * 1e6 / 4000, _many * 1e6 / 4000, _empty * 1e6 / 4000, _met];
+            _rows pushBack [_name, _long, _one * 1e6 / 20000, _many * 1e6 / 20000, _empty * 1e6 / 20000, _met];
         } forEach [1, 30];
     } forEach _places;
     ["where, ray m, microseconds a ray one by one, by many lines, the loop alone, rays of 100 that met something", _rows] call skd_fnc_evidence;

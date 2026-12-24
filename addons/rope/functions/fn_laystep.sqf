@@ -9,9 +9,12 @@
 //   stretch   rays down from the arc every spacing, and between each two neighbours: the gap halved where the height
 //             jumps, else a ray from hit to hit, and where it is blocked rays down at both sides of what stands there
 //   catch     the profile simplified and the lip a hook at its end is dragged back to, which then ends it
-//   before    with mustCatch, the stretch from the thrower up to what was looked at for the catch
-//   corners   simplified, pulled taut, laid to its length from the hook, and its upright parts found
-//   faces     a level ray into the face of each upright part, for the way a climber faces
+//   before    where a catch was looked for, the stretch from the thrower up to what was looked at for it
+//   corners   simplified
+//   taut      pulled taut
+//   lay       laid to its length from the hook, and its upright parts found
+//   faces     the face each upright part hangs on, for the way a climber faces: a level ray along the throw, and where
+//             that meets none within 0.01 m of the rope, rays from all round, of which the surface nearest it counts
 //   done      result is [] with no rope, else [corners ASL from the hook on, length left over, parts], a part being
 //             [first, last, facing, found]: indexes into the corners, the direction out over the drop in degrees and
 //             whether a ray met the face; without one it is the way of the throw
@@ -44,6 +47,15 @@ private _down = {
     [_this, if (_hit isEqualTo []) then { getTerrainHeightASL [_x0, _y0] } else { (_hit select 0) select 2 }]
 };
 
+// [s, height] call _add: the next point of the profile. On level ground only the two ends of a run are kept, so that
+// what comes after has fewer to look at.
+private _add = {
+    private _c = count _profile;
+    if (_c > 1 && { abs ((_this select 1) - ((_profile select (_c - 1)) select 1)) < 0.001 } && { abs ((_this select 1) - ((_profile select (_c - 2)) select 1)) < 0.001 }) then {
+        _profile set [_c - 1, _this];
+    } else { _profile pushBack _this };
+};
+
 private _going = true;
 while { _going && { _used < _budget } } do {
     switch (_t get "phase") do {
@@ -60,7 +72,9 @@ while { _going && { _used < _budget } } do {
             private _end = [_span, if (_hit isEqualTo []) then { _z } else { (_hit select 0) select 2 }];
             private _near = _t get "near";
             // start, end, how many spacings, how many are done
-            _t set ["part", [_near, _end, (ceil ((_span - _near) / (_o get "spacing"))) max 1, -1]];
+            // The few metres that decide a catch are looked at no coarser than LAY_CATCH_SPACING, so that no lip is missed.
+            private _spacing = (_o get "spacing") min ([1e3, LAY_CATCH_SPACING] select ((_t get "lip") isEqualTo []));
+            _t set ["part", [_near, _end, (ceil ((_span - _near) / _spacing)) max 1, -1]];
             _t set ["phase", "stretch"];
         };
         case "stretch": {
@@ -77,11 +91,12 @@ while { _going && { _used < _budget } } do {
             private _more = true;
             while { _more && { _used < _budget } } do {
                 private _r0 = _rays;
+                private _fast = 0;
                 if (_stack isNotEqualTo []) then {
                     private _e = _stack deleteAt (count _stack - 1);
                     // A point goes into the profile; a gap, [point, point, depth], is looked into. What belongs in it is
                     // put on the stack last point first, so it comes off in order.
-                    if (count _e == 2) exitWith { _profile pushBack _e };
+                    if (count _e == 2) exitWith { _e call _add; _fast = 0.1 };
                     _e params ["_a", "_b", "_depth"];
                     _a params ["_as", "_ah"];
                     _b params ["_bs", "_bh"];
@@ -128,12 +143,69 @@ while { _going && { _used < _budget } } do {
                         _i = 0;
                     };
                     if (_i >= _n) exitWith { _more = false };
-                    _i = _i + 1;
-                    private _next = if (_i < _n) then { (_start + _whole * _i / _n) call _down } else { _end };
-                    _stack pushBack _next;
-                    _stack pushBack [_profile select -1, _next, 0];
+                    // As many points as fit in what is left of the frame, their rays down in one command and the rays from
+                    // hit to hit in another, which costs a fraction of one at a time.
+                    private _take = (_n - _i) min (1 max floor ((_budget - _used) / LAY_UNITS_PAIR));
+                    private _lines = [];
+                    private _ss = [];
+                    for "_q" from (_i + 1) to (_i + _take) do {
+                        if (_q < _n) then {
+                            private _s = _start + _whole * _q / _n;
+                            private _d = _touch - _s;
+                            private _x0 = _ox + _ux * _s;
+                            private _y0 = _oy + _uy * _s;
+                            private _z = if (_d < 0) then { _height max (_t get "endZ") } else { _height - _d * (_m + _k * _d) };
+                            _ss pushBack _s;
+                            _lines pushBack [[_x0, _y0, _z], [_x0, _y0, (_z min (getTerrainHeightASL [_x0, _y0])) - 1], _ign, objNull, true, 1, "GEOM", "VIEW"];
+                        };
+                    };
+                    private _new = [];
+                    if (_lines isNotEqualTo []) then {
+                        {
+                            private _h = _x param [0, []];
+                            private _s = _ss select _forEachIndex;
+                            if (_h isEqualTo [] || { !isNull (_h select 2) && { !((_h select 2) in _solid) } }) then {
+                                _new pushBack (_s call _down);
+                            } else { _new pushBack [_s, (_h select 0) select 2] };
+                        } forEach (lineIntersectsSurfaces [_lines]);
+                        _rays = _rays + count _lines;
+                    };
+                    _i = _i + _take;
+                    if (_i >= _n) then { _new pushBack _end };
+                    // The rays from hit to hit, but where the height jumps.
+                    private _a = _profile select -1;
+                    private _links = [];
+                    private _which = _new apply {
+                        _x params ["_bs", "_bh"];
+                        _a params ["_as", "_ah"];
+                        _a = _x;
+                        private _dh = abs (_bh - _ah);
+                        if (_dh > _jump && { _dh > LAY_STEEP * (_bs - _as) }) then { -1 } else {
+                            _links pushBack [[_ox + _ux * _as, _oy + _uy * _as, _ah + LAY_LIFT], [_ox + _ux * _bs, _oy + _uy * _bs, _bh + LAY_LIFT], _ign, objNull, true, 1, "GEOM", "VIEW"]
+                        }
+                    };
+                    private _met = [];
+                    if (_link && { _links isNotEqualTo [] }) then {
+                        _met = lineIntersectsSurfaces [_links];
+                        _rays = _rays + count _links;
+                    };
+                    // Clear ones go into the profile; from the first that is not, the rest go on the stack in their order.
+                    _a = _profile select -1;
+                    private _later = [];
+                    {
+                        private _w = _which select _forEachIndex;
+                        private _clear = _w >= 0 && { !_link || { ((_met select _w) isEqualTo []) } };
+                        if (_later isEqualTo [] && _clear) then { _x call _add } else {
+                            if (!_clear) then { _later pushBack [_a, _x, 0] };
+                            _later pushBack _x;
+                        };
+                        _a = _x;
+                    } forEach _new;
+                    reverse _later;
+                    _stack append _later;
+                    _fast = _take * LAY_UNITS_PAIR;
                 };
-                _used = _used + _rays - _r0;
+                _used = _used + (if (_fast > 0) then { _fast } else { _rays - _r0 });
             };
             _part set [3, _i];
             if (!_more) then {
@@ -166,14 +238,13 @@ while { _going && { _used < _budget } } do {
             if ((_st select 2) isNotEqualTo [] || { (_st select 3) isNotEqualTo [] }) exitWith {
                 _used = _used + ((([_st, ((_budget - _used) max 1) * LAY_LOOKS] call agh_fnc_laySimplify) / LAY_LOOKS) max 1);
             };
+            private _need = 1 + (count _profile) / LAY_KEEP;
+            if (_used > 0 && { _used + _need > _budget }) exitWith { _going = false };
+            _used = _used + _need;
             private _keep = _st select 1;
             private _at = [];
             { if (_x) then { _at pushBack _forEachIndex } } forEach _keep;
             private _corners = _at apply { _profile select _x };
-            // What is left takes a while that goes with the corners, so it begins only in a frame with room for it.
-            private _need = ceil ((count _corners) * ([LAY_UNITS_LIP, LAY_UNITS_LAY] select ((_t get "phase") isEqualTo "corners")));
-            if (_used > 0 && { _used + _need > _budget }) exitWith { _going = false };
-            _used = _used + _need;
             if ((_t get "phase") isEqualTo "catch") exitWith {
                 private _lip = [_corners, _o] call agh_fnc_layLip;
                 if (_lip >= 0) then {
@@ -190,7 +261,22 @@ while { _going && { _used < _budget } } do {
                 _t set ["part", [_first, _profile select 0, (ceil ((_near - _first) / (_o get "spacing"))) max 1, -1]];
                 _t set ["phase", "stretch"];
             };
-            _corners = [_corners, _o get "standDepth", _o get "bridge"] call agh_fnc_layTaut;
+            _t set ["taut", [_corners, _o get "standDepth", _o get "bridge"]];
+            _t set ["phase", "taut"];
+        };
+        case "taut": {
+            private _st = _t get "taut";
+            _used = _used + ((([_st, ceil (((_budget - _used) max 1) * LAY_LOOKS_TAUT)] call agh_fnc_layTaut) / LAY_LOOKS_TAUT) max 0.3);
+            if ((_st param [3, 0]) == 3) then {
+                _t set ["taut", _st select 0];
+                _t set ["phase", "lay"];
+            };
+        };
+        case "lay": {
+            private _corners = _t get "taut";
+            private _need = ceil ((count _corners) * LAY_UNITS_LAY);
+            if (_used > 0 && { _used + _need > _budget }) exitWith { _going = false };
+            _used = _used + _need;
             reverse _corners;
             ([_corners, _o get "length"] call agh_fnc_layLength) params ["_laid", "_spare"];
             _t set ["laid", _laid];
@@ -214,24 +300,58 @@ while { _going && { _used < _budget } } do {
             // down the far side of something.
             private _in = [-1, 1] select (_ih > _jh);
             private _facing = [];
-            {
-                private _h = (_ih min _jh) + abs (_ih - _jh) * _x;
-                // Where the rope is at that height.
-                private _q = _i + 1;
-                while { _q < _j && { (((_laid select _q) select 1) > _h) isEqualTo (_ih > _h) } } do { _q = _q + 1 };
-                (_laid select (_q - 1)) params ["_as", "_ah"];
-                (_laid select _q) params ["_bs", "_bh"];
-                private _s = _as + (_bs - _as) * ([0, (_h - _ah) / (_bh - _ah)] select (abs (_bh - _ah) > 0.001));
-                _from = [_ox + _ux * (_s - _in * 0.3), _oy + _uy * (_s - _in * 0.3), _h];
-                _to = [_ox + _ux * (_s + _in * 0.8), _oy + _uy * (_s + _in * 0.8), _h];
-                LAY_RAY(_hit,_from,_to);
-                _rays = _rays + 1;
-                _used = _used + 1;
-                if (_hit isNotEqualTo [] && { abs ((_hit select 1) select 2) < 0.7 }) exitWith { _facing = _hit select 1 };
-                // Half way up first; last just under the top, where a part that hangs free of everything below it leaves
-                // the edge of a balcony or a roof.
-            } forEach [0.5, 0.25, 0.75, 0.9, 1 - 0.1 / abs (_ih - _jh), 1 - 0.04 / abs (_ih - _jh)];
+            private _reach = 0;
+            // One height a turn of this loop: half way up first; last just under the top, where a part that hangs free of
+            // everything below it leaves the edge of a balcony or a roof.
+            private _tall = abs (_ih - _jh);
+            private _heights = [0.5, 0.3, 0.7, 0.9, 1 - 0.1 / _tall, 1 - 0.04 / _tall];
+            private _no = _t getOrDefault ["height", 0];
+            private _h = (_ih min _jh) + _tall * (_heights select _no);
+            // Where the rope is at that height.
+            private _q = _i + 1;
+            while { _q < _j && { (((_laid select _q) select 1) > _h) isEqualTo (_ih > _h) } } do { _q = _q + 1 };
+            (_laid select (_q - 1)) params ["_as", "_ah"];
+            (_laid select _q) params ["_bs", "_bh"];
+            private _s = _as + (_bs - _as) * ([0, (_h - _ah) / (_bh - _ah)] select (abs (_bh - _ah) > 0.001));
+            private _rope = [_ox + _ux * _s, _oy + _uy * _s, _h];
+            _from = _rope vectorAdd [-_in * 0.3 * _ux, -_in * 0.3 * _uy, 0];
+            _to = _rope vectorAdd [_in * 0.3 * _ux, _in * 0.3 * _uy, 0];
+            LAY_RAY(_hit,_from,_to);
+            _rays = _rays + 1;
+            _used = _used + 1;
+            if (_hit isNotEqualTo [] && { abs ((_hit select 1) select 2) < 0.7 } && { (_hit select 0) distance _rope < 0.01 }) then { _facing = _hit select 1 } else {
+                _reach = 1;
+                private _lines = LAY_ROUND apply {
+                    private _w = [_x select 0, _x select 1, 0];
+                    [_rope vectorAdd _w, _rope vectorDiff _w, _ign, objNull, true, 1, "GEOM", "VIEW"]
+                };
+                {
+                    _hit = _x param [0, []];
+                    (_lines select _forEachIndex) params ["_from", "_to"];
+                    if (_hit isNotEqualTo [] && { !isNull (_hit select 2) } && { !((_hit select 2) in _solid) }) then {
+                        _hit = [_from, _to, _ign, _solid, _past] call agh_fnc_layPast;
+                    };
+                    if (_hit isNotEqualTo [] && { abs ((_hit select 1) select 2) < 0.7 }) then {
+                        private _d = (_hit select 0) distance _rope;
+                        // One that begins in a solid says nothing.
+                        if (_d < _reach && { (_hit select 0) distance _from > 0.01 }) then { _reach = _d; _facing = _hit select 1 };
+                    };
+                } forEach (lineIntersectsSurfaces [_lines]);
+                _rays = _rays + count _lines;
+                _used = _used + LAY_UNITS_ROUND;
+            };
+            // A part that hangs clear of what is under its edge takes the face nearest to it at any of the first four
+            // heights, not one that stands beside it at one.
+            private _best = _t getOrDefault ["best", [1, []]];
+            if (_facing isNotEqualTo [] && { _reach < (_best select 0) }) then { _best = [_reach, _facing] };
+            if ((_best select 0) > 0.1 && { _no < ([3, count _heights - 1] select ((_best select 1) isEqualTo [])) }) exitWith {
+                _t set ["best", _best];
+                _t set ["height", _no + 1];
+            };
+            _facing = _best select 1;
             private _found = _facing isNotEqualTo [];
+            _t set ["best", [1, []]];
+            _t set ["height", 0];
             if (!_found) then { _facing = [-_in * _ux, -_in * _uy, 0] };
             _parts pushBack [_i, _j, (((_facing select 0) atan2 (_facing select 1)) + 360) mod 360, _found];
         };

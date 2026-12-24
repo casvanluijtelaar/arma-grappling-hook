@@ -46,8 +46,8 @@ private _take = {
         [[_x0, _y - _back, _g], 0] call (bk_throw get "stand");
         private _armed = ["p1", { [_this select 0, "agh_gunhook_long"] call (call skd_lib_backend_gun get "arm") }, [_u]] call skd_fnc_on;
         [_armed, "==", true, "the gun holds a hook"] call skd_fnc_expect;
-        ["p1", { [_this select 0] call (call skd_lib_backend_lay get "record"); true }, [_u]] call skd_fnc_on;
-        ["p1", { _this call (call skd_lib_backend_gun get "fire"); true }, [_u, _target]] call skd_fnc_on;
+        ["p1", { _this call (call skd_lib_backend_lay get "record"); true }, [_u, _target]] call skd_fnc_on;
+        ["p1", { _this call (call skd_lib_backend_gun get "fire"); true }, [_u, []]] call skd_fnc_on;
         ["shot", _forEachIndex] call _take;
     } forEach [
         [8, [_x0, _y, _top - 0.3]], [15, [_x0, _y, _top - 0.3]], [25, [_x0, _y, _top - 0.3]], [28, [_x0, _y, _top - 1.5]], [25, [_x0 + 1, _y + 1, _top]], [15, []], [28, []]

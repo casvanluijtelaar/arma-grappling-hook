@@ -21,7 +21,7 @@ export const DEFAULTS = {
 };
 
 const STEEP = 1.2; // rise over run, about 50 degrees: steeper is climbed, flatter is lain on
-const LIFT = 0.05; // a link runs this far above the surface
+const LIFT = 0.1; // a link runs this far above the surface, so it meets a sheet that stands clear of the ground
 const NUDGE = 0.002; // to either side of a wall's face
 const DROP = 500;
 const LEVEL = 0.7; // a normal this upright is a top
@@ -219,8 +219,16 @@ export function simplify(points, tolerance) {
 }
 
 // Between two tops deep enough to stand on, the upper hull (the monotone chain), which passes a sill or a small dip.
-// A dip deeper than the bridge is not passed: the hull is taken on both sides of its deepest point.
-export function pullTaut(points, { standDepth, bridge }) {
+// A gap no wider than the stand depth is passed however deep, as the slit between a wall and a ramp against it. Any
+// other dip deeper than the bridge is not passed: the hull is taken on both sides of its deepest point.
+export function pullTaut(all, { standDepth, bridge }) {
+  const points = all.filter((p, i) => {
+    for (let a = i - 1; a >= 0 && p.s - all[a].s <= standDepth; a--) {
+      if (all[a].h <= p.h + 0.01) continue;
+      for (let b = i + 1; b < all.length && all[b].s - all[a].s <= standDepth; b++) if (all[b].h > p.h + 0.01) return false;
+    }
+    return true;
+  });
   const hull = (part) => {
     if (part.length < 3) return part;
     const up = [];

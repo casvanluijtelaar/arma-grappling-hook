@@ -40,9 +40,9 @@ agh_rope_drawEh = -1;
 // and no code of the laid rope runs but the reading of this variable there. A check turns it on, on the server, to
 // lay a rope for every accepted landing, which nobody can climb.
 agh_lay_live = false;
-// Metres between two rays down, and the units of work a frame, rays with the script around them.
-agh_lay_spacing = 0.25;
-agh_lay_budget = 24;
+// Metres between two rays down; and the ms a frame the trace is given.
+agh_lay_spacing = 0.5;
+agh_lay_ms = 0.45;
 agh_lay_queue = [];
 agh_lay_eh = -1;
 agh_lay_anchors = [];
