@@ -20,6 +20,7 @@ call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
 call (call skd_lib_backend_swing get "cleanup");
 private _scene = call (bk_rope get "scene");
+call (bk_rope get "g7NoThrowables");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
@@ -34,6 +35,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     [_len, "~=", [10, 0.1], "p1 hangs 10 m below the top"] call skd_fnc_expect;
     ["p2", (_scene get "belowA") vectorAdd [0, -8, 0], 0] call skd_fnc_place;
     ["p1", {
+        if (!isNil "bk_g7Loop") then { terminate bk_g7Loop };
         bk_g7Loop = [player] spawn {
             params ["_u"];
             private _s = call skd_lib_backend_swing;

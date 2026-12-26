@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CLB-16 (docs/climbing.md, "Ground under the feet"). A balcony: a container against the stack's south face, its
-// top 8 m up, its west end 1 m east of the rope from lip A, so the rope's foot is the ground beside it. p1 places
+// top 8 m up, its west end 0.5 m east of the rope from lip A, so the rope's foot is the ground beside it. p1 places
 // the long hook at lip A, gets on, climbs down until their feet are 0.03 m above the balcony's top, and is swung
 // east at 3.5 m/s, past the feet's brake on the face (CLB-11): their feet come down on the balcony and they stand on it, OFF, standing, the hold over on their
 // machine, and the server has the rope free, its anchor, length and bottom as before. Walked east 3 m along the
@@ -23,7 +23,10 @@ private _p1 = ["p1"] call skd_fnc_player;
 private _ground = _scene get "ground";
 private _onTop = _scene get "onTopA";
 private _faceY = 1040 - 1.24;
-private _bx = (_onTop select 0) + 4;
+// Its west end 0.5 m east of the rope's line: a climber swung along the face rises on the swing as on any pendulum,
+// about 0.07 m at 1.2 m out on this rope, and the feet stand on a top only within AGH_FEET_GROUND, 0.1 m, above it and
+// once they are AGH_FOOT_SIDE onto it; with the end 1 m out, the feet rose past 0.1 m first in about half the swings.
+private _bx = (_onTop select 0) + 3.5;
 private _balcony = ["Land_Cargo20_military_green_F", [_bx, _faceY - 1.3, _ground + 5.4], 0] call skd_fnc_create;
 _balcony enableSimulationGlobal false;
 _balcony setPosASL [_bx, _faceY - 1.3, _ground + 5.4];

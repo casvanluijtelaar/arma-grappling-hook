@@ -9,7 +9,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // M03's G7, a climber seen from a second client (plan/milestones/m03.md; docs/milestones/m03.md, "G7").
 // In dedicated-two-cba, a look carried to M06 (DEF-07). p1 gets on the long rope A from the foot of
-// the face and, once the user has p2's window, climbs and holds in a loop: up 3 m, hold 4 s, a push off,
+// the face and, once the user has p2's window, climbs and holds in a loop, between 12 m and 15 m of rope above the hip, so never to the ground: up 3 m, hold 4 s, a push off,
 // hold 6 s, down 3 m, hold 4 s, for 10 minutes. Each hold is the point the climber's own machine stops at;
 // the user judges from p2 whether p1 stops there. Run it alone with the user at the machine:
 // `shakedown run --setup dedicated-two-cba backend/g7/US-057-watch-a-climber`.
@@ -17,6 +17,7 @@
 call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
 private _scene = call (bk_rope get "scene");
+call (bk_rope get "g7NoThrowables");
 private _p1 = ["p1"] call skd_fnc_player;
 private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
@@ -28,17 +29,18 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     ["p1", { !isNil "agh_climb_hold" }, "p1 is on the rope", 10] call skd_fnc_waitUntil;
     ["p2", (_scene get "belowA") vectorAdd [0, -12, 0], 0] call skd_fnc_place;
     ["p1", {
-        [] spawn {
+        if (!isNil "bk_g7Loop") then { terminate bk_g7Loop };
+        bk_g7Loop = [] spawn {
             private _t0 = diag_tickTime;
             private _wait = { params ["_s"]; private _t = diag_tickTime; waitUntil { diag_tickTime - _t > _s || { isNil "agh_climb_hold" } } };
             while { !isNil "agh_climb_hold" && { diag_tickTime - _t0 < 600 } } do {
-                [player, "up", 3] call (call skd_lib_backend_rope get "climb");
+                [player, 12, 0.6] call (call skd_lib_backend_swing get "toLen");
                 [4] call _wait;
                 if (isNil "agh_climb_hold") exitWith {};
                 [player] call agh_fnc_pushOff;
                 [6] call _wait;
                 if (isNil "agh_climb_hold") exitWith {};
-                [player, "down", 3] call (call skd_lib_backend_rope get "climb");
+                [player, 15, 0.6] call (call skd_lib_backend_swing get "toLen");
                 [4] call _wait;
             };
         };

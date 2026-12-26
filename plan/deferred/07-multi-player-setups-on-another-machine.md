@@ -29,11 +29,11 @@ Every look with a second player below has its G7 hand over, which waits for the 
 
 | Look (Recommendation) | Hand over | Setup |
 |---|---|---|
-| M01: the catch and miss sounds about 50 m away | `backend/g7/FB-02-catch-and-miss-heard-by-a-second-player` | `dedicated-two-cba` |
+| M01: the catch and miss sounds about 50 m away | `backend/g7/FB-02-catch-and-miss-heard-by-a-second-player` | `dedicated-two-cba`; skipped by the user on 2026-12-26 (`human:casvanluijtelaar`), as Shakedown 0.2.1 starts every game client with `-noSound`, so nothing is heard |
 | M02: the swing, walking the wall, pushing off, letting go, from a watcher's seat | `backend/g7/MP-06-watch-a-swing-a-walk-and-a-push-off`; the swing onto a balcony is M17's below | `dedicated-two-cba` |
 | M03: a climber seen by a second player and by a late joiner | `backend/g7/US-057-watch-a-climber`, `backend/g7/US-057-watch-a-climber-after-joining-late` | `dedicated-two-cba`, `dedicated-late-cba` |
 | M03: the crash of a player who put a rope up | `backend/g7/US-031-a-placer-s-crash-leaves-the-rope-for-another-player`, the crash by hand (DEF-05) | `dedicated-two-cba` |
-| M04: the grapple gun's shot heard by a second player | `backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player` | `dedicated-two-cba` |
+| M04: the grapple gun's shot heard by a second player | `backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player` | `dedicated-two-cba`; skipped by the user on 2026-12-26 (`human:casvanluijtelaar`), as Shakedown 0.2.1 starts every game client with `-noSound`, so nothing is heard |
 | M05: every rope state, the hip and the turn on the wall from a second seat | `backend/g7/PLAT-04-watch-every-rope-state-from-a-second-seat` | `dedicated-two-cba` |
 | M06: a turned climber walking and turning, and the dip MP-06 leaves open | `backend/g7/CLB-03-watch-a-turned-climber-walk-and-turn` | `dedicated-two-cba` |
 | M17: a hook flying with its rope, seen by a second player | `backend/g7/US-076-watch-hooks-fly-from-a-second-seat` | `dedicated-two-cba` |
