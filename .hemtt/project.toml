@@ -10,6 +10,10 @@ path = "addons/main/script_version.hpp"
 git_hash = 0
 
 [files]
-include = ["LICENSE"]
+# The release contents of GEN-03 beside the addons: the GPL-2.0 text, the README with the copyright and
+# no-warranty notice, the player and server admin documentation, the source location and the written offer
+# (DOC-01, DOC-02), and the license of the CBA_A3 headers the mod includes. `hemtt script check_release`
+# holds the release to it (spec/07-tech-stack.md, section 5, G8).
+include = ["LICENSE", "README.md", "include/x/cba/LICENSE.md"]
 # The Blender sources of the models and animations stay out of the PBOs (docs/building.md).
 exclude = ["*.blend"]

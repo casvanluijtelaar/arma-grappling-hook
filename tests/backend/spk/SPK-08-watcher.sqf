@@ -73,11 +73,16 @@ private _watchStop = {
     {
         private _r = [_x, {
             removeMissionEventHandler ["EachFrame", bk_watchEh];
+            // A frame that draws the climber where the frame before did is a frame the engine did not move them in:
+            // a watcher that draws more frames a second than the engine steps a remote unit draws every other frame
+            // still, and the step after it doubled. The steps are taken between the places the watcher draws.
+            private _seen = [];
+            { if (_seen isEqualTo [] || { (_x distance (_seen select -1)) > 0.0001 }) then { _seen pushBack _x } } forEach bk_watch;
             private _worst = 0;
             private _big = [];
-            for "_i" from 2 to (count bk_watch - 1) do {
-                private _d1 = (bk_watch select (_i - 1)) vectorDiff (bk_watch select (_i - 2));
-                private _d2 = (bk_watch select _i) vectorDiff (bk_watch select (_i - 1));
+            for "_i" from 2 to (count _seen - 1) do {
+                private _d1 = (_seen select (_i - 1)) vectorDiff (_seen select (_i - 2));
+                private _d2 = (_seen select _i) vectorDiff (_seen select (_i - 1));
                 private _j = vectorMagnitude (_d2 vectorDiff _d1);
                 _worst = _worst max _j;
                 if (_j > 0.05 && { count _big < 12 }) then {

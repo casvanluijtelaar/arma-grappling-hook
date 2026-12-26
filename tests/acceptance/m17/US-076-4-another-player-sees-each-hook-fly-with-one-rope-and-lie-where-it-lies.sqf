@@ -18,7 +18,9 @@
 //    no edge, and it misses (as US-017-1-3); p2 sees its flight and every machine its lie the same
 //    way.
 // The flights are held last, so that both lies are held whatever a flight shows. "In flight" is
-// each frame p2 draws the bare hook more than 0.01 m from where it drew it the frame before.
+// each frame p2 draws the bare hook more than 0.01 m from where it drew it the frame before. A bare
+// hook p2 has but hides is not drawn: p2 shows it from the first frame the end of its rope is there
+// and hides it until then (docs/thrown-hook.md, "The loose rope"); the frames it hides it are kept.
 // How the loose rope flies and lies is each machine's own physics; no bar holds it (criterion 4).
 
 private _m17 = call skd_lib_acceptance_m17;

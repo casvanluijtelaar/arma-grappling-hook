@@ -18,6 +18,7 @@ class CfgRemoteExec {
         AGH_SERVER_FNC(srvPlace);
         AGH_SERVER_FNC(srvLanding);
         AGH_SERVER_FNC(srvAnim);
+        AGH_SERVER_FNC(srvTaken);
         AGH_CLIENT_FNC(clAnswer,0);
         AGH_CLIENT_FNC(clRelease,0);
         AGH_CLIENT_FNC(clRopeAppeared,1);

@@ -5,7 +5,8 @@
 // One frame of the hooks in flight this machine draws and the loose ropes it made (ROPE-11, C18), or of the one given.
 // A hook in flight: the rope's end, on the machine that made it, is held AGH_LOOSE_BACK behind where the hook is, with
 // its velocity, so the engine trails the rope behind it and the hook never meets it; the bare hook follows,
-// pointing along its travel, drawn at the rope's end where this machine made the rope and at the hook elsewhere. A
+// pointing along its travel, drawn at the rope's end on every machine: the end this machine holds where it made the
+// rope, and elsewhere the maker's end as this machine has it, shown only once that end is here. A
 // hook that touched waits for what the server decides: a rope that goes up takes the loose rope's place (agh_ropeUp,
 // in xeh_postinit), a missed hook the server makes there takes the hook's (the ground holder, drawn as the bare hook),
 // the rope's end tied to it, and with neither within AGH_LOOSE_WAIT both go. Once the missed hook lies at rest where
@@ -15,6 +16,29 @@
 
 private _list = if (_this isEqualType [] && { _this isNotEqualTo [] }) then { [_this select 0] } else { values agh_loose };
 private _now = time;
+// [loose, nearASL] call _farFind, on a machine that did not make the hook's rope: the end of its rope, the maker's
+// agh_loose_end, once it is on this machine, or objNull. It is the nearest end within AGH_LOOSE_FIND of the hook that
+// no other hook here has, not tied to a missed hook, marked with the hook's thrower, or not yet marked.
+private _farFind = {
+    params ["_l", "_near"];
+    private _far = _l get "far";
+    if (!isNull _far || { _l get "farSeen" }) exitWith { _far };
+    private _taken = (values agh_loose) apply { _x get "far" };
+    private _free = (nearestObjects [ASLToAGL _near, ["agh_loose_end"], AGH_LOOSE_FIND]) select { !(_x in _taken) && { isNull attachedTo _x } };
+    private _by = _l get "by";
+    _far = (_free select { (_x getVariable ["agh_loose_by", objNull]) isEqualTo _by }) param [0, (_free select { isNil { _x getVariable "agh_loose_by" } }) param [0, objNull]];
+    if (!isNull _far) then {
+        _l set ["far", _far];
+        _l set ["farSeen", true];
+    };
+    _far
+};
+// [end] call _farAt: the end of the rope at that end object as this machine has it, ASL.
+private _farAt = {
+    params ["_far"];
+    private _r = (ropes _far) param [0, objNull];
+    if (isNull _r) then { getPosASLVisual _far } else { AGLToASL ((ropeEndPosition _r) select 0) }
+};
 {
     private _l = _x;
     if (_l get "moving") then {
@@ -39,6 +63,15 @@ private _now = time;
                     _end setPosASL (_eye vectorAdd (_back vectorMultiply AGH_LOOSE_BACK));
                     _end setVelocity _v;
                     _tie = AGLToASL ((ropeEndPosition (_l get "rope")) select 0);
+                } else {
+                    // Another machine's hook: its rope's end is the maker's, which reaches this machine with the engine's
+                    // updates of it, metres behind this machine's own copy of the hook, so the bare hook is drawn at that
+                    // end, tied to its rope in every frame (ROPE-11); until the end is here it is not shown.
+                    private _far = [_l, _eye] call _farFind;
+                    if (!isNull _far) then {
+                        _tie = [_far] call _farAt;
+                        if (!isNull _hook && { isObjectHidden _hook }) then { _hook hideObject false };
+                    };
                 };
                 if (!isNull _hook) then {
                     // Crown first, the rope tied at its eye behind it.
@@ -47,6 +80,21 @@ private _now = time;
                     _hook setPosASL (_tie vectorAdd (_back vectorMultiply -AGH_HOOK_EYE));
                 };
                 _l set ["eye", _eye];
+            };
+        };
+        if ((_l get "state") isEqualTo "landed" && { isNull _end }) then {
+            // Another machine's hook that touched: its bare hook stays at the maker's end of its rope, which the maker
+            // holds where the hook touched, until the maker ties it to the missed hook or a rope takes its place.
+            private _far = _l get "far";
+            if (!isNull _far) then {
+                if (!isNull attachedTo _far) exitWith { [_l get "key"] call agh_fnc_looseRemove };
+                private _at = [_far] call _farAt;
+                _l set ["eye", _at];
+                // Crown first as it flew, the rope tied at its eye.
+                if (!isNull _hook) then { _hook setPosASL (_at vectorAdd ((vectorUp _hook) vectorMultiply -AGH_HOOK_EYE)) };
+            } else {
+                // The maker took its rope down: a rope went up in its place, or nothing did.
+                if (_l get "farSeen") exitWith { [_l get "key"] call agh_fnc_looseRemove };
             };
         };
         if ((_l get "state") isEqualTo "landed") then {

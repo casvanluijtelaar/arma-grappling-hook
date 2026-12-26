@@ -17,12 +17,13 @@ params ["_unit", "_feet", "_dir", "_vel"];
 // velocity, AGH_DRAW_VEL, keeps them smooth along the swing and keeps them from drawing it far on ahead through
 // a frame the climber's game holds (MP-06, US-074, SPK-08).
 private _v = _vel vectorMultiply AGH_DRAW_VEL;
-// In the frame of a switch of the unit's state, the kick that brings other machines the next update at once, so
-// they draw the unit falling for a few frames and not until an update that may be a second away (agh_fnc_holdSwitch,
-// AGH_NET_KICK, MP-06). The unit is put where it hangs all the same, and the next frame puts it there again. The
-// kick is the game's setVelocity: the velocity setVelocityTransformation gives brought no update at rest.
+// From the frame of a switch of the unit's state for AGH_NET_KICK_FRAMES more, the kick that brings other machines
+// an update carrying it and then the update after it at once, so they draw the unit falling for a few frames and not
+// until an update that may never come at rest (agh_fnc_holdSwitch, AGH_NET_KICK, MP-06). The unit is put where it
+// hangs all the same, and each frame puts it there again. The kick is the game's setVelocity: the velocity
+// setVelocityTransformation gives brought no update at rest.
 _unit setVelocityTransformation [_feet, _feet, _v, _v, _dir, _dir, [0, 0, 1], [0, 0, 1], 1];
-if (((missionNamespace getVariable ["agh_climb_hold", createHashMap]) getOrDefault ["switchFrame", -1]) == diag_frameNo) then {
+if (diag_frameNo <= ((missionNamespace getVariable ["agh_climb_hold", createHashMap]) getOrDefault ["kickUntil", -1])) then {
     _unit setVelocity (_v vectorAdd [0, 0, AGH_NET_KICK]);
 };
 ((_dir select 0) atan2 (_dir select 1) + 360) mod 360

@@ -6,7 +6,7 @@ description: "How the mod is built with HEMTT, what the build holds, and where i
 
 # Building the mod
 
-The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt`, HEMTT 1.24.0, is on the path:
+The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt`, HEMTT's launcher, is on the path:
 
 ```
 hemtt check
@@ -25,13 +25,12 @@ A person installs these, since Steam's licence and Blender's add-on are accepted
 
 ## Installing HEMTT
 
-HEMTT 1.24.0 comes from its GitHub release `v1.24.0` (`https://github.com/BrettMayson/HEMTT/releases/tag/v1.24.0`). On Windows:
+HEMTT runs at its latest release, through its launcher, which updates itself (`spec/07-tech-stack.md`, section 2). On Windows:
 
-1. Download the asset `windows-x64.zip` and check its SHA-256 against the digest the release lists, `641f5ea028342c9f1950a2fc53ad3ebb2e4bf3deba72d9fbf551dda2460d8a86`.
-2. Unpack it into `%LOCALAPPDATA%\Programs\HEMTT` and put that folder on the user's path.
-3. In a new shell, `hemtt --version` prints `hemtt 1.24.0`.
+1. `winget install BrettMayson.HEMTT` installs the launcher (`hemtt/launcher`) and puts its `hemtt` on the user's path.
+2. In a new shell, `hemtt --version` fetches the latest HEMTT release, if the launcher does not have it yet, and prints its version, `hemtt 1.25.0` on 2026-12-26. A command run after a new HEMTT release prints `Updating HEMTT <old> to <new>` once and runs the new one.
 
-The winget package `BrettMayson.HEMTT` installs HEMTT's launcher (`hemtt/launcher`), not HEMTT, so it does not install the build tool.
+No version is pinned, so a build is traced by its record: each release's milestone report records the version `hemtt --version` printed for its G1 and its `hemtt release`.
 
 ## The game's wiki
 
@@ -48,7 +47,7 @@ The winget package `BrettMayson.HEMTT` installs HEMTT's launcher (`hemtt/launche
 | `addons/rope` | `agh_rope` | The anchor `agh_anchor`, the rope state, the missed hook `agh_hook_holder`, the server's landing, place, get-on and retrieve handlers, the join entry, the drawing of the rope on every machine with a player, and the interaction-menu actions. |
 | `addons/climb` | `agh_climb` | Holding and moving the player on a rope, the stop at a surface and the step off onto ground (CLB-14, CLB-16), the motor, let go, the keys, the weapon keys on the rope, and the server's height and leave handlers. |
 | `addons/anims` | `agh_anims` | The mod's own animation states on a rope, `agh_rope_*`, their actions classes and their animations, `data/*.rtm`, binarized (`docs/animations.md`). |
-| `addons/throw` | `agh_throw` | Finding a thrown hook through CBA's fired handler, its throw speed, and the report of its first contact to the server. |
+| `addons/throw` | `agh_throw` | Finding a thrown hook through CBA's fired handler, its throw speed, the report of its first contact to the server, its loose rope, and the server's hiding of a missed hook taken with the game's Take (`agh_fnc_srvTaken`). |
 
 The version is in `addons/main/script_version.hpp`; HEMTT reads it from there. Each addon has its `$PBOPREFIX$`, `z\agh\addons\<addon>`, and includes the CBA headers vendored in `include/x/cba/` at v3.20.0, with their license file. Every source file carries the GPL-2.0-or-later notice, and `LICENSE` at the root holds the GPL-2.0 text.
 
@@ -67,3 +66,17 @@ It walks `addons/` on the real file system and holds PLAT-02: every file and fol
 It then walks `tests/backend/` and holds the in-game checks apart (`spec/07-tech-stack.md`, section 6.7, "The filter"): a check that calls `skd_fnc_handOver` outside a comment must lie in `tests/backend/g7/`, every check there must carry the tags `G7` and `G7-mNN` and no other, and no other check may carry a `G7` tag. So `--tag backend`, an area tag, a milestone tag such as `backend-m17` or an ID never selects a check that hands over and waits for the user. On 2026-12-19 it passed with the 15 in-game checks, and failed as it should on a `backend-m17` tag planted on one of them and then removed.
 
 On 2026-12-08 it passed on the tree with 147 paths, and failed as it should on three names planted for the test and then removed: a file `addons\main\Planted.txt`, an `#include "\z\agh\addons\main\Script_Mod.hpp"`, and an `AGH_CFGFUNC(letGo,LetGo)`.
+
+## The release
+
+`hemtt release`, from the repository root, builds as `hemtt build` does, signs every PBO with a key pair it makes for the release, authority `agh_<version>` (`agh_0.1.0.0` for 0.1.0), keeps only its public key, and writes the release folder `.hemttout/release` and its zip in `releases/` (which git ignores; `spec/07-tech-stack.md`, section 4). The release folder holds `addons/` with each `agh_<addon>.pbo` and its `.bisign`, `keys/agh_<version>.bikey`, and the files `.hemtt/project.toml` names in `[files] include`: `LICENSE`, `README.md`, and `include/x/cba/LICENSE.md`, the license of the CBA_A3 headers the mod includes (GEN-03).
+
+`README.md` at the repository root is the release's README: the copyright and no-warranty notice, the player documentation (DOC-02: the hooks, the grapple gun, its motor and getting a hook back, the keys and their defaults, every action, what the license allows), the server admin documentation (DOC-01: installing the key, every setting with its default and range, forcing them, the whitelist entries a mission lists, the BattlEye exception and ACE's fatigue), and the license, the source at the release's tag, the written offer and the credits to CBA_A3 and ACE3.
+
+G8 holds the release's contents with HEMTT's script `.hemtt/scripts/check_release.rhai`, after `hemtt release`:
+
+```
+hemtt script check_release
+```
+
+It reads `.hemttout/release` and ends with `fatal`, naming what is missing, unless it holds the GPL-2.0 text; a README with the copyright and no-warranty notice, the license's name and what it allows, the credits, the repository, the source at the tag, the written offer, the player's and the admin's sections, the whitelist entries and the BattlEye exception; CBA_A3's license; one `.bikey`; and every addon of `addons/` packed and signed by that key. On 2026-12-26 it passed on the release of the branch `backend/m06-release`, with the key `agh_0.1.0.0.bikey` and 8 signed addons.

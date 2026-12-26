@@ -12,7 +12,13 @@
 // The rope's end is held this far, m, behind the hook in flight, along its travel: a shell the game ends on the first thing
 // it touches, and the game's rope is a thing it touches, so the hook never meets its own rope.
 #define AGH_LOOSE_BACK 0.3
-// The longest frame, s, the rope's end is reckoned ahead for.
+// How far from its copy of a hook in flight, m, a machine that did not make the hook's rope looks for the rope's end:
+// the maker's end reaches it metres behind, and a hook the maker steered may fly elsewhere on it.
+#define AGH_LOOSE_FIND 50
 // A missed hook is at rest once slower than this, m/s, for AGH_HOOK_REST_TIME s.
 #define AGH_HOOK_REST 0.05
 #define AGH_HOOK_REST_TIME 0.5
+// The server hides a missed hook's holder its taker reports emptied (agh_fnc_srvTaken) only within this of the taker, m,
+// as the game's Take reaches a few metres, and waits at most this, s, for its own copy of the holder to be empty.
+#define AGH_TAKEN_REACH 6
+#define AGH_TAKEN_WAIT 2

@@ -271,7 +271,59 @@ bk_rope = createHashMapFromArray [
         [_step call (bk_rope get "r"), _back call (bk_rope get "r"), count _log]
     }],
 
+    // [] call g7RopesDown, on the server, for a G7 hand over that puts ropes up in a loop: for 15 minutes, takes each
+    // rope down 8 s after the server first lists it, as a retrieve does (agh_fnc_ropeRemove), so the loop's catches never
+    // pile up at one lip. Returns its script handle.
+    ["g7RopesDown", {
+        if (!isNil "bk_g7Down") then { terminate bk_g7Down };
+        bk_g7Down = [] spawn {
+            private _seen = createHashMap;
+            private _t0 = diag_tickTime;
+            while { diag_tickTime - _t0 < 900 } do {
+                {
+                    private _k = netId _x;
+                    if !(_k in _seen) then { _seen set [_k, diag_tickTime] };
+                    if (diag_tickTime - (_seen get _k) > 8) then { [_x, "retrieved"] call agh_fnc_ropeRemove };
+                } forEach (allMissionObjects "agh_anchor");
+                sleep 1;
+            };
+        };
+        bk_g7Down
+    }],
+
+    // [unit] call g7Kit, where the unit is local, for a G7 hand over that throws or fires in a loop: takes every
+    // throwable the unit carries, grenades, smoke and chemlights among them, so the loop's throws can only be the hooks
+    // it gives, and gives a carryall, so the hooks it gives fit. Returns the throwables left, [].
+    ["g7Kit", {
+        params ["_u"];
+        { _u removeMagazines (_x select 0) } forEach (throwables _u);
+        removeBackpackGlobal _u;
+        _u addBackpackGlobal "B_Carryall_mcamo";
+        throwables _u
+    }],
+
+    // [unit, posASL, radius] call g7Holds, where the unit is local: whether a G7 hand over's loop may go on with the
+    // unit: it is the player still, alive, and within radius m of where the scene put it, so a loop never goes on
+    // from a respawn or from wherever the unit has gone.
+    ["g7Holds", {
+        params ["_u", "_at", ["_r", 30]];
+        alive _u && { _u isEqualTo player } && { ((getPosASL _u) distance2D _at) < _r }
+    }],
+
     // --- in the body ---------------------------------------------------------------------------------
+
+    // [] call g7NoThrowables (body), at the start of a G7 hand over: every player that runs now carries nothing to throw,
+    // grenades, smoke and chemlights among them. A machine of this project's has seen a device's input reach every game
+    // client at once with nobody at it, the game's Throw among it, and a soldier with grenades killed himself so
+    // (docs/testing.md, "Input with nobody at the machine"). Returns the throwables left on each, all [].
+    ["g7NoThrowables", {
+        (call (bk_rope get "players")) apply {
+            [_x, {
+                { player removeMagazines (_x select 0) } forEach (throwables player);
+                throwables player
+            }] call skd_fnc_on
+        }
+    }],
 
     // [] call players (body): the machines with a player that run now.
     ["players", { (call skd_fnc_machines) select { (_x select [0, 1]) isEqualTo "p" } }],
@@ -347,6 +399,9 @@ bk_rope = createHashMapFromArray [
         private _u = [_m] call skd_fnc_player;
         [_m, { _this call (call skd_lib_backend_rope get "give") }, [_u, [_item]]] call skd_fnc_on;
         [_m, { (_this select 0) in items (_this select 1) }, format ["%1 carries %2", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
+        // The server places only for a placer it sees carry the item (agh_fnc_srvPlace), and a change of the inventory
+        // just before, as g7NoThrowables makes, can bring it the item a moment after the placer's machine has it.
+        ["server", { (_this select 0) in items (_this select 1) }, format ["the server sees %1 carry %2", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
         [_m, _pos, _dir] call skd_fnc_place;
         private _before = allMissionObjects "agh_anchor";
         [_m, { _this call agh_fnc_placeHook; true }, [_u, _item]] call skd_fnc_on;

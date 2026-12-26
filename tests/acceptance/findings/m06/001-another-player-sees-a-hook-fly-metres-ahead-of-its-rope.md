@@ -8,8 +8,10 @@ raised_by: tester
 for: backend
 checks: [acceptance/m17/US-076-4-another-player-sees-each-hook-fly-with-one-rope-and-lie-where-it-lies]
 stories: [US-076]
-addressed: []
-verified: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-24T16:50:00+01:00, note: "Every machine but the maker draws the bare hook in flight at the end of its rope, the maker's agh_loose_end as the engine brings it, found by the thrower the maker marks on it (agh_loose_by), and shows it once that end is there; the 2.5 m bar to the hook itself is held on the maker's machine (spec/04-functional-requirements.md, section 1, 'The loose rope as a check reads it'; docs/thrown-hook.md, 'The loose rope'). shakedown run --tag M06-001 in dedicated-two-cba: r-20261224-164032-10, US-076-4 pass, with backend/throw/ROPE-11-another-player-draws-the-hook-at-its-rope-s-end, which failed without the change (r-20261222-233817-7, 3 frames up to 17 m)." }
+verified:
+  - { by: "claude-code/tester", at: 2026-12-24T18:24:00+01:00 }
 ---
 
 # M06-001 Another player sees a hook fly metres ahead of its rope
