@@ -107,6 +107,12 @@
 // follows within a few frames and the fall stays at about 3 cm; 1 m/s left it at up to 0.1 m and 0.2 m/s near a
 // second (agh_fnc_holdMove, agh_fnc_holdSwitch, MP-06).
 #define AGH_NET_KICK 1.5
+// The kick lasts this many frames after the frame of the switch. Given in that frame alone, the update it brings can
+// leave once the kick is over, carrying the switch and no velocity to set right, and then no update follows it: at
+// rest the other machines draw the climber falling to the ground from half a second after it and keep them there
+// (backend/climb/US-057-watchers-see-a-climber-turn-on-the-wall, 3.0 m, now and then). Held this long, the update it
+// brings carries the kick, and the one that sets the kick right follows within a few frames.
+#define AGH_NET_KICK_FRAMES 3
 // The climber's own machine switches the pose of a turn on the wall no more often than once in this many seconds, so
 // each switch's kick has brought the next update before the next switch (agh_fnc_turnPose, MP-06). A walk's loop
 // goes back at its end whatever the time.
