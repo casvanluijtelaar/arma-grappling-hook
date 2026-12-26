@@ -51,9 +51,7 @@ private _listed = [];
         params ["_wl"];
         private _files = [];
         {
-            {
-                { _files pushBackUnique getText (_x >> "file") } forEach ("true" configClasses _x);
-            } forEach ("true" configClasses _x);
+            { _files pushBackUnique getText (_x >> "file") } forEach ("true" configClasses _x);
         } forEach ("true" configClasses (configFile >> "CfgFunctions" >> "agh"));
         {
             private _root = configFile >> _x;
