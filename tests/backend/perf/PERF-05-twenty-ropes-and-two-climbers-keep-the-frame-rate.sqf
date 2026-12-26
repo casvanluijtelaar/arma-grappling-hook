@@ -126,12 +126,13 @@ private _ropes = [];
         [_x, {
             params ["_ground"];
             bk_perfGround = _ground;
+            // The input is given once at each turn, as a player presses a key once and holds it.
+            bk_perfDir = "up";
             bk_perfEh = addMissionEventHandler ["EachFrame", {
                 if (isNil "agh_climb_hold") exitWith {};
                 private _h = ((getPosASL player) select 2) - bk_perfGround;
-                private _s = player getVariable ["agh_climbState", "OFF"];
-                if (_h < 3 && { _s isNotEqualTo "CLIMBING_UP" }) then { [player, "up"] call agh_fnc_setClimbInput };
-                if (_h > 8 && { _s isNotEqualTo "CLIMBING_DOWN" }) then { [player, "down"] call agh_fnc_setClimbInput };
+                if (_h < 3 && { bk_perfDir isNotEqualTo "up" }) then { bk_perfDir = "up"; [player, "up"] call agh_fnc_setClimbInput };
+                if (_h > 8 && { bk_perfDir isNotEqualTo "down" }) then { bk_perfDir = "down"; [player, "down"] call agh_fnc_setClimbInput };
                 if (getStamina player < 30) then { player setStamina 60 };
             }];
             [player, "up"] call agh_fnc_setClimbInput;
