@@ -93,7 +93,7 @@ A change lands on `main` when the gates of what it touched pass. A milestone is 
 | G5 Start | When the user asks for it: `shakedown run --each-setup --tag G5`, whose check `backend/start/G5-start` runs in `dedicated-hc-cba` and `dedicated-hc-cba-ace`, which start every kind of machine a dedicated session has: the server, a game client and a headless client; then, in a session of each of those setups, `shakedown logs --machine <m>` with no `--run` over each machine, which reads the machine's whole log from its game start (a run's logs hold only the lines from the run's start on, after the game started; Shakedown 0.2.1, `docs/script-errors-and-logs.md`), with the two greps of the log rule below | The session starts, which means the server loaded its mission and every client joined it; the check passes; and no machine's log from its game start holds a `Warning Message` line, the text of a warning box, or a warning or error that names the mod (CMP-01, CMP-05), but for the one engine line below, on the machine `server` of a dedicated setup. |
 | G6 Acceptance | The test developer's checks, `shakedown run --setup <setup> --tag acceptance-<milestone>`, run by the test developer, once in `sp-cba`, and those that need ACE once in `sp-cba-ace`; in `dedicated-hc-cba`, `dedicated-hc-cba-ace`, `dedicated-two-*` and `dedicated-late-*` when the user asks for it, one `shakedown run --setup <setup>` per setup | Every check passes in the setup it ran in; a check that names none of the run's setup ends `not run`; findings are closed. A verify round runs a finding's checks once, in the setup where the finding showed. |
 | G7 In game | With the user at the machine: the backend's in-game checks of the milestone, listed by `shakedown list --tag G7-mNN`, each run alone with `shakedown run --setup <setup> <id>`: the check builds the situation and hands it over to the user with `skd_fnc_handOver` (section 6.7) | The user signs them off in the milestone. |
-| G8 Release | The acceptance suite on the dedicated setups, from M06, and from M16 on the Linux dedicated setups too; the performance run of PERF-05 and PERF-06; the release contents of GEN-03 | Each passes. |
+| G8 Release | The acceptance suite on the dedicated setups, from M06, and from M16 on the Linux dedicated setups too; the performance run of PERF-05 and PERF-06, the backend's checks `docs/testing.md`, "The performance run", names; the release contents of GEN-03, `hemtt script check_release` after `hemtt release`, the HEMTT script `.hemtt/scripts/check_release.rhai` | Each passes. |
 
 **The engine's start-up line.** A dedicated server of game 2.22 writes this line to its log during engine start-up, about 6 s before it starts the mission:
 
@@ -187,7 +187,7 @@ Throwing and firing are done with the engine's own commands (`forceWeaponFire`, 
 
 One query a check may call on any machine, the server included: `[anchor] call agh_fnc_ropePose` returns the points, ASL, of the rope that machine poses for the anchor, from the top along the rope to its free end, through the hip of the holder as that machine sees it. On the server it is the server's rope, against which MP-01 measures every machine's `agh_ropeDrawn`; `[anchor] call agh_fnc_ropeHands` on the server gives the point the server's rope runs through the holder's hip by, or `[]` for none.
 
-Server functions, the only ones a client may remote-execute, each whitelisted for the server alone (AUTH-07). A malicious-intent check calls them directly with forged arguments:
+Server functions, the only ones a client may remote-execute, each whitelisted for the server alone (AUTH-07); a client remote-executes nothing else, no command of the game among it, so a mission's whitelist and a BattlEye filter need name only these (MP-05). Each is whitelisted from the release that builds it, the Zeus functions from M12's. A malicious-intent check calls them directly with forged arguments:
 
 | Function | Arguments |
 |---|---|
@@ -199,6 +199,7 @@ Server functions, the only ones a client may remote-execute, each whitelisted fo
 | `agh_fnc_srvAnim` | `[unit, move]`, a rope state of the mod's or a game state a climber leaves the rope in |
 | `agh_fnc_srvRetrieve` | `[unit, anchor]` |
 | `agh_fnc_srvPlace` | `[unit, itemClass]` |
+| `agh_fnc_srvTaken` | `[unit, holder]`: the unit took the hook out of a missed hook's holder with the game's Take, and the server hides the emptied holder on every machine (THR-03) |
 | `agh_fnc_srvZeusPlace` | `[unit, positionASL, direction]` |
 | `agh_fnc_srvZeusRemove` | `[unit, anchor]` |
 

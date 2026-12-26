@@ -48,6 +48,7 @@ class CfgFunctions {
             AGH_CFGFUNC(looseRope,looserope);
             AGH_CFGFUNC(looseRemove,looseremove);
             AGH_CFGFUNC(looseTie,loosetie);
+            AGH_CFGFUNC(srvTaken,srvtaken);
         };
     };
 };
