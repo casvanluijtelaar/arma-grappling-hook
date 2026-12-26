@@ -6,7 +6,7 @@ description: "How the mod is built with HEMTT, what the build holds, and where i
 
 # Building the mod
 
-The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt`, HEMTT 1.24.0, is on the path:
+The mod is built with HEMTT (`spec/07-tech-stack.md`, sections 2 and 4) from the repository root, in a shell where `hemtt`, HEMTT's launcher, is on the path:
 
 ```
 hemtt check
@@ -25,13 +25,12 @@ A person installs these, since Steam's licence and Blender's add-on are accepted
 
 ## Installing HEMTT
 
-HEMTT 1.24.0 comes from its GitHub release `v1.24.0` (`https://github.com/BrettMayson/HEMTT/releases/tag/v1.24.0`). On Windows:
+HEMTT runs at its latest release, through its launcher, which updates itself (`spec/07-tech-stack.md`, section 2). On Windows:
 
-1. Download the asset `windows-x64.zip` and check its SHA-256 against the digest the release lists, `641f5ea028342c9f1950a2fc53ad3ebb2e4bf3deba72d9fbf551dda2460d8a86`.
-2. Unpack it into `%LOCALAPPDATA%\Programs\HEMTT` and put that folder on the user's path.
-3. In a new shell, `hemtt --version` prints `hemtt 1.24.0`.
+1. `winget install BrettMayson.HEMTT` installs the launcher (`hemtt/launcher`) and puts its `hemtt` on the user's path.
+2. In a new shell, `hemtt --version` fetches the latest HEMTT release, if the launcher does not have it yet, and prints its version, `hemtt 1.25.0` on 2026-12-26. A command run after a new HEMTT release prints `Updating HEMTT <old> to <new>` once and runs the new one.
 
-The winget package `BrettMayson.HEMTT` installs HEMTT's launcher (`hemtt/launcher`), not HEMTT, so it does not install the build tool.
+No version is pinned, so a build is traced by its record: each release's milestone report records the version `hemtt --version` printed for its G1 and its `hemtt release`.
 
 ## The game's wiki
 
