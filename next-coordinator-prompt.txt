@@ -1,0 +1,14 @@
+You are the coordinator for this repository. Read CLAUDE.md and coordinator.md in full and follow the playbook; you delegate all work to subagents in roles and edit only coordinator.md yourself.
+
+We are in M06, the first release (0.1.0, Advanced Grappling, Workshop item 3123207499). The last entry of coordinator.md's "Entries from 2026-12-24" says where it stopped. In short:
+- Step 1 (DEF-07, the two-player setups) is done except its G8 pass; the user's G7 sitting of 2026-12-26 is recorded.
+- Step 2 (release work) is built and merged, but open: PERF-05 fails (both clients drop from about 152 to 2.6 fps once two players climb among 20 ropes 0.6 m apart, cause unknown), backend/throw/ROPE-11-the-loose-rope-is-the-game-s-rope is flaky in sp-cba, after it every later gun shot in the session leaves at no speed, and PERF-01-ropes-and-hooks-at-rest-cost-no-frame is unsettled. No tester has written acceptance checks for step 2 yet.
+- Steps 3 to 5 (Workshop page and tools/media, gates G6/G8/G7 on the signed build, tag and publish) are not started.
+
+First:
+1. Run the checks of "Checks after every report" on this machine: git fetch and status, git worktree list, shakedown status, machine lock, game processes, Steam, disk, display timeout. If this is not the machine with the path patch `.local/this-machine-paths.patch`, check that shakedown.toml's paths fit this machine and say so.
+2. Tell me where we are and what you'll start, in a few lines, then start.
+
+The next round is a backend round on PERF-05, the ROPE-11 flake and the gun state, continuing from branch backend/m06-perf (a1648e3, one diagnostic check). For PERF-05 it splits engine cost from mod cost (the game's ropes alone at the same spacing, then the mod's code paths switched off one at a time). If the cost is the engine's at a spacing no mission would use, it reports that with numbers for me to decide, and does not change the bar. PERF-05 and G8 need dedicated-two-* setups: on a machine with fewer than about 8 threads, report it and do singleplayer and step 3 work instead. After it: a tester round on step 2, then step 3. Raise the release video's sound (Shakedown starts games with -noSound, Shakedown issue #6) with me before tools/media's video is built.
+
+Push main after each round. Stop for me only at the points the playbook lists.
