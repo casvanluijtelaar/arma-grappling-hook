@@ -6,19 +6,23 @@ description: "How the test developer's checks of M06 time a frame, a look, a dec
 
 # The acceptance suite of M06
 
-The checks in `tests/acceptance/m06/` hold step 2 of M06, "The release's own work" (`plan/milestones/m06.md`): US-048, US-054 and US-065 and the requirements AUTH-07, CLB-10, GEN-04, MP-05, PERF-01, PERF-02, PERF-04 to PERF-06 and PLAT-05. They are written from the stories, `spec/04-functional-requirements.md`, `spec/06-non-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/multiplayer.md`, `docs/climbing.md` and `docs/thrown-hook.md`. The helpers are `tests/_lib/acceptance_m06.sqf`, `call skd_lib_acceptance_m06`; the checks also call those of M00 to M03 and M17 (the scenes, the throw, the climber's frame log, the second soldier). Every check is tagged `acceptance`, `acceptance-m06` and the IDs it holds.
+The checks in `tests/acceptance/m06/` hold step 2 of M06, "The release's own work" (`plan/milestones/m06.md`): US-048, US-054 and US-065 and the requirements AUTH-07, CLB-10, CLB-15 at a low edge drop, GEN-04, MP-05, PERF-01, PERF-02, PERF-04 to PERF-06 and PLAT-05. They are written from the stories, `spec/04-functional-requirements.md`, `spec/06-non-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/multiplayer.md`, `docs/climbing.md` and `docs/thrown-hook.md`. The helpers are `tests/_lib/acceptance_m06.sqf`, `call skd_lib_acceptance_m06`; the checks also call those of M00 to M03 and M17 (the scenes, the throw, the climber's frame log, the second soldier). Every check is tagged `acceptance`, `acceptance-m06` and the IDs it holds.
 
 ## The cost of a frame
 
-The display caps the game at 60 frames a second, so a cost under the cap does not show. `meter` holds each frame 18 ms and logs its length, so what the mod adds lengthens the frame. A cost is a difference between two spans on the same machine in the same scene. What runs every frame is read from the median frame, and what runs twice a second is timed by itself.
+The display caps the game at 60 frames a second, so a cost under the cap does not show. `meter` holds each frame 18 ms and logs its length, so what the mod adds lengthens the frame. A cost is a difference between two spans on the same machine in the same scene. What runs every frame is read from the mean of the middle three quarters of the frames (`spread`), which leaves out the frames of what runs twice a second, and that is timed by itself.
 
-The game's clock moves in steps of about 1 ms once a session has run a while, so no single reading is held, only means.
+The game's clock moves in steps of about 1 ms once a session has run a while, so no single reading is held, and no median either, only means. A median of frames is a whole step: the difference of four of them read a cost of 0.4 ms as 0, 1 or 2 ms, and failed a bar of 1.30 ms once in 12 runs. Over 20 runs of 8 s the mean of the middle frames puts the same cost at 0.44 ms, between -0.12 and 0.80 ms.
 
 ## The cost of one function
 
-`time` puts a timer round a function the documents name and `giveBack` puts the function back. With a second argument it runs the function that many times in each call and takes the mean. That is only right for a function that answers and changes nothing: `agh_fnc_landingDecide` puts up the rope or the missed hook itself, so 20 runs of it left 20 of them and their cost was read as the decision's. US-065-3 therefore times the edge check, `agh_fnc_findEdge`, and holds that each landing left one rope or one missed hook.
+`time` puts a timer round a function the documents name and `giveBack` puts the function back. A function that runs in every frame needs no more: over some 660 frames the mean of readings of 0 and 1 ms lies within about 0.03 ms. With a second argument it runs the function that many times in each call and takes the mean. That is only right for a function that answers and changes nothing: `agh_fnc_landingDecide` puts up the rope or the missed hook itself, so 20 runs of it left 20 of them and their cost was read as the decision's. US-065-3 therefore times the edge check, `agh_fnc_findEdge`, and holds that each landing left one rope or one missed hook.
 
 PERF-06's decisions are real throws at a wall. The server drops a landing report with no throw behind it (AUTH-03) and decides nothing, so a forged report times nothing.
+
+## An object with no inventory
+
+`maxLoad` and `canAdd` for a magazine, a weapon, an item and a backpack read whether an object takes anything in, and the missed hook's holder beside it is the control. The game's "Gear" action does not: it opens on whatever object it is given, a road cone too, and on the ground when it is given none.
 
 ## A server and a game that stall
 
@@ -48,4 +52,5 @@ US-048-3 in `sp-cba` has a second soldier ask the server's functions itself. A m
 - A mission that whitelists remote execution, and BattlEye: Shakedown plays a mission of its own, whose `CfgRemoteExec` a check cannot set, and starts every server with BattlEye off. The user does both by hand in G7 (`plan/milestones/m06.md`, "Exit criteria"). AUTH-07's checks hold the mod's own whitelist.
 - GEN-03, DOC-01, DOC-02 and US-063's documents: what a document says has no check. Its gaps are findings. The release's files are G8's.
 - That release name, logo and pictures do not read as another's product: the user's look in G7. GEN-04 holds that nothing in the mod is named after the release.
+- What the player's own inventory key and scroll menu offer beside a missed hook, whose loose rope's end has no inventory (US-055 criterion 3, M06-005): a check cannot press the game's key. By hand, with a missed hook on the ground, the scroll menu and the key open that hook's holder and nothing else of the mod's.
 - US-081, US-082, DOC-03 and DOC-04: the Workshop page, step 3 of the milestone, is not built.

@@ -10,7 +10,8 @@ checks: [acceptance/m06/PERF-02-a-climb-among-twenty-ropes-costs-what-it-costs-b
 stories: [US-065]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "A climber over a floor that runs on level round their feet is offered nothing at once, and each ray of the look does less beside it, so a look among 20 ropes takes 0.9 to 1.2 ms at the rope's foot and 3.7 to 4.3 ms up the face (docs/climbing.md, 'Climbing over and stepping off'; docs/milestones/m06.md, 'The look for a top among many ropes'). backend/perf/PERF-02-the-look-for-a-top-among-twenty-ropes-stays-under-its-bar failed without it at 21.3 ms (r-20261227-044432-5) and passes. The named check reads a mean of 3.0 to 3.7 ms a look and passed 11 of 12 in sp-cba (r-20261227-043523-3, r-20261227-052239-8); the one failure (r-20261227-043414-2) is its other bar, the median frame of the climb, 2.0 ms against 1.30 ms, which the finer readings put at 1.2 ms, so that bar is held by less than a coarse step of the clock." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T07:10:00+01:00 }
 ---
 
 # M06-004 Among 20 ropes the look for a top holds a climber's frame up to 18 ms
@@ -39,3 +40,11 @@ A climber who starts up a rope on a face with many ropes sees the picture hitch 
 ## The check
 
 `acceptance/m06/PERF-02-a-climb-among-twenty-ropes-costs-what-it-costs-beside-none` fails with "the look for a top to step off onto takes under 5 ms among 20 ropes" in both runs that time the look itself.
+
+## The verify of 2026-12-27
+
+On the mod of `main` at `2b40081`, in `sp-cba`, the named check passed 26 of 26: 6 with 4 s of climb (`r-20261227-053701-2`), a mean of 2.9 to 3.4 ms a look among 20 ropes, and 20 with 8 s (`r-20261227-054743-8`), 3.6 to 4.4 ms, against 5 ms. The first two looks of a climb, at the rope's foot, read 1 ms each. Closed.
+
+The answer's 1 failure in 12, on what the climb adds to a frame, was the check's: it held the difference of four medians, each a whole step of the clock of about 1 ms, so it read 0, 1 or 2 ms for one cost. The check reads the mean of the middle three quarters of the frames over 8 s. In the 20 runs 19 ropes beside the climber add -0.12 to 0.80 ms to a frame, 0.44 ms on average, under 1.30 ms.
+
+What the climb runs in every frame is [M06-010](010-beside-20-ropes-a-climb-runs-over-1-ms-in-every-frame.md). A top the look leaves out at the rope's foot where the edge drop is set low is [M06-011](011-at-the-rope-s-foot-a-low-top-is-not-offered-where-the-edge-drop-allows-it.md).

@@ -10,7 +10,8 @@ checks: []
 stories: [US-048, US-054]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "Changed docs/multiplayer.md, 'Remote execution, whitelists and BattlEye', and README.md, 'Remote execution: the whitelist': a let go releases the player at once whether or not the server hears it (PR-09), and where agh_fnc_srvLeave is blocked the server keeps the player as the holder and the rope is of no use until they go down, leave or the rope is removed. Whether the server should free such a rope is not settled by the spec or the research, so no requirement and no code changed; the question is open for the user, with its readings, in docs/milestones/m06.md, 'A let go the server never hears'." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T07:10:00+01:00 }
 ---
 
 # M06-007 The documents disagree on a let go the server never hears
@@ -34,3 +35,9 @@ Two things are for the documents to settle: the sentence in `docs/multiplayer.md
 ## The check
 
 None holds the document. `acceptance/m06/US-048-4-US-054-3-a-blocked-call-drops-nobody` holds PR-09's step 2 with the call blocked, and names the server's holder in its evidence.
+
+## The verify of 2026-12-27
+
+`docs/multiplayer.md` and `README.md` say what PR-09 says, that a let go releases the player at once whether or not the server hears it, and what the server then has of the rope. Read against the mod of `main` at `2b40081` in `sp-cba` with `agh_fnc_srvLeave` blocked (`r-20261227-060219-10`): off the rope, p1 stays the server's holder, does not get on another rope, does not retrieve the first, and the rope is free once p1 goes down, as the document says. `acceptance/m06/US-048-4-US-054-3-a-blocked-call-drops-nobody` passes (`r-20261227-053522-1`). The documents agree with PR-09, MP-05 and CLB-10. Closed.
+
+Whether the server should free such a rope sooner is the user's to decide (`docs/milestones/m06.md`, "A let go the server never hears"). This verify settles nothing about it.

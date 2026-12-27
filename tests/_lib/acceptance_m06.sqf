@@ -130,8 +130,10 @@ _m set ["mean", {
 }];
 
 // (any) The frames between the ticks _t0 and _t1, ms: [the median frame, the mean of the _k longest
-// frames, the longest, frames counted, the 12 longest]. What runs in every frame shows in the median, what runs
-// now and then, _k times in that span, in the longest frames.
+// frames, the longest, frames counted, the 12 longest, the mean of the middle three quarters]. What
+// runs in every frame shows in the mean of the middle frames, which leaves out the eighth longest and
+// the eighth shortest and reads finer than the clock's step of about 1 ms, where a median is a whole
+// step; what runs now and then, _k times in that span, shows in the longest frames.
 _m set ["spread", {
     params ["_t0", "_t1", "_k"];
     private _r = acc_m06_ticks select { _x >= _t0 && { _x <= _t1 } };
@@ -141,7 +143,11 @@ _m set ["spread", {
     _d sort false;
     private _sum = 0;
     for "_i" from 0 to (_k - 1) do { _sum = _sum + (_d select _i) };
-    [_d select (floor ((count _d) / 2)), _sum / _k, _d select 0, count _d, _d select [0, 12]]
+    private _cut = floor ((count _d) / 8);
+    private _mid = _d select [_cut, (count _d) - 2 * _cut];
+    private _all = 0;
+    { _all = _all + _x } forEach _mid;
+    [_d select (floor ((count _d) / 2)), _sum / _k, _d select 0, count _d, _d select [0, 12], _all / (count _mid)]
 }];
 
 // (body) The mean frame of _who over the next _secs s, metered already: [ms, frames].

@@ -1,5 +1,5 @@
 // @check ROPE-08 The bare hook in flight is of the mod's own class, not simulated, with no inventory, unharmed by a blast and no kind of thing other mods act on, and the end of the loose rope holds no inventory either
-// @tags acceptance acceptance-m06 ROPE-08 ROPE-11 M06-005
+// @tags acceptance acceptance-m06 ROPE-08 ROPE-11 US-055 M06-005
 // @setups sp-cba sp-cba-ace
 // @timeout 90
 //
@@ -13,8 +13,11 @@
 //    magazines, backpacks or passengers, no crew and no action of its config's.
 // 2. The loose rope's end, agh_loose_end, "a transport class of the mod's own with an empty model and
 //    no damage, crew or cargo", takes no damage, has no room, no crew and no action either.
-//    With the missed hook at rest, it takes no magazine in (canAdd), and the game's inventory
-//    opened on it (the Gear action) opens on no container of that class.
+//    With the missed hook at rest it has no load to give (maxLoad) and takes in no magazine, weapon,
+//    item or backpack (canAdd), where the missed hook's own holder, a container, takes in each.
+//    Whether the inventory opens on it is not asked by script: the Gear action opens on whatever
+//    object it is given, a road cone too. What a player's own key and scroll menu offer beside it
+//    is a look by hand (US-055 criterion 3; tests/acceptance/docs/m06-suite.md).
 // 3. The missed hook lies with its item, and no hook in flight is left then.
 // 4. No damage: a Mk 82 bomb set off 3 m from a hook in flight as the machine draws one, local and
 //    its simulation off, and 1 m from a loose end leaves both at damage 0, and wrecks a car 5 m off.
@@ -67,26 +70,21 @@ if ((_r select 9) isNotEqualTo []) then { [_r select 9, "==", [false, false, 0],
     }] call skd_fnc_on;
     ["p1", { !alive (acc_m06_blast select 2) }, "the blast wrecks the car", 10] call skd_fnc_waitUntil;
     private _d = ["p1", { acc_m06_blast apply { [typeOf _x, damage _x] } }] call skd_fnc_on;
+    ["p1", { { deleteVehicle _x } forEach acc_m06_blast; acc_m06_blast = []; true }] call skd_fnc_on;
     ["damage after the blast", _d] call skd_fnc_evidence;
     [(_d select [0, 2]) apply { _x select 1 }, "==", [0, 0], "the blast damages neither the hook in flight nor the loose rope's end"] call skd_fnc_expect;
 }] call skd_fnc_step;
 ["the loose rope's end holds nothing", {
     params ["_h"];
-    ["p1", {
+    private _r = ["p1", {
         params ["_h"];
-        private _p = getPosASL _h;
-        player setPosASL [(_p select 0) + 0.8, _p select 1, _p select 2];
-        acc_m06_opened = [];
-        acc_m06_openedEh = player addEventHandler ["InventoryOpened", { acc_m06_opened pushBack [typeOf (_this select 1), typeOf (_this select 2)]; false }];
-        player action ["Gear", _h getVariable ["agh_loose_end", objNull]];
-        true
+        [_h getVariable ["agh_loose_end", objNull], _h] apply {
+            private _o = _x;
+            [typeOf _o, maxLoad _o, ["30Rnd_65x39_caseless_mag", "arifle_MX_F", "FirstAidKit", "B_AssaultPack_khk"] apply { _o canAdd _x }]
+        }
     }, [_h]] call skd_fnc_on;
-    [{ (findDisplay 602) closeDisplay 2; if (!isNil "acc_m06_openedEh") then { player removeEventHandler ["InventoryOpened", acc_m06_openedEh]; acc_m06_openedEh = nil } }, [], "p1"] call skd_fnc_cleanup;
-    ["p1", { acc_m06_opened isNotEqualTo [] }, "the inventory opens", 5] call skd_fnc_tryWaitUntil;
-    private _r = ["p1", { params ["_h"]; private _e = _h getVariable ["agh_loose_end", objNull]; [isNull _e, _e canAdd "30Rnd_65x39_caseless_mag", acc_m06_opened] }, [_h]] call skd_fnc_on;
-    ["the loose end at rest: [gone, takes a magazine in, the containers the inventory opened on]", _r] call skd_fnc_evidence;
-    [_r select 0, "==", false, "the missed hook has its loose end"] call skd_fnc_expect;
-    [_r select 1, "==", false, "the loose rope's end takes no item in"] call skd_fnc_expect;
-    [(flatten (_r select 2)) find "agh_loose_end", "==", -1, "the inventory does not open on the loose rope's end"] call skd_fnc_expect;
+    ["the loose end at rest, then its missed hook: [class, the load it has room for, takes in a magazine, a weapon, an item, a backpack]", _r] call skd_fnc_evidence;
+    [_r select 0, "==", ["agh_loose_end", 0, [false, false, false, false]], "the loose rope's end has room for nothing and takes no magazine, weapon, item or backpack in"] call skd_fnc_expect;
+    [(_r select 1) select 2, "==", [true, true, true, true], "the missed hook's holder, a container, takes each of them in"] call skd_fnc_expect;
 }, [_h select 0]] call skd_fnc_step;
 ["p1", { ([getPosASL player, 100] call ((call skd_lib_acceptance_m17) get "bareHooks")) isEqualTo [] }, "==", true, "no hook in flight is left once it lies", 5] call skd_fnc_expectOn;

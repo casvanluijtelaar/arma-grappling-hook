@@ -10,7 +10,8 @@ checks: []
 stories: [US-048]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "Changed spec/stories/player/US-048-something-touches-my-feet-while-i-climb.md, criterion 1: the climber stays on the rope at a ledge, sill or overhang with no room above it for a crouch, and is on their feet, off the rope, on one with that room (CLB-16, US-080); CLB-16 is among its requirements, and in spec/stories/coverage.md." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T07:10:00+01:00 }
 ---
 
 # M06-009 US-048 keeps a climber on the rope at a ledge where CLB-16 stands them on it
@@ -32,3 +33,7 @@ Who reads the story alone takes the step off onto a ledge (US-080) for the fall 
 ## The check
 
 None holds the document. `acceptance/m06/US-048-1-i-climb-past-a-sill-my-feet-touch` holds the criterion where the sill is too shallow to stand on.
+
+## The verify of 2026-12-27
+
+Criterion 1 keeps the climber on the rope at a ledge, sill or overhang with no room above it for a crouch, and has them on their feet, off the rope, on one with that room. That agrees with CLB-10, CLB-16 and US-080, criteria 2 and 5, and US-072, criterion 5. `spec/stories/coverage.md` lists US-048 under CLB-16, and US-072, whose requirements name it too. `acceptance/m06/US-048-1-i-climb-past-a-sill-my-feet-touch` holds the sill and passes (`r-20261227-053522-1`): 3528 frames, none off the rope. Closed.

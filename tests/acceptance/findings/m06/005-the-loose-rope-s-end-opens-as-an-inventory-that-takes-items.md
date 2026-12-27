@@ -35,3 +35,16 @@ A player can put a weapon, magazines or a backpack into an object nobody sees. T
 ## The check
 
 `acceptance/m06/ROPE-08-the-hook-in-flight-is-nothing-other-mods-act-on` fails with "the loose rope's end takes no item in" in every run.
+
+## The verify of 2026-12-27
+
+ROPE-08 promises an end "with no inventory", and US-055 criterion 3 says for whom: "No object of the mod has an inventory a player can open, except a missed hook's own ground holder". It promises nothing of an inventory a script opens on a named object.
+
+On the mod of `main` at `2b40081`:
+
+- **The end takes nothing in.** Its `maxLoad` is 0, and `canAdd` is false for a magazine, a weapon, an item and a backpack, where the missed hook's own holder beside it takes in each.
+- **The game's "Gear" action says nothing of an inventory.** Given an object it opens on that object, whatever it is: `RoadCone_F` and `Land_HelipadEmpty_F`, which have no room either, open as `agh_loose_end` does (`r-20261227-054044-3`). Given none it opens on the ground, beside an ammunition box too (`r-20261227-054301-4`). So the check's expectation that this action does not open on the end asked for more than the contract, and it is out of the check. In its place the check holds the end's room, for every kind of item.
+
+The check passes in `sp-cba` (`r-20261227-054723-7`, 2 of 2) and in `sp-cba-ace` (`r-20261227-060547-13`, 2 of 2). The defect the finding shows, an end that takes items in, does not show. What the player's own inventory key and scroll menu offer beside a missed hook, no check can press; it is a look by hand (`tests/acceptance/docs/m06-suite.md`, "What no check drives").
+
+The finding stays open in its keys until the backend developer's `addressed` entry names what it changed; a `verified` entry after it closes it on these runs.
