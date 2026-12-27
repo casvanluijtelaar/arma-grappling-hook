@@ -15,5 +15,7 @@ if (!isNull _hook) then {
 };
 private _object = _l get "shows";
 _l set ["shows", objNull];
+[_l get "anchor", true] call agh_fnc_ropeShow;
+_l set ["anchor", objNull];
 _l set ["showAt", -1];
 if (!isNull _object && { !(_object getVariable ["agh_taken", false]) }) then { _object hideObject false };

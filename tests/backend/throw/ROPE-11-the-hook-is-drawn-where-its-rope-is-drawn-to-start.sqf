@@ -13,6 +13,9 @@
 // each bare hook that shows, as each frame is drawn. A miss and a catch, thrown and fired: from the hook's first frame
 // until a second after it touched, one hook shows in every frame, the hook in flight or what took its place; the hook in
 // flight is within 0.05 m of the drawn rope's start in every frame the rope is drawn; it never goes back along its way;
+// it comes to within 0.5 m of the place its rope's end was held at, and what it flies in one more frame, before what takes
+// its place shows (M06-015); from the first drawn rope on one rope shows in every frame, the loose one or, after a catch,
+// the hanging one, but for one frame at the swap; the hanging rope shows with all of its objects, within FB-01's second;
 // and once it touched it goes on to what takes its place in steps no faster than three times its flight, as the engine
 // draws the rope's start the last bit to its end in one frame, but for the 0.2 m a missed hook is laid out from what it
 // touched: a hook put there in one step, 1 m from a throw's drawn hook and 4 m from a gun's, goes four times as fast. In
@@ -32,7 +35,7 @@ private _scene = call (bk_rope get "scene");
 
 // Each frame p1 draws, from the first with a hook in flight: [time, the state of its loose rope, eyes of the flying hooks
 // that show, eyes of the missed hooks that show, how many new lip hooks show, where the rope is drawn to start or [], its
-// end, the frame's time].
+// end, the frame's time, [segments of new hanging ropes that show, all of them, points it says it draws them through]].
 private _logStart = {
     ["p1", {
         bk_drawnLog = [];
@@ -57,7 +60,15 @@ private _logStart = {
                 if (bk_drawnFrom isEqualTo []) then { bk_drawnFrom = [_end, false] };
                 if ((_start distance _end) > ([((bk_drawnFrom select 0) distance _end) + 1, 25] select (bk_drawnFrom select 1))) then { _start = [] } else { bk_drawnFrom set [1, true] };
             };
-            bk_drawnLog pushBack [time, bk_drawnL get "state", _fly, _lie, _lip, _start, _end, diag_deltaTime];
+            private _hung = [0, 0, 0];
+            {
+                if !(_x in bk_drawnRopes) then {
+                    _y params ["_a", "_hang", "_coils", "", "_coil"];
+                    private _objs = _hang + (_coils select [0, _coil]);
+                    _hung = [{ !isObjectHidden _x } count _objs, count _objs, count (_a getVariable ["agh_ropeDrawn", []])];
+                };
+            } forEach agh_rope_drawn;
+            bk_drawnLog pushBack [time, bk_drawnL get "state", _fly, _lie, _lip, _start, _end, diag_deltaTime, _hung];
         }];
         true
     }] call skd_fnc_on;
@@ -84,8 +95,21 @@ private _judge = {
         private _lastFly = [];
         private _way = [];
         private _swap = -1;
+        private _left = -1;
+        private _lastStep = 0;
+        private _both = 0;
+        private _none = 0;
+        private _part = 0;
+        private _touched = -1;
+        private _hungAt = -1;
         {
-            _x params ["_t", "_state", "_fly", "_lie", "_lip", "_start", "_end"];
+            _x params ["_t", "_state", "_fly", "_lie", "_lip", "_start", "_end", "", "_hung"];
+            if (_touched < 0 && { _state isNotEqualTo "flying" }) then { _touched = _t };
+            _hung params ["_hangs", "_all", "_pts"];
+            if (_hangs > 0 && { _hungAt < 0 }) then { _hungAt = _t };
+            if (_hangs > 0 && { _end isNotEqualTo [] }) then { _both = _both + 1 };
+            if (_joined > 0 && { _hangs == 0 } && { _end isEqualTo [] }) then { _none = _none + 1 };
+            if (_hangs != 0 && { _hangs != _all } || { (_hangs > 0) isNotEqualTo (_pts > 0) }) then { _part = _part + 1 };
             _shown pushBackUnique (count _fly + count _lie + _lip);
             if (_fly isNotEqualTo []) then {
                 private _at = _fly select 0;
@@ -100,24 +124,33 @@ private _judge = {
                     private _w = _end vectorDiff (_lastFly select 1);
                     if (_state isEqualTo "flying" && { vectorMagnitude _w > 0.05 }) then { _back = _back max -(_d vectorDotProduct (vectorNormalized _w)) };
                     private _dt = (_t - (_lastFly select 2)) max 0.001;
+                    _lastStep = vectorMagnitude _d;
                     if (_state isEqualTo "flying") then { _step = _step max (vectorMagnitude _d / _dt) } else { _after = _after max (vectorMagnitude _d / _dt) };
                 };
                 _lastFly = [_at, _end, _t];
             } else {
                 if (_swap < 0 && { _lastFly isNotEqualTo [] }) then {
+                    _left = (((_lastFly select 0) distance (_lastFly select 1)) - _lastStep) max 0;
                     _swap = ((((_lastFly select 0) distance ([(_lie + [[0, 0, 0]]) select 0, _lastFly select 1] select _catch)) - 0.2) max 0) / ((_t - (_lastFly select 2)) max 0.001);
                 };
             };
         } forEach bk_drawnLog;
-        [count bk_drawnLog, _joined, _shown, _off, _behind, _back, _step, _after, _swap]
+        [count bk_drawnLog, _joined, _shown, _off, _behind, _back, _step, _after, _swap, _left, _both, _none, _part, _hungAt - _touched]
     }, [_catch]] call skd_fnc_on;
-    [format ["%1: frames, frames a hook flies with its rope drawn, hooks shown in a frame, furthest from the hook to the rope's drawn start m, to the end a script reads m, furthest back in a frame m, fastest in flight m/s, once it touched m/s, in the step from the last place it is drawn to the missed hook or, caught, to where its rope ended, less 0.2 m, m/s", _what], _r] call skd_fnc_evidence;
-    _r params ["", "_joined", "_shown", "_off", "", "_back", "_step", "_after", "_swap"];
+    [format ["%1: frames, frames a hook flies with its rope drawn, hooks shown in a frame, furthest from the hook to the rope's drawn start m, to the end a script reads m, furthest back in a frame m, fastest in flight m/s, once it touched m/s, in the step from the last place it is drawn to the missed hook or, caught, to where its rope ended, less 0.2 m, m/s, m it had left to fly beyond one more frame's, frames with a loose and a hanging rope, with neither, with part of the hanging rope, s from the touch to the hanging rope", _what], _r] call skd_fnc_evidence;
+    _r params ["", "_joined", "_shown", "_off", "", "_back", "_step", "_after", "_swap", "_left", "_both", "_none", "_part", "_hungAfter"];
     [_joined, ">=", 5, format ["%1: the flight is read", _what]] call skd_fnc_expect;
     [_shown, "==", [1], format ["%1: one hook shows in every frame", _what]] call skd_fnc_expect;
     [_off, "<=", 0.05, format ["%1: the hook is drawn where its rope is drawn to start", _what]] call skd_fnc_expect;
     [_back, "<=", 0.05, format ["%1: the drawn hook never goes back", _what]] call skd_fnc_expect;
     [_after max _swap, "<=", 3 * _step, format ["%1: the drawn hook makes no jump once it touched, nor to what takes its place", _what]] call skd_fnc_expect;
+    [_left, "<=", 0.5, format ["%1: the drawn hook has flown in before what takes its place shows", _what]] call skd_fnc_expect;
+    [_both, "<=", 1, format ["%1: the loose rope and the hanging one never show together", _what]] call skd_fnc_expect;
+    [_part, "==", 0, format ["%1: the hanging rope shows whole or not at all", _what]] call skd_fnc_expect;
+    if (_catch) then {
+        [_none, "<=", 1, format ["%1: a rope shows in every frame", _what]] call skd_fnc_expect;
+        [_hungAfter, "~=", [0.5, 0.5], format ["%1: the rope hangs within a second of the touch", _what]] call skd_fnc_expect;
+    };
 };
 private _face = [_scene] call (bk_gun get "faceTarget");
 private _arm = {

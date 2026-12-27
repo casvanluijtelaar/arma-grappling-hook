@@ -3,8 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // Post-init on every machine (ROPE-11, C18): a rope that goes up where a hook this machine draws or made a loose rope
-// for touched is there in the frame it is listed (FB-01), and its bare hook shows on the lip once the drawn hook has come
-// to where it touched, when the loose rope goes; a missed hook a player of this machine
+// for touched shows, with its bare hook on the lip, once the drawn hook has come to where it touched, in the frame the
+// loose rope goes, so there is one hook and one rope in every frame, within FB-01's second; a missed hook a player of this machine
 // takes goes from sight with its loose rope in the frame it is taken, on every machine; and once a second, a loose
 // rope laid at rest whose missed hook has gone goes too.
 #include "script_component.hpp"
@@ -15,7 +15,7 @@
     {
         private _l = agh_loose get _x;
         if ((_l get "state") in ["flying", "landed"] && { ((_l get "eye") distance _lip) < 4 }) then {
-            [_l, (agh_rope_drawn getOrDefault [netId _anchor, []]) param [6, objNull]] call agh_fnc_looseShow;
+            [_l, objNull, _anchor] call agh_fnc_looseShow;
             // A machine without a player draws no hook to wait for.
             if ((_l get "state") isNotEqualTo "joining") then { [_x] call agh_fnc_looseRemove };
         };

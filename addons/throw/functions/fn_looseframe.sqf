@@ -153,10 +153,10 @@ private _tieHook = {
             _end setVelocity [0, 0, 0];
             [_l, _l get "rope", _l get "eye"] call _tieHook;
         };
-        // The drawn hook has come to where its rope ends: what took its place shows, and it goes. A loose rope and the rope
-        // that takes its place are never both there for more than 0.1 s (ROPE-11), so a caught one goes before that.
+        // The drawn hook has come to where its rope ends: what took its place shows, and it goes. A player who got on the
+        // rope that went up meanwhile sees that rope at once.
         private _showAt = _l get "showAt";
-        private _late = _now + diag_deltaTime - _showAt > ([AGH_LOOSE_JOIN_WAIT, AGH_LOOSE_OVERLAP] select ((_l get "state") isEqualTo "joining"));
+        private _late = _now + diag_deltaTime - _showAt > AGH_LOOSE_JOIN_WAIT || { !isNull ((_l get "anchor") getVariable ["agh_holder", objNull]) };
         if (_showAt >= 0 && { _late || { ((_l get "drawn") distance (_l get "eye")) < AGH_LOOSE_JOINED } }) then {
             if ((_l get "state") isEqualTo "joining") exitWith { [_l get "key"] call agh_fnc_looseRemove };
             [_l] call agh_fnc_looseShown;

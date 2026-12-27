@@ -44,7 +44,7 @@ agh_loose_next = agh_loose_next + 1;
 private _key = agh_loose_next;
 private _l = createHashMapFromArray [
     ["key", _key], ["proj", _projectile], ["holder", objNull], ["hook", _hook], ["end", _end], ["rope", _rope],
-    ["seg", objNull], ["drawn", _drawn], ["drawnSeen", false], ["shows", objNull], ["showAt", -1],
+    ["seg", objNull], ["drawn", _drawn], ["drawnSeen", false], ["shows", objNull], ["anchor", objNull], ["showAt", -1],
     ["far", objNull], ["farSeen", false], ["by", _by],
     ["len", _len], ["origin", _origin], ["eye", _origin], ["state", "flying"], ["landAt", -1], ["restSince", -1],
     ["moving", true]

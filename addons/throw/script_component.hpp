@@ -23,11 +23,10 @@
 #define AGH_LOOSE_DRAWN 25
 // The first place it is drawn to start at is no further behind its end than the end has gone since the hook left, and this, m.
 #define AGH_LOOSE_FIRST 1
-// Once the hook has touched, the drawn hook is at the rope's end within this, m, and is waited for at most this, s, and
-// where a rope went up in its place at most this, s, so the two ropes are not both there for longer (ROPE-11).
+// Once the hook has touched, the drawn hook is at the rope's end within this, m, and is waited for at most this, s, by the
+// missed hook or the rope that takes its place (ROPE-11).
 #define AGH_LOOSE_JOINED 0.1
 #define AGH_LOOSE_JOIN_WAIT 0.5
-#define AGH_LOOSE_OVERLAP 0.1
 // How long, s, a missed hook the server just made is hidden for the hook in flight near it to take it as its own.
 #define AGH_LOOSE_CLAIM 0.2
 // A missed hook is at rest once slower than this, m/s, for AGH_HOOK_REST_TIME s.
