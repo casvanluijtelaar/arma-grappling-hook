@@ -22,7 +22,7 @@ Section 1 of `spec/04-functional-requirements.md`, "The loose rope as a check re
 
 ## What the mod does
 
-In `sp-cba`, on the mod of `backend/m06-answers` at `78f4afa`, p1 throws a hook and fires one from the gun at a lip some 9 m up, and at the wall below it. Every frame p1's machine draws is read. The three executions of `r-20261227-112941-11`:
+In `sp-cba`, on the mod of `backend/m06-answers` at `4e2528e`, p1 throws a hook and fires one from the gun at a lip some 9 m up, and at the wall below it. Every frame p1's machine draws is read. The three executions of `r-20261227-112941-11`:
 
 | Hook | Last seen in flight, m from where it touched | Then, in the next frame, the hook that stays, m from there | When, s after the touch |
 |---|---|---|---|

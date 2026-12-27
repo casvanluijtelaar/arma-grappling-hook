@@ -41,4 +41,4 @@ None: a document has no check, and Shakedown has no player-hosted session (SPK-0
 
 ## The verify of 2026-12-27
 
-At `78f4afa` the description, read as `hemtt publish --dry-run` prints it, says "Works in singleplayer and on Windows dedicated servers." `README.md` says the same, and it and the known limits of the change note name player-hosted servers and Linux dedicated servers as not checked. That is ORD-07's split of the releases. No other promise of a later release was found in the page, the note or the README. Closed.
+At `4e2528e` the description, read as `hemtt publish --dry-run` prints it, says "Works in singleplayer and on Windows dedicated servers." `README.md` says the same, and it and the known limits of the change note name player-hosted servers and Linux dedicated servers as not checked. That is ORD-07's split of the releases. No other promise of a later release was found in the page, the note or the README. Closed.

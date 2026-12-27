@@ -46,7 +46,7 @@ Whether the server should free such a rope sooner is the user's to decide (`docs
 
 ## The verify of the user's decision, 2026-12-27
 
-Read against MP-02, CLB-10, PR-06, PR-07 and PR-09 on the mod of `backend/m06-answers` at `78f4afa`, in `sp-cba`:
+Read against MP-02, CLB-10, PR-06, PR-07 and PR-09 on the mod of `backend/m06-answers` at `4e2528e`, in `sp-cba`:
 
 - `acceptance/m06/MP-02-a-leave-the-server-never-heard-frees-the-rope-when-that-player-next-asks` passes, 4 of 4 (`r-20261227-112403-6`, `r-20261227-112941-11`): the server keeps p1 as the holder until p1 asks to get on a rope, and frees the rope then, whether the request is granted or refused. A request frees no rope another player holds.
 - `acceptance/m06/CLB-10-MP-02-put-elsewhere-a-climber-stays-there-and-the-rope-is-free` passes, 4 of 4 (`r-20261227-112841-10`, `r-20261227-112941-11`): put into a vehicle, 15 m out or onto the top, p1 is off the rope, stays there and leaves it free, and a holder who dies does too.

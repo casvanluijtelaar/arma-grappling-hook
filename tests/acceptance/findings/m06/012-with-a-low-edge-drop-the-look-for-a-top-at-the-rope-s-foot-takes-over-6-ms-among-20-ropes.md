@@ -44,7 +44,7 @@ On a server whose admin lets low tops count as edges, a climber at the foot of a
 
 ## The verify of 2026-12-27
 
-On the mod of `backend/m06-answers` at `78f4afa`, in `sp-cba`, the check passes in 4 of 4 executions that ended (`r-20261227-113950-12`, `r-20261227-114830-13`). A fifth ended `invalid`, as the game's mission time stood still during it; it was run again. The mean over 16 looks, ms a look:
+On the mod of `backend/m06-answers` at `4e2528e`, in `sp-cba`, the check passes in 4 of 4 executions that ended (`r-20261227-113950-12`, `r-20261227-114830-13`). A fifth ended `invalid`, as the game's mission time stood still during it; it was run again. The mean over 16 looks, ms a look:
 
 | Edge drop | Beside the rope | A look | Climb over offered |
 |---|---|---|---|
