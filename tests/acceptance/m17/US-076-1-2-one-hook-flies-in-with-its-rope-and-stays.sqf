@@ -1,14 +1,14 @@
 // @check US-076-1-2 In every frame of a throw and a gun shot, caught and missed, the player sees one hook, joined to where its rope is drawn to start, that flies in to where it touched and stays, and never two hooks, none, or one that jumps
-// @tags acceptance acceptance-m17 US-076 ROPE-11 ROPE-05 THR-03 GUN-02
+// @tags acceptance acceptance-m17 US-076 ROPE-11 ROPE-05 THR-03 GUN-02 M06-015
 // @setups sp-cba
 // @timeout 300
 //
 // US-076 criteria 1 ("joined to it in every frame I see") and 2 ("I see one hook fly in and stay,
 // none that jumps"), ROPE-11 (spec/04, section 1, "The loose rope as a check reads it": "Once the
 // hook has touched, the drawn hook flies on with its rope to where it touched, in at most 0.5 s
-// after a miss, and only there does the missed hook, or the bare hook on the lip after a catch,
-// show: a player sees one hook in every frame, never two, and never one that jumps ahead of its
-// rope"). On the "wall" scene, four hooks one after the other, the rope or the hook of each gone
+// after a miss or a catch, and only there does the missed hook, or after a catch the hanging rope with
+// the bare hook on the lip, show: a player sees one hook in every frame, never two, and never one that
+// jumps ahead of its rope"). On the "wall" scene, four hooks one after the other, the rope or the hook of each gone
 // before the next: a throw at the face where there is no edge and a gun shot there, which miss, a
 // throw at the lip and a gun shot below it, which catch. p1's machine is read in every
 // frame it draws from the frame the hook leaves until 6 s later (lib "oneWatch"). In each:
@@ -20,8 +20,8 @@
 // 3. The hook in flight goes on after the touch to within 0.5 m of where it touched (the end it is
 //    tied to is held 0.3 m behind the hook, docs/thrown-hook.md, "In flight"), but for what it flies
 //    until the next drawn frame, which on a machine that draws none for 80 ms is 2.5 m; and only
-//    then does the other show: the missed hook within 0.5 s of the touch, with a drawn frame's
-//    0.1 s, and the hook on the lip within the 1 s of criterion 2. It never flies back further
+//    then does the other show, the missed hook or the hook on the lip, within 0.5 s of the touch, with a
+//    drawn frame's 0.1 s. It never flies back further
 //    than the 0.5 m its coming in is read to.
 //    How near each came is held last, so that a hook cut short hides nothing else.
 // 4. What shows next is the missed hook after a miss and the hook on the lip after a catch, and it
@@ -89,7 +89,7 @@ private _judge = {
     private _shot = ["p1", "agh_hook_short", [100, _fy, _top - 0.1]] call ((call skd_lib_acceptance_m01) get "throw");
     private _dec = [_seen] call ((call skd_lib_acceptance_m01) get "decided");
     [_dec select 2, "==", "catch", "the thrown hook catches (the check's staging)"] call skd_fnc_expect;
-    ["the thrown hook that catches", "lip", 1, _shot] call _judge;
+    ["the thrown hook that catches", "lip", 0.6, _shot] call _judge;
     if (!isNull _block) then { deleteVehicle _block };
     call ((call skd_lib_acceptance_m00) get "takeDown");
 }, [_top, _fy, _judge]] call skd_fnc_step;
@@ -102,7 +102,7 @@ private _judge = {
     call (_m17 get "load");
     ["p1", { [6] call ((call skd_lib_acceptance_m17) get "oneWatch") }] call skd_fnc_on;
     ([_top, _fy] call (_m17 get "catch")) params ["_a", "_shot"];
-    ["the fired hook that catches", "lip", 1, _shot] call _judge;
+    ["the fired hook that catches", "lip", 0.6, _shot] call _judge;
     call ((call skd_lib_acceptance_m00) get "takeDown");
 }, [_top, _fy, _judge]] call skd_fnc_step;
 

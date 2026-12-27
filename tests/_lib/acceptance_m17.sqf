@@ -455,6 +455,7 @@ _m set ["cleanup", {
         if (!isNil "acc_m17_swapFiredEh") then { player removeEventHandler ["Fired", acc_m17_swapFiredEh]; acc_m17_swapFiredEh = nil };
         if (!isNil "acc_m17_oneFiredEh") then { player removeEventHandler ["Fired", acc_m17_oneFiredEh]; acc_m17_oneFiredEh = nil };
         if (!isNil "acc_m17_oneEh") then { removeMissionEventHandler ["Draw3D", acc_m17_oneEh]; acc_m17_oneEh = nil };
+        if (!isNil "acc_m17_catchEh") then { removeMissionEventHandler ["Draw3D", acc_m17_catchEh]; acc_m17_catchEh = nil };
         call ((call skd_lib_acceptance_m17) get "stop");
         call ((call skd_lib_acceptance_m02) get "logStop");
         call ((call skd_lib_acceptance_m02) get "unlisten");
@@ -891,6 +892,91 @@ _m set ["swapRead", {
         [_after, { (_this select 1) > 0 && { (_this select 2) > 0 } }] call _longest,
         [_after, { (_this select 1) == 0 && { (_this select 2) == 0 } }] call _longest,
         count _rows
+    ]
+}];
+
+// (any machine with a player) Watches a catch in every frame this machine draws, for _secs s from
+// now, around _at ASL, with no other rope up: acc_m17_catch rows [tick, the hooks it shows
+// ("hooksShown"), the loose ropes it has (the ropes of every agh_loose_end), the points of the
+// hanging rope it draws (agh_ropeDrawn), the pieces of the hanging rope it shows (simple objects of
+// the rope model, not hidden), whether it has the anchor's state, the rope's holder]. With _getOn
+// this machine's player asks for the rope (agh_fnc_getOn) in the first frame it has the anchor.
+_m set ["catchWatch", {
+    params ["_at", ["_secs", 12], ["_getOn", false]];
+    acc_m17_catch = [];
+    acc_m17_catchAt = _at;
+    acc_m17_catchEnd = diag_tickTime + _secs;
+    acc_m17_catchGetOn = _getOn;
+    if (!isNil "acc_m17_catchEh") then { removeMissionEventHandler ["Draw3D", acc_m17_catchEh] };
+    acc_m17_catchEh = addMissionEventHandler ["Draw3D", {
+        if (diag_tickTime > acc_m17_catchEnd || { count acc_m17_catch > 3000 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_catchEh = nil };
+        private _anchors = (allMissionObjects "agh_anchor") select { !isNil { _x getVariable "agh_holder" } };
+        private _loose = 0;
+        { _loose = _loose + count ((ropes _x) select { !isNull _x }) } forEach (allMissionObjects "agh_loose_end");
+        private _points = 0;
+        { _points = _points + count (_x getVariable ["agh_ropeDrawn", []]) } forEach _anchors;
+        acc_m17_catch pushBack [
+            diag_tickTime,
+            [acc_m17_catchAt, 60] call ((call skd_lib_acceptance_m17) get "hooksShown"),
+            _loose,
+            _points,
+            { !isObjectHidden _x && { "rope.p3d" in toLower ((getModelInfo _x) select 1) } } count (allSimpleObjects []),
+            _anchors isNotEqualTo [],
+            if (_anchors isEqualTo []) then { objNull } else { (_anchors select 0) getVariable ["agh_holder", objNull] }
+        ];
+        if (acc_m17_catchGetOn && { _anchors isNotEqualTo [] }) then {
+            acc_m17_catchGetOn = false;
+            [player, _anchors select 0] call agh_fnc_getOn;
+        };
+    }];
+    true
+}];
+
+// (that machine) Ends "catchWatch" and reads it, as [key, value] pairs: "rows"; "loose" whether a
+// loose rope was there; "shownAt" the tick of the first row that draws the hanging rope, or -1, and
+// "anchorAt" of the first with the anchor's state; "waited" the rows with the anchor and no hanging
+// rope drawn; "both" and "neither" the rows, from the first loose rope on, with the loose and the
+// hanging rope or with none, and "bothFor" and "neitherFor" their longest stretch, s; "piecesWaiting"
+// the most pieces of a hanging rope shown before "shownAt", "piecesShown" those in its row and
+// "piecesEnd" in the last; "lipBefore" the rows before it that show a hook on a lip, "hooksShown" the
+// kinds of hook in its row; "not1" the rows from the first with a hook that show none or more than
+// one; "holdAt" the tick of the first row with a holder, or -1, and "heldUndrawn" the rows with a
+// holder and no hanging rope drawn; "around" the rows from 0.3 s before "shownAt" to 0.1 s after it
+// [s from it, kinds of hook, loose ropes, points, pieces, anchor, held].
+_m set ["catchRead", {
+    if (!isNil "acc_m17_catchEh") then { removeMissionEventHandler ["Draw3D", acc_m17_catchEh]; acc_m17_catchEh = nil };
+    private _rows = acc_m17_catch;
+    private _longest = {
+        params ["_rows", "_bad"];
+        private _best = 0; private _from = -1;
+        { if (_x call _bad) then { if (_from < 0) then { _from = _x select 0 }; _best = _best max ((_x select 0) - _from) } else { _from = -1 } } forEach _rows;
+        _best
+    };
+    private _tick = { params ["_i"]; if (_i < 0) then { -1 } else { (_rows select _i) select 0 } };
+    private _l = _rows findIf { (_x select 2) > 0 };
+    private _s = _rows findIf { (_x select 3) > 0 };
+    private _h = _rows findIf { (_x select 1) isNotEqualTo [] };
+    private _after = if (_l < 0) then { [] } else { _rows select [_l, count _rows] };
+    private _before = if (_s < 0) then { _rows } else { _rows select [0, _s] };
+    private _hooked = if (_h < 0) then { [] } else { _rows select [_h, count _rows] };
+    private _isBoth = { (_this select 2) > 0 && { (_this select 3) > 0 } };
+    private _isNeither = { (_this select 2) == 0 && { (_this select 3) == 0 } };
+    private _shownAt = [_s] call _tick;
+    [
+        ["rows", count _rows], ["loose", _l >= 0], ["shownAt", _shownAt],
+        ["anchorAt", [_rows findIf { _x select 5 }] call _tick],
+        ["waited", { (_x select 5) && { (_x select 3) == 0 } } count _rows],
+        ["both", { _x call _isBoth } count _after], ["neither", { _x call _isNeither } count _after],
+        ["bothFor", [_after, _isBoth] call _longest], ["neitherFor", [_after, _isNeither] call _longest],
+        ["piecesWaiting", selectMax ([0] + (_before apply { _x select 4 }))],
+        ["piecesShown", if (_s < 0) then { 0 } else { (_rows select _s) select 4 }],
+        ["piecesEnd", if (_rows isEqualTo []) then { 0 } else { (_rows select (count _rows - 1)) select 4 }],
+        ["lipBefore", { ((_x select 1) findIf { (_x select 0) isEqualTo "lip" }) >= 0 } count _before],
+        ["hooksShown", if (_s < 0) then { [] } else { ((_rows select _s) select 1) apply { _x select 0 } }],
+        ["not1", { count (_x select 1) != 1 } count _hooked],
+        ["holdAt", [_rows findIf { !isNull (_x select 6) }] call _tick],
+        ["heldUndrawn", { !isNull (_x select 6) && { (_x select 3) == 0 } } count _rows],
+        ["around", (_rows select { (_x select 0) > _shownAt - 0.3 && { (_x select 0) < _shownAt + 0.1 } }) apply { [(round (((_x select 0) - _shownAt) * 1000)) / 1000, (_x select 1) apply { _x select 0 }, _x select 2, _x select 3, _x select 4, _x select 5, !isNull (_x select 6)] }]
     ]
 }];
 

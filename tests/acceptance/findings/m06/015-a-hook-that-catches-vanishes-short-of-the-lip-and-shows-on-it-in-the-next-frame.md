@@ -6,11 +6,12 @@ id: M06-015
 milestone: M06
 raised_by: tester
 for: backend
-checks: [acceptance/m17/US-076-1-2-one-hook-flies-in-with-its-rope-and-stays]
+checks: [acceptance/m17/US-076-1-2-one-hook-flies-in-with-its-rope-and-stays, acceptance/m17/US-076-2-ROPE-11-the-hanging-rope-waits-for-the-hook-and-shows-as-the-loose-rope-goes, acceptance/m17/US-076-2-4-another-player-sees-a-hook-that-catches-fly-in-and-its-rope-take-the-loose-rope-s-place]
 stories: [US-076]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T13:50:00+01:00, note: "The two bars hold together and neither moves: after a catch the hanging rope waits, with the hook on its lip, for the hook in flight to come in, and shows in the frame the loose rope goes, on each machine by the hook it draws, within FB-01's second, or at once when a player gets on it. Grounded in US-076 criterion 2, ROPE-11 of the client requirements and FB-01. Written into spec/04-functional-requirements.md, section 1, PR-04 step 3, and spec/07-tech-stack.md, C18 and agh_ropeDrawn, which is nil while the rope waits; docs/thrown-hook.md and docs/placed-rope.md. backend/throw/ROPE-11-the-hook-is-drawn-where-its-rope-is-drawn-to-start holds it for throws and the gun and fails without it; the check passes 3 of 3 (r-20261227-123146-5)." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T14:10:00+01:00 }
 ---
 
 # M06-015 A hook that catches vanishes short of the lip and shows on it in the next frame
@@ -43,3 +44,11 @@ The hook that catches is the one the player watches. From the gun it goes out of
 ## The check
 
 `acceptance/m17/US-076-1-2-one-hook-flies-in-with-its-rope-and-stays` fails 3 of 3 with "the fired hook that catches flies in to where it touched before the other hook shows" or the same of the thrown hook. It asks for no more than 0.5 m left to fly when the other hook shows, after what the hook flies in one more frame. The misses pass it.
+
+## The verify of 2026-12-27
+
+On the mod of `main` at `cd71a46`, in `sp-cba`, the check passes 6 of 6 (`r-20261227-125252-1`, `r-20261227-125701-4`): after a catch the hook in flight is at most 0.25 m short of its touch, beyond a frame's flight, when the hook on the lip shows, 0.08 to 0.13 s after the touch.
+
+The answer has the hanging rope wait for the hook. That agrees with US-076 criterion 2, "I never see both, nor neither, and I see one hook fly in and stay, none that jumps", with the second FB-01 gives a catch, and with ROPE-11 of the client requirements, where the hanging rope takes the loose rope's place. Section 1, PR-04 step 3, C18, `agh_ropeDrawn` in section 6.4 and `docs/thrown-hook.md` say the same. `US-076-2-ROPE-11` holds what they add: nothing of the hanging rope shows while it waits, it shows whole in the frame the loose rope goes, and at once when a player gets on it. It passes 4 of 4 (`r-20261227-125610-3`, `r-20261227-125701-4`). Closed.
+
+What a second player sees of a catch is held by `US-076-2-4`, in `dedicated-two-cba`, which has not run.
