@@ -8,11 +8,13 @@
 // way a placement finds one (PLC-01). It looks the way the unit faces and 30, 60 and 90 degrees to each side:
 // down rays every 0.15 m out find the first top within those heights, and from 0.15 m in on that top the
 // walk back toward the climber decides the lip with the top, the drop and the host of the edge check
-// (agh_fnc_edgeWalk, ROPE-03 parts 1 to 3). A climber over a floor that runs on level around their feet, at the rope's
-// foot say, is offered nothing and costs no walk: each look out would start on that floor beside them and find no drop.
+// (agh_fnc_edgeWalk, ROPE-03 parts 1 to 3). Over a floor that runs on level around the
+// climber's feet, at the rope's foot say, there is no lip beside them, and a look out goes on across the floor to the
+// first top that rises from it. Where the edge drop is more than the highest lip in reach stands above that floor, as
+// at the default drop, no top there has its drop, and the climber is offered nothing at once.
 // Each ray among many ropes costs the engine a look at every object they are drawn with (docs/climbing.md,
-// "Climbing over and stepping off"), so the look casts the fewest it can and does little else for each. Returns [found, lipASL, inward], inward being the direction from
-// the lip onto the top in degrees.
+// "Climbing over and stepping off"), so the look casts the fewest it can and does little else for each. Returns
+// [found, lipASL, inward], inward being the direction from the lip onto the top in degrees.
 #include "..\script_component.hpp"
 
 params ["_unit"];
@@ -25,19 +27,22 @@ private _on = attachedTo _unit;
 private _chest = _f vectorAdd [0, 0, 1.05];
 private _down = [0, 0, -1.6];
 // The floor around the feet: a level surface under them, and within 0.15 m of its height, the walk's level step, 0.3 m
-// out on every side, as far as a walk from the first ray of a look out goes.
+// out on every side, as far as a walk from the first ray of a look out goes. A person or a weapon lying there is no
+// surface to step on (ROPE-03 part 3) and is looked past.
 private _floorAt = {
     ((lineIntersectsSurfaces [_this, _this vectorAdd _down, _unit, _on, true, 16, "GEOM", "VIEW"])
-        select { ((_x select 1) select 2) >= 0 && { !(IS_DRAWN(_x)) } }) param [0, []]
+        select { ((_x select 1) select 2) >= 0 && { !(IS_DRAWN(_x)) } && { !(IS_LOOSE(_x)) } }) param [0, []]
 };
 private _under = _chest call _floorAt;
-if (_under isNotEqualTo [] && { ((_under select 1) select 2) >= agh_edgeTopNormal } && {
-    private _z = (_under select 0) select 2;
+private _floorZ = (_under param [0, [0, 0, -1e9]]) select 2;
+private _onFloor = _under isNotEqualTo [] && { ((_under select 1) select 2) >= agh_edgeTopNormal } && {
     [0, 45, 90, 135, 180, 225, 270, 315] findIf {
         private _h = (_chest vectorAdd [0.3 * sin _x, 0.3 * cos _x, 0]) call _floorAt;
-        _h isEqualTo [] || { ((_h select 1) select 2) < agh_edgeTopNormal } || { abs (((_h select 0) select 2) - _z) > 0.15 }
+        _h isEqualTo [] || { ((_h select 1) select 2) < agh_edgeTopNormal } || { abs (((_h select 0) select 2) - _floorZ) > 0.15 }
     } == -1
-}) exitWith {
+};
+// The highest lip in reach is 1.0 m above the feet.
+if (_onFloor && { (_f select 2) + 1.0 - _floorZ < agh_edgeDrop }) exitWith {
     agh_edge_ignore = objNull;
     _best
 };
@@ -48,14 +53,21 @@ if (_under isNotEqualTo [] && { ((_under select 1) select 2) >= agh_edgeTopNorma
     private _p = _chest;
     private _h = [];
     private _found = false;
+    // The height the floor around the feet has got to on the way out, or far below where there is none.
+    private _level = [-1e9, _floorZ] select _onFloor;
     for "_r" from 0.15 to 1.35 step 0.15 do {
         _p = _p vectorAdd _out;
         // A surface that faces down, the underside of an overhang the ray starts in, is passed by: the top
         // under a low overhang is found, and the room check, not the look, refuses it (CLB-08).
         _h = lineIntersectsSurfaces [_p, _p vectorAdd _down, _unit, _on, true, 16, "GEOM", "VIEW"];
         if (_h isNotEqualTo [] && {
-            _h = (_h select { ((_x select 1) select 2) >= 0 && { !(IS_DRAWN(_x)) } }) param [0, []];
-            _h isNotEqualTo [] && { ((_h select 1) select 2) >= agh_edgeTopNormal }
+            _h = (_h select { ((_x select 1) select 2) >= 0 && { !(IS_DRAWN(_x)) } && { !(IS_LOOSE(_x)) } }) param [0, []];
+            _h isNotEqualTo [] && { ((_h select 1) select 2) >= agh_edgeTopNormal } && {
+                private _z = (_h select 0) select 2;
+                private _goesOn = abs (_z - _level) <= 0.15;
+                if (_goesOn) then { _level = _z };
+                !_goesOn
+            }
         }) exitWith {
             private _in = (_h select 0) vectorAdd (_u vectorMultiply 0.15);
             private _h2 = [_in vectorAdd [0, 0, 0.3], _in vectorAdd [0, 0, -0.3]] call agh_fnc_edgeRay;
@@ -63,8 +75,8 @@ if (_under isNotEqualTo [] && { ((_under select 1) select 2) >= agh_edgeTopNorma
             private _w = [_start, _u vectorMultiply -1, _r + 0.3, true] call agh_fnc_edgeWalk;
             // The walk's probes start the catch height above the top; under an overhang lower than that they
             // start in it and the walk finds no lip. Then a walk close over the top, its probes 0.25 m above
-            // it, takes the lip where the top ends in a drop of more than 0.3 m, so that the room check
-            // decides the overhang (CLB-08).
+            // it, takes the lip where the top ends in the drop, so that the room check decides the
+            // overhang (CLB-08).
             if !(_w select 0) then {
                 private _back = _u vectorMultiply -1;
                 private _z = _start select 2;
@@ -73,7 +85,13 @@ if (_under isNotEqualTo [] && { ((_under select 1) select 2) >= agh_edgeTopNorma
                     private _hq = [[_q select 0, _q select 1, _z + 0.25], [_q select 0, _q select 1, _z - 0.3]] call agh_fnc_edgeRay;
                     if (_hq isEqualTo []) exitWith {
                         private _l = _start vectorAdd (_back vectorMultiply (_s - 0.05));
-                        _w = [true, "", [_l select 0, _l select 1, _z], objNull];
+                        // A top as deep as the top-depth setting within the drop setting below makes the lip a step
+                        // and no edge here too (ROPE-03 part 2).
+                        private _o = _l vectorAdd (_back vectorMultiply (agh_edgeTopDepth + 0.05));
+                        private _ho = [[_o select 0, _o select 1, _z + 0.25], [_o select 0, _o select 1, _z - agh_edgeDrop]] call agh_fnc_edgeRay;
+                        if (_ho isEqualTo [] || { ((_ho select 1) select 2) < agh_edgeTopNormal }) then {
+                            _w = [true, "", [_l select 0, _l select 1, _z], objNull];
+                        };
                     };
                     if (((_hq select 1) select 2) < agh_edgeTopNormal || { abs (((_hq select 0) select 2) - _z) > 0.1 }) exitWith {};
                     _z = (_hq select 0) select 2;

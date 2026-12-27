@@ -15,6 +15,8 @@
     select { !(IS_DRAWN(_x)) }) param [0, []])
 // Whether a hit of a ray is on a piece of a rope or a bare hook, which are no surface.
 #define IS_DRAWN(HIT) (((getModelInfo (HIT select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"])
+// Whether a hit of a ray is on a person or on a weapon or gear lying about, which nobody steps off onto (CLB-15).
+#define IS_LOOSE(HIT) (((HIT select 2) isKindOf "CAManBase") || { (HIT select 2) isKindOf "WeaponHolder" } || { (HIT select 2) isKindOf "WeaponHolderSimulated" })
 // Where a climb over ends, as a share of the room depth back from the lip (agh_fnc_roomCheck, CLB-08): the
 // game's crouch reaches 0.4 m behind its feet and 0.8 m ahead with a weapon up, so at the default depth
 // of 1.3 m its back clears the lip and its hands stay within the room.

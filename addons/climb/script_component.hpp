@@ -21,6 +21,11 @@
 #define AGH_BODY_REACH 0.4
 // Half the width of a soldier's body, for the objects its body is in (agh_fnc_bodyPass).
 #define AGH_BODY_HALF 0.25
+// How far above and below the body its lines are cast for them, in metres, and how far across, in metres, or how long,
+// in seconds, the surfaces they met are kept (agh_fnc_bodyPass).
+#define AGH_PASS_AHEAD 3
+#define AGH_PASS_ACROSS 0.05
+#define AGH_PASS_EVERY 1
 #define AGH_WALL_REACH 1.0
 #define AGH_WALL_PUSH 4.9
 #define AGH_PUSH_OFF 3.0
