@@ -3,7 +3,7 @@
 // md on p1: the light and the weather, the camera, the kit, the ropes and the moves the scenes share. `shakedown exec`
 // takes code without comments: media.py leaves out the lines that are one, so a comment stands on a line of its own.
 // The game writes a screenshot brighter than it shows its window, which the film is of, so a picture is taken darker.
-md_dark = [1.2, 0.8] select ((_this param [0, ""]) isEqualTo "film");
+md_dark = [1.2, 0.95] select ((_this param [0, ""]) isEqualTo "film");
 md = createHashMapFromArray [
     // [] call clear: ends what the last scene left: the hold, the ropes and the hooks. It waits for a hook still in flight,
     // whose rope would go up after it.
@@ -159,8 +159,7 @@ md = createHashMapFromArray [
         };
         md_hook
     }],
-    // [name, hook, metres] call flight: the picture of a hook in flight, in the frame it is that far from the player, at the
-    // game's own speed: the engine draws the rope some way behind the end the mod holds, the further the faster the hook.
+    // [name, hook, metres] call flight: the picture of a hook in flight, in the frame it is that far from the player.
     ["flight", {
         params ["_name", "_hook", "_metres"];
         waitUntil { isNull _hook || { (_hook distance2D player) > _metres } };

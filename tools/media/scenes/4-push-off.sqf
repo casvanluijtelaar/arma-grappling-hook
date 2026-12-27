@@ -11,6 +11,7 @@ switch (_phase) do {
         [8, 135] call (md get "light");
         [] call (md get "kit");
         [_lip, _dir, 4] call (md get "hang");
+        [[_lip, _dir, 4.2, -4.2, -5.6] call (md get "at"), [_lip, _dir, 0.9, 0, -2.8] call (md get "at"), 0.9] call (md get "cam");
     };
     case "picture": {
         [[_lip, _dir, 4.2, -4.2, -5.6] call (md get "at"), [_lip, _dir, 0.9, 0, -2.6] call (md get "at"), 0.85] call (md get "cam");
@@ -21,11 +22,10 @@ switch (_phase) do {
         ["push-off", 0] call (md get "picture");
     };
     case "film": {
-        [[_lip, _dir, 4.2, -4.2, -5.6] call (md get "at"), [_lip, _dir, 0.9, 0, -2.8] call (md get "at"), 0.9] call (md get "cam");
         {
             [player, _x select 0] call agh_fnc_setSideInput;
             uiSleep (_x select 1);
-        } forEach [["left", 1.6], ["right", 2.4], ["left", 1], ["none", 1]];
+        } forEach [["left", 2.4], ["right", 1.1], ["none", 1.5]];
         [player] call agh_fnc_pushOff;
         uiSleep 3;
         [player] call agh_fnc_pushOff;

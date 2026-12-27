@@ -11,6 +11,7 @@ switch (_phase) do {
         [8, 135] call (md get "light");
         [] call (md get "kit");
         [_lip, _dir, 5.4] call (md get "hang");
+        [[_lip, _dir, 3.6, 2.8, -5.8] call (md get "at"), [_lip, _dir, 0.4, 0, -4.2] call (md get "at"), 0.95] call (md get "cam");
     };
     case "picture": {
         [2.6, 2] call (md get "to");
@@ -19,9 +20,8 @@ switch (_phase) do {
         ["climb"] call (md get "picture");
     };
     case "film": {
-        [[_lip, _dir, 3.6, 2.8, -5.8] call (md get "at"), [_lip, _dir, 0.4, 0, -4.2] call (md get "at"), 0.95] call (md get "cam");
         [player, "up"] call agh_fnc_setClimbInput;
-        [[_lip, _dir, 3.0, 2.4, -2.6] call (md get "at"), [_lip, _dir, 0.4, -0.1, -1.2] call (md get "at"), 0.9, 5] call (md get "cam");
+        [[_lip, _dir, 3.0, 2.4, -2.6] call (md get "at"), [_lip, _dir, 0.4, -0.1, -1.2] call (md get "at"), 0.9, 7] call (md get "cam");
         uiSleep 7;
         [player, "none"] call agh_fnc_setClimbInput;
     };

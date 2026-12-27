@@ -30,7 +30,7 @@ PAGE = HERE / "page"
 OUT = HERE / "out"
 VIDEO = OUT / "advanced-grappling.mp4"
 SETUP = "media"
-WIDTH, HEIGHT, RATE = 1920, 1080, 60
+WIDTH, HEIGHT = 1920, 1080
 # While filming, the window is this much higher and the film leaves its top out: Steam draws its frame counter there, on a
 # machine whose user has it on, and the video shows no such text (the milestone's exit criteria).
 FILM_TOP = 40
@@ -38,6 +38,8 @@ FILM_TOP = 40
 PICTURE_BYTES, TEXT_BYTES = 1_000_000, 8_000
 VIDEO_SECONDS = (60, 90)
 FADE = 0.4
+# Rope, wind and boots are far quieter than a shot. A quiet clip is raised by at most RAISE dB, to a peak of at most PEAK dB.
+RAISE, PEAK = 10, -6
 
 
 def stop(message):
@@ -198,14 +200,25 @@ def settled(folder, before, name):
 
 # --- the video -----------------------------------------------------------------------------------------------------
 
+PROCESSOR = ["-c:v", "libx264", "-preset", "veryfast", "-crf", "16"]
+
+
 def encoder():
-    """The graphics card's encoder where it works, else the processor's."""
-    test = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:d=0.2", "-c:v", "h264_nvenc", "-f", "null", "-"], capture_output=True, timeout=60)
-    return ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "18", "-b:v", "0"] if test.returncode == 0 else ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18"]
+    """What encodes beside the game, and the frames a second to film. The graphics card's NVENC leaves the game enough for
+    60. Where its driver is too old for this FFmpeg's NVENC the card is asked by Windows' Media Foundation, else the
+    processor encodes, and the film is of 30: there the game draws about 40 a second beside the film (docs/releasing.md),
+    which 60 would show as an uneven motion and 30 shows as an even one."""
+    ways = ((["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "18", "-b:v", "0"], 60), (["-c:v", "h264_mf", "-hw_encoding", "1", "-b:v", "60M"], 30))
+    for card, rate in ways:
+        test = subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=s=640x360:d=0.2", "-pix_fmt", "yuv420p", *card, "-f", "null", "-"], capture_output=True, timeout=60)
+        if test.returncode == 0:
+            return card, rate
+    return PROCESSOR, 30
 
 
 def record(window, seconds, act, target, sound):
     """Films the game's window while act() plays, and the speakers with it, each on the clock of the machine."""
+    card, rate = encoder()
     from loopback import Loopback
     film, wav = target.with_suffix(".film.mkv"), target.with_suffix(".wav")
     listener = Loopback(wav) if sound else None
@@ -213,8 +226,8 @@ def record(window, seconds, act, target, sound):
         listener.start()
         listener.ready.wait(10)
     # gdigrab stamps each frame with the wall clock, which -copyts keeps, so the sound can be laid on it.
-    camera = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "gdigrab", "-draw_mouse", "0", "-framerate", str(RATE), "-i", f"title={window[1]}",
-                               "-copyts", "-vf", f"crop={WIDTH}:{HEIGHT}:0:{FILM_TOP}", *encoder(), "-pix_fmt", "yuv420p", str(film)], stdin=subprocess.PIPE, stderr=subprocess.PIPE)
+    camera = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "gdigrab", "-draw_mouse", "0", "-framerate", str(rate), "-i", f"title={window[1]}",
+                               "-copyts", "-vf", f"crop={WIDTH}:{HEIGHT}:0:{FILM_TOP}", *card, "-pix_fmt", "yuv420p", str(film)], stdin=subprocess.PIPE, stderr=subprocess.PIPE)
     try:
         for _ in range(100):
             if film.exists() and film.stat().st_size > 0:
@@ -232,10 +245,12 @@ def record(window, seconds, act, target, sound):
             camera.kill()
     heard = listener.finish() if listener else None
     first = float(run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=start_time", "-of", "csv=p=0", film], 30).strip().strip(","))
-    command = ["ffmpeg", "-y", "-v", "error", "-ss", f"{began - first:.3f}", "-i", film]
+    # The clip begins on a frame of the film: from between two, the small unevenness of their times would drop and repeat some.
+    began = first + round((began - first) * rate) / rate
+    command = ["ffmpeg", "-y", "-v", "error", "-ss", f"{max(0, began - first - 0.25 / rate):.4f}", "-i", film]
     if listener:
         command += ["-ss", f"{began - heard:.3f}", "-i", wav, "-map", "0:v", "-map", "1:a", "-c:a", "aac", "-b:a", "256k", "-ac", "2", "-ar", "48000"]
-    run([*command, "-t", f"{seconds:.3f}", "-r", RATE, "-vf", "format=yuv420p", *encoder(), target], 300)
+    run([*command, "-t", f"{seconds:.3f}", "-r", rate, "-vf", "format=yuv420p", *PROCESSOR, target], 300)
     film.unlink()
     if listener:
         wav.unlink()
@@ -252,13 +267,28 @@ def film(names):
         for name, scene in scenes(names).items():
             if not scene["film"]:
                 continue
+            # Played once unfilmed: the textures the camera comes near load then, and not in the film as a halt.
+            send(scene["path"], "stage")
+            began = time.time()
+            send(scene["path"], "film")
+            time.sleep(max(0, began + scene["film"] - time.time()))
             send(scene["path"], "stage")
             clip = OUT / f"{name}.mp4"
             record(game.window, scene["film"], lambda: send(scene["path"], "film"), clip, sound=True)
             level = loudest(clip)
             if level < -60:
                 stop(f"{name}: the clip's sound peaks at {level} dB, so the game was not heard; is its sound on the default speakers?")
-            print(f"{name}: {clip}, the sound peaks at {level} dB")
+            print(f"{name}: {clip}, the sound peaks at {level} dB, {distinct(clip):.0f} of {rate_of(clip)} frames a second differ", flush=True)
+
+
+def rate_of(path):
+    return round(float(run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=r_frame_rate", "-of", "csv=p=0", path], 30).split("/")[0]))
+
+
+def distinct(path):
+    """How many frames a second differ from the one before: what the game drew and the film caught, still parts aside."""
+    text = run(["ffmpeg", "-hide_banner", "-i", path, "-an", "-vf", "mpdecimate=hi=400:lo=200:frac=0.01", "-f", "null", "-"], 300)
+    return int(re.findall(r"frame=\s*(\d+)", text)[-1]) / seconds_of(path)
 
 
 def seconds_of(path):
@@ -270,11 +300,11 @@ def cut():
     missing = [c.name for c in clips if not c.exists()]
     if missing:
         stop(f"no clip {', '.join(missing)}; run `film` first")
-    command, graph, labels = ["ffmpeg", "-y", "-v", "error"], [], ""
+    command, graph, labels, rate = ["ffmpeg", "-y", "-v", "error"], [], "", max(rate_of(c) for c in clips)
     for i, clip in enumerate(clips):
-        end = seconds_of(clip) - FADE
+        end, gain = seconds_of(clip) - FADE, max(0, min(RAISE, PEAK - loudest(clip)))
         command += ["-i", clip]
-        graph.append(f"[{i}:v]fps={RATE},format=yuv420p,fade=in:d={FADE},fade=out:st={end:.3f}:d={FADE}[v{i}];[{i}:a]afade=in:d={FADE},afade=out:st={end:.3f}:d={FADE}[a{i}]")
+        graph.append(f"[{i}:v]fps={rate},format=yuv420p,fade=in:d={FADE},fade=out:st={end:.3f}:d={FADE}[v{i}];[{i}:a]volume={gain:.1f}dB,afade=in:d={FADE},afade=out:st={end:.3f}:d={FADE}[a{i}]")
         labels += f"[v{i}][a{i}]"
     graph.append(f"{labels}concat=n={len(clips)}:v=1:a=1[v][a]")
     run([*command, "-filter_complex", ";".join(graph), "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "slow", "-crf", "18",

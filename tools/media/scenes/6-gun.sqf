@@ -20,6 +20,6 @@ switch (_phase) do {
         uiSleep 1.5;
         ["gun", _target] call (md get "launch");
         uiSleep 1.5;
-        [[_lip, _dir, 4.6, 1.6, -5] call (md get "at"), [_lip, _dir, 0.3, 0, -2.4] call (md get "at"), 0.85, 3.5] call (md get "cam");
+        [[_lip, _dir, 2.6, 1.6, -2.2] call (md get "at"), [_lip, _dir, 0.1, 0, -0.8] call (md get "at"), 0.8, 4] call (md get "cam");
     };
 };
