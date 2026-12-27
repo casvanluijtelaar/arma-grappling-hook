@@ -1,0 +1,40 @@
+---
+type: Finding
+title: "M06-004 Among 20 ropes the look for a top holds a climber's frame up to 18 ms"
+description: "Climbing among 20 ropes in singleplayer, the look for a top to step off onto, up to twice a second, takes 4 to 18 ms and 7.5 to 7.6 ms on average, against the 5 ms a look SPK-08 allows; with one rope up it takes 1.8 to 2.0 ms."
+id: M06-004
+milestone: M06
+raised_by: tester
+for: backend
+checks: [acceptance/m06/PERF-02-a-climb-among-twenty-ropes-costs-what-it-costs-beside-none]
+stories: [US-065]
+addressed: []
+verified: []
+---
+
+# M06-004 Among 20 ropes the look for a top holds a climber's frame up to 18 ms
+
+## The promise
+
+PERF-02 allows the climber's machine "its look for a top to step off onto at most twice a second (CLB-15), within the cost SPK-08 allows". SPK-08 (`plan/implementation-plan.md`) allows "the look for a top to step off under 5 ms a look, the budget of a placement scan (PERF-06)". PERF-05 has 20 ropes up.
+
+## What the mod does
+
+In `sp-cba`, on the mod of `backend/m06-perf2` at `d641d61`, p1 climbs 4 s up the rope in the middle of M00's face, first with that rope alone up, then with 19 more beside it, 0.5 m apart. `agh_fnc_findStepTop` (`docs/climbing.md`, "Step off") is timed on p1's machine in each run of it.
+
+| Run | One rope up, ms a look | Mean | 20 ropes up, ms a look | Mean |
+|---|---|---|---|---|
+| `r-20261227-035119-15` | 5.98, 5.00, 0.98, 0.98, 0.98, 0.98, 1.10, 0.00 | 2.00 | 18.07, 16.97, 4.03, 4.03, 4.03, 4.03, 4.03, 5.00 | 7.52 |
+| `r-20261227-035741-19` | 5.00, 5.00, 0.00, 0.00, 0.00, 0.98, 0.98, 2.08 | 1.75 | 16.97, 17.94, 4.03, 5.00, 5.00, 4.03, 4.03, 4.03 | 7.63 |
+
+The first two looks, about the first second of the climb, are the slow ones in both runs. The two longest frames of that climb, each held to at least 18 ms, were 50.0 and 47.0 ms in the first run and 49.0 and 48.0 ms in the second, over a median of 30.0 ms. What the climb adds to its median frame holds PERF-02: 0.98 ms more among 20 ropes than beside none.
+
+The looks are the climber's machine's own and concern the ropes that hang beside it, not the hook in flight, so nothing here says `backend/m06-perf2` brought them. `main` was not measured.
+
+## What it costs the player
+
+A climber who starts up a rope on a face with many ropes sees the picture hitch in the first second, each hitch a frame about 18 ms longer than those around it.
+
+## The check
+
+`acceptance/m06/PERF-02-a-climb-among-twenty-ropes-costs-what-it-costs-beside-none` fails with "the look for a top to step off onto takes under 5 ms among 20 ropes" in both runs that time the look itself.

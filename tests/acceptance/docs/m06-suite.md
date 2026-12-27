@@ -1,0 +1,51 @@
+---
+type: Documentation
+title: The acceptance suite of M06
+description: "How the test developer's checks of M06 time a frame, a look, a decision and a placement, stall a server and a game, block one of the mod's calls to the server, read what a machine runs and sends, which setups they run in, what goes to G7 and what building them learned."
+---
+
+# The acceptance suite of M06
+
+The checks in `tests/acceptance/m06/` hold step 2 of M06, "The release's own work" (`plan/milestones/m06.md`): US-048, US-054 and US-065 and the requirements AUTH-07, CLB-10, GEN-04, MP-05, PERF-01, PERF-02, PERF-04 to PERF-06 and PLAT-05. They are written from the stories, `spec/04-functional-requirements.md`, `spec/06-non-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/multiplayer.md`, `docs/climbing.md` and `docs/thrown-hook.md`. The helpers are `tests/_lib/acceptance_m06.sqf`, `call skd_lib_acceptance_m06`; the checks also call those of M00 to M03 and M17 (the scenes, the throw, the climber's frame log, the second soldier). Every check is tagged `acceptance`, `acceptance-m06` and the IDs it holds.
+
+## The cost of a frame
+
+The display caps the game at 60 frames a second, so a cost under the cap does not show. `meter` holds each frame 18 ms and logs its length, so what the mod adds lengthens the frame. A cost is a difference between two spans on the same machine in the same scene. What runs every frame is read from the median frame, and what runs twice a second is timed by itself.
+
+The game's clock moves in steps of about 1 ms once a session has run a while, so no single reading is held, only means.
+
+## The cost of one function
+
+`time` puts a timer round a function the documents name and `giveBack` puts the function back. With a second argument it runs the function that many times in each call and takes the mean. That is only right for a function that answers and changes nothing: `agh_fnc_landingDecide` puts up the rope or the missed hook itself, so 20 runs of it left 20 of them and their cost was read as the decision's. US-065-3 therefore times the edge check, `agh_fnc_findEdge`, and holds that each landing left one rope or one missed hook.
+
+PERF-06's decisions are real throws at a wall. The server drops a landing report with no throw behind it (AUTH-03) and decides nothing, so a forged report times nothing.
+
+## A server and a game that stall
+
+`stall` holds a frame 0.3 s about once a second on the machine it runs on, with nested `for` loops: the game ends an unscheduled `while` after 10,000 rounds, so a `while` stalls nothing. US-048-2 counts the long frames in p1's own log, so it fails when nothing stalled. A connection that loses or delays packets cannot be made on Shakedown.
+
+## A blocked call
+
+A whitelist or BattlEye stops a call before the server runs it. `block` has the server's function do nothing but count, which a climber's machine cannot tell from that. A call that was never made counts as none, and US-048-4 fails on it.
+
+## What a machine runs and sends
+
+`running` counts CBA's per-frame handlers, the mission's `EachFrame`, `Draw3D` and `Draw2D` handlers and the mod's scheduled scripts. `vars` reads every variable of the mod on its objects, so a change in 5 s is something the server could have sent. No command reads the network traffic or the join queue: PERF-04 is held by what a joining player gets.
+
+## A second player in singleplayer
+
+US-048-3 in `sp-cba` has a second soldier ask the server's functions itself. A machine moves only its own player's climb, so that soldier is the server's holder of its rope and has no climb state. `dedicated-two-cba` has a player there.
+
+## Setups
+
+- `sp-cba` for what the climber's machine or the server's code alone decides; ROPE-08 also in `sp-cba-ace`, for ACE's dragging, carrying and cargo.
+- `dedicated-hc-cba` for the server's costs, the blocked and the stalled server, and the headless client.
+- `dedicated-two-cba` for US-065-1, the watcher's drawing and AUTH-07 between players; US-065-1 also with ACE.
+- `dedicated-late-cba` and `dedicated-late-cba-ace` for the late joiner.
+
+## What no check drives
+
+- A mission that whitelists remote execution, and BattlEye: Shakedown plays a mission of its own, whose `CfgRemoteExec` a check cannot set, and starts every server with BattlEye off. The user does both by hand in G7 (`plan/milestones/m06.md`, "Exit criteria"). AUTH-07's checks hold the mod's own whitelist.
+- GEN-03, DOC-01, DOC-02 and US-063's documents: what a document says has no check. Its gaps are findings. The release's files are G8's.
+- That release name, logo and pictures do not read as another's product: the user's look in G7. GEN-04 holds that nothing in the mod is named after the release.
+- US-081, US-082, DOC-03 and DOC-04: the Workshop page, step 3 of the milestone, is not built.

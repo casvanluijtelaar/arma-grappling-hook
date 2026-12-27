@@ -1,0 +1,35 @@
+---
+type: Finding
+title: "M06-007 The documents disagree on a let go the server never hears"
+description: "docs/multiplayer.md says a let go the server never hears does nothing, where PR-09 releases the player at once and then tells the server; the mod does as PR-09 says, and the server then keeps the player as the rope's holder, which no document says."
+id: M06-007
+milestone: M06
+raised_by: tester
+for: writer
+checks: []
+stories: [US-048, US-054]
+addressed: []
+verified: []
+---
+
+# M06-007 The documents disagree on a let go the server never hears
+
+## The promise
+
+PR-09 (`spec/03-processes.md`), step 2: "[client] Releases the player at once, with the velocity they had, mid-swing included (CLB-14), and tells the server." Step 3: "[server] Frees the rope."
+
+`docs/multiplayer.md`, "Remote execution, whitelists and BattlEye": "a let go, a climb over, a get on or a retrieve the server never hears does nothing". MP-05: "If a call is blocked anyway, the player stays as they are: on the rope if on it, never dropped."
+
+## What the mod does
+
+In `sp-cba`, on the mod of `backend/m06-perf2` at `d641d61`, with `agh_fnc_srvLeave` blocked on the server, p1 presses let go and is off the rope within a second, as PR-09 says. 3 s later the server still has p1 as the rope's holder, and with every call through again p1, back at the rope, is not on it within 5 s of asking to get on (`r-20261227-040300-20`).
+
+## What it costs the reader
+
+A server admin who leaves `agh_fnc_srvLeave` out of a whitelist learns from the document that a let go does nothing. What happens is that players drop as they asked and the rope stays taken, for them and for everyone else: CLB-10 holds, and the rope is of no more use. The README's "only what the blocked call asks for does not happen" is true of it, but does not say so.
+
+Two things are for the documents to settle: the sentence in `docs/multiplayer.md`, and whether the spec wants the server to free a rope whose holder is no longer on it when the let go never reached it.
+
+## The check
+
+None holds the document. `acceptance/m06/US-048-4-US-054-3-a-blocked-call-drops-nobody` holds PR-09's step 2 with the call blocked, and names the server's holder in its evidence.
