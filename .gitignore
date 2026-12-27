@@ -11,3 +11,4 @@ shakedown.local.toml
 __pycache__/
 .claude/
 .local/
+tools/media/out/

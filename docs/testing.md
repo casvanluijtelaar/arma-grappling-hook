@@ -33,6 +33,7 @@ The installer changes nothing while a `shakedown.exe` of that folder runs, and n
 | `mods.ace` | Workshop item 463939057: `patch = "ace_main"`, `version = "3.21.4.117"` |
 | `mods.agh` | `.hemttout\build`, `patch = "agh_main"`, `source = 'addons'`, `prefix = 'z\agh\addons'`, `rebuild` below |
 | `setups.sp-cba`, `setups.sp-cba-ace` | singleplayer on `VR`, `p1`; mods `cba`, `agh` and `cba`, `ace`, `agh` |
+| `setups.media` | singleplayer on `Stratis`, in Agia Marina, `p1`; mods `cba`, `agh`. For `tools/media` alone (`docs/releasing.md`); no check names it |
 | `setups.dedicated-hc-cba`, `setups.dedicated-hc-cba-ace` | dedicated on `VR`, `server`, `p1`, `hc1`; the same mods |
 | `setups.dedicated-two-cba`, `setups.dedicated-two-cba-ace` | dedicated on `VR`, `server`, `p1`, `p2`; the same mods |
 | `setups.dedicated-late-cba`, `setups.dedicated-late-cba-ace` | dedicated on `VR`, `server`, `p1`, and `p2`, which a check joins late; the same mods |

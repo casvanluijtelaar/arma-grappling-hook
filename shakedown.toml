@@ -35,6 +35,13 @@ mode = "singleplayer"
 mods = ["cba", "ace", "agh"]
 world = "VR"
 
+# The pictures and the video of a release's Workshop page (tools/media, docs/releasing.md). No check names it.
+[setups.media]
+mode = "singleplayer"
+mods = ["cba", "agh"]
+world = "Stratis"
+spawn = [2980, 6010]
+
 # No setup runs more than three games at once, the late client counted while it is in the game: the
 # user's decision of 2026-12-08 (spec/07-tech-stack.md, section 6.7, "Three games at most").
 

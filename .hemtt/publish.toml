@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: GPL-2.0-or-later
+# What `hemtt publish` sets on the Workshop item of meta.cpp, Advanced Grappling (docs/releasing.md;
+# spec/07-tech-stack.md, section 4; DOC-03, DOC-04). Paths start at the repository root.
+title = "Advanced Grappling"
+language = "english"
+tags = ["Mod", "Equipment", "Mechanics", "Weapon"]
+description = "tools/media/page/description.md"
+changelog = "CHANGELOG.md"
+preview = "tools/media/page/main.jpg"
+# CBA_A3, the one required item. The list replaces the item's.
+required_items = ["450814997"]
+# The gallery replaces the item's on every publish. The video comes first once the user has uploaded it to
+# YouTube (docs/releasing.md, step 4): { type = "youtube", video_id = "<its 11 characters>" },
+additional_previews = [
+    { type = "image", path = "tools/media/page/gallery/1-throw.jpg" },
+    { type = "image", path = "tools/media/page/gallery/2-hook.jpg" },
+    { type = "image", path = "tools/media/page/gallery/3-push-off.jpg" },
+    { type = "image", path = "tools/media/page/gallery/4-weapons.jpg" },
+    { type = "image", path = "tools/media/page/gallery/5-motor.jpg" },
+    { type = "image", path = "tools/media/page/gallery/6-over.jpg" },
+]
