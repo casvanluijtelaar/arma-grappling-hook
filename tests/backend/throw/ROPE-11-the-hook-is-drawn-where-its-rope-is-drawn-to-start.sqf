@@ -191,3 +191,28 @@ private _arm = {
     [_dec select 2, "==", "catch", "the shot at the face catches"] call skd_fnc_expect;
     ["a catch, fired", true] call _judge;
 }] call skd_fnc_step;
+
+["a player gets on the rope that went up while the hook flies in: it shows at once", {
+    [(_scene get "belowA") vectorAdd [0, -6, 0], 0] call (bk_throw get "stand");
+    ["p1", {
+        bk_heldLog = [];
+        bk_heldEh = ["agh_ropeUp", {
+            params ["_a"];
+            _a setVariable ["agh_holder", player];
+            bk_heldLog = [_a, isNil { _a getVariable "agh_ropeDrawn" }, diag_frameNo];
+            [{ !isNil { (_this select 0) getVariable "agh_ropeDrawn" } }, { bk_heldLog pushBack diag_frameNo }, [_a], 2] call CBA_fnc_waitUntilAndExecute;
+        }] call CBA_fnc_addEventHandler;
+        true
+    }] call skd_fnc_on;
+    ["agh_hook_long", _face, 20] call (bk_throw get "decideP1");
+    ["p1", { count bk_heldLog == 4 }, "the held rope shows", 5] call skd_fnc_waitUntil;
+    private _r = ["p1", {
+        ["agh_ropeUp", bk_heldEh] call CBA_fnc_removeEventHandler;
+        bk_heldLog params ["_a", "_waited", "_from", "_to"];
+        _a setVariable ["agh_holder", objNull];
+        [_waited, _to - _from]
+    }] call skd_fnc_on;
+    ["the rope waited as it went up, frames until it showed to its holder", _r] call skd_fnc_evidence;
+    [_r select 0, "==", true, "the rope waits for the hook as it goes up"] call skd_fnc_expect;
+    [_r select 1, "<=", 2, "it shows to its holder within two frames"] call skd_fnc_expect;
+}] call skd_fnc_step;
