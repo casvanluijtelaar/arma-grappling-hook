@@ -547,6 +547,14 @@ _m set ["stand", {
             [false, "==", true, format ["%1 has the block to stand on, in place", _who]] call skd_fnc_expect;
         };
     };
+    // Every throw is a standing player's: a stance key that reaches the game from the machine's own
+    // keyboard would lower the hand by up to 1.5 m and send the hook elsewhere than the check aims.
+    // The game's adjusted stances ("aadj...") are lower or to the side and count as STAND.
+    if !([_who, { stance player isEqualTo "STAND" && { ((toLower animationState player) select [0, 4]) isNotEqualTo "aadj" } }] call skd_fnc_on) then {
+        [format ["%1 is not standing before the throw, and is stood up: stance, state", _who], [_who, { [stance player, animationState player] }] call skd_fnc_on] call skd_fnc_evidence;
+        [_who, { player playActionNow "PlayerStand"; true }] call skd_fnc_on;
+        [_who, { stance player isEqualTo "STAND" && { ((toLower animationState player) select [0, 4]) isNotEqualTo "aadj" } }, format ["%1 stands upright", _who], 8] call skd_fnc_waitUntil;
+    };
     // Put there by the unit's own machine, as skd_fnc_place does, but held to within 2.5 m: by a
     // rock the engine pushes a unit along the block out of the rock, and the aim is taken from
     // where the hook leaves the hand. On a dedicated server a unit put on a block that has only

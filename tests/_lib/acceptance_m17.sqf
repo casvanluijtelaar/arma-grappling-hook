@@ -761,10 +761,14 @@ _m set ["oneRead", {
     private _fd = [_roped apply { [_x select 2, _x select 3] }] call ((call skd_lib_acceptance_m17) get "firstDrawn");
     private _tDrawn = if (_fd < 0) then { 1e12 } else { (_roped select _fd) select 0 };
     private _far = 0; private _back = 0; private _apart = 0; private _apartRow = [];
+    // "step": the longer of the hook's last two steps forward before it went back the furthest.
+    private _step = 0; private _s1 = 0; private _s2 = 0; private _gone = 0;
     {
         private _p = _x call _flyAt;
         private _g = _p distance2D _from;
-        _back = _back max (_far - _g);
+        if (_far - _g > _back) then { _back = _far - _g; _step = _s1 max _s2 };
+        if (_g > _gone) then { _s2 = _s1; _s1 = _g - _gone };
+        _gone = _g;
         _far = _far max _g;
         if ((_x select 0) >= _tDrawn && { (_x select 2) isNotEqualTo [] }) then {
             private _d = _p distance (_x select 2);
@@ -789,7 +793,7 @@ _m set ["oneRead", {
         ["next", if (_next isEqualTo []) then { [] } else { [(_next select 0) - _tt, _next select 1] }],
         ["gap", if (_next isEqualTo [] || { (_next select 1) isEqualTo [] }) then { -1 } else { _place distance (((_next select 1) select 0) select 1) }],
         ["short", (_place distance _at) - _flown],
-        ["apart", _apart], ["apartRow", _apartRow], ["back", _back],
+        ["apart", _apart], ["apartRow", _apartRow], ["back", _back], ["step", _step],
         ["early", { (_x select 0) < _tt && { ((_x select 1) findIf { (_x select 0) isNotEqualTo "fly" }) >= 0 } } count _rows],
         ["touch", _at],
         ["after", (_rows select { (_x select 0) - _tt > -0.1 && { (_x select 0) - _tt < 0.8 } }) apply { [(round (((_x select 0) - _tt) * 1000)) / 1000, _x select 1, _x select 2, _x select 3] }]

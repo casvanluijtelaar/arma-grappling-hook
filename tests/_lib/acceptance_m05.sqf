@@ -228,6 +228,13 @@ _m set ["expectUp", {
 // depth of a boot's tread. At rest facing the face they lie some 5 to 11 cm out.
 _m set ["expectFeetOn", {
     params ["_what"];
+    // The check's turn comes in one frame, which no mouse does, and a still pose is put for a turn
+    // at most once in 0.15 s (docs/animations.md, "What other machines see of a put"): the feet
+    // have 0.5 s to come to rest. The feet while p1 turns are US-008-2-5's.
+    ["p1", {
+        private _o = (call skd_lib_acceptance_m02) get "FY";
+        (["leftfoot", "rightfoot"] findIf { private _d = _o - ((player modelToWorldVisualWorld (player selectionPosition _x)) select 1); _d > 0.3 || { _d < -0.02 } }) < 0
+    }, "the feet come to rest on the wall", 0.5] call skd_fnc_tryWaitUntil;
     private _f = ["p1", {
         private _o = (call skd_lib_acceptance_m02) get "FY";
         ["leftfoot", "rightfoot"] apply { _o - ((player modelToWorldVisualWorld (player selectionPosition _x)) select 1) }

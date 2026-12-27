@@ -6,7 +6,7 @@ description: "How the test developer's checks of M06 time a frame, a look, a dec
 
 # The acceptance suite of M06
 
-The checks in `tests/acceptance/m06/` hold step 2 of M06, "The release's own work" (`plan/milestones/m06.md`): US-048, US-054 and US-065 and the requirements AUTH-07, CLB-10, CLB-15 at a low edge drop, GEN-04, MP-02, MP-05, PERF-01, PERF-02, PERF-04 to PERF-06 and PLAT-05. Of step 3, "The Workshop page", they hold what the page and the change note say of the mod (US-081, US-082, DOC-03, DOC-04; below). They are written from the stories, `spec/04-functional-requirements.md`, `spec/06-non-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/multiplayer.md`, `docs/climbing.md` and `docs/thrown-hook.md`. The helpers are `tests/_lib/acceptance_m06.sqf`, `call skd_lib_acceptance_m06`; the checks also call those of M00 to M03 and M17 (the scenes, the throw, the climber's frame log, the second soldier). Every check is tagged `acceptance`, `acceptance-m06` and the IDs it holds.
+The checks in `tests/acceptance/m06/` hold step 2 of M06, "The release's own work" (`plan/milestones/m06.md`): US-048, US-054 and US-065 and the requirements AUTH-07, CLB-10, CLB-15 at a low edge drop, GEN-04, MP-02, MP-05, PERF-01, PERF-02, PERF-04 to PERF-06 and PLAT-05. Of step 3, "The Workshop page", they hold what the page and the change note say of the mod (US-081, US-082, DOC-03, DOC-04; below). They are written from the stories, `spec/04-functional-requirements.md`, `spec/06-non-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `README.md`, `docs/multiplayer.md`, `docs/climbing.md` and `docs/thrown-hook.md`. The helpers are `tests/_lib/acceptance_m06.sqf`, `call skd_lib_acceptance_m06`; the checks also call those of M00 to M03 and M17 (the scenes, the throw, the climber's frame log, the second soldier). Every check is tagged `acceptance`, `acceptance-m06` and the IDs it holds.
 
 ## The cost of a frame
 
@@ -34,7 +34,7 @@ A whitelist or BattlEye stops a call before the server runs it. `block` has the 
 
 ## Every way off a rope frees it
 
-A leave the server never hears is a let go with `agh_fnc_srvLeave` blocked and given back 2 s later. `MP-02` then has p1 ask for the same rope, another, one out of reach and one another player holds, and reads both ropes' holders on the server. The way off by a mission's hand, `CLB-10-MP-02`, puts p1 into a vehicle parked nearer than 5 m to it, so that the vehicle alone takes it off, and moves it 15 m and onto the top in one frame. For 3 s after it reads in every frame that p1 is off the rope and where it was put. A code passed to a machine as an argument arrives as no code, so that check passes its text.
+A leave the server never hears is a let go with `agh_fnc_srvLeave` blocked and given back 2 s later. `MP-02` then has p1 ask for the same rope, another, one out of reach and one another player holds, and reads both ropes' holders on the server. `MP-02-DOC-01` has p1 fall unconscious or get into a vehicle instead, and gives the rope 2 s to be free. The way off by a mission's hand, `CLB-10-MP-02`, puts p1 into a vehicle parked nearer than 5 m to it, so that the vehicle alone takes it off, and moves it 15 m and onto the top in one frame. For 3 s after it reads in every frame that p1 is off the rope and where it was put. A code passed to a machine as an argument arrives as no code, so that check passes its text.
 
 A machine holds one climber, its player. A second soldier local to p1's machine who gets on a rope before p1 takes that place, and p1's own hold then never starts, though the server has p1 as the holder. So p1 gets on first, and the soldier's hold is the server's alone (as in US-048-3).
 
@@ -63,6 +63,8 @@ No check reads a document. The tester reads the description, the change note and
 | The grapple gun, its hooks and its motor | M17's |
 | Weapons on the rope | M05's |
 
+`DOC-01` holds the README's table of settings: it reads each setting's title, category, default, range and that the server decides it from CBA's own store of defaults, `CBA_settings_default` (CBA_A3 3.20.0), and the names of all settings of the mod, so a setting the table leaves out fails it.
+
 `US-082-2` reads the old names from `research/01-advanced-grappling.md`, section 1.
 
 ## Setups
@@ -75,8 +77,8 @@ No check reads a document. The tester reads the description, the change note and
 ## What no check drives
 
 - A mission that whitelists remote execution, and BattlEye: Shakedown plays a mission of its own, whose `CfgRemoteExec` a check cannot set, and starts every server with BattlEye off. The user does both by hand in G7 (`plan/milestones/m06.md`, "Exit criteria"). AUTH-07's checks hold the mod's own whitelist.
-- GEN-03, DOC-01, DOC-02 and US-063's documents: what a document says has no check. Its gaps are findings. The release's files are G8's.
+- GEN-03, DOC-01, DOC-02 and US-063's documents: what a document says has no check but where it states what the mod does (`DOC-01`, `MP-02-DOC-01`). The tester reads them against the requirements, and a gap is a finding. The release's files are held by `hemtt release` and `hemtt script check_release`, by hand in G6 and again in G8.
 - That release name, logo and pictures do not read as another's product: the user's look in G7. GEN-04 holds that nothing in the mod is named after the release.
 - What the player's own inventory key and scroll menu offer beside a missed hook, whose loose rope's end has no inventory (US-055 criterion 3, M06-005): a check cannot press the game's key. By hand, with a missed hook on the ground, the scroll menu and the key open that hook's holder and nothing else of the mod's.
-- US-081 criteria 1 and 3, the pictures and the video: the tester looks at every picture, and at the video once it is made, for the HUD, debug text, a body in a wall and a logo; that they show the release well, and that no asset is another's, is the user's look in G7.
+- US-081 criteria 1 and 3, the pictures and the video: the tester looks at every picture, and at the video in a frame for each second, for the HUD, debug text, a body in a wall and a logo; that they show the release well, and that no asset is another's, is the user's look in G7.
 - US-082 criteria 1 and 3, the update's note and its `.bikey`: the Workshop shows the note only once the user publishes. `hemtt publish` publishes without asking in a shell that is not interactive, so no check runs it, and a tester only with `--dry-run`, which connects to no Steam. That the build published is the one the gates passed is held by hand: `hemtt release`, `gated.py keep`, the dry run and `gated.py compare` in a clean checkout, then `compare` again with a file of the build altered, which it must refuse (`docs/releasing.md`). The release's `.bikey` is G8's.

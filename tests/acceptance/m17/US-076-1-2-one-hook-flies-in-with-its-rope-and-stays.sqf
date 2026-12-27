@@ -22,7 +22,8 @@
 //    until the next drawn frame, which on a machine that draws none for 80 ms is 2.5 m; and only
 //    then does the other show, the missed hook or the hook on the lip, within 0.5 s of the touch, with a
 //    drawn frame's 0.1 s. It never flies back further
-//    than the 0.5 m its coming in is read to.
+//    than the 0.5 m its coming in is read to, or than it flew in the frame before, which for the
+//    gun's hook is 0.51 m at 60 frames a second.
 //    How near each came is held last, so that a hook cut short hides nothing else.
 // 4. What shows next is the missed hook after a miss and the hook on the lip after a catch, and it
 //    is still the one hook at the end.
@@ -45,7 +46,7 @@ private _judge = {
     [_r get "kinds", "==", ["fly", _kind], format ["%1 is seen in flight and then as it stays", _what]] call skd_fnc_expect;
     [_r get "early", "==", 0, format ["nothing but the hook in flight shows before the touch (%1)", _what]] call skd_fnc_expect;
     [_r get "apart", "<=", 0.3, format ["%1 in flight is within 0.3 m of where its rope is drawn to start in every frame", _what]] call skd_fnc_expect;
-    [_r get "back", "<=", 0.5, format ["%1 never flies back", _what]] call skd_fnc_expect;
+    [_r get "back", "<=", 0.5 max ((_r get "step") + 0.05), format ["%1 never flies back, by more than 0.5 m or the frame of flight before", _what]] call skd_fnc_expect;
     [_r get "drawnAfter", "<=", 0.2, format ["the rope of %1 is drawn within 0.2 s of its first frame", _what]] call skd_fnc_expect;
     acc_m17_shorts pushBack [_what, _r get "short", (_r get "flyLast") select 2, _r get "gap", (_r get "flyLast") select 0];
     [(_r get "next") param [0, 1e9], "<=", _late, format ["%1 is in and the hook that stays shows within %2 s of the touch", _what, _late]] call skd_fnc_expect;
