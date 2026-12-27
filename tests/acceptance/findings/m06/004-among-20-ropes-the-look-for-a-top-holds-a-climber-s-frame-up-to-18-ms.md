@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m06/PERF-02-a-climb-among-twenty-ropes-costs-what-it-costs-beside-none]
 stories: [US-065]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "A climber over a floor that runs on level round their feet is offered nothing at once, and each ray of the look does less beside it, so a look among 20 ropes takes 0.9 to 1.2 ms at the rope's foot and 3.7 to 4.3 ms up the face (docs/climbing.md, 'Climbing over and stepping off'; docs/milestones/m06.md, 'The look for a top among many ropes'). backend/perf/PERF-02-the-look-for-a-top-among-twenty-ropes-stays-under-its-bar failed without it at 21.3 ms (r-20261227-044432-5) and passes. The named check reads a mean of 3.0 to 3.7 ms a look and passed 11 of 12 in sp-cba (r-20261227-043523-3, r-20261227-052239-8); the one failure (r-20261227-043414-2) is its other bar, the median frame of the climb, 2.0 ms against 1.30 ms, which the finer readings put at 1.2 ms, so that bar is held by less than a coarse step of the clock." }
 verified: []
 ---
 

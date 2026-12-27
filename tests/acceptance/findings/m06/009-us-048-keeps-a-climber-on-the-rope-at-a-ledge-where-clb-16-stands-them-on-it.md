@@ -8,7 +8,8 @@ raised_by: tester
 for: writer
 checks: []
 stories: [US-048]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "Changed spec/stories/player/US-048-something-touches-my-feet-while-i-climb.md, criterion 1: the climber stays on the rope at a ledge, sill or overhang with no room above it for a crouch, and is on their feet, off the rope, on one with that room (CLB-16, US-080); CLB-16 is among its requirements, and in spec/stories/coverage.md." }
 verified: []
 ---
 

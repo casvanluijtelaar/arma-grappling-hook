@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m06/GUN-02-the-gun-s-description-does-not-say-its-rope-ties-you]
 stories: [US-063]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "The description reads: Fires a grappling hook whose rope hangs from the edge it catches; its motor takes you up and down any rope. No other text of the mod, the README or the documents says the gun ties its shooter to the rope. backend/gun/GUN-02-the-gun-s-text-says-its-rope-hangs-from-the-edge failed without it (r-20261227-044432-5) and passes; the named check passes in sp-cba (r-20261227-052100-7)." }
 verified: []
 ---
 

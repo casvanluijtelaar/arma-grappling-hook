@@ -8,7 +8,8 @@ raised_by: tester
 for: writer
 checks: []
 stories: [US-048, US-054]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "Changed docs/multiplayer.md, 'Remote execution, whitelists and BattlEye', and README.md, 'Remote execution: the whitelist': a let go releases the player at once whether or not the server hears it (PR-09), and where agh_fnc_srvLeave is blocked the server keeps the player as the holder and the rope is of no use until they go down, leave or the rope is removed. Whether the server should free such a rope is not settled by the spec or the research, so no requirement and no code changed; the question is open for the user, with its readings, in docs/milestones/m06.md, 'A let go the server never hears'." }
 verified: []
 ---
 

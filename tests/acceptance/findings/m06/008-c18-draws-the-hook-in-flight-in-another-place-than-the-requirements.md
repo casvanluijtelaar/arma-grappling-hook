@@ -8,7 +8,8 @@ raised_by: tester
 for: writer
 checks: []
 stories: [US-076]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "Changed spec/07-tech-stack.md, C18: every machine draws the bare hook at the rope's end, the end the maker holds or that end as the engine brings it, shown from the first frame it is there, as section 1 of spec/04-functional-requirements.md and docs/thrown-hook.md say." }
 verified: []
 ---
 
