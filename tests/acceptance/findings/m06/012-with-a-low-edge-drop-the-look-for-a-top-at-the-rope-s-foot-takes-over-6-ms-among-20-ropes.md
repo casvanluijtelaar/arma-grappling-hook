@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m06/PERF-02-a-look-for-a-low-top-at-the-rope-s-foot-among-twenty-ropes]
 stories: [US-065]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T10:25:00+01:00, note: "The look starts a walk to an edge only where something drops away, and stops at a budget of rays by the ropes near it, from where the next look goes on. Among 20 ropes a look takes 4.2 ms at most at drops of 0.5 to 5 m, at the foot and up the face; a top may there be offered 1 to 3.5 s after it comes in reach. backend/perf/PERF-02-the-look-for-a-top-among-twenty-ropes-stays-under-its-bar holds it and fails without it. The named check passes, r-20261227-084510-14 and r-20261227-091723-21, and so do those of M06-004 and M06-011. docs/climbing.md, Climbing over and stepping off; docs/milestones/m06.md." }
 verified: []
 ---
 

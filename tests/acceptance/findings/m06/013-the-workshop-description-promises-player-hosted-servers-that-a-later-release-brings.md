@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: []
 stories: [US-081, US-063]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T10:25:00+01:00, note: "README.md and tools/media/page/description.md name singleplayer and Windows dedicated servers. README.md and the known limits of CHANGELOG.md say the release has not been checked on player-hosted servers or on Linux dedicated servers. The texts of the page, README.md, CHANGELOG.md and the addons were searched for other promises of a later release, and none was found." }
 verified: []
 ---
 

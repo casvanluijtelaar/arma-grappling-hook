@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: []
 stories: [US-082, US-063]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T10:25:00+01:00, note: "The video and its id are in the release commit, before the gates and the tag. HEMTT cannot publish a build that is there, so the build the gates run on is kept, and the user holds the one hemtt publish is about to send to it with tools/release/gated.py compare, at the question HEMTT asks before it connects to Steam: every file but the signatures, the key and the time in meta.cpp must be the same. The published key is another than the one of G7, and the runbook says which a server takes. spec/07-tech-stack.md, section 4; plan/milestones/m06.md; docs/releasing.md; docs/building.md; research/17-releasing-on-the-workshop.md. Two builds of one commit were compared; hemtt publish was not run." }
 verified: []
 ---
 
