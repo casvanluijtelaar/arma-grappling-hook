@@ -34,5 +34,6 @@ This update replaces the old Advanced Grappling with a new mod, written from scr
 
 ### Known limits
 
+- This release is for singleplayer and Windows dedicated servers. It has not been checked on player-hosted servers or on Linux dedicated servers.
 - Animated Grenade Throwing does not throw the hooks yet. Throw them with the game's own throw.
 - With the advanced fatigue of ACE3 on, climbing costs no stamina.

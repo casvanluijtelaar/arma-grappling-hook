@@ -2,7 +2,7 @@
 
 Grappling hooks for Arma 3 multiplayer: throw a hook onto a roof, a wall or a ledge, or fire one from the grapple gun, and climb its rope; place a hook at an edge you stand on; swing, walk the wall, push off, climb over at the top or step off onto a balcony. Every rope is shared: the server decides every catch and who is on which rope, and a player who joins later sees every rope as it is.
 
-Requires **CBA_A3**. **ACE3** is optional. Runs on singleplayer, player-hosted and Windows dedicated servers.
+Requires **CBA_A3**. **ACE3** is optional. Runs in singleplayer and on Windows dedicated servers. It has not been checked on player-hosted servers or on Linux dedicated servers.
 
 Copyright (C) 2026 the arma-grappling-hook authors.
 
@@ -62,7 +62,7 @@ You may use, copy, modify, repack and redistribute this mod, in your unit's modp
 ### Installing
 
 1. Load CBA_A3 and this mod on the server and on every client. ACE3 is optional.
-2. Copy the key of this release, `keys/agh_<version>.bikey`, into the server's `keys` folder. Each release has its own key, so install the new key with each update and remove the old one.
+2. Copy the key of this release, `keys/agh_<version>.bikey` in the mod's folder as Steam installed it, into the server's `keys` folder. Each release has its own key, so install the new key with each update and remove the old one.
 3. If the server's missions whitelist remote execution, or BattlEye filters it, add the entries below.
 
 ### Settings

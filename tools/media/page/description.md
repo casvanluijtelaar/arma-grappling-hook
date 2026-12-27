@@ -14,7 +14,7 @@ Grappling hooks for Arma 3 multiplayer. Throw a hook onto a roof, a wall or a le
 - Everyone sees the same rope, and anyone can climb or retrieve a free one, one player at a time.
 - The server decides every catch and who is on which rope.
 - A player who joins later finds every rope as it is.
-- Works in singleplayer, on player-hosted servers and on Windows dedicated servers.
+- Works in singleplayer and on Windows dedicated servers.
 
 # How to start
 
