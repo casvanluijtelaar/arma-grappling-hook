@@ -9,7 +9,7 @@
 // at the face 4 m above the ground, where there is no edge.
 // 1. The server decides a miss; no rope goes up, p1 is not on a rope and stands within 0.05 m of
 //    where it fired; the gun is empty (US-028).
-// 2. The flight: the hook flies as the bare hook (a simple object of hook_bare_fly, the
+// 2. The flight: the hook flies as the bare hook (an agh_hook_flying of the model hook_bare_fly, the
 //    projectile hidden) with the game's own rope on this machine (agh_looseRope, a rope object),
 //    there in the first frame the bare hook is drawn, its end at the hook within 0.3 m of the
 //    drawn hook and within 2.5 m of the projectile, or the frame's travel in a longer frame, in

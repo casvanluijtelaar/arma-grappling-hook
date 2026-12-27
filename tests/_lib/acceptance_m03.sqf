@@ -415,6 +415,8 @@ _m set ["broken", {
     {
         private _left = [_x, {
             private _segs = (allSimpleObjects []) select { (_x distance2D [100, 124.5]) < 6 && { "rope" in toLower ((getModelInfo _x) select 1) } };
+            // The hanging part of a held rope is drawn with the game's RopeSegment (spec/07, 6.1).
+            _segs append ((nearestObjects [[100, 124.5, 0], ["RopeSegment"], 30]) select { (_x distance2D [100, 124.5]) < 6 });
             private _acts = ["Get on rope", "Retrieve rope", "Let go of the rope"] select { [_x] call ((call skd_lib_acceptance_m00) get "offered") };
             [count _segs, _acts]
         }] call skd_fnc_on;

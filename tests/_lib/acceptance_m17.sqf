@@ -209,12 +209,29 @@ _m set ["ledge", {
     [_top, _g, _a, _r, _before]
 }];
 
+// (any machine with a player) The bare hooks in flight this machine has within _radius m of _pos
+// ASL, nearest first, the ones it hides among them: local objects of the mod's own class
+// agh_hook_flying (spec/07-tech-stack.md, section 6.1, "Loose rope"; docs/thrown-hook.md, "The
+// loose rope").
+_m set ["bareHooks", {
+    params ["_pos", "_radius"];
+    nearestObjects [ASLToAGL _pos, ["agh_hook_flying"], _radius]
+}];
+
+// (any machine with a player) The eye of the bare hook in flight _o as this machine draws it, ASL,
+// the point its rope is tied to: 0.17 m up its shank from the middle of its model's box
+// (docs/milestones/m06.md, "A hook in flight near many ropes").
+_m set ["bareEye", {
+    params ["_o"];
+    _o modelToWorldVisualWorld [0, 0, 0.17 - ((boundingCenter _o) select 2)]
+}];
+
 // (p1) Arms the next hook p1 fires or throws: a one-shot Fired handler for agh_ammo_hook keeps,
 // in acc_m17_shot, "fire" [tick, the hook's position ASL as it leaves, its velocity, magazine,
 // weapon, p1's feet ASL], "rows" each drawn frame of its flight [tick, hook ASL, velocity, the loose
 // rope this machine has on the hook (agh_looseRope) as [its two ends ASL, its length] or [],
 // and in "rope" the rope object itself, the bare hook it draws: [model,
-// position ASL, vectorDir, vectorUp] of the nearest simple object of hook_bare_fly within 6 m,
+// its eye ASL, vectorDir, vectorUp] of the nearest "bareHooks" within 50 m,
 // whether the projectile is hidden], and "contact" its first touch [tick, kind, position ASL,
 // normal, object, velocity] by its own HitPart, Deflected or Deleted event.
 // With _target, a hook fired from the gun is aimed at it in the first frame after the shot,
@@ -276,10 +293,8 @@ _m set ["arm", {
             private _rows = acc_m17_shot get "rows";
             if (isNull _p || { count _rows > 900 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_drawEh = nil };
             private _pos = getPosASLVisual _p;
-            private _bare = (allSimpleObjects []) select { "hook_bare_fly" in toLower ((getModelInfo _x) select 0) };
-            _bare = _bare apply { [_x distance _pos, _x] };
-            _bare sort true;
-            private _b = if (_bare isEqualTo []) then { [] } else { private _o = (_bare select 0) select 1; [(getModelInfo _o) select 0, getPosASLVisual _o, vectorDirVisual _o, vectorUpVisual _o] };
+            private _bare = ([_pos, 50] call ((call skd_lib_acceptance_m17) get "bareHooks")) select { !isObjectHidden _x };
+            private _b = if (_bare isEqualTo []) then { [] } else { private _o = _bare select 0; [(getModelInfo _o) select 0, [_o] call ((call skd_lib_acceptance_m17) get "bareEye"), vectorDirVisual _o, vectorUpVisual _o] };
             // The loose rope this machine has on the hook (agh_looseRope, the game's rope object,
             // spec/07, section 6.4): [its two ends ASL, its length], or [] with none.
             private _r = _p getVariable ["agh_looseRope", objNull];
@@ -703,8 +718,8 @@ _m set ["putAt", {
 }];
 
 // (any machine with a player) For DEF-07's second player and late joiner: watches, in every frame
-// this machine draws, for _secs s, the hook in flight it draws (the bare hook, a simple object of
-// hook_bare_fly) and the game's ropes it has hanging from agh_loose_end objects (spec/07, sections
+// this machine draws, for _secs s, the hook in flight it draws (the bare hook, "bareHooks" within
+// 300 m of its player, read at its eye) and the game's ropes it has hanging from agh_loose_end objects (spec/07, sections
 // 6.1 and 6.4). acc_m17_lw rows: [tick, bare hooks drawn, the nearest rope's end at its end object
 // to the first bare hook, m (-1 with no bare hook or no rope), the ropes whose end at the end
 // object lies within 1 m of that bare hook, their lengths, the most ropes on one end object, the
@@ -719,7 +734,7 @@ _m set ["looseWatch", {
     if (!isNil "acc_m17_lwEh") then { removeMissionEventHandler ["Draw3D", acc_m17_lwEh] };
     acc_m17_lwEh = addMissionEventHandler ["Draw3D", {
         if (diag_tickTime > acc_m17_lwEnd || { count acc_m17_lw > 3000 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_lwEh = nil };
-        private _all = (allSimpleObjects []) select { "hook_bare_fly" in toLower ((getModelInfo _x) select 0) };
+        private _all = [getPosASL player, 300] call ((call skd_lib_acceptance_m17) get "bareHooks");
         private _bare = _all select { !isObjectHidden _x };
         private _ropes = [];
         private _most = 0;
@@ -727,7 +742,7 @@ _m set ["looseWatch", {
         private _nearest = -1;
         private _nearestLen = -1;
         private _near = [];
-        private _b = if (_bare isEqualTo []) then { [] } else { getPosASLVisual (_bare select 0) };
+        private _b = if (_bare isEqualTo []) then { [] } else { [_bare select 0] call ((call skd_lib_acceptance_m17) get "bareEye") };
         if (_bare isNotEqualTo [] && { _ropes isNotEqualTo [] }) then {
             {
                 private _ends = ropeEndPosition _x;
