@@ -6,18 +6,18 @@ description: "How the one Shakedown project is set up, its mods, pins, setups an
 
 # Testing with Shakedown
 
-Every check and every gate from G3 to G7 runs on Shakedown 0.2.5 (`spec/07-tech-stack.md`, sections 5 and 6.7). G1 is HEMTT's build (`docs/building.md`).
+Every check and every gate from G3 to G7 runs on Shakedown 0.2.6 (`spec/07-tech-stack.md`, sections 5 and 6.7). G1 is HEMTT's build (`docs/building.md`).
 
 ## Installing Shakedown
 
-Install the release `v0.2.5` with its installer, in PowerShell:
+Install the release `v0.2.6` with its installer, in PowerShell:
 
 ```
-$env:SHAKEDOWN_VERSION = '0.2.5'
-irm https://github.com/casvanluijtelaar/shakedown/releases/download/v0.2.5/install.ps1 | iex
+$env:SHAKEDOWN_VERSION = '0.2.6'
+irm https://github.com/casvanluijtelaar/shakedown/releases/download/v0.2.6/install.ps1 | iex
 ```
 
-It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the user's `PATH`; a terminal opened afterwards runs `shakedown version`, which prints `shakedown 0.2.5`.
+It installs into `%LOCALAPPDATA%\Programs\Shakedown` and adds that folder to the user's `PATH`; a terminal opened afterwards runs `shakedown version`, which prints `shakedown 0.2.6`.
 
 The installer changes nothing while a `shakedown.exe` of that folder runs, and names each one: stop a session with `shakedown session stop`, whose runner exits within 60 s, and end the Claude Code sessions opened in this repository, since each runs `shakedown mcp` for its agent tools (`.mcp.json`).
 
@@ -231,7 +231,7 @@ A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `P
 | `backend/items/ITM-03-own-models-and-pictures` | `sp-*`, `dedicated-hc-cba` | Every item's model and picture the mod's own and there on every machine, the gun hooks among them; the four hooks each with a name and picture of their own; the hook and the gun load at their size; a missed hook shows on every machine; the gun in hand. |
 | `backend/g7/US-008-weapons-on-the-rope`, `backend/g7/CLB-03-a-climber-seen-and-the-models` | `sp-cba` | The hand overs of M05's G7 (`docs/milestones/m05.md`). |
 | `backend/g7/ROPE-01-a-held-rope-among-others` | `sp-cba` | The hand over of M06's G7 in singleplayer: how a held rope is drawn while its climber climbs, swings and turns among six others, and the loose rope with a segment a metre. |
-| `backend/g7/FB-02-catch-and-miss-heard-by-a-second-player`, `backend/g7/MP-06-watch-a-swing-a-walk-and-a-push-off`, `backend/g7/US-031-a-placer-s-crash-leaves-the-rope-for-another-player`, `backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player`, `backend/g7/PLAT-04-watch-every-rope-state-from-a-second-seat`, `backend/g7/CLB-03-watch-a-turned-climber-walk-and-turn`, `backend/g7/US-076-watch-hooks-fly-from-a-second-seat`, `backend/g7/CLB-15-watch-a-step-off-onto-a-balcony`, `backend/g7/GUN-07-watch-a-motor-climb`; `backend/g7/US-076-a-late-joiner-sees-missed-hooks-with-their-ropes` | `dedicated-two-cba`; `dedicated-late-cba` | The hand overs of the looks with a second player DEF-07 carries to M06's G7, from `p2`'s seat (`plan/deferred/07-multi-player-setups-on-another-machine.md`, "Current behaviour"). The server's loop in several takes each rope down 8 s after it went up (`g7RopesDown` of `tests/_lib/backend_rope.sqf`); how each scene holds its situation is under "The in-game checks of G7", below. The user skipped the two looks by ear, `FB-02` and `SIG-01`, as Shakedown 0.2.1 starts every game client with `-noSound`. |
+| `backend/g7/FB-02-catch-and-miss-heard-by-a-second-player`, `backend/g7/MP-06-watch-a-swing-a-walk-and-a-push-off`, `backend/g7/US-031-a-placer-s-crash-leaves-the-rope-for-another-player`, `backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player`, `backend/g7/PLAT-04-watch-every-rope-state-from-a-second-seat`, `backend/g7/CLB-03-watch-a-turned-climber-walk-and-turn`, `backend/g7/US-076-watch-hooks-fly-from-a-second-seat`, `backend/g7/CLB-15-watch-a-step-off-onto-a-balcony`, `backend/g7/GUN-07-watch-a-motor-climb`; `backend/g7/US-076-a-late-joiner-sees-missed-hooks-with-their-ropes` | `dedicated-two-cba`; `dedicated-late-cba` | The hand overs of the looks with a second player DEF-07 carries to M06's G7, from `p2`'s seat (`plan/deferred/07-multi-player-setups-on-another-machine.md`, "Current behaviour"). The server's loop in several takes each rope down 8 s after it went up (`g7RopesDown` of `tests/_lib/backend_rope.sqf`); how each scene holds its situation is under "The in-game checks of G7", below. The user skipped the two looks by ear, `FB-02` and `SIG-01`, as Shakedown 0.2.1 starts every game client with `-noSound`; they can be heard with `--sound p2`, below. |
 
 ### The check that fails on purpose
 
@@ -259,6 +259,13 @@ shakedown run --setup sp-cba backend/g7/US-076-hooks-thrown-and-fired-with-their
 shakedown run --setup sp-cba backend/g7/US-003-the-motor-and-the-balcony
 shakedown run --setup sp-cba backend/g7/ROPE-01-a-held-rope-among-others
 shakedown session stop
+```
+
+Every game client is silent unless the start names it. A look by ear is run with the sound of the client whose window the user takes, and of no other, since all play on the same speakers; a session that runs cannot turn it on (Shakedown 0.2.6, `docs/handing-over.md`, "Hearing a client"):
+
+```
+shakedown run --setup dedicated-two-cba --sound p2 backend/g7/FB-02-catch-and-miss-heard-by-a-second-player
+shakedown run --setup dedicated-two-cba --sound p2 backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player
 ```
 
 In singleplayer the user leaves the game's window with Esc, which pauses the game: its mission time stops, Shakedown flags the machine, and every later run in that session ends `invalid`, a `shakedown reset` included. So each look in `sp-*` gets a fresh session, and the user stays out of the window until the check has handed over. A dedicated setup does not pause.
@@ -315,7 +322,7 @@ The round then runs the two greps with `--run <run id> --check backend/start/G5-
 | `server` | the three lines | the engine's line only | the near miss and the other warning box fail; the engine's line does not |
 | `p1`, `hc1` | the engine's line | not run | it fails |
 
-Without the rule, the first grep alone, the engine's line on `server` fails G5 as it does in every dedicated start. Shakedown 0.2.5 gives a check no way to read a machine's log, so the verdict is the round's reading of the two greps, not the check's outcome; the check itself passes once it has written its lines.
+Without the rule, the first grep alone, the engine's line on `server` fails G5 as it does in every dedicated start. Shakedown 0.2.6 gives a check no way to read a machine's log, so the verdict is the round's reading of the two greps, not the check's outcome; the check itself passes once it has written its lines.
 
 ## Agent tools
 

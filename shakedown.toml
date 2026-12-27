@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 # The one Shakedown project of arma-grappling-hook (spec/07-tech-stack.md, section 6.7).
-# The keys are those of Shakedown 0.2.5, docs/project-file.md.
+# The keys are those of Shakedown 0.2.6, docs/project-file.md.
 # The game folder and the Workshop folders differ per machine, so each machine names its own in
 # shakedown.local.toml beside this file, which git ignores (docs/testing.md, "One machine's folders").
 # The `version` pins of cba and ace are copied from the versions a first run's result file

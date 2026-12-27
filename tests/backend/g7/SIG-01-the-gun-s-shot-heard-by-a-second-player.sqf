@@ -12,7 +12,7 @@
 // loaded again before each shot, at the face below lip A every 15 s for 10 minutes; each shot catches, and the server
 // takes each rope down 8 s after it went up (g7RopesDown of tests/_lib/backend_rope.sqf). p2 stands 30 m south of the
 // stack, facing it. Run it alone with the user at the machine:
-// `shakedown run --setup dedicated-two-cba backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player`.
+// `shakedown run --setup dedicated-two-cba --sound p2 backend/g7/SIG-01-the-gun-s-shot-heard-by-a-second-player`.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_gun;

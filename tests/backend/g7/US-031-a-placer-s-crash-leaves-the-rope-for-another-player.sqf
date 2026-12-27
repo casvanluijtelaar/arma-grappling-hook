@@ -9,7 +9,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // M03's look with a second player, carried to M06 (DEF-07; US-031 criterion 1, PLAT-09): the crash of a player who
 // put a rope up, which stays for another player, done by hand as DEF-05's fallback, since a check cannot make a client
-// crash under Shakedown 0.2.1 (plan/deferred/05-a-crash-a-check-can-cause.md). p1 places the long rope A on the stack's
+// crash under Shakedown 0.2.6 (plan/deferred/05-a-crash-a-check-can-cause.md). p1 places the long rope A on the stack's
 // top and stands there; p2 stands at the foot of the face below it. The server writes AGH-G7|US-031|up once, and
 // AGH-G7|US-031|gone if the rope comes down within 30 minutes, to its log. The user, at p2's window, ends p1's game
 // process in the Task Manager by its process id, which `shakedown status` shows for p1; then gets on the rope with p2,

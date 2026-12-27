@@ -12,7 +12,7 @@
 // and, once the user has p2's window, throws in a loop for 10 minutes: the long hook at the face below lip A, which
 // catches, and 10 s later the short hook at the open ground, which misses; the server takes each rope down 8 s after it
 // went up (g7RopesDown of tests/_lib/backend_rope.sqf), and each missed hook goes once the next miss has left. p2 stands 50 m south of the stack, facing it.
-// Run it alone with the user at the machine: `shakedown run --setup dedicated-two-cba backend/g7/FB-02-catch-and-miss-heard-by-a-second-player`.
+// Run it alone with the user at the machine: `shakedown run --setup dedicated-two-cba --sound p2 backend/g7/FB-02-catch-and-miss-heard-by-a-second-player`.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_throw;

@@ -5,7 +5,7 @@
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // The test of G5's log rule (spec/07-tech-stack.md, section 5; docs/testing.md, "The log rule of G5").
-// Shakedown 0.2.5 gives a check no way to read a machine's log, so the rule is the gate's two greps of
+// Shakedown 0.2.6 gives a check no way to read a machine's log, so the rule is the gate's two greps of
 // `shakedown logs`, and this check writes the lines they must tell apart into the RPT of each machine:
 // the engine's start-up line exactly as the engine writes it, the same text naming another addon, and
 // another warning box. The round then reads the check's lines with the gate's greps, `--run <id>

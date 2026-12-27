@@ -26,7 +26,7 @@ sources:
   - { id: t-addon, resource: "research/tests/ace-optional-addon-start/README.md (run 2026-10-31)", read: 2026-10-31 }
   - { id: smoke, resource: "research/tests/harness-smoke/README.md (run 2026-10-31, Arma 3 2.22.154089 Stable, in git at e58adf0)", read: 2026-10-31 }
   - { id: msmoke, resource: "research/tests/manual-smoke/README.md (run 2026-11-01, Arma 3 2.22.154089 Stable, in git at e58adf0)", read: 2026-11-01 }
-  - { id: shakedown, resource: "https://github.com/casvanluijtelaar/shakedown, tag v0.2.5: docs/ and engineering/spec/contract/", read: 2026-12-24 }
+  - { id: shakedown, resource: "https://github.com/casvanluijtelaar/shakedown, tag v0.2.6: docs/ and engineering/spec/contract/", read: 2026-12-27 }
 ---
 
 # Running Arma 3 tests without a person
@@ -175,7 +175,7 @@ The setups are read from each README's text[^tests]. A **player-hosted** server 
 
 ## What this means for the spec
 
-- **The runner is Shakedown.** Every check of the mod, the backend's and the test developer's, and every in-game check runs on Shakedown 0.2.5, which does for them what this file found a runner must: it starts singleplayer and a local dedicated server with game clients, headless clients and a late joiner, with BattlEye off, from Workshop mods whose versions it pins and records; it drives a check with waits that have ceilings, reads each machine's log and script errors, and stops every process it started; and it keeps a session up across runs and reloads changed files into it[^shakedown]. `spec/07-tech-stack.md`, section 6.7, says how the mod uses it.
+- **The runner is Shakedown.** Every check of the mod, the backend's and the test developer's, and every in-game check runs on Shakedown 0.2.6, which does for them what this file found a runner must: it starts singleplayer and a local dedicated server with game clients, headless clients and a late joiner, with BattlEye off, from Workshop mods whose versions it pins and records; it drives a check with waits that have ceilings, reads each machine's log and script errors, and stops every process it started; and it keeps a session up across runs and reloads changed files into it[^shakedown]. `spec/07-tech-stack.md`, section 6.7, says how the mod uses it.
 - **GEN-01**: singleplayer and the Windows dedicated server are Shakedown setups from M00. A player-hosted server and a Linux dedicated server, in WSL2 on the same machine, are setups SPK-04 and SPK-06 add to Shakedown before M16.
 - **CMP-01, CMP-05**: runs load CBA and, separately, CBA with ACE, from Workshop subscriptions; each run records the mod versions because the Workshop updates them.
 - **CTL-01, CTL-02, and every story whose result is a look or a feel**: these stay in-game checks for the user, handed over by a check that builds the situation. A check calls the action's code and asserts its effect, not the key press.
@@ -212,4 +212,4 @@ The setups are read from each README's text[^tests]. A **player-hosted** server 
 [^t-addon]: research/tests/ace-optional-addon-start/README.md (run 2026-10-31)
 [^smoke]: research/tests/harness-smoke/README.md (run 2026-10-31, Arma 3 2.22.154089 Stable, in git at e58adf0)
 [^msmoke]: research/tests/manual-smoke/README.md (run 2026-11-01, Arma 3 2.22.154089 Stable, in git at e58adf0)
-[^shakedown]: https://github.com/casvanluijtelaar/shakedown, tag v0.2.5: docs/ and engineering/spec/contract/
+[^shakedown]: https://github.com/casvanluijtelaar/shakedown, tag v0.2.6: docs/ and engineering/spec/contract/
