@@ -1,7 +1,7 @@
 ---
 type: Research
 title: Releasing on the Steam Workshop
-description: "How HEMTT 1.24.0 signs a release and publishes it to an existing Steam Workshop item, what that item, Advanced Grappling, holds on 2026-12-22, and what the media of its page can be made with on the machine."
+description: "How HEMTT signs a release and publishes it to an existing Steam Workshop item, and that publishing builds the release again, what that item, Advanced Grappling, holds on 2026-12-22, and what the media of its page can be made with on the machine."
 status: draft
 generated: { by: "claude-code/research", at: 2026-12-22T12:00:00+01:00 }
 sources:
@@ -10,6 +10,8 @@ sources:
   - { id: hemtt-publish, resource: "https://hemtt.dev/commands/publish.html", read: 2026-12-22 }
   - { id: hemtt-config, resource: "https://hemtt.dev/configuration/index.html", read: 2026-12-22 }
   - { id: hemtt-releases, resource: "https://github.com/BrettMayson/HEMTT/releases", read: 2026-12-22 }
+  - { id: hemtt-publish-src, resource: "https://github.com/BrettMayson/HEMTT/blob/v1.25.0/bin/src/commands/publish/mod.rs, update.rs beside it, and ../release.rs", read: 2026-12-27 }
+  - { id: hemtt-meta-src, resource: "https://github.com/BrettMayson/HEMTT/blob/v1.25.0/bin/src/modules/meta.rs and sign.rs beside it", read: 2026-12-27 }
   - { id: ws-api, resource: "https://api.steampowered.com/ISteamRemoteStorage/GetPublishedFileDetails/v1/ (publishedfileids[0]=3123207499)", read: 2026-12-22 }
   - { id: r01, resource: "research/01-advanced-grappling.md", read: 2026-12-22 }
   - { id: old-repo, resource: "https://github.com/casvanluijtelaar/Advanced-Grappling (GitHub API: commits/master, releases)", read: 2026-12-22 }
@@ -35,6 +37,9 @@ A project can instead reuse one key: `[signing] private_key_hash` in its config 
 - **On an update** "omitted settings preserve the corresponding Workshop metadata", and set ones replace it. When `additional_previews` is set, "every publish removes **all** additional previews on the item, including any added by hand"[^hemtt-publish].
 - **What it does not change.** The item's `bis_displayName` is set only when publish creates the item[^hemtt-publish].
 - **Safety.** `--dry-run` shows the update without connecting to Steam[^hemtt-publish].
+- **What it uploads.** In the source of HEMTT 1.25.0, publish has no way to upload a build that exists: each run, the dry run too, removes the last release and builds and signs a new one, with a new key pair unless the project names a private key[^hemtt-publish-src][^hemtt-meta-src].
+- **When it asks.** For an item that exists, publish finishes the release, signature and archive included, before it prints the summary and asks "Publish to the Steam Workshop?", and connects to Steam only after a yes. It does not ask with `--yes`, in CI, or without a terminal[^hemtt-publish-src]. So while the question waits, `.hemttout/release` holds what a yes uploads (inference, from the order of the calls; not seen in a real publish).
+- **What differs between two builds.** A release build writes the time into `meta.cpp` of the release folder[^hemtt-meta-src].
 
 Not documented: whether publish checks that the logged-in account owns the item, whether setting `required_items` removes an item missing from the list, and what an update does to an item Steam has removed.
 

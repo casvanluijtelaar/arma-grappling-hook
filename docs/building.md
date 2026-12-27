@@ -80,3 +80,5 @@ hemtt script check_release
 ```
 
 It reads `.hemttout/release` and ends with `fatal`, naming what is missing, unless it holds the GPL-2.0 text; a README with the copyright and no-warranty notice, the license's name and what it allows, the credits, the repository, the source at the tag, the written offer, the player's and the admin's sections, the whitelist entries and the BattlEye exception; CBA_A3's license; one `.bikey`; and every addon of `addons/` packed and signed by that key. On 2026-12-26 it passed on the release of the branch `backend/m06-release`, with one key and 8 signed addons.
+
+`python tools/release/gated.py keep` then keeps the build the gates run on, and `compare` holds the build `hemtt publish` makes to it (`docs/releasing.md`).
