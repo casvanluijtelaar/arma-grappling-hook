@@ -26,7 +26,7 @@ In `sp-cba`, on the mod of `backend/m06-perf2` at `d641d61`, p1 throws the short
 - `canAdd "30Rnd_65x39_caseless_mag"` on the missed hook's loose end is true;
 - the game's "Gear" action asked for the loose end opens p1's inventory with `agh_loose_end` as the container, the missed hook's holder beside it.
 
-The same in `r-20261227-035344-17`, `r-20261227-035741-19` and `r-20261227-040421-21`. A Mk 82 bomb 1 m from a loose end left it at damage 0 and wrecked a car 5 m off (`r-20261227-040421-21`), so its "no damage" holds, and it has no crew and no action. The check asks for the inventory by the game's action command; whether the scroll menu or the inventory key offers it to a player by itself was not looked at.
+The same in `r-20261227-035344-17`, `r-20261227-035741-19`, `r-20261227-040421-21` and `r-20261227-041654-26`, and in `sp-cba-ace` in `r-20261227-041907-27`. A Mk 82 bomb 1 m from a loose end left it at damage 0 and wrecked a car 5 m off (`r-20261227-040421-21`), so its "no damage" holds, and it has no crew and no action. The check asks for the inventory by the game's action command; whether the scroll menu or the inventory key offers it to a player by itself was not looked at.
 
 ## What it costs the player
 

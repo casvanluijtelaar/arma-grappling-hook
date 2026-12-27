@@ -6,12 +6,12 @@
 // stalls a machine and blocks a call).
 //
 // The scene is M00's (skd_lib_acceptance_m00): a face 18 m high at [100, 130], its south face the
-// plane y = 124.75. "twenty" hangs PERF-05's 20 long ropes along it. Keys marked (body) run in a
+// plane y = 124.75. "ropes" hangs long ropes along it, PERF-05's 20 at "XS". Keys marked (body) run in a
 // check's body; (server) on the server; (any) on any machine.
 
 private _m = createHashMap;
 
-// Where the ropes of "twenty" hang along the face: 20 of them, 0.5 m apart, x 95.25 to 104.75.
+// Where PERF-05's 20 ropes hang along the face, 0.5 m apart, x 95.25 to 104.75.
 _m set ["XS", [95.25, 95.75, 96.25, 96.75, 97.25, 97.75, 98.25, 98.75, 99.25, 99.75, 100.25, 100.75, 101.25, 101.75, 102.25, 102.75, 103.25, 103.75, 104.25, 104.75]];
 
 // (body) The cleanups: on p1 the meter, the logs and the stalls end and p1 lets go; on the server
