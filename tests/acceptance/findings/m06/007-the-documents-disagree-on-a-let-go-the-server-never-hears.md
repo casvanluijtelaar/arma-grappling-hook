@@ -10,6 +10,7 @@ checks: []
 stories: [US-048, US-054]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T06:30:00+01:00, note: "Changed docs/multiplayer.md, 'Remote execution, whitelists and BattlEye', and README.md, 'Remote execution: the whitelist': a let go releases the player at once whether or not the server hears it (PR-09), and where agh_fnc_srvLeave is blocked the server keeps the player as the holder and the rope is of no use until they go down, leave or the rope is removed. Whether the server should free such a rope is not settled by the spec or the research, so no requirement and no code changed; the question is open for the user, with its readings, in docs/milestones/m06.md, 'A let go the server never hears'." }
+  - { by: "claude-code/backend", at: 2026-12-27T11:55:00+01:00, note: "The user decided on 2026-12-27 (human:casvanluijtelaar): the server frees a rope whose let go never reached it when that player next asks to get on a rope. MP-02, CLB-10, PR-06, PR-07, PR-09 and C7 of the spec say so, with every way a climber comes off a rope freeing it, being put into a vehicle and being moved away included; the mod does it, and docs/multiplayer.md, 'Every way off a rope', and README.md describe it. backend/rope/MP-02-every-other-way-off-a-rope-frees-it holds it and fails without it." }
 verified:
   - { by: "claude-code/tester", at: 2026-12-27T07:10:00+01:00 }
 ---
