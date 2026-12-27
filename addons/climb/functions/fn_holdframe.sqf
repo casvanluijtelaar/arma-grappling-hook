@@ -225,8 +225,12 @@ if ((abs (_len - (_m get "sentLen")) > 0.1 && { diag_tickTime - (_m get "sentAt"
     [_unit, _lenMax - _len] remoteExecCall ["agh_fnc_srvHeight", 2];
 };
 
-// The look for a top to step off onto, while a face is within the wall reach (CLB-15).
+// The look for a top to step off onto, while a face is within the wall reach (CLB-15). Each look goes on where the
+// last one stopped for its budget (PERF-02, SPK-08), or starts at the way that found a top.
 if (_now - (_m get "lookAt") >= AGH_LOOK_EVERY) then {
     _m set ["lookAt", _now];
-    _m set ["stepTop", _state isNotEqualTo "AT_TOP" && { _wall >= 0 } && { ([_unit] call agh_fnc_findStepTop) select 0 }];
+    private _look = [false, [], 0, 0];
+    if (_state isNotEqualTo "AT_TOP" && { _wall >= 0 }) then { _look = [_unit, _m get "lookFrom"] call agh_fnc_findStepTop };
+    _m set ["stepTop", _look select 0];
+    _m set ["lookFrom", _look select 3];
 };

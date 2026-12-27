@@ -21,3 +21,8 @@
 // game's crouch reaches 0.4 m behind its feet and 0.8 m ahead with a weapon up, so at the default depth
 // of 1.3 m its back clears the lip and its hands stay within the room.
 #define AGH_OVER_END 0.35
+// The budget of one look for a top to step off onto, in rays, with N ropes within 10 m (agh_fnc_findStepTop, PERF-02,
+// SPK-08): what 3.4 ms casts, where a ray and what the look does with it take 0.015 ms and 0.0045 ms more for each rope
+// (docs/climbing.md, "Climbing over and stepping off"). A walk along a top casts some 30 rays.
+#define AGH_LOOK_RAYS(N) (3.4 / (0.015 + 0.0045 * (N)))
+#define AGH_WALK_RAYS 30

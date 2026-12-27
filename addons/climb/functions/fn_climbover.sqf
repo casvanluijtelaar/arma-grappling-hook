@@ -11,5 +11,5 @@
 params [["_unit", objNull, [objNull]]];
 if (isNil "agh_climb_hold" || {(agh_climb_hold get "unit") isNotEqualTo _unit}) exitWith {};
 private _m = agh_climb_hold;
-if !((_m get "state") isEqualTo "AT_TOP" || { ([_unit] call agh_fnc_findStepTop) select 0 }) exitWith {};
+if !((_m get "state") isEqualTo "AT_TOP" || { _m get "stepTop" } || { ([_unit] call agh_fnc_findStepTop) select 0 }) exitWith {};
 [_unit] remoteExecCall ["agh_fnc_srvClimbOver", 2];
