@@ -2,7 +2,7 @@
 
 Every release of Advanced Grappling, the newest first. The entry of a release is the change note the Steam Workshop shows for its update (DOC-04, `docs/releasing.md`). The format is that of [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). The Workshop shows an entry as plain text with headings, so an entry uses no other markup.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-27
 
 This update replaces the old Advanced Grappling with a new mod, written from scratch. Read "Removed" and "What a server admin must do" before you update a server or a mission.
 
@@ -36,4 +36,5 @@ This update replaces the old Advanced Grappling with a new mod, written from scr
 
 - This release is for singleplayer and Windows dedicated servers. It has not been checked on player-hosted servers or on Linux dedicated servers.
 - Animated Grenade Throwing does not throw the hooks yet. Throw them with the game's own throw.
+- The advanced throw and the interaction menu of ACE3 do not support the hooks yet. Throw them with the game's own throw and use the scroll menu or your keys.
 - With the advanced fatigue of ACE3 on, climbing costs no stamina.

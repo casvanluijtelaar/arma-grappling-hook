@@ -9,9 +9,10 @@ changelog = "CHANGELOG.md"
 preview = "tools/media/page/main.jpg"
 # CBA_A3, the one required item. The list replaces the item's.
 required_items = ["450814997"]
-# The gallery replaces the item's on every publish. The video comes first once the user has uploaded it to
-# YouTube (docs/releasing.md, step 3): { type = "youtube", video_id = "<its 11 characters>" },
+# The gallery replaces the item's on every publish. The video, which the user uploads to YouTube
+# (docs/releasing.md, step 3), comes first.
 additional_previews = [
+    { type = "youtube", video_id = "u4T9eJqN-1w" },
     { type = "image", path = "tools/media/page/gallery/1-throw.jpg" },
     { type = "image", path = "tools/media/page/gallery/2-hook.jpg" },
     { type = "image", path = "tools/media/page/gallery/3-push-off.jpg" },

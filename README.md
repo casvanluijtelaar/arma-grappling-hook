@@ -43,7 +43,7 @@ Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, 
 | Climb over | Ctrl+C | "Climb over" | At the top, climbs over the lip; lower down, steps off onto a balcony, ledge, sill or roof within reach of your feet. |
 | Let go | Ctrl+X | "Let go of the rope" | Drops you at once. |
 
-Climbing up, climbing down, walking the wall and pushing off use your stamina; holding on, sliding and the grapple gun's motor do not. Out of stamina, you can still hold on, climb down, slide and let go. Your feet reaching the ground, or solid ground under your feet anywhere on the rope, take you off the rope standing. On the rope you turn and look with your mouse, use your weapons, sights and reload, and switch to your primary weapon or your sidearm with their own keys, as on foot.
+Climbing up, climbing down, walking the wall and pushing off use your stamina; holding on, sliding and the grapple gun's motor do not. Out of stamina, you can still hold on, climb down, slide and let go. Your feet reaching the ground, or solid ground under your feet anywhere on the rope, take you off the rope standing. If you let go, or are knocked out or killed on the rope, you fall; if the rope ends above the ground you stop at its end and hold on. On the rope you turn and look with your mouse, use your weapons, sights and reload, and switch to your primary weapon or your sidearm with their own keys, as on foot.
 
 ### The grapple gun
 
@@ -51,7 +51,7 @@ The gun fires its hook where your crosshair is, a long way: at 45° a hook flies
 
 ### Getting your hook back
 
-Stand at the rope's foot or at its hook at the top, off the rope, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get the hook it was made with back, the thrown, placed or grapple gun hook alike. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A missed hook you take back with the game's "Take" from where it lies.
+Stand where you could get on the rope, at its foot, beside it or at its hook at the top, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get the hook it was made with back, the thrown, placed or grapple gun hook alike. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A missed hook you take back with the game's "Take" from where it lies.
 
 ### What the license lets you do
 
@@ -95,6 +95,10 @@ Climbing speeds by hand and walking the wall are multiplied by 1 − load slowdo
 
 With ACE3's advanced fatigue on, ACE's fatigue does not apply to climbing: ACE counts a player on a rope as at rest, and the mod blocks no climb for stamina. With it off, the game's own stamina applies as above.
 
+### Moving a player who is on a rope
+
+A mission, Zeus or an admin tool that puts a climber into a vehicle, or moves them more than 5 m at once, takes them off the rope, and they stay where they were put. A move of 5 m or less leaves them on the rope, which holds them where they hung. Every way off a rope leaves it free for the next player.
+
 ### Remote execution: the whitelist
 
 A player's game sends the server only these functions of the mod, each with one array of arguments, and the server sends players only those below them. A server whose missions keep the game's default remote execution, or no `CfgRemoteExec` of their own, needs nothing: the mod whitelists its own functions in its config. A mission that sets its own `CfgRemoteExec` replaces the mod's, so it must list them in its `description.ext`:
@@ -123,7 +127,7 @@ class CfgRemoteExec {
 };
 ```
 
-The mod's players send no command of the game itself, so a whitelist of `Commands` needs no entry for the mod. If one of these calls is blocked anyway, nobody is dropped from a rope: a climber stays on and keeps climbing, and only what the blocked call asks for does not happen. A climber who lets go is off the rope even where `agh_fnc_srvLeave` is blocked, but the server then still counts them as on it, and nobody else can use that rope until that climber next gets on a rope: list every entry.
+The mod's players send no command of the game itself, so a whitelist of `Commands` needs no entry for the mod. If one of these calls is blocked anyway, nobody is dropped from a rope: a climber stays on and keeps climbing, and only what the blocked call asks for does not happen. A climber who lets go is off the rope even where `agh_fnc_srvLeave` is blocked, but the server then still counts them as on it, and nobody else can use that rope until that climber next chooses "Get on rope" at any rope, falls unconscious, dies, gets into a vehicle or leaves the game: list every entry.
 
 ### Remote execution: BattlEye
 
@@ -141,9 +145,9 @@ For example, a file whose one line is `5 ""` (kick for every call) becomes:
 
 BattlEye matches a call as its function's name, a space and its arguments, and `!=` takes the exception as a regular expression the whole call must match, so it lets these nine functions through with any arguments and nothing else. The server checks every one of them itself: it acts only on a request for the sender's own unit, with the right arguments, and drops and logs any other, `AGH|refused|<function>|<sender>` in its RPT.
 
-### Animated Grenade Throwing and Advanced Urban Rappelling
+### Other mods
 
-This release does not yet work with Animated Grenade Throwing's throw; throw the hooks with the game's own throw. It does not need Advanced Urban Rappelling, which the older Advanced Grappling required.
+This release does not yet support ACE3's advanced throw and interaction menu, nor Animated Grenade Throwing's throw: throw the hooks with the game's own throw, and use the scroll menu or the keys above. It does not need Advanced Urban Rappelling, which the older Advanced Grappling required.
 
 ## License, source and credits
 
