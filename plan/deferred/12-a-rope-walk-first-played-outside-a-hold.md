@@ -37,6 +37,8 @@ What starts it, each in a fresh `sp-cba` session followed by the test:
 
 Once started it holds for the rest of the session, whichever unit played the walk: the test fails again on each later run in the session.
 
+The readings above are of 2026-12-19, at a sideways speed of 0.5 m/s. On the mod of 0.1.0 (`28a7c76`), at 1.2 m/s and with the test's rope in the middle of the face, the test passes after `PLAT-04-own-states` in the same session, one run of one (`r-20261227-160204-2`, 2026-12-27). What in the mod between the two dates bears on it is not known, and G3 as a whole has not run with the test in that form.
+
 ## The gap
 
 A rope walk state is played on a unit with no hold on its machine, from the start of the state, wherever `PLAT-04-own-states` plays the states and wherever `agh_fnc_srvAnim` and `agh_fnc_clAnim` show a remote climber's state on another machine with `switchMove [move]`. If that first play is what starts it, a machine that has seen another climber walk the wall may draw its own turned walks, and the remote climber's, with the feet off the wall after a loop. No test shows that: `PLAT-04-own-states` is the only test that plays a walk with no hold, and no test on the two-player setups (DEF-07) has a climber walk the wall while another machine watches.
