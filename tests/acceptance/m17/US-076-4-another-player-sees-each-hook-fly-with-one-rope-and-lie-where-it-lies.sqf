@@ -6,12 +6,12 @@
 // US-076 criterion 4 for a second player (DEF-07; plan/milestones/m17.md, "What only more
 // machines show"), ROPE-11 with its bars (spec/04, section 1, "The loose rope as a check reads it":
 // "made once, by the machine where the thrower is local, and on every machine through the engine
-// ... in flight its end at the hook is within 0.3 m of the bare hook the same machine draws in
-// every frame"). p2 stands 20 m off and watches, in every frame it draws (lib "looseWatch"):
+// ... in flight the bare hook each machine draws is within 0.3 m of where that machine draws the
+// rope to start, in every frame it draws the rope"). p2 stands 20 m off and watches, in every frame it draws (lib "looseWatch"):
 // 1. p1 throws the short hook at open ground, the flat range of a throw at 45 degrees away
 //    (as US-076-1-6), and it misses. p2 draws it in flight as the bare hook, with the game's rope
-//    behind it in every frame it draws the hook, the rope's end at the hook within 0.3 m of the
-//    bare hook p2 draws, one rope there and never a copy, as long as the short rope.
+//    behind it in every frame it draws the hook, the bare hook within 0.3 m of where p2 draws the
+//    rope to start, one rope there and never a copy, as long as the short rope.
 // 2. The hook lies: the server, p1 and p2 each have it where the server has it, within 0.3 m,
 //    holding the short hook, laid, with its one game rope tied to it (lib "expectLying").
 // 3. p1 fires the gun's short hook at the "wall" scene's face 4 m above the ground, where there is
@@ -19,7 +19,7 @@
 //    way.
 // The flights are held last, so that both lies are held whatever a flight shows. "In flight" is
 // each frame p2 draws the bare hook more than 0.01 m from where it drew it the frame before. A bare
-// hook p2 has but hides is not drawn: p2 shows it from the first frame the end of its rope is there
+// hook p2 has but hides is not drawn: p2 shows it from the first frame it draws the rope there
 // and hides it until then (docs/thrown-hook.md, "The loose rope"); the frames it hides it are kept.
 // How the loose rope flies and lies is each machine's own physics; no bar holds it (criterion 4).
 
@@ -39,7 +39,7 @@ private _flightSeen = {
     [_f get "most", "<=", 1, "p2 has no end object with more than one rope"] call skd_fnc_expect;
     [((_f get "near") param [1, 0]) <= 1, "==", true, format ["p2 has at most one rope at %1 in flight, never a copy", _what]] call skd_fnc_expect;
     [(_f get "lengths") isNotEqualTo [] && { ((_f get "lengths") findIf { abs (_x - _len) > 0.05 * _len }) < 0 }, "==", true, format ["p2's rope at %1 is as long as the short rope, %2 m", _what, _len]] call skd_fnc_expect;
-    [_f get "worst", "<=", 0.3, format ["the rope's end at %1 lies within 0.3 m of the bare hook p2 draws, in every frame of its flight", _what]] call skd_fnc_expect;
+    [_f get "worst", "<=", 0.3, format ["p2 draws %1 within 0.3 m of where it draws its rope to start, in every frame of its flight", _what]] call skd_fnc_expect;
 };
 
 ["a thrown hook that misses on open ground, as p2 sees it", {

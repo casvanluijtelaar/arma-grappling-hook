@@ -1,5 +1,5 @@
 // @check US-048-4 With each of the mod's calls to the server blocked in turn while p1 is on a rope, p1 stays on it in every frame, climbs over once the calls come through again, and lets go at once though the server never hears it
-// @tags acceptance acceptance-m06 US-048 US-054 MP-05 CLB-10 CLB-02
+// @tags acceptance acceptance-m06 US-048 US-054 MP-05 MP-02 CLB-10 CLB-02
 // @setups sp-cba dedicated-hc-cba
 // @timeout 180
 //
@@ -18,8 +18,10 @@
 // In each p1 is on the rope in every frame and the server has it as the holder. 4. With every call
 // through again, p1 climbs over onto the top and is off the rope.
 // 5. Back on the rope with agh_fnc_srvLeave blocked, p1 presses let go and is off it within a
-//    second: PR-09 has the client release the player at once and then tell the server. What the
-//    server has of the rope after it, which the contract does not say, is in the evidence.
+//    second: PR-09 has the client release the player at once and then tell the server. 3 s later the
+//    server still has p1 as the holder (MP-02), and with the calls through again p1 gets on the rope
+//    it asks for. What becomes of the rope in each case is
+//    m06/MP-02-a-leave-the-server-never-heard-frees-the-rope-when-that-player-next-asks.
 
 private _m6 = call skd_lib_acceptance_m06;
 private _m3 = call skd_lib_acceptance_m03;
@@ -99,5 +101,9 @@ private _held = {
     ["p1", { [player, _this select 0] call agh_fnc_getOn; true }, [_anchor]] call skd_fnc_on;
     private _again = ["p1", { (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo "OFF" }, "p1 is on again", 5] call skd_fnc_tryWaitUntil;
     ["3 s after the blocked let go: [the server's holder, calls blocked]; p1 gets on again with the calls through", [_r, _again]] call skd_fnc_evidence;
-    [(_r select 1) isNotEqualTo [], "==", true, "the let go was blocked"] call skd_fnc_expect;
+    private _n = 0;
+    { _n = _n + (_x select 1) } forEach (_r select 1);
+    [_n, ">", 0, "the let go was blocked"] call skd_fnc_expect;
+    [_r select 0, "==", ["p1"] call skd_fnc_player, "the server keeps p1 as the holder until p1 asks again"] call skd_fnc_expect;
+    [_again, "==", true, "p1 gets on the rope again with the calls through"] call skd_fnc_expect;
 }, [_anchor]] call skd_fnc_step;

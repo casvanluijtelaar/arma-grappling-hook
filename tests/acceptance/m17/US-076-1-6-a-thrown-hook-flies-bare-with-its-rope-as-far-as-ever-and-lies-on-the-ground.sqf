@@ -12,9 +12,10 @@
 //    from the hand meets a little under 45 degrees: the hook touches the ground
 //    within the range tolerance, 1.5 m, of the target (the rope does not shorten the throw); it
 //    flies as hook_bare_fly, the projectile hidden; the game's own rope (agh_looseRope, a rope
-//    object) is there in the first frame the bare hook is drawn, its end at the hook within
-//    0.3 m of the drawn hook and within 2.5 m of the hook itself in every frame, as long as the
-//    short rope. It misses and lies laid, its rope tied to it: hanging from agh_loose_end, its
+//    object) is there in the first frame the bare hook is drawn, the drawn hook within 0.3 m of
+//    where this machine draws the rope to start in every frame that draws it, waiting where the
+//    rope starts before that, and the rope's end within 2.5 m of the hook itself in every frame,
+//    as long as the short rope (lib "expectFlight"). It misses and lies laid, its rope tied to it: hanging from agh_loose_end, its
 //    end at the hook's eye, as long as the short rope within 5 % (lib "tiedTo"). Where the rest
 //    of the rope flies and lies is the game's physics.
 
@@ -43,11 +44,6 @@ private _m17 = call skd_lib_acceptance_m17;
     ["the missed hook [holder, position, cargo, origin, up]", _h] call skd_fnc_evidence;
     private _r = ["p1", { [_this select 0, agh_ropeLengthShort] call ((call skd_lib_acceptance_m17) get "tiedTo") }, [_h select 0]] call skd_fnc_on;
     ["the loose rope lying: [what is wrong, [rope, ends ASL, length, end object, holder ASL]]", _r] call skd_fnc_evidence;
-    [_f get "model", "==", "hook_bare_fly.p3d", "the thrown hook in flight is drawn as the bare hook"] call skd_fnc_expect;
-    [_f get "shown", "==", 0, "the projectile itself is hidden while the bare hook is drawn"] call skd_fnc_expect;
-    [_f get "bareFirst", "==", true, "the game's rope is there in the first frame the hook is drawn"] call skd_fnc_expect;
-    [_f get "toBare", "<=", 0.3, "the rope's end at the hook lies within 0.3 m of the drawn hook every frame"] call skd_fnc_expect;
-    [_f get "overBar", "<=", 0, "the rope's end at the hook lies within 2.5 m of the hook itself, or a longer frame's travel, every frame"] call skd_fnc_expect;
-    [(_f get "lengths") isNotEqualTo [] && { ((_f get "lengths") findIf { abs (_x - _len) > 0.05 * _len }) < 0 }, "==", true, format ["the loose rope is as long as the short rope, %1 m", _len]] call skd_fnc_expect;
+    [_f, _len, "the thrown hook"] call ((call skd_lib_acceptance_m17) get "expectFlight");
     [_r select 0, "==", [], "the game's rope lies tied to the missed hook at its eye, as long as the short rope"] call skd_fnc_expect;
 }] call skd_fnc_step;

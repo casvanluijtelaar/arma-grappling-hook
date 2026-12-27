@@ -10,7 +10,8 @@ checks: []
 stories: [US-081, US-063]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T10:25:00+01:00, note: "README.md and tools/media/page/description.md name singleplayer and Windows dedicated servers. README.md and the known limits of CHANGELOG.md say the release has not been checked on player-hosted servers or on Linux dedicated servers. The texts of the page, README.md, CHANGELOG.md and the addons were searched for other promises of a later release, and none was found." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T12:55:00+01:00 }
 ---
 
 # M06-013 The Workshop description promises player-hosted servers that a later release brings
@@ -37,3 +38,7 @@ A player who hosts a game for friends subscribes on a promise nobody has checked
 ## The check
 
 None: a document has no check, and Shakedown has no player-hosted session (SPK-04). The verify reads the two texts.
+
+## The verify of 2026-12-27
+
+At `78f4afa` the description, read as `hemtt publish --dry-run` prints it, says "Works in singleplayer and on Windows dedicated servers." `README.md` says the same, and it and the known limits of the change note name player-hosted servers and Linux dedicated servers as not checked. That is ORD-07's split of the releases. No other promise of a later release was found in the page, the note or the README. Closed.

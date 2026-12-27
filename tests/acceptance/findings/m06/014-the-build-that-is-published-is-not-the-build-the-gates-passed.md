@@ -10,7 +10,8 @@ checks: []
 stories: [US-082, US-063]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T10:25:00+01:00, note: "The video and its id are in the release commit, before the gates and the tag. HEMTT cannot publish a build that is there, so the build the gates run on is kept, and the user holds the one hemtt publish is about to send to it with tools/release/gated.py compare, at the question HEMTT asks before it connects to Steam: every file but the signatures, the key and the time in meta.cpp must be the same. The published key is another than the one of G7, and the runbook says which a server takes. spec/07-tech-stack.md, section 4; plan/milestones/m06.md; docs/releasing.md; docs/building.md; research/17-releasing-on-the-workshop.md. Two builds of one commit were compared; hemtt publish was not run." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T12:55:00+01:00 }
 ---
 
 # M06-014 The build that is published is not the build the gates passed
@@ -40,3 +41,7 @@ This is read from the documents alone. No `hemtt release` or `hemtt publish` was
 ## The check
 
 None: publishing cannot be checked on Shakedown, and nobody runs `hemtt publish` for a check. The verify reads the runbook and section 4 for an order in which what is shipped is what the gates passed, or for the words that say what is checked of the build that ships and where its key comes from.
+
+## The verify of 2026-12-27
+
+`docs/releasing.md`, "A release, in order", and `spec/07-tech-stack.md`, section 4, agree: the video's id is in the release commit, the gates run on that commit's `hemtt release` and the tag names it, and the build `hemtt publish` makes is held to the one the gates ran on before anything goes to Steam. The steps that need no Steam were done in a clean checkout of `78f4afa`: `hemtt release`, `gated.py keep` (12 files), `hemtt publish --dry-run`, and `gated.py compare`, which found the same 12 files and named the key as the build's own. With one line added to a file of the build, `compare` exits 1 and names the file. Closed. `hemtt publish` itself was not run.

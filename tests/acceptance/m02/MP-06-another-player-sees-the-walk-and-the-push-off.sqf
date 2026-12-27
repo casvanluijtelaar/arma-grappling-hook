@@ -10,7 +10,9 @@
 // swings back: p2 draws p1 (getPosASLVisual) with no change of a frame's step over 0.1 m, within
 // 0.5 m of where p1's own machine has it at ten readings, and draws the rope within 1 m of the
 // server's rope (agh_fnc_ropePose through the server's hip) at ten readings. Then p1's
-// machine, as a modified client, moves its unit 15 m out for 3 s: p2 draws the rope's hip no
+// machine, as a modified client, moves its unit 2 m out and 4 m down in every frame for 3 s, 4.5 m
+// from where it hangs, so within the 5 m a move in one frame may be before it takes a climber off
+// the rope (CLB-10), and beyond its range: p2 draws the rope's hip no
 // further from the rope's top, 0.71 m out from the anchor, than agh_rope_above, the range tolerance
 // of 1.5 m and the share's step of 0.25 m.
 
@@ -70,7 +72,7 @@ private _readings = {
     params ["_anchor", "_top"];
     ["p1", {
         acc_m02_forgeEnd = diag_tickTime + 3;
-        acc_m02_forgeAt = [100, 124.75 - 15, (_this select 0) + 3];
+        acc_m02_forgeAt = (getPosASL player) vectorAdd [0, -2, -4];
         acc_m02_forgeEh = addMissionEventHandler ["EachFrame", {
             if (diag_tickTime > acc_m02_forgeEnd) exitWith { removeMissionEventHandler ["EachFrame", _thisEventHandler]; acc_m02_forgeEh = nil };
             player setPosASL acc_m02_forgeAt;

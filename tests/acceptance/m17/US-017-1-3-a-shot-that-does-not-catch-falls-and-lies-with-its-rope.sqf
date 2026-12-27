@@ -11,9 +11,11 @@
 //    where it fired; the gun is empty (US-028).
 // 2. The flight: the hook flies as the bare hook (an agh_hook_flying of the model hook_bare_fly, the
 //    projectile hidden) with the game's own rope on this machine (agh_looseRope, a rope object),
-//    there in the first frame the bare hook is drawn, its end at the hook within 0.3 m of the
-//    drawn hook and within 2.5 m of the projectile, or the frame's travel in a longer frame, in
-//    every frame (m17-suite.md, "How the loose rope is read"), as long as the short rope.
+//    there in the first frame the bare hook is drawn, the drawn hook within 0.3 m of where this
+//    machine draws the rope to start in every frame that draws it, waiting where the rope starts
+//    before that, and the rope's end within 2.5 m of the projectile, or the frame's travel in a
+//    longer frame, in every frame (m17-suite.md, "How the loose rope is read"), as long as the
+//    short rope (lib "expectFlight").
 // 3. The hook lies at the foot of the wall, within 2 m of the face and 0.3 m of the ground,
 //    laid (agh_hook_laid), holding agh_gunhook_short, its loose rope tied to it: the game's rope
 //    (agh_looseRope on the holder) hanging from agh_loose_end, its end at the hook's eye, as long
@@ -74,13 +76,7 @@ private _shot = [[100, _fy, _g + 4]] call (_m17 get "fire");
     private _pairs = ["p1", { call ((call skd_lib_acceptance_m17) get "flight") }] call skd_fnc_on;
     private _f = createHashMapFromArray _pairs;
     private _len = ["p1", { agh_ropeLengthShort }] call skd_fnc_on;
-    ["the flight's frames: [s, hook, [rope ends, length], bare hook, hidden]", ["p1", { private _t0 = (acc_m17_shot get "fire") select 0; (acc_m17_shot get "rows") apply { [(_x select 0) - _t0, _x select 1, _x select 3, _x select 4, _x select 5] } }] call skd_fnc_on] call skd_fnc_evidence;
+    ["the flight's frames: [s, hook, [rope ends, length, drawn start], bare hook, hidden]", ["p1", { private _t0 = (acc_m17_shot get "fire") select 0; (acc_m17_shot get "rows") apply { [(_x select 0) - _t0, _x select 1, _x select 3, _x select 4, _x select 5] } }] call skd_fnc_on] call skd_fnc_evidence;
     ["the flight", _pairs] call skd_fnc_evidence;
-    [_f get "bareRows", ">", 0, "this machine draws the hook in flight"] call skd_fnc_expect;
-    [_f get "model", "==", "hook_bare_fly.p3d", "the hook in flight is drawn as the bare hook"] call skd_fnc_expect;
-    [_f get "shown", "==", 0, "the projectile itself is hidden while the bare hook is drawn"] call skd_fnc_expect;
-    [_f get "bareFirst", "==", true, "the game's rope is there in the first frame the hook is drawn"] call skd_fnc_expect;
-    [_f get "toBare", "<=", 0.3, "the rope's end at the hook lies within 0.3 m of the drawn hook every frame"] call skd_fnc_expect;
-    [_f get "overBar", "<=", 0, "the rope's end at the hook lies within 2.5 m of the hook itself, or a longer frame's travel, every frame"] call skd_fnc_expect;
-    [(_f get "lengths") isNotEqualTo [] && { ((_f get "lengths") findIf { abs (_x - _len) > 0.05 * _len }) < 0 }, "==", true, format ["the loose rope is as long as the short rope, %1 m", _len]] call skd_fnc_expect;
+    [_f, _len, "the short gun hook"] call ((call skd_lib_acceptance_m17) get "expectFlight");
 }] call skd_fnc_step;
