@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m17/US-076-1-2-one-hook-flies-in-with-its-rope-and-stays]
 stories: [US-076]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T13:50:00+01:00, note: "The two bars hold together and neither moves: after a catch the hanging rope waits, with the hook on its lip, for the hook in flight to come in, and shows in the frame the loose rope goes, on each machine by the hook it draws, within FB-01's second, or at once when a player gets on it. Grounded in US-076 criterion 2, ROPE-11 of the client requirements and FB-01. Written into spec/04-functional-requirements.md, section 1, PR-04 step 3, and spec/07-tech-stack.md, C18 and agh_ropeDrawn, which is nil while the rope waits; docs/thrown-hook.md and docs/placed-rope.md. backend/throw/ROPE-11-the-hook-is-drawn-where-its-rope-is-drawn-to-start holds it for throws and the gun and fails without it; the check passes 3 of 3 (r-20261227-123146-5)." }
 verified: []
 ---
 
