@@ -22,7 +22,7 @@ PR-09 (`spec/03-processes.md`), step 2: "[client] Releases the player at once, w
 
 ## What the mod does
 
-In `sp-cba`, on the mod of `backend/m06-perf2` at `d641d61`, with `agh_fnc_srvLeave` blocked on the server, p1 presses let go and is off the rope within a second, as PR-09 says. 3 s later the server still has p1 as the rope's holder, and with every call through again p1, back at the rope, is not on it within 5 s of asking to get on (`r-20261227-040300-20`).
+In `sp-cba`, on the mod of `backend/m06-perf2` at `9e522a6`, with `agh_fnc_srvLeave` blocked on the server, p1 presses let go and is off the rope within a second, as PR-09 says. 3 s later the server still has p1 as the rope's holder, and with every call through again p1, back at the rope, is not on it within 5 s of asking to get on (`r-20261227-040300-20`).
 
 ## What it costs the reader
 

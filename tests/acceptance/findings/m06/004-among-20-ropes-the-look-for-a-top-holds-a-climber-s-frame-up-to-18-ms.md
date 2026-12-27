@@ -20,7 +20,7 @@ PERF-02 allows the climber's machine "its look for a top to step off onto at mos
 
 ## What the mod does
 
-In `sp-cba`, on the mod of `backend/m06-perf2` at `d641d61`, p1 climbs 4 s up the rope in the middle of M00's face, first with that rope alone up, then with 19 more beside it, 0.5 m apart. `agh_fnc_findStepTop` (`docs/climbing.md`, "Step off") is timed on p1's machine in each run of it.
+In `sp-cba`, on the mod of `backend/m06-perf2` at `9e522a6`, p1 climbs 4 s up the rope in the middle of M00's face, first with that rope alone up, then with 19 more beside it, 0.5 m apart. `agh_fnc_findStepTop` (`docs/climbing.md`, "Step off") is timed on p1's machine in each run of it.
 
 | Run | One rope up, ms a look | Mean | 20 ropes up, ms a look | Mean |
 |---|---|---|---|---|

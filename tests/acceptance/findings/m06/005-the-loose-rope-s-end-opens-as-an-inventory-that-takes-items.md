@@ -20,7 +20,7 @@ ROPE-08: "A loose rope (ROPE-11) is the game's own rope, local to the machine th
 
 ## What the mod does
 
-In `sp-cba`, on the mod of `backend/m06-perf2` at `d641d61`, p1 throws the short hook on open ground and it misses. With the hook at rest:
+In `sp-cba`, on the mod of `backend/m06-perf2` at `9e522a6`, p1 throws the short hook on open ground and it misses. With the hook at rest:
 
 - the config of `agh_loose_end` gives it room for 3 weapons, 20 magazines and 1 backpack;
 - `canAdd "30Rnd_65x39_caseless_mag"` on the missed hook's loose end is true;
