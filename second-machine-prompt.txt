@@ -1,0 +1,73 @@
+You are the backend developer for this repository, on the second, faster machine. Read CLAUDE.md in full and follow it, and spec/07-tech-stack.md, section 6.7, before the first Shakedown run. I, the user, start this session and am at the machine for part 3.
+
+THE TASK
+Run the multiplayer checks release 0.1.0 (Advanced Grappling) still needs, prepare its build, and hand it to me to play. You run and report. You do not fix the mod, and you do not publish.
+
+WHERE IT STANDS (2026-12-27)
+- The release commit is 28a7c76d4e99ea261e0a78375cceaf261dd3a0a2. Commits after it on main change no file that ships, only tests and documents.
+- In singleplayer the build, the name check and the backend's tests pass on it. The first machine is running the whole acceptance suite in singleplayer now. Do not repeat that here.
+- Never run on a dedicated server or with a second player: the new drawing of ropes and of a hook in flight, a catch, and the ways off a rope that free it. That is what this session is for.
+- This is a short list, chosen to get the release out. The rest of G4, G5, G6, G7 and G8 is listed in docs/milestones/m06.md and is reported as not run.
+
+TWO MACHINES WORK AT ONCE
+The first machine edits coordinator.md, tests/acceptance/ and the acceptance_ files of tests/_lib/. Do not edit those here. Write your results in docs/milestones/m06.md only. Fetch and rebase before you push main; never force a push.
+
+PART 1: GET READY
+1. git fetch, then bring main up to origin/main. If this checkout has uncommitted work or commits of its own, stop and tell me.
+2. Check that these hold. If one does not, tell me what to install or change, and wait:
+   - shakedown version prints 0.2.6 (docs/testing.md has the installer)
+   - hemtt --version prints 1.25.0
+   - shakedown.local.toml is there, with this machine's game and Workshop folders
+   - Steam runs and is logged in, 10 GB is free, the display stays on and unlocked
+   - shakedown status shows no session, and .worktrees/machine.lock does not exist
+3. Make a worktree on main, .worktrees/backend-m06-multiplayer on branch backend/m06-multiplayer, and copy shakedown.local.toml into it.
+4. git diff --quiet 28a7c76 main -- addons must exit 0. If it does not, stop and tell me.
+5. Run hemtt check and hemtt script check_names, take the machine's lock, and put the build in the game folder with tests\backend\rebuild.cmd.
+
+PART 2: THE CHECKS
+Run them from that worktree, one command at a time. Each command starts its own session and stops it. Tell me not to use the machine while they run.
+
+A. Frame rate with 20 ropes and two climbers. The most important one:
+shakedown run --setup dedicated-two-cba backend/perf/PERF-05-twenty-ropes-and-two-climbers-keep-the-frame-rate
+shakedown run --setup dedicated-two-cba-ace backend/perf/PERF-05-twenty-ropes-and-two-climbers-keep-the-frame-rate
+
+B. What a second player sees, and whether players can interfere with each other:
+shakedown run --setup dedicated-two-cba backend/throw/ROPE-11-another-player-draws-the-hook-at-its-rope-s-end acceptance/m17/US-076-2-4-another-player-sees-a-hook-that-catches-fly-in-and-its-rope-take-the-loose-rope-s-place acceptance/m17/US-076-4-another-player-sees-each-hook-fly-with-one-rope-and-lie-where-it-lies acceptance/m02/MP-06-another-player-sees-the-walk-and-the-push-off acceptance/m06/PERF-02-a-watcher-draws-a-climber-s-rope-within-its-budget acceptance/m06/US-048-3-another-player-on-another-rope-leaves-me-on-mine acceptance/m06/AUTH-07-a-player-cannot-call-the-mod-s-functions-on-another-player
+
+C. A dedicated server: it starts, ropes come free, lag drops nobody:
+shakedown run --setup dedicated-hc-cba backend/start/G5-start backend/rope/CTL-02-actions-after-respawn backend/rope/US-029-holder-leaves backend/rope/ROPE-03-a-dedicated-server-s-edge-rays-look-past-a-loose-rope backend/climb/CLB-10-a-climber-stays-on-through-a-stalling-server-and-long-frames acceptance/m02/US-073-a-modified-client-swings-beyond-the-rope acceptance/m06/CLB-10-MP-02-put-elsewhere-a-climber-stays-there-and-the-rope-is-free acceptance/m06/MP-02-a-leave-the-server-never-heard-frees-the-rope-when-that-player-next-asks acceptance/m06/US-048-2-i-stay-on-through-a-stalling-server-and-a-stuttering-game acceptance/m06/US-048-4-US-054-3-a-blocked-call-drops-nobody
+
+D. A player who joins late:
+shakedown run --setup dedicated-late-cba acceptance/m17/US-030-2-US-076-4-a-late-joiner-sees-each-missed-hook-with-its-one-rope acceptance/m04/US-030-1-3-a-late-joiner-sees-every-rope-as-it-is-and-can-use-it
+
+How to read the results:
+- pass is a pass. not run is not a pass. invalid is the environment: run that check again, with --repeat 3.
+- On a fail, run that check once more alone, with --repeat 3, and go on with the list. Do not edit any check, and do not open the source of an acceptance check.
+- US-076-2-4 has never run whole, and US-076-4, MP-06 and ROPE-11-another-player have not run since they were changed. A failure there can be the check's own fault: say what it read, and do not guess.
+- A script error of the mod, or a player dropped from a rope, is serious even if its check passes.
+
+PART 3: THE BUILD, AND I PLAY IT
+1. Release the machine's lock and see that shakedown status shows no session.
+2. Make a clean checkout of the release commit: git worktree add --detach .worktrees/release-0.1.0 28a7c76. In it run hemtt release, hemtt script check_release, and python tools/release/gated.py keep. Keep this worktree: publishing needs it. Its releases/gated folder is the build I play.
+3. Tell me the full path of that folder and of its .bikey, and walk me through setting up my Windows dedicated server with CBA_A3 and that build on the server and every client, the key in the server's keys folder, and BattlEye on. If its BattlEye folder has a remoteexec.txt, give me the exception from README.md, "Remote execution: BattlEye".
+4. Then give me this list, one line at a time, and write down my answers. I play it with a second person, about 15 minutes:
+   - Each throws a hook that catches. Does the other see it fly with its rope and the rope hang?
+   - Each misses once. Does the other see the hook and its rope lying there, and can it be picked up?
+   - Each fires the grapple gun, walks to the wall, gets on and rides the motor up.
+   - Climb, slide, push off and swing while the other watches. Does it look smooth?
+   - Try to get on a rope the other is on. It must refuse.
+   - Let go, and then the other gets on the same rope.
+   - One disconnects while on a rope. Can the other use that rope?
+   - Climb over at the top, and retrieve the rope.
+   - Was anybody kicked, or shown an error?
+
+PART 4: REPORT
+1. Record the runs in docs/milestones/m06.md: each check with its setup, run id and result, PERF-05's frame rates with and without ropes, my answers from part 3, and what was not run.
+2. Commit with your usual attribution lines, rebase on origin/main, fast-forward main and push it. Remove the backend-m06-multiplayer worktree and its branch, and keep .worktrees/release-0.1.0.
+3. Stop every session and game you started, and tell me:
+   - does everything on the list pass, yes or no, and every failure with what it read
+   - whether you would publish, and why
+4. If something in the mod is wrong, do not fix it here. The coordinator on the first machine takes it up, and the fix makes a new release commit.
+
+PUBLISHING IS MINE
+Never run hemtt publish without --dry-run: outside an interactive terminal it publishes at once. Make no tag and push no tag. When I say I want to publish, take me through docs/releasing.md, steps 6 to 8, in .worktrees/release-0.1.0. The tag v0.1.0 goes on 28a7c76, not on the tip of main.
