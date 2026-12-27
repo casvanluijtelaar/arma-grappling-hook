@@ -10,7 +10,8 @@ checks: [acceptance/m06/ROPE-08-the-hook-in-flight-is-nothing-other-mods-act-on]
 stories: [US-076]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T07:50:00+01:00, note: "agh_loose_end (addons/throw/config.cpp) has a maximumLoad of 0 and room for no weapon, magazine or backpack, so nothing goes into it (14ad9c7). backend/throw/ROPE-08-the-mod-s-hidden-objects-take-no-item-in holds it and fails without it. docs/thrown-hook.md, The loose rope, says so. What the inventory key and the scroll menu offer beside a missed hook is a look of G7 (backend/g7/US-076-hooks-thrown-and-fired-with-their-rope, step 5; plan/milestones/m06.md)." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T09:10:00+01:00 }
 ---
 
 # M06-005 The loose rope's end opens as an inventory that takes items
@@ -49,3 +50,9 @@ On the mod of `main` at `2b40081`:
 The check passes in `sp-cba` (`r-20261227-054723-7`, 2 of 2) and in `sp-cba-ace` (`r-20261227-060547-13`, 2 of 2). The defect the finding shows, an end that takes items in, does not show. What the player's own inventory key and scroll menu offer beside a missed hook, no check can press; it is a look by hand (`tests/acceptance/docs/m06-suite.md`, "What no check drives").
 
 The finding stays open in its keys until the backend developer's `addressed` entry names what it changed; a `verified` entry after it closes it on these runs.
+
+## The verify of the answer, 2026-12-27
+
+On the mod of `main` at `5f45933`, the check passes in `sp-cba`, 2 of 2 in `r-20261227-075551-1` and 2 of 2 in `r-20261227-075900-2`, and in `sp-cba-ace`, 2 of 2 in `r-20261227-080751-5`. A loose end at rest has a `maxLoad` of 0 and takes in no magazine, weapon, item or backpack, where the missed hook's holder beside it takes in each, and a blast harms neither it nor the hook in flight.
+
+`docs/thrown-hook.md` gives the end no room and no load, which is ROPE-08's "no inventory" and US-055 criterion 3. What the player's own inventory key and scroll menu offer beside a missed hook is a look of M06's G7 (`plan/milestones/m06.md`, "Exit criteria"), and is not verified here. Closed.

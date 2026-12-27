@@ -10,7 +10,8 @@ checks: [acceptance/m06/CLB-15-a-low-top-is-offered-from-the-rope-s-foot]
 stories: [US-071]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-27T07:50:00+01:00, note: "The look for a top goes on across a level floor to a top that rises from it, and gives up at once only where the edge drop leaves no top in reach; it looks past people and weapons lying there, and offers no lip whose drop is less than the setting. backend/climb/CLB-15-a-low-top-is-found-from-the-rope-s-foot holds it and fails without it. The named check passes, 2 of 2 in r-20261227-063308-19. docs/climbing.md, Climbing over and stepping off, says when nothing is offered at once." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-27T09:10:00+01:00 }
 ---
 
 # M06-011 At the rope's foot a low top is not offered where the edge drop allows it
@@ -43,3 +44,11 @@ On a server whose admin lets low tops count as edges, a climber near the foot of
 ## The check
 
 `acceptance/m06/CLB-15-a-low-top-is-offered-from-the-rope-s-foot` fails with "climb over is offered with the feet 0, 0.2 and 0.4 m up", 3 of 3, and its control, the feet 0.6 m up, holds.
+
+## The verify of the answer, 2026-12-27
+
+On the mod of `main` at `5f45933`, in `sp-cba`, the check passes 4 of 4 (`r-20261227-075551-1`, `r-20261227-075900-2`). With the edge drop at 0.5 m climb over is offered with the feet 0.02, 0.21, 0.41 and 0.61 m above the ground. The check also climbs at the default drop of 1.5 m, where the 1 m high top is no edge, and it is offered at none of those heights. `acceptance/m02/US-071-step-off-onto-a-ledge-beside-the-rope` passes 2 of 2 (`r-20261227-075900-2`).
+
+`docs/climbing.md`, "Climbing over and stepping off", has nothing offered at once only where the drop leaves no top in reach, which agrees with CLB-15 and ROPE-03, part 2. Closed.
+
+What the look costs at that low drop among many ropes is [M06-012](012-with-a-low-edge-drop-the-look-for-a-top-at-the-rope-s-foot-takes-over-6-ms-among-20-ropes.md).

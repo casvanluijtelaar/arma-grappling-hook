@@ -1,12 +1,12 @@
 ---
 type: Documentation
 title: The acceptance suite of M06
-description: "How the test developer's checks of M06 time a frame, a look, a decision and a placement, stall a server and a game, block one of the mod's calls to the server, read what a machine runs and sends, which setups they run in, what goes to G7 and what building them learned."
+description: "How the test developer's checks of M06 time a frame, a look, a decision and a placement, stall a server and a game, block one of the mod's calls to the server, read what a machine runs and sends, hold what the Workshop page says of the mod, which setups they run in, what goes to G7 and what building them learned."
 ---
 
 # The acceptance suite of M06
 
-The checks in `tests/acceptance/m06/` hold step 2 of M06, "The release's own work" (`plan/milestones/m06.md`): US-048, US-054 and US-065 and the requirements AUTH-07, CLB-10, CLB-15 at a low edge drop, GEN-04, MP-05, PERF-01, PERF-02, PERF-04 to PERF-06 and PLAT-05. They are written from the stories, `spec/04-functional-requirements.md`, `spec/06-non-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/multiplayer.md`, `docs/climbing.md` and `docs/thrown-hook.md`. The helpers are `tests/_lib/acceptance_m06.sqf`, `call skd_lib_acceptance_m06`; the checks also call those of M00 to M03 and M17 (the scenes, the throw, the climber's frame log, the second soldier). Every check is tagged `acceptance`, `acceptance-m06` and the IDs it holds.
+The checks in `tests/acceptance/m06/` hold step 2 of M06, "The release's own work" (`plan/milestones/m06.md`): US-048, US-054 and US-065 and the requirements AUTH-07, CLB-10, CLB-15 at a low edge drop, GEN-04, MP-05, PERF-01, PERF-02, PERF-04 to PERF-06 and PLAT-05. Of step 3, "The Workshop page", they hold what the page and the change note say of the mod (US-081, US-082, DOC-03, DOC-04; below). They are written from the stories, `spec/04-functional-requirements.md`, `spec/06-non-functional-requirements.md`, `spec/07-tech-stack.md`, section 6, `docs/multiplayer.md`, `docs/climbing.md` and `docs/thrown-hook.md`. The helpers are `tests/_lib/acceptance_m06.sqf`, `call skd_lib_acceptance_m06`; the checks also call those of M00 to M03 and M17 (the scenes, the throw, the climber's frame log, the second soldier). Every check is tagged `acceptance`, `acceptance-m06` and the IDs it holds.
 
 ## The cost of a frame
 
@@ -40,6 +40,23 @@ A whitelist or BattlEye stops a call before the server runs it. `block` has the 
 
 US-048-3 in `sp-cba` has a second soldier ask the server's functions itself. A machine moves only its own player's climb, so that soldier is the server's holder of its rope and has no climb state. `dedicated-two-cba` has a player there.
 
+## The Workshop page and the change note
+
+No check reads a document. The tester reads `tools/media/page/`, `CHANGELOG.md`, `README.md` and `docs/releasing.md` against the stories and raises a finding for each defect, and a check holds that the mod does what they say. A change of those texts is read again, and their new claims get a check where none is named here.
+
+| What the page or the note says | The check |
+|---|---|
+| Take a "Grappling hook" from the Arsenal, choose it as a grenade, throw it at a roof's edge; "Get on rope" in the scroll menu; the keys under "Grappling hooks"; the hook back from the foot and from the top | `US-081-2` |
+| The old items and the 40mm round are gone; Advanced Urban Rappelling and ACE3 are not required, CBA_A3 is; `agh_hook_short` and `agh_hook_long`; ropes up to 100 m; version 0.1.0 | `US-082-2`; every `sp-cba` session runs without ACE3 |
+| It holds on a real edge and falls where there is none; pick it up and throw again; the 15 m and 30 m ropes | M01's |
+| Place a hook at an edge | M00's |
+| Climb, slide, walk the wall, push off, swing, climb over, step off; ACE3's fatigue | M02's and M17's `GUN-07` |
+| Everyone sees the same rope, one player at a time, a late joiner finds every rope; the server decides | M03's, on the dedicated setups |
+| The grapple gun, its hooks and its motor | M17's |
+| Weapons on the rope | M05's |
+
+`US-082-2` reads the old names from `research/01-advanced-grappling.md`, section 1.
+
 ## Setups
 
 - `sp-cba` for what the climber's machine or the server's code alone decides; ROPE-08 also in `sp-cba-ace`, for ACE's dragging, carrying and cargo.
@@ -53,4 +70,5 @@ US-048-3 in `sp-cba` has a second soldier ask the server's functions itself. A m
 - GEN-03, DOC-01, DOC-02 and US-063's documents: what a document says has no check. Its gaps are findings. The release's files are G8's.
 - That release name, logo and pictures do not read as another's product: the user's look in G7. GEN-04 holds that nothing in the mod is named after the release.
 - What the player's own inventory key and scroll menu offer beside a missed hook, whose loose rope's end has no inventory (US-055 criterion 3, M06-005): a check cannot press the game's key. By hand, with a missed hook on the ground, the scroll menu and the key open that hook's holder and nothing else of the mod's.
-- US-081, US-082, DOC-03 and DOC-04: the Workshop page, step 3 of the milestone, is not built.
+- US-081 criteria 1 and 3, the pictures and the video: the tester looks at every picture, and at the video once it is made, for the HUD, debug text, a body in a wall and a logo; that they show the release well, and that no asset is another's, is the user's look in G7.
+- US-082 criteria 1 and 3, the update's note and its `.bikey`: the Workshop shows the note only once the user publishes. `hemtt publish` publishes without asking in a shell that is not interactive, so no check and no tester runs it, not with `--dry-run` either; the backend developer's dry run is in `docs/milestones/m06.md`. The release's `.bikey` is G8's.
