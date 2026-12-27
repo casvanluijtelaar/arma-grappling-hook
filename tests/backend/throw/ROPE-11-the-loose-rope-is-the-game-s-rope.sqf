@@ -54,7 +54,7 @@ private _logStart = {
                     bk_loosePrev set [_x get "key", getPosASLVisual _p];
                     private _dir = if (vectorMagnitude (velocity _p) >= 1) then { velocity _p } else { (getPosASLVisual _p) vectorDiff _was };
                     bk_looseLog pushBack [time, !isNull _r, if (isNull _r) then { -1 } else { ropeLength _r },
-                        if (isNull _r) then { -1 } else { (AGLToASL ((ropeEndPosition _r) select 0)) distance (getPosASLVisual (_x get "hook")) },
+                        if (isNull _r) then { -1 } else { (AGLToASL ((ropeEndPosition _r) select 0)) distance ((_x get "hook") modelToWorldVisualWorld [0, 0, 0.17 - ((boundingCenter (_x get "hook")) select 2)]) },
                         if (isNull _r) then { false } else { local _r },
                         if (isNull _r || { vectorMagnitude _dir < 0.01 }) then { -1 } else { ((AGLToASL ((ropeEndPosition _r) select 0)) vectorDiff (getPosASLVisual _p)) vectorDotProduct (vectorNormalized _dir) }];
                 };

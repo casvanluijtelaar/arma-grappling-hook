@@ -3,8 +3,9 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [projectile, magazine, maker] call agh_fnc_looseStart, as a machine sees a hook leave the hand or the grapple gun's
-// muzzle, thrown or fired alike (ROPE-11, C18). On a machine with a player the projectile is hidden and a local simple
-// object of the bare hook follows it, pointing along its travel. The maker, the machine where the thrower is local,
+// muzzle, thrown or fired alike (ROPE-11, C18). On a machine with a player the projectile is hidden and a local
+// object of the bare hook, agh_hook_flying, follows it, pointing along its travel; it is no simple object, as the engine
+// moves one at a cost that grows with the ropes drawn near it (PERF-02). The maker, the machine where the thrower is local,
 // called once the hook has its speed and, from the grapple gun, its place before the eyes (agh_fnc_thrown), also makes
 // the loose rope, the game's own rope with its own physics (agh_fnc_looseRope), of the length of the hook's version,
 // its end held just behind the hook, so it starts behind it; the engine puts that rope on every machine. One EachFrame
@@ -18,7 +19,8 @@ private _origin = getPosASLVisual _projectile;
 private _hook = objNull;
 if (hasInterface) then {
     _projectile hideObject true;
-    _hook = createSimpleObject [AGH_BARE_HOOK_DRAWN, _origin, true];
+    _hook = "agh_hook_flying" createVehicleLocal [0, 0, 0];
+    _hook enableSimulation false;
     // Another machine's hook shows once its rope is here, at the rope's end, so it never flies without it.
     if (!_maker) then { _hook hideObject true };
 };

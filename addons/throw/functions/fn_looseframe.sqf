@@ -39,6 +39,12 @@ private _farAt = {
     private _r = (ropes _far) param [0, objNull];
     if (isNull _r) then { getPosASLVisual _far } else { AGLToASL ((ropeEndPosition _r) select 0) }
 };
+// [hook, tieASL] call _tieHook: puts the drawn bare hook, as it is turned, with its eye at the point. An object's world
+// position is the middle of its model's box, which lies off the model's origin by the model's bounding centre.
+private _tieHook = {
+    params ["_hook", "_tie"];
+    _hook setPosWorld (_tie vectorAdd ((vectorUp _hook) vectorMultiply (((boundingCenter _hook) select 2) - AGH_HOOK_EYE)));
+};
 {
     private _l = _x;
     if (_l get "moving") then {
@@ -77,7 +83,7 @@ private _farAt = {
                     // Crown first, the rope tied at its eye behind it.
                     private _side = [[0, 0, 1], [1, 0, 0]] select (abs (_back select 2) > 0.9);
                     _hook setVectorDirAndUp [vectorNormalized (_back vectorCrossProduct _side), _back];
-                    _hook setPosASL (_tie vectorAdd (_back vectorMultiply -AGH_HOOK_EYE));
+                    [_hook, _tie] call _tieHook;
                 };
                 _l set ["eye", _eye];
             };
@@ -91,7 +97,7 @@ private _farAt = {
                 private _at = [_far] call _farAt;
                 _l set ["eye", _at];
                 // Crown first as it flew, the rope tied at its eye.
-                if (!isNull _hook) then { _hook setPosASL (_at vectorAdd ((vectorUp _hook) vectorMultiply -AGH_HOOK_EYE)) };
+                if (!isNull _hook) then { [_hook, _at] call _tieHook };
             } else {
                 // The maker took its rope down: a rope went up in its place, or nothing did.
                 if (_l get "farSeen") exitWith { [_l get "key"] call agh_fnc_looseRemove };

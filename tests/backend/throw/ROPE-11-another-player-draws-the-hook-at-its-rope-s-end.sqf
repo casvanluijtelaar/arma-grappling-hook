@@ -33,7 +33,7 @@ private _logStart = {
                 private _h = _x get "hook";
                 if ((_x get "state") isEqualTo "flying" && { !isNull _h } && { isObjectHidden _h }) then { bk_farHidden = bk_farHidden + 1 };
                 if ((_x get "state") isEqualTo "flying" && { !isNull _h } && { !isObjectHidden _h }) then {
-                    private _at = getPosASLVisual _h;
+                    private _at = _h modelToWorldVisualWorld [0, 0, 0.17 - ((boundingCenter _h) select 2)];
                     private _best = 1e9;
                     {
                         { _best = _best min ((AGLToASL ((ropeEndPosition _x) select 0)) distance _at) } forEach ropes _x;

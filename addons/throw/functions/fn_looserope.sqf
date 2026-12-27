@@ -8,6 +8,8 @@
 // at the point given. The rope hangs from it at the length given, its other end free, and the engine's physics moves
 // it from there. The engine makes every rope on every machine, from local helpers too (docs/milestones/m00.md, SPK-01's
 // follow-up), so one machine makes it, with an end every machine has, and each machine moves its free end itself.
+// Each segment of the rope costs the engine time in every frame it moves, more the more objects stand near it, so the
+// rope has one for every AGH_LOOSE_SEGMENT m, half as many as the engine gives it by default (PERF-02).
 #include "..\script_component.hpp"
 
 params ["_pos", "_len"];
@@ -15,5 +17,5 @@ private _end = createVehicle ["agh_loose_end", ASLToATL _pos, [], 0, "CAN_COLLID
 _end allowDamage false;
 _end setPosASL _pos;
 _end setVelocity [0, 0, 0];
-private _rope = ropeCreate [_end, [0, 0, 0], _len];
+private _rope = ropeCreate [_end, [0, 0, 0], _len, [], [], "Rope", round (_len / AGH_LOOSE_SEGMENT)];
 [_end, _rope]

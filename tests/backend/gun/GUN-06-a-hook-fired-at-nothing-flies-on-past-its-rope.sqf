@@ -50,7 +50,7 @@ private _scene = call (bk_rope get "scene");
         private _r = _h getVariable ["agh_looseRope", objNull];
         if (isNull _r) exitWith { [-1, false, false, -1] };
         private _eye = (getPosASL _h) vectorAdd ((vectorUp _h) vectorMultiply 0.17);
-        private _near = ((nearestObjects [ASLToAGL _origin, ["agh_hook_holder", "agh_loose_end"], 3, true]) + (allSimpleObjects [] select {
+        private _near = ((nearestObjects [ASLToAGL _origin, ["agh_hook_holder", "agh_hook_flying", "agh_loose_end"], 3, true]) + (allSimpleObjects [] select {
             ((getModelInfo _x) select 0) in ["hook_bare.p3d", "hook_bare_fly.p3d"] && { ((getPosASL _x) distance2D _origin) < 3 }
         }));
         [ropeLength _r, ((AGLToASL ((ropeEndPosition _r) select 0)) distance _eye) < 0.3, agh_loose_eh < 0, count _near]

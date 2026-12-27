@@ -49,7 +49,7 @@ private _origin = [];
         params ["_h", "_origin"];
         private _r = _h getVariable ["agh_looseRope", objNull];
         private _eye = (getPosASL _h) vectorAdd ((vectorUp _h) vectorMultiply 0.17);
-        private _near = ((nearestObjects [ASLToAGL _origin, ["agh_hook_holder", "agh_loose_end"], 3, true]) + (allSimpleObjects [] select {
+        private _near = ((nearestObjects [ASLToAGL _origin, ["agh_hook_holder", "agh_hook_flying", "agh_loose_end"], 3, true]) + (allSimpleObjects [] select {
             ((getModelInfo _x) select 0) in ["hook_bare.p3d", "hook_bare_fly.p3d"] && { ((getPosASL _x) distance2D _origin) < 3 }
         })) apply { [typeOf _x, (getModelInfo _x) select 0, getPosASL _x] };
         [!isNull _r && { ((AGLToASL ((ropeEndPosition _r) select 0)) distance _eye) < 0.3 }, _near, count agh_loose]

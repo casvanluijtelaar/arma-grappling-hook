@@ -12,6 +12,9 @@
 // The rope's end is held this far, m, behind the hook in flight, along its travel: a shell the game ends on the first thing
 // it touches, and the game's rope is a thing it touches, so the hook never meets its own rope.
 #define AGH_LOOSE_BACK 0.3
+// The length, m, of a segment of the loose rope. The engine's own is 0.5 m: a 30 m rope in flight beside 20 ropes that are
+// up then takes 2.2 to 2.7 ms a frame, over PERF-02's 2.0 ms, and 1.0 to 1.4 ms at this length.
+#define AGH_LOOSE_SEGMENT 1
 // How far from its copy of a hook in flight, m, a machine that did not make the hook's rope looks for the rope's end:
 // the maker's end reaches it metres behind, and a hook the maker steered may fly elsewhere on it.
 #define AGH_LOOSE_FIND 50

@@ -10,7 +10,7 @@
 class CfgPatches {
     class ADDON {
         name = "Grappling hooks: throw";
-        units[] = {};
+        units[] = {"agh_hook_flying"};
         weapons[] = {};
         requiredAddons[] = {"agh_common", "agh_items", "agh_rope", "cba_xeh"};
         AGH_PATCH_COMMON;
@@ -35,6 +35,19 @@ class CfgVehicles {
         class TransportMagazines {};
         class TransportWeapons {};
         class TransportBackpacks {};
+    };
+
+    // The bare hook a machine draws in flight (C18, PERF-02), made on that machine alone with its simulation off. The
+    // engine looks through every simple object in a square of the map each time one there is moved, and moves an object
+    // of this kind at no such cost.
+    class ThingX;
+    class agh_hook_flying: ThingX {
+        author = "arma-grappling-hook";
+        scope = 1;
+        scopeCurator = 0;
+        displayName = "";
+        model = AGH_BARE_HOOK_DRAWN;
+        destrType = "DestructNo";
     };
 };
 
