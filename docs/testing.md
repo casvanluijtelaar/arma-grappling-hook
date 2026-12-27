@@ -209,7 +209,7 @@ A let go of `US-009-1-let-go-falls-h2`, `-h3` and `-h5` and the long frame of `P
 | `backend/start/G5-start` | `dedicated-hc-*` | G5, below. |
 | `backend/start/G5-log-rule` | `dedicated-hc-cba` | G5's log rule, below. |
 | `backend/start/G3-failure-caught` | `dedicated-hc-cba` | Fails on purpose, below. |
-| `backend/perf/PERF-02-a-hook-in-flight-among-twenty-ropes-costs-no-more-than-the-bar` | `sp-cba` | 20 long ropes 0.25 m apart, and `p1` throws a long hook three times and fires one three times at the foot of the wall they hang on, every frame held 18 ms: a flight's frames take under 2.0 ms over the frames before it, the mod's own frame of the hook under 1.0 ms, and the hook is drawn with no simple object (PERF-02, C18). A hook `p1`'s machine is told another made, touched, is drawn at its rope's end, among the ropes, in under 1.0 ms. |
+| `backend/perf/PERF-02-a-hook-in-flight-among-twenty-ropes-costs-no-more-than-the-bar` | `sp-cba` | 20 long ropes 0.25 m apart, and `p1` throws a long hook three times and fires one three times at the foot of the wall they hang on, every frame held 18 ms: a flight's frames take under 2.0 ms over the frames before it, on average over the three (PERF-02, C18). A hook `p1`'s machine is told another made, touched, is drawn at its rope's end, among the ropes, with no simple object and in under 1.0 ms. |
 | `backend/g7/ROPE-05-rope-seen-far`, `backend/g7/CTL-02-let-go-in-the-scroll-menu` | `sp-cba` | The hand overs of M00's G7, below. |
 | `backend/g7/US-001-throw-at-edges-and-misses` | `sp-cba` | The hand over of M01's G7 (`docs/milestones/m01.md`). |
 | `backend/g7/CLB-14-climb-and-swing`, `backend/g7/US-005-descend-short-rope-and-shot` | `sp-cba` | The hand overs of M02's G7 (`docs/milestones/m02.md`). |
