@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m06/ROPE-08-the-hook-in-flight-is-nothing-other-mods-act-on]
 stories: [US-076]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T07:50:00+01:00, note: "agh_loose_end (addons/throw/config.cpp) has a maximumLoad of 0 and room for no weapon, magazine or backpack, so nothing goes into it (14ad9c7). backend/throw/ROPE-08-the-mod-s-hidden-objects-take-no-item-in holds it and fails without it. docs/thrown-hook.md, The loose rope, says so. What the inventory key and the scroll menu offer beside a missed hook is a look of G7 (backend/g7/US-076-hooks-thrown-and-fired-with-their-rope, step 5; plan/milestones/m06.md)." }
 verified: []
 ---
 

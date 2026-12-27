@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m06/PERF-02-what-a-climb-runs-in-every-frame-among-twenty-ropes]
 stories: [US-065]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T07:50:00+01:00, note: "The look for what the body is in casts its rays 3 m ahead and keeps the surfaces they meet, so it casts them once in 3 m of a climb and not in each frame: 0.03 to 0.04 ms a frame among 20 ropes, 0.27 ms with the swing and its keep-out. backend/perf/PERF-02-what-a-climb-runs-in-a-frame-among-twenty-ropes-stays-under-its-bar holds it and fails without it, 1.15 ms. The named check passes, 2 of 2 in r-20261227-063308-19. The spec is as it was: what else of a climb the 0.3 ms bars, and its readings, are open for the user in docs/milestones/m06.md, What a climb runs in every frame among many ropes." }
 verified: []
 ---
 

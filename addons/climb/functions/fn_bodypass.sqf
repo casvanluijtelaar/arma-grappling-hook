@@ -14,7 +14,7 @@
 // one it is in, each line cast up and down, since a ray that begins inside an object
 // does not meet it there.
 // Among many ropes each ray costs the engine a look at every object they are drawn with, whatever its length
-// (docs/climbing.md, "A frame of the hold"), so the lines are cast AGH_PASS_AHEAD past the body both ways, and the
+// (docs/climbing.md, "What a climb costs in a frame"), so the lines are cast AGH_PASS_AHEAD past the body both ways, and the
 // surfaces they meet are kept: in each frame a surface that has come between the feet and the head is one the body is in.
 // They are cast again once the body has gone that far up or down, AGH_PASS_ACROSS across, or AGH_PASS_EVERY has passed.
 #include "..\script_component.hpp"

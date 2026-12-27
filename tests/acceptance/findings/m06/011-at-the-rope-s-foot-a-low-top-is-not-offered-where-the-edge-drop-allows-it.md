@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m06/CLB-15-a-low-top-is-offered-from-the-rope-s-foot]
 stories: [US-071]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-27T07:50:00+01:00, note: "The look for a top goes on across a level floor to a top that rises from it, and gives up at once only where the edge drop leaves no top in reach; it looks past people and weapons lying there, and offers no lip whose drop is less than the setting. backend/climb/CLB-15-a-low-top-is-found-from-the-rope-s-foot holds it and fails without it. The named check passes, 2 of 2 in r-20261227-063308-19. docs/climbing.md, Climbing over and stepping off, says when nothing is offered at once." }
 verified: []
 ---
 
