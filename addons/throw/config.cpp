@@ -19,7 +19,8 @@ class CfgPatches {
 
 // The end a loose rope hangs from (ROPE-11, C18): a rope of the engine starts on a transport (research/04-engine-ropes.md,
 // section 2), so a small one of the mod's own with an empty model, made by the machine where the thrower is local at the
-// hook's eye, with no damage, crew, cargo or class other mods act on (ROPE-08).
+// hook's eye, with no damage, crew, inventory or class other mods act on. A transport has room for weapons, magazines and
+// a backpack and opens as an inventory unless its class says it has none (ROPE-08).
 class CfgVehicles {
     class Helicopter_Base_F;
     class agh_loose_end: Helicopter_Base_F {
@@ -30,6 +31,10 @@ class CfgVehicles {
         model = "\A3\Weapons_F\empty.p3d";
         destrType = "DestructNo";
         hasDriver = 0;
+        maximumLoad = 0;
+        transportMaxWeapons = 0;
+        transportMaxMagazines = 0;
+        transportMaxBackpacks = 0;
         class Turrets {};
         class TransportItems {};
         class TransportMagazines {};

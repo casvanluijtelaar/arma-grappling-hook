@@ -11,7 +11,7 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
             <English>Grapple gun</English>
         </Key>
         <Key ID="STR_agh_gun_gunDescription">
-            <English>Fires a grappling hook to an edge and ties you to its rope; its motor takes you up and down any rope.</English>
+            <English>Fires a grappling hook whose rope hangs from the edge it catches; its motor takes you up and down any rope.</English>
         </Key>
     </Package>
 </Project>

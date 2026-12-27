@@ -8,7 +8,10 @@
 // way a placement finds one (PLC-01). It looks the way the unit faces and 30, 60 and 90 degrees to each side:
 // down rays every 0.15 m out find the first top within those heights, and from 0.15 m in on that top the
 // walk back toward the climber decides the lip with the top, the drop and the host of the edge check
-// (agh_fnc_edgeWalk, ROPE-03 parts 1 to 3). Returns [found, lipASL, inward], inward being the direction from
+// (agh_fnc_edgeWalk, ROPE-03 parts 1 to 3). A climber over a floor that runs on level around their feet, at the rope's
+// foot say, is offered nothing and costs no walk: each look out would start on that floor beside them and find no drop.
+// Each ray among many ropes costs the engine a look at every object they are drawn with (docs/climbing.md,
+// "Climbing over and stepping off"), so the look casts the fewest it can and does little else for each. Returns [found, lipASL, inward], inward being the direction from
 // the lip onto the top in degrees.
 #include "..\script_component.hpp"
 
@@ -17,17 +20,43 @@ agh_edge_ignore = _unit;
 private _f = getPosASL _unit;
 private _face = getDir _unit;
 private _best = [false, [], 0];
+private _on = attachedTo _unit;
+// The top of each down ray, and the way from it to its foot.
+private _chest = _f vectorAdd [0, 0, 1.05];
+private _down = [0, 0, -1.6];
+// The floor around the feet: a level surface under them, and within 0.15 m of its height, the walk's level step, 0.3 m
+// out on every side, as far as a walk from the first ray of a look out goes.
+private _floorAt = {
+    ((lineIntersectsSurfaces [_this, _this vectorAdd _down, _unit, _on, true, 16, "GEOM", "VIEW"])
+        select { ((_x select 1) select 2) >= 0 && { !(IS_DRAWN(_x)) } }) param [0, []]
+};
+private _under = _chest call _floorAt;
+if (_under isNotEqualTo [] && { ((_under select 1) select 2) >= agh_edgeTopNormal } && {
+    private _z = (_under select 0) select 2;
+    [0, 45, 90, 135, 180, 225, 270, 315] findIf {
+        private _h = (_chest vectorAdd [0.3 * sin _x, 0.3 * cos _x, 0]) call _floorAt;
+        _h isEqualTo [] || { ((_h select 1) select 2) < agh_edgeTopNormal } || { abs (((_h select 0) select 2) - _z) > 0.15 }
+    } == -1
+}) exitWith {
+    agh_edge_ignore = objNull;
+    _best
+};
 {
     private _d = _face + _x;
     private _u = [sin _d, cos _d, 0];
+    private _out = _u vectorMultiply 0.15;
+    private _p = _chest;
+    private _h = [];
     private _found = false;
     for "_r" from 0.15 to 1.35 step 0.15 do {
-        private _p = _f vectorAdd (_u vectorMultiply _r);
+        _p = _p vectorAdd _out;
         // A surface that faces down, the underside of an overhang the ray starts in, is passed by: the top
         // under a low overhang is found, and the room check, not the look, refuses it (CLB-08).
-        private _h = ((lineIntersectsSurfaces [_p vectorAdd [0, 0, 1.05], _p vectorAdd [0, 0, -0.55], agh_edge_ignore, attachedTo agh_edge_ignore, true, 4, "GEOM", "VIEW"])
-            select { ((_x select 1) select 2) >= 0 }) param [0, []];
-        if (_h isNotEqualTo [] && { ((_h select 1) select 2) >= agh_edgeTopNormal }) exitWith {
+        _h = lineIntersectsSurfaces [_p, _p vectorAdd _down, _unit, _on, true, 16, "GEOM", "VIEW"];
+        if (_h isNotEqualTo [] && {
+            _h = (_h select { ((_x select 1) select 2) >= 0 && { !(IS_DRAWN(_x)) } }) param [0, []];
+            _h isNotEqualTo [] && { ((_h select 1) select 2) >= agh_edgeTopNormal }
+        }) exitWith {
             private _in = (_h select 0) vectorAdd (_u vectorMultiply 0.15);
             private _h2 = [_in vectorAdd [0, 0, 0.3], _in vectorAdd [0, 0, -0.3]] call agh_fnc_edgeRay;
             private _start = [_h select 0, _h2 select 0] select (_h2 isNotEqualTo []);

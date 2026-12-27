@@ -75,7 +75,7 @@ Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 o
 | CLB-13 | US-069 |
 | CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074, US-080 |
 | CLB-15 | US-070, US-071, US-073, US-080 |
-| CLB-16 | US-069, US-080 |
+| CLB-16 | US-048, US-069, US-072, US-080 |
 | RET-01 | US-010, US-078 |
 | RET-02 | US-026, US-034 |
 | SIG-01 | US-013 |

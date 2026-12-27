@@ -12,7 +12,9 @@
 // (ROPE-11, C18), lying by the touched point and back over the lip the hook came over, and, on a machine with a
 // player, the rope segments and bare hooks it draws for itself: none is an edge's surface. They look past up to 16.
 #define EDGE_RAY(FROM,TO) (((lineIntersectsSurfaces [FROM, TO, agh_edge_ignore, attachedTo agh_edge_ignore, true, 16, "GEOM", "VIEW"]) \
-    select { !(((getModelInfo (_x select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) }) param [0, []])
+    select { !(IS_DRAWN(_x)) }) param [0, []])
+// Whether a hit of a ray is on a piece of a rope or a bare hook, which are no surface.
+#define IS_DRAWN(HIT) (((getModelInfo (HIT select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"])
 // Where a climb over ends, as a share of the room depth back from the lip (agh_fnc_roomCheck, CLB-08): the
 // game's crouch reaches 0.4 m behind its feet and 0.8 m ahead with a weapon up, so at the default depth
 // of 1.3 m its back clears the lip and its hands stay within the room.
