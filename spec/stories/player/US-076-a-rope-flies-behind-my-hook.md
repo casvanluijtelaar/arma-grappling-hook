@@ -15,8 +15,8 @@ As a player, I want the hook I throw or fire to pull a rope behind it, so that i
 
 ## Acceptance criteria
 
-1. When I throw a hook or fire one from the grapple gun, the hook in flight is the empty hook, without the bundle of rope, and the game's own rope trails from it, its other end free, swinging and falling behind it by the game's physics.
-2. When it catches, the rope that hangs from the edge takes the loose rope's place within one second of the hook touching; I never see both, nor neither.
+1. When I throw a hook or fire one from the grapple gun, the hook in flight is the empty hook, without the bundle of rope, and the game's own rope trails from it, joined to it in every frame I see, its other end free, swinging and falling behind it by the game's physics.
+2. When it catches, the rope that hangs from the edge takes the loose rope's place within one second of the hook touching; I never see both, nor neither, and I see one hook fly in and stay, none that jumps.
 3. When it misses, the rope stays tied to the hook, falls with it and lies with it where the game's physics lays it; on a roof the part of it that is not on the hook may hang through the roof, as the game's rope meets the ground and not buildings.
 4. Every other player sees the hook fly with a rope behind it and lie in the same place as I do, its rope tied to it, a player who joins later included. How the loose rope flies and lies may differ from player to player; from the catch on, the climbing rope is the same for everyone.
 5. Nobody can get on the loose rope or retrieve it; picking the hook up takes it away for everyone.

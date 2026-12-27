@@ -117,7 +117,7 @@ _target set [2, (_scene get "ground") + 2];
     ["fired", _fired] call _judge;
 }] call skd_fnc_step;
 
-["another machine's hook that touched is drawn at its rope's end, among the ropes, at the same small cost", {
+["another machine's hook that touched is drawn where its rope is drawn to start, among the ropes, at the same small cost", {
     call _allLie;
     private _at = (_scene get "belowA") vectorAdd [0, -1, 2];
     ["p1", { bk_farMade = [_this select 0, 30] call agh_fnc_looseRope; true }, [_at]] call skd_fnc_on;
@@ -141,7 +141,7 @@ _target set [2, (_scene get "ground") + 2];
                 private _t = diag_tickTime;
                 [_l] call agh_fnc_looseFrame;
                 private _ms = 1000 * (diag_tickTime - _t);
-                bk_farLog pushBack [_ms, (_h modelToWorldWorld [0, 0, 0.17 - ((boundingCenter _h) select 2)]) distance (_l get "eye"), (getPosWorld _h) distance _was, isSimpleObject _h];
+                bk_farLog pushBack [_ms, (_h modelToWorldWorld [0, 0, 0.17 - ((boundingCenter _h) select 2)]) distance (getPosASLVisual ((ropeSegments ((ropes _end) select 0)) select 0)), (getPosWorld _h) distance _was, isSimpleObject _h, isObjectHidden _h];
             }, [_end, _at]];
             [_p, "agh_hook_long", false] call agh_fnc_looseStart;
             bk_farKey = ((keys agh_loose) - _known) param [0, -1];
@@ -164,11 +164,11 @@ _target set [2, (_scene get "ground") + 2];
         private _moved = bk_farLog select { (_x select 2) > 0.01 };
         private _s = 0;
         { _s = _s + (_x select 0) } forEach _moved;
-        [_s / ((count _moved) max 1), count _moved, selectMax (bk_farLog apply { _x select 1 }), (bk_farLog findIf { _x select 3 }) >= 0]
+        [_s / ((count _moved) max 1), count _moved, selectMax ((bk_farLog select { !(_x select 4) }) apply { _x select 1 }), (bk_farLog findIf { _x select 3 }) >= 0]
     }] call skd_fnc_on) params ["_ms", "_n", "_off", "_simple"];
-    ["ms a frame of the waiting hook that moved it, those frames, m from its eye to the rope's end at the most, a simple object", [_ms, _n, _off, _simple]] call skd_fnc_evidence;
+    ["ms a frame of the waiting hook that moved it, those frames, m from its eye, while it shows, to where its rope is drawn to start at the most, a simple object", [_ms, _n, _off, _simple]] call skd_fnc_evidence;
     [_n, ">=", 20, "the hook follows its rope's end"] call skd_fnc_expect;
-    [_off, "~=", [0, 0.01], "its eye is at its rope's end"] call skd_fnc_expect;
+    [_off, "~=", [0, 0.01], "its eye is where its rope is drawn to start"] call skd_fnc_expect;
     [_ms, "<", 1.0, "ms the mod's frame of it"] call skd_fnc_expect;
     [_simple, "==", false, "it is drawn with no simple object"] call skd_fnc_expect;
 }] call skd_fnc_step;

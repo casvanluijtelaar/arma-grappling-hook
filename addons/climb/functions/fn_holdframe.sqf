@@ -2,8 +2,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// One frame of the hold (PR-07), on the climber's machine: releases a unit that is down (CLB-05) or whose
-// rope is gone; turns the keys into the rate the rope above the hip changes at and the wall-walk push,
+// One frame of the hold (PR-07), on the climber's machine: releases a unit that is down (CLB-05), whose
+// rope is gone or that was moved off it; turns the keys into the rate the rope above the hip changes at and the wall-walk push,
 // with stamina and load (CLB-01, CLB-04, CLB-11); runs one step of the swing (agh_fnc_swingStep, CLB-14);
 // sets the climb state; turns the climber on the rope as the player turns (CLB-03); puts the unit itself where
 // it hangs, moving with the swing (C3, agh_fnc_holdMove), and draws its rope there; keeps the server told of the
@@ -18,6 +18,9 @@ private _anchor = _m get "anchor";
 if (isNull _anchor || {_anchor getVariable ["agh_rope_removed", false]}) exitWith { [_unit, "removed"] call agh_fnc_holdEnd };
 
 private _frame = diag_deltaTime;
+// Put into a vehicle, or moved further from where the last frame put it than the engine moves it in a frame: a mission, an
+// admin or another mod took the climber off the rope, and the hold does not pull them back (CLB-10, MP-02).
+if (!isNull objectParent _unit || { ((getPosASL _unit) distance (_m getOrDefault ["putAt", getPosASL _unit])) > AGH_MOVED_FAR + _frame * vectorMagnitude (_m get "vel") }) exitWith { [_unit, "moved"] call agh_fnc_holdEnd };
 private _now = time;
 private _fatigue = isStaminaEnabled _unit && { !(missionNamespace getVariable ["ace_advanced_fatigue_enabled", false]) };
 // Load slows the hand climb and the walk along the face by the load slowdown multiplier, never below the floor (CLB-04).
@@ -201,6 +204,7 @@ private _drawOut = [_m, _state, _frame] call agh_fnc_wallPose;
 // further out from the face as its feet need to rest on it.
 _feet = _feet vectorAdd (_out vectorMultiply _drawOut);
 _m set ["dirSet", [_unit, _feet, _dir, _vel] call agh_fnc_holdMove];
+_m set ["putAt", _feet];
 // A sill or a step in the face the body passes on the rope is passed without the game pushing the body out of it (US-072
 // criterion 5, M17-006); a surface over the head or under the feet stops the climb itself (agh_fnc_swingStep).
 [_m, _feet] call agh_fnc_bodyPass;

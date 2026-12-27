@@ -5,7 +5,8 @@
 // [anchor, unit] call agh_fnc_setHolder, on the server: writes the holder of a rope (objNull frees it)
 // and the unit's agh_onRope, clears the rope state kept for later joiners of a holder who leaves
 // (agh_fnc_srvAnim), and raises agh_holderChanged on every machine with a player. While the rope is held, the server
-// checks the holder twice a second and frees the rope once the holder is gone, dead or down (PR-09 step 4, C7).
+// checks the holder twice a second and frees the rope once the holder is gone, dead, down or in a vehicle (PR-09 step 4,
+// C7, MP-02). It never looks at where the holder is, which lag makes late (CLB-10).
 #include "..\script_component.hpp"
 
 params ["_anchor", "_unit"];
@@ -17,6 +18,9 @@ if (!isNull _old && {(_old getVariable ["agh_onRope", objNull]) isEqualTo _ancho
     remoteExecCall ["", netId _old];
 };
 _anchor setVariable ["agh_holder", _unit, true];
+// When the hold began and whether its holder's machine has been heard from since (agh_fnc_srvGetOn, agh_fnc_srvHeight).
+_anchor setVariable ["agh_rope_heldAt", time];
+_anchor setVariable ["agh_rope_heard", false];
 if (!isNull _unit) then { _unit setVariable ["agh_onRope", _anchor, true] };
 ["agh_rope_holder", [_anchor, _unit]] call CBA_fnc_globalEvent;
 
@@ -31,7 +35,7 @@ if (!isNull _unit) then {
         if (isNull _anchor || {(_anchor getVariable ["agh_holder", objNull]) isNotEqualTo _unit}) exitWith {
             [_this select 1] call CBA_fnc_removePerFrameHandler;
         };
-        if (isNull _unit || {!alive _unit} || {!(lifeState _unit in ["HEALTHY", "INJURED"])}) exitWith {
+        if (isNull _unit || {!alive _unit} || {!(lifeState _unit in ["HEALTHY", "INJURED"])} || {!isNull objectParent _unit}) exitWith {
             [_anchor, objNull] call agh_fnc_setHolder;
         };
     }, 0.5, [_anchor, _unit]] call CBA_fnc_addPerFrameHandler;

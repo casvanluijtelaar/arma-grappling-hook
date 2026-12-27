@@ -7,7 +7,8 @@
 // it from there (CLB-02); "ground" leaves it standing, or crouched with crouch, off the rope, with its feet at feetASL
 // where given, the ground found under them, at the rope's foot or anywhere on the rope (CLB-07, CLB-16); "down" lets go
 // where the unit hangs, a little out from a face its feet were on, so the engine takes the body (CLB-05); "over" leaves
-// the unit to the climb over (agh_fnc_climbOverMove). The server is told, except when it removed the rope itself or
+// the unit to the climb over (agh_fnc_climbOverMove); "moved" leaves it where a mission, an admin or another mod put it, in
+// a vehicle or far from the rope (CLB-10). The server is told, except when it removed the rope itself or
 // granted the climb over, which freed the rope.
 #include "..\script_component.hpp"
 
@@ -36,7 +37,7 @@ private _at = [getPosASL _unit, _feetAt] select (_reason isEqualTo "ground" && {
 if (_reason isEqualTo "down" && { _m getOrDefault ["onWall", false] }) then {
     _at = _at vectorAdd ((_m get "out") vectorMultiply AGH_DOWN_CLEAR);
 };
-_unit setPosASL _at;
+if (_reason isNotEqualTo "moved") then { _unit setPosASL _at };
 
 switch (_reason) do {
     case "letGo";
@@ -47,6 +48,10 @@ switch (_reason) do {
     case "ground": {
         [_unit, _crouch] call agh_fnc_weaponMove;
         _unit setVelocity [0, 0, 0];
+    };
+    case "moved": {
+        // In a vehicle the game has given the unit the vehicle's own state.
+        if (isNull objectParent _unit) then { [_unit] call agh_fnc_weaponMove };
     };
 };
 

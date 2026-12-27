@@ -1,4 +1,4 @@
-// @check ROPE-11 Another player draws a hook in flight at the end of its loose rope in every frame, and the missed hook with its rope where it lies
+// @check ROPE-11 Another player draws a hook in flight where their machine draws its loose rope to start in every frame, and the missed hook with its rope where it lies
 // @tags backend backend-m06 backend-throw ROPE-11 C18 US-076 M06-001
 // @setups dedicated-two-cba
 // @timeout 120
@@ -9,9 +9,9 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // ROPE-11 and US-076 4 for a player who did not throw, finding M06-001 (docs/thrown-hook.md, "The loose rope"). p1
 // throws a short hook onto open ground and fires the grapple gun's short hook low into the stack's face; p2 stands
-// 20 m off. Each frame it draws, p2 logs the bare hook it shows in flight and the end, at the end object, of every
-// game rope of an agh_loose_end it has: in every frame the hook shows, the nearest such end is within 0.3 m of it, and
-// the hook shows for most of the flight, from once its rope reaches p2. Once the hook lies, p2 has the missed hook
+// 20 m off. Each frame it draws, p2 logs the bare hook it shows in flight and the drawn place of the first segment of
+// every game rope of an agh_loose_end it has, where the engine draws that rope to start: in every frame the hook shows,
+// the nearest such place is within 0.3 m of it, and the hook shows for most of the flight, from once its rope reaches p2. Once the hook lies, p2 has the missed hook
 // with one rope tied within 0.3 m of its eye.
 
 call skd_lib_backend_rope;
@@ -36,7 +36,7 @@ private _logStart = {
                     private _at = _h modelToWorldVisualWorld [0, 0, 0.17 - ((boundingCenter _h) select 2)];
                     private _best = 1e9;
                     {
-                        { _best = _best min ((AGLToASL ((ropeEndPosition _x) select 0)) distance _at) } forEach ropes _x;
+                        { _best = _best min ((getPosASLVisual ((ropeSegments _x) param [0, objNull])) distance _at) } forEach ropes _x;
                     } forEach (_at nearObjects ["agh_loose_end", 100]);
                     bk_farLog pushBack _best;
                 };
@@ -67,7 +67,7 @@ private _lying = {
     }, [_h]] call skd_fnc_on
 };
 
-["p1 throws onto open ground: p2 draws the hook at its rope's end", {
+["p1 throws onto open ground: p2 draws the hook on its rope", {
     private _open = _scene get "open";
     ["p2", _open vectorAdd [20, 0, 0], 270] call skd_fnc_place;
     [_open, 0] call (bk_throw get "stand");
@@ -78,14 +78,14 @@ private _lying = {
     [_dec select 2, "==", "miss", "the throw onto open ground misses"] call skd_fnc_expect;
     [_log select 1, ">=", 10, "p2 draws the flight with its rope"] call skd_fnc_expect;
     [_log select 4, "<", _log select 0, "p2 shows the hook for most of its flight"] call skd_fnc_expect;
-    [_log select 2, "==", 0, "in every frame p2 draws the rope's end within 0.3 m of the hook it draws"] call skd_fnc_expect;
+    [_log select 2, "==", 0, "in every frame p2 draws the rope to start within 0.3 m of the hook it draws"] call skd_fnc_expect;
     private _l = [_holders select 0, "open ground"] call _lying;
     ["p2's missed hook [ends with a rope by it, rope's end to eye m, tied to it]", _l] call skd_fnc_evidence;
     [_l select 0, "==", 1, "p2 has one rope at the missed hook"] call skd_fnc_expect;
     [_l select 1, "<=", 0.3, "p2 has its end at the hook's eye"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["p1 fires the gun's hook low into the stack's face: p2 draws it at its rope's end", {
+["p1 fires the gun's hook low into the stack's face: p2 draws it on its rope", {
     ["p1", _scene, 8] call (bk_gun get "stand");
     private _p1 = ["p1"] call skd_fnc_player;
     ["p2", (_scene get "belowA") vectorAdd [20, -10, 0], 270] call skd_fnc_place;
@@ -101,7 +101,7 @@ private _lying = {
     [_dec select 2, "==", "miss", "the shot low on the face misses"] call skd_fnc_expect;
     [_log select 1, ">=", 1, "p2 draws the flight with its rope"] call skd_fnc_expect;
     [_log select 4, "<", _log select 0, "p2 shows the hook for most of its flight"] call skd_fnc_expect;
-    [_log select 2, "==", 0, "in every frame p2 draws the rope's end within 0.3 m of the hook it draws"] call skd_fnc_expect;
+    [_log select 2, "==", 0, "in every frame p2 draws the rope to start within 0.3 m of the hook it draws"] call skd_fnc_expect;
     private _h = ((allMissionObjects "agh_hook_holder") - _h0) param [0, objNull];
     private _l = [_h, "the wall's foot"] call _lying;
     ["p2's missed hook [ends with a rope by it, rope's end to eye m, tied to it]", _l] call skd_fnc_evidence;

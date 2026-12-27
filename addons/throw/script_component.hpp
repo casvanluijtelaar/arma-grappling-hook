@@ -18,6 +18,18 @@
 // How far from its copy of a hook in flight, m, a machine that did not make the hook's rope looks for the rope's end:
 // the maker's end reaches it metres behind, and a hook the maker steered may fly elsewhere on it.
 #define AGH_LOOSE_FIND 50
+// The engine draws a loose rope to start behind its end, some 0.1 s of the travel. A place further off than this, m, is none:
+// a rope not yet drawn reads at the map's origin.
+#define AGH_LOOSE_DRAWN 25
+// The first place it is drawn to start at is no further behind its end than the end has gone since the hook left, and this, m.
+#define AGH_LOOSE_FIRST 1
+// Once the hook has touched, the drawn hook is at the rope's end within this, m, and is waited for at most this, s, and
+// where a rope went up in its place at most this, s, so the two ropes are not both there for longer (ROPE-11).
+#define AGH_LOOSE_JOINED 0.1
+#define AGH_LOOSE_JOIN_WAIT 0.5
+#define AGH_LOOSE_OVERLAP 0.1
+// How long, s, a missed hook the server just made is hidden for the hook in flight near it to take it as its own.
+#define AGH_LOOSE_CLAIM 0.2
 // A missed hook is at rest once slower than this, m/s, for AGH_HOOK_REST_TIME s.
 #define AGH_HOOK_REST 0.05
 #define AGH_HOOK_REST_TIME 0.5

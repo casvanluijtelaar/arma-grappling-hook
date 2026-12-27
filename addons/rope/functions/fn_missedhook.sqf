@@ -7,7 +7,8 @@
 // from the touched surface, which falls under the engine's physics and lies where it comes to rest, the same
 // on every machine and for a player who joins later, flat on what it rests on (agh_fnc_hookRest). Where a missed hook lies below within 1.5 m across the
 // ground, the new one is laid on the ground instead, 1.5 m to either side along the surface or 1.2 m further
-// out from it, the first of those 1.5 m clear of every missed hook there. Returns the holder.
+// out from it, the first of those 1.5 m clear of every missed hook there. Raises agh_rope_missed on every machine,
+// which hides it while the hook that touched is still drawn flying in (ROPE-11). Returns the holder.
 #include "..\script_component.hpp"
 
 params ["_item", "_pos", "_normal"];
@@ -46,4 +47,5 @@ _holder addEventHandler ["Deleted", {
 // A still simulated holder can stay asleep in the air; a small push starts its fall.
 _holder setVelocity [0, 0, -0.1];
 [_holder] call agh_fnc_hookRest;
+["agh_rope_missed", [_holder]] call CBA_fnc_globalEvent;
 _holder

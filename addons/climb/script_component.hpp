@@ -34,6 +34,9 @@
 // A climber is at rest once their speed has stayed under AGH_REST_SPEED for AGH_REST_TIME.
 #define AGH_REST_SPEED 0.05
 #define AGH_REST_TIME 1
+// A climber further than this, m, and their travel in the frame from where the last frame put them was moved by a mission,
+// an admin or another mod, and is off the rope (agh_fnc_holdFrame, CLB-10).
+#define AGH_MOVED_FAR 5
 // The climber's machine looks for a top to step off onto at most this often (CLB-15), in seconds.
 #define AGH_LOOK_EVERY 0.5
 // The heights above the unit's origin, AGH_HIP_UP below the hip, at which the keep-out looks for surfaces: where

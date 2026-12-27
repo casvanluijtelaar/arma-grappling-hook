@@ -123,7 +123,7 @@ class CfgRemoteExec {
 };
 ```
 
-The mod's players send no command of the game itself, so a whitelist of `Commands` needs no entry for the mod. If one of these calls is blocked anyway, nobody is dropped from a rope: a climber stays on and keeps climbing, and only what the blocked call asks for does not happen. A climber who lets go is off the rope even where `agh_fnc_srvLeave` is blocked, but the server then still counts them as on it, and nobody can use that rope: list every entry.
+The mod's players send no command of the game itself, so a whitelist of `Commands` needs no entry for the mod. If one of these calls is blocked anyway, nobody is dropped from a rope: a climber stays on and keeps climbing, and only what the blocked call asks for does not happen. A climber who lets go is off the rope even where `agh_fnc_srvLeave` is blocked, but the server then still counts them as on it, and nobody else can use that rope until that climber next gets on a rope: list every entry.
 
 ### Remote execution: BattlEye
 

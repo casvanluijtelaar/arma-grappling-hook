@@ -3,7 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // Post-init on every machine (ROPE-11, C18): a rope that goes up where a hook this machine draws or made a loose rope
-// for touched takes the loose rope's place in the frame it is listed (FB-01); a missed hook a player of this machine
+// for touched is there in the frame it is listed (FB-01), and its bare hook shows on the lip once the drawn hook has come
+// to where it touched, when the loose rope goes; a missed hook a player of this machine
 // takes goes from sight with its loose rope in the frame it is taken, on every machine; and once a second, a loose
 // rope laid at rest whose missed hook has gone goes too.
 #include "script_component.hpp"
@@ -12,8 +13,26 @@
     params ["_anchor"];
     private _lip = getPosASL _anchor;
     {
-        if ((_y get "state") in ["flying", "landed"] && { ((_y get "eye") distance _lip) < 4 }) then { [_x] call agh_fnc_looseRemove };
-    } forEach +agh_loose;
+        private _l = agh_loose get _x;
+        if ((_l get "state") in ["flying", "landed"] && { ((_l get "eye") distance _lip) < 4 }) then {
+            [_l, (agh_rope_drawn getOrDefault [netId _anchor, []]) param [6, objNull]] call agh_fnc_looseShow;
+            // A machine without a player draws no hook to wait for.
+            if ((_l get "state") isNotEqualTo "joining") then { [_x] call agh_fnc_looseRemove };
+        };
+    } forEach keys agh_loose;
+}] call CBA_fnc_addEventHandler;
+
+// The server makes the missed hook after this machine has placed the drawn hook for the frame: hidden at once, so the two
+// never show together, until the drawn hook has come to it (agh_fnc_looseShow), or no hook here takes it as its own.
+["agh_rope_missed", {
+    params [["_holder", objNull, [objNull]]];
+    if (isNull _holder || { (values agh_loose) findIf { (_x get "state") in ["flying", "landed"] && { !isNull (_x get "hook") } && { ((_x get "eye") distance (getPosASL _holder)) < 4 } } < 0 }) exitWith {};
+    _holder hideObject true;
+    [{
+        params ["_holder"];
+        if (isNull _holder || { _holder getVariable ["agh_taken", false] } || { (values agh_loose) findIf { (_x get "shows") isEqualTo _holder } >= 0 }) exitWith {};
+        _holder hideObject false;
+    }, [_holder], AGH_LOOSE_CLAIM] call CBA_fnc_waitAndExecute;
 }] call CBA_fnc_addEventHandler;
 
 // The game's Take empties the holder and stands it upright in the same frame, and deletes it a frame or more later:
@@ -22,6 +41,7 @@
 ["CAManBase", "Take", {
     params ["_unit", "_container"];
     if (!local _unit || { isNull _container } || { !(_container isKindOf "agh_hook_holder") } || { magazineCargo _container isNotEqualTo [] }) exitWith {};
+    _container setVariable ["agh_taken", true];
     _container hideObject true;
     [_unit, _container] remoteExecCall ["agh_fnc_srvTaken", 2];
     [_container getVariable ["agh_loose_key", -1]] call agh_fnc_looseRemove;

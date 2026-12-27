@@ -11,7 +11,10 @@
 #include "..\script_component.hpp"
 
 params ["_unit", "_anchor", "_fromTop"];
-if (isNull _anchor || {!local _unit} || {!isNil "agh_climb_hold"}) exitWith {};
+if (isNull _anchor || {!local _unit}) exitWith {};
+// The server grants a rope to a unit it had on another only once it has freed that one (agh_fnc_srvGetOn).
+if (!isNil "agh_climb_hold" && {(agh_climb_hold get "unit") isEqualTo _unit} && {(agh_climb_hold get "anchor") isNotEqualTo _anchor}) then { [_unit, "removed"] call agh_fnc_holdEnd };
+if (!isNil "agh_climb_hold") exitWith {};
 
 ([_anchor] call agh_fnc_ropeLine) params ["_top", "_bottom", "_facing"];
 private _length = _anchor getVariable ["agh_length", 0];

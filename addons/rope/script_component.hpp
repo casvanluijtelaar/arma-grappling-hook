@@ -5,6 +5,9 @@
 #define COMPONENT rope
 #include "\z\agh\addons\main\script_mod.hpp"
 #include "\z\agh\addons\main\script_macros.hpp"
+// A second request to get on within this, s, of the grant of the first, and before the holder's machine reported a height,
+// was sent before that grant arrived (agh_fnc_srvGetOn).
+#define AGH_ASK_TWICE 5
 // A hook that fell for the laid rope lies still once it has not moved 1 cm for this long, s (SPK-07, agh_fnc_layTick).
 #define AGH_LAY_STILL 0.15
 // Its trace begins this long, s, into that.

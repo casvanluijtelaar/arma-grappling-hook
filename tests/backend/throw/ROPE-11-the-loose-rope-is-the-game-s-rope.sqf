@@ -9,8 +9,9 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // ROPE-11 and C18 (docs/thrown-hook.md, "The loose rope"). The thrown hook and the gun hook go one path: each case
 // throws or fires a short hook and logs, each frame on p1, the engine rope p1's machine has on the hook in flight
-// (agh_looseRope): that it is there from the first frame, made by p1's machine, the thrower's, as long as the hook's rope, its end at the hook
-// within 0.3 m of the drawn hook and never ahead of the hook itself along its travel, as a shell ends on the first thing it touches, its own rope too, and the frame's time. Cases: a throw onto open ground, a shot low into the stack's face
+// (agh_looseRope): that it is there from the first frame, made by p1's machine, the thrower's, as long as the hook's rope,
+// its end never ahead of the hook along its travel, as a shell ends on the first thing it touches, its own rope too, and
+// the frame's time; where the bare hook is drawn is ROPE-11-the-hook-is-drawn-where-its-rope-is-drawn-to-start's. Cases: a throw onto open ground, a shot low into the stack's face
 // (a miss against a wall), a long throw onto the middle of the HQ's roof (a miss on a roof), and a throw that
 // catches at the stack's lip. After a miss the rope's end is tied to the missed hook, within 0.3 m of its eye, the
 // hook lies at rest, and the mod's per-frame handler is gone (PERF-01); the missed hook on open ground, taken with the
@@ -64,7 +65,7 @@ private _logStart = {
         true
     }] call skd_fnc_on;
 };
-// Stops it and returns [frames in flight, the worst end-to-hook distance, the lengths seen, all local, there in the first
+// Stops it and returns [frames in flight, the furthest the drawn hook was from the rope's end, the lengths seen, all local, there in the first
 // frame, mean frame ms in flight, mean frame ms before, the end's furthest from the hook, the longest frame in flight ms].
 private _logStop = {
     ["p1", {
@@ -112,7 +113,6 @@ private _lying = {
     [_log select 3, "==", true, "the rope is p1's machine's own"] call skd_fnc_expect;
     [(_log select 5) - (_log select 6), "<=", 2.0, "a frame in flight takes no more than 2.0 ms over one before it (PERF-02)"] call skd_fnc_expect;
     [_log select 2, "==", [15], "the rope is as long as the short hook's"] call skd_fnc_expect;
-    [_log select 1, "<=", 0.3, "in flight the rope's end is at the drawn hook every frame"] call skd_fnc_expect;
     [_log select 7, "<=", 0, "in flight the rope's end is never ahead of the hook along its travel"] call skd_fnc_expect;
     private _l = [_holders select 0, "open ground"] call _lying;
     ["lying [end to eye, free end AGL, lowest segment ATL, hook ATL, handler gone, length, local]", _l] call skd_fnc_evidence;
@@ -139,7 +139,6 @@ private _lying = {
     ["flight; decision", [_log, _dec]] call skd_fnc_evidence;
     [_dec select 2, "==", "miss", "the shot low on the face misses"] call skd_fnc_expect;
     [_log select 4, "==", true, "the rope is there from the hook's first frame"] call skd_fnc_expect;
-    [_log select 1, "<=", 0.3, "in flight the rope's end is at the drawn hook every frame"] call skd_fnc_expect;
     [_log select 7, "<=", 0, "in flight the rope's end is never ahead of the hook along its travel"] call skd_fnc_expect;
     private _h = ((allMissionObjects "agh_hook_holder") - _h0) param [0, objNull];
     private _l = [_h, "the wall's foot"] call _lying;
@@ -155,7 +154,6 @@ private _lying = {
     private _log = call _logStop;
     ["flight; decision; the roof's top", [_log, _dec, _top]] call skd_fnc_evidence;
     [_dec select 2, "==", "miss", "the hook in the middle of the roof misses"] call skd_fnc_expect;
-    [_log select 1, "<=", 0.3, "in flight the rope's end is at the drawn hook every frame"] call skd_fnc_expect;
     [_log select 7, "<=", 0, "in flight the rope's end is never ahead of the hook along its travel"] call skd_fnc_expect;
     private _h = _holders param [0, objNull];
     private _l = [_h, "the roof"] call _lying;
@@ -173,7 +171,6 @@ private _lying = {
     private _log = call _logStop;
     ["flight; decision", [_log, _dec]] call skd_fnc_evidence;
     [_dec select 2, "==", "catch", "the throw at the face catches"] call skd_fnc_expect;
-    [_log select 1, "<=", 0.3, "in flight the rope's end is at the drawn hook every frame"] call skd_fnc_expect;
     [_log select 7, "<=", 0, "in flight the rope's end is never ahead of the hook along its travel"] call skd_fnc_expect;
     ["p1", { (values agh_loose) findIf { (_x get "state") in ["flying", "landed"] } < 0 }, "p1 draws no loose rope in flight or landed once the rope is up", 5] call skd_fnc_waitUntil;
     [count (["p1", "agh_looseGone"] call skd_fnc_events) - _g0, "==", 1, "the loose rope went once"] call skd_fnc_expect;

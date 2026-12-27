@@ -55,7 +55,8 @@ Rules that hold for every thing above:
                           get on (server grants) ─────────┘  │ holder leaves:
                                                           ▼  │ let go, climb over, steps off at the ground,
                                                          HELD │ feet on solid ground (CLB-16),
-                                                          │  │ unconscious, dead, disconnects
+                                                          │  │ unconscious, dead, disconnects,
+                                                          │  │ put in a vehicle or moved away (CLB-10)
                                                           │  │
                        retrieve while HELD: refused ──────┘  │
                                                              │
@@ -71,6 +72,8 @@ Rules that hold for every thing above:
 | FREE | A second player asks in the same moment | Holder already set by the first | FREE→HELD stays with the first | The second is refused with the "rope taken" hint (FB-03). |
 | HELD | Anyone else asks to get on | Holder set | HELD | Refused, "rope taken". |
 | HELD | The holder lets go, climbs over, steps off at the ground, or their feet come down on solid ground anywhere else (CLB-16) | Request from the holder's own machine | FREE | Holder cleared; the rope stays where it was. |
+| HELD | The holder is put into a vehicle or moved away by the mission, an admin or another mod (CLB-10) | Seen on the holder's machine; the vehicle on the server too, whichever first | FREE | Holder cleared; the player stays where they were put. |
+| HELD | The holder asks to get on a rope, this one or another | The request was sent after the holder's machine had the grant of this one | FREE, then as any request | A player who asks is on no rope: the server never heard them leave (MP-02). |
 | HELD | The holder is unconscious or dead | Seen on the holder's machine or the server, whichever first | FREE | Holder released at once and falls (CLB-05); holder cleared. |
 | HELD | The holder disconnects | Server's disconnect event | FREE | Holder cleared (MP-02). |
 | HELD | The holder is null or dead when anyone asks | — | treated as FREE | A missed event never blocks a rope. |
@@ -168,6 +171,7 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 | AT_TOP | Climb over | Room above the lip for a crouching player (CLB-08) | CLIMBING_OVER, then OFF, crouched on the top. Without room: stays AT_TOP, "no room" hint. |
 | ON_ROPE | Let go | — | FALLING with the velocity they had, mid-swing included; normal fall damage (CLB-02, CLB-14). |
 | ON_ROPE | Unconscious or dead | — | Released at once, whole body, falls (CLB-05). |
+| ON_ROPE | Put into a vehicle, or moved more than 5 m in one frame, by the mission, an admin or another mod | — | OFF, where they were put; the rope is FREE (CLB-10, MP-02). |
 | ON_ROPE | Hit, stays conscious and able to move | — | Unchanged (CLB-05). |
 | ON_ROPE | Anything else: feet touch a surface, the body is kept out of a surface (CLB-14), server lag, another rope changes, a remote call is blocked | — | Unchanged (CLB-10, MP-05). |
 | ON_ROPE | The rope is removed by Zeus or broken by the engine | — | FALLING (MSN-02, ROPE-07). |

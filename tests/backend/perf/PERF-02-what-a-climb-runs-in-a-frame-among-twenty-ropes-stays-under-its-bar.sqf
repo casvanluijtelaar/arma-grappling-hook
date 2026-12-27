@@ -7,8 +7,8 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// SPK-08's bar for the swing with its keep-out (plan/implementation-plan.md), read for the look for what the body is in
-// as well (docs/climbing.md, "What a climb costs in a frame"). 20 long ropes hang 0.25 m apart and p1 holds still on
+// SPK-08's bar covers the swing with its keep-out and the look for what the body is in together (PERF-02,
+// plan/implementation-plan.md; docs/climbing.md, "What a climb costs in a frame"). 20 long ropes hang 0.25 m apart and p1 holds still on
 // one. The frames of a climb 5 m up and down again at the climb speed, 60 a second, are run in one go on a copy of the
 // hold, as the game's clock reads in steps of up to 1 ms, with the two functions timed apart.
 

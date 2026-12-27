@@ -20,4 +20,5 @@ if (isNull _anchor || {(_anchor getVariable ["agh_holder", objNull]) isNotEqualT
 if (!finite _height || {_height < -0.05} || {_height > _lenMax - _lenTop + 0.05}) exitWith {
     diag_log text format ["AGH|refused|agh_fnc_srvHeight|%1", [remoteExecutedOwner, "local"] select !isRemoteExecuted];
 };
+_anchor setVariable ["agh_rope_heard", true];
 [_anchor, _height] call agh_fnc_ropeSetHeight;
