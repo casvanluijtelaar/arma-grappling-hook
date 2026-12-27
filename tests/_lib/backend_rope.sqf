@@ -105,11 +105,11 @@ bk_rope = createHashMapFromArray [
     }],
 
     // [] call drawnAs, on a machine with a player: what this machine draws its ropes with (ROPE-05): [objects
-    // drawn, objects the engine refused as a feature, objects not of the rope model, objects not at the
+    // made, objects the engine refused as a feature, objects not of the rope model, objects not at the
     // model's own size].
     ["drawnAs", {
         private _objs = [];
-        { _y params ["", "_hang", "_coilObjs"]; _objs append _hang; _objs append _coilObjs } forEach agh_rope_drawn;
+        { _y params ["", "_hang", "_coilObjs", "", "", "", "", "_rest"]; _objs append (_hang + _coilObjs + (_rest - _hang)) } forEach agh_rope_drawn;
         [count _objs, agh_rope_nearOnly, { ((toLower ((getModelInfo _x) select 1)) find "rope.p3d") < 0 } count _objs,
             { abs (getObjectScale _x - 1) > 0.001 } count _objs]
     }],

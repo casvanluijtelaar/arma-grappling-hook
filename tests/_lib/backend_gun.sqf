@@ -52,7 +52,8 @@ bk_gun = createHashMapFromArray [
     // [unit, targetASL] call fire, scheduled where the unit is local: pulls the gun's trigger with the engine's own
     // fire (forceWeaponFire), up to four tries a second apart while nothing leaves. A script cannot aim, so a frame
     // after the hook leaves the muzzle it is turned, where it is, onto the low arc to the target at the speed it left with; with targetASL []
-    // it flies as fired. Returns the pairs of a HashMap: fired, tries, origin (as the mod recorded it), speed (a
+    // it flies as fired. A fired hook can read no velocity in the frames after the shot; its speed is then its travel since
+    // the shot over the time, as agh_fnc_looseFrame takes it, so a turned hook is never stopped by a reading of 0. Returns the pairs of a HashMap: fired, tries, origin (as the mod recorded it), speed (a
     // frame after the shot), looseAtShot (whether this machine drew a loose rope at the hook in flight), goneS
     // (seconds from the shot until the hook is gone), last (its last position), ammo (rounds left in the gun), hit (its
 // first HitPart: where, what, its model, or []).
@@ -69,10 +70,14 @@ bk_gun = createHashMapFromArray [
                 };
             }];
             [{
-                params ["_p"];
+                params ["_p", "_from"];
+                isNull _p || { vectorMagnitude velocity _p > 0.5 } || { (getPosASL _p) distance _from > 0.1 }
+            }, {
+                params ["_p", "_from", "_at"];
                 if (isNull _p) exitWith {};
-                private _v = velocity _p;
-                bk_gunState set ["speed", vectorMagnitude _v];
+                private _speed = vectorMagnitude velocity _p;
+                if (_speed < 0.5) then { _speed = ((getPosASL _p) distance _from) / ((time - _at) max 0.001) };
+                bk_gunState set ["speed", _speed];
                 bk_gunState set ["loose", !isNull (_p getVariable ["agh_looseRope", objNull])];
                 private _target = bk_gunState get "aim";
                 private _rec = _p getVariable ["agh_throw", []];
@@ -80,7 +85,6 @@ bk_gun = createHashMapFromArray [
                 // aimed on the low arc that reaches the target at the speed it left with, as the hook falls on its
                 // way (GUN-06); a target that speed cannot reach is aimed at straight.
                 if (_target isNotEqualTo [] && { _rec isNotEqualTo [] }) then {
-                    private _speed = vectorMagnitude _v;
                     private _d = _target vectorDiff (getPosASL _p);
                     private _dx = vectorMagnitude [_d select 0, _d select 1, 0];
                     private _y = _d select 2;
@@ -94,7 +98,7 @@ bk_gun = createHashMapFromArray [
                     };
                     _p setVelocity (_dir vectorMultiply _speed);
                 };
-            }, [_p]] call CBA_fnc_execNextFrame;
+            }, [_p, getPosASL _p, time], 1] call CBA_fnc_waitUntilAndExecute;
         }];
         _u selectWeapon "agh_gun";
         // The engine fires the way the gun points, which the load's gesture raises for a while: up to 5 s for it to

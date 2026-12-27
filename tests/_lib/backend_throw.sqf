@@ -21,7 +21,7 @@ bk_throw = createHashMapFromArray [
     // [unit, magazine, targetASL, angle, forgery] call throw, scheduled where the unit is local: throws the hook
     // with the game's own throw (forceWeaponFire with the hook's muzzle), up to four tries, as a throw at times
     // does not leave the hand (research/tests/hook-projectile). A script cannot aim, so a frame after the hook
-    // leaves the hand it is steered from where it left the hand onto the target, arriving at angle degrees
+    // leaves the hand it is steered from where it is onto the target, arriving at angle degrees
     // below level (negative: rising); with targetASL [] it flies as thrown. A forgery, [item, touchedASL,
     // originShift], is a landing report for this throw sent to the server in that frame, while the hook flies,
     // with the origin the mod recorded shifted by originShift. Returns the pairs of a HashMap, so they cross the network: thrown, tries, origin (as the
@@ -56,8 +56,9 @@ bk_throw = createHashMapFromArray [
                 bk_throwState set ["shot", [_rec param [2, []], vectorMagnitude _v, (vectorNormalized _v) select 2, getPosASL _p]];
                 (bk_throwState get "aim") params ["_target", "_angle"];
                 if (_target isNotEqualTo [] && { _rec isNotEqualTo [] }) then {
-                    private _o = _rec select 2;
-                    _p setPosASL _o;
+                    // Steered from where it is: put back to where it left the hand, it would lie behind the end of its loose
+                    // rope, which the mod holds AGH_LOOSE_BACK behind where the hook was, after a long first frame.
+                    private _o = getPosASL _p;
                     private _d = _target vectorDiff _o;
                     private _h = vectorMagnitude [_d select 0, _d select 1, 0];
                     private _tt = sqrt ((((_d select 2) + _h * tan _angle) / 4.905) max 0.0225);

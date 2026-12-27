@@ -8,7 +8,9 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // PERF-01 with ROPE-11 and C18 (docs/placed-rope.md; docs/thrown-hook.md, "The loose rope"; docs/grapple-gun.md). p1's
-// frame rate is read over 10 s with nothing of the mod in the world. p1 fires the gun at the face below lip A and
+// frame rate is read over 10 s with nothing of the mod in the world. In both readings a handler of the check's own spends
+// 18 ms of every frame, so the frame is longer than a display's refresh of 16.7 ms and a cost shows in it: a frame rate the
+// display caps would hide any cost that fits under the cap. p1 fires the gun at the face below lip A and
 // lets go, places the long rope at lip B, and throws the short hook onto open ground, where it misses and lies with
 // its loose rope. Once everything lies still: the mod runs no EachFrame handler on p1 (agh_loose_eh, agh_rope_drawEh,
 // and agh_climb_eh unset) and no CBA per-frame handler more than with nothing up, on p1 and on the server;
@@ -20,6 +22,7 @@ call skd_lib_backend_gun;
 call skd_lib_backend_throw;
 call (bk_rope get "cleanup");
 call (bk_gun get "cleanup");
+[{ if (!isNil "bk_burnEh") then { removeMissionEventHandler ["EachFrame", bk_burnEh]; bk_burnEh = nil } }, [], "p1"] call skd_fnc_cleanup;
 private _p1 = ["p1"] call skd_fnc_player;
 private _scene = call (bk_rope get "scene");
 ["server", "agh_decided"] call skd_fnc_record;
@@ -29,6 +32,10 @@ private _scene = call (bk_rope get "scene");
 private _fps = {
     ["p1", {
         params ["_s"];
+        bk_burnEh = addMissionEventHandler ["EachFrame", {
+            private _t = diag_tickTime;
+            while { diag_tickTime - _t < 0.018 } do { for "_i" from 0 to 20 do {} };
+        }];
         private _t = diag_tickTime;
         private _f = diag_frameNo;
         private _worst = 0;
@@ -38,6 +45,8 @@ private _fps = {
             _last = diag_tickTime;
             diag_tickTime - _t > _s
         };
+        removeMissionEventHandler ["EachFrame", bk_burnEh];
+        bk_burnEh = nil;
         [round (((diag_frameNo - _f) / (diag_tickTime - _t)) * 10) / 10, round (_worst * 10000) / 10]
     }, [_this], _this + 20] call skd_fnc_on
 };
