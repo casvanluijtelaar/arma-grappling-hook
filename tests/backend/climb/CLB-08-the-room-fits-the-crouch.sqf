@@ -1,4 +1,4 @@
-// @check CLB-08 The room to climb over is sized to the crouch a climb over ends in, and the room to stand up to the standing soldier, with each weapon in hand
+// @check CLB-08 The room to climb over is sized to the crouch a climb over ends in, on a pitched roof too, and the room to stand up to the standing soldier, with each weapon in hand
 // @tags backend backend-m05 backend-climb CLB-08 CLB-15 CLB-16
 // @setups sp-cba sp-cba-ace
 // @timeout 120
@@ -16,7 +16,8 @@
 // the lip, at least its reach behind its feet, the rest of the depth at least its reach ahead, and the width
 // at least its reach across (agh_fnc_roomCheck). Standing, measured the same way, AGH_STAND_HEIGHT, the 1.9 m the
 // mod looks for to stand a climber up in (CLB-16), holds the highest top and is no more than 0.15 m above it, so a
-// climber is not made to crouch where they could stand.
+// climber is not made to crouch where they could stand. Last, the room over a pitched roof's eave leans with the roof: clear
+// on the bare roof of a house, and not with a container 1 m over it, nor over a flat top with a step 0.5 m behind its lip.
 
 call skd_lib_backend_weapons;
 private _p1 = ["p1"] call skd_fnc_player;
@@ -74,4 +75,46 @@ private _p1 = ["p1"] call skd_fnc_player;
     } forEach (_r select [0, 3]);
     [_stand, "<=", 1.9, "the standing soldier's top is within AGH_STAND_HEIGHT"] call skd_fnc_expect;
     [1.9 - _stand, "<=", 0.15, "AGH_STAND_HEIGHT is no more than 0.15 m above it"] call skd_fnc_expect;
+}] call skd_fnc_step;
+
+["over a pitched roof the room leans with it, and an overhang or a step in it still refuses", {
+    call skd_lib_backend_lay;
+    private _z = getTerrainHeightASL [1000, 1060];
+    // [class, x, y, m over the ground] call _put: the object there.
+    private _put = {
+        params ["_cls", "_x", "_y", "_up"];
+        private _o = [_cls, [_x, _y, _z], 0] call skd_fnc_create;
+        _o enableSimulationGlobal false;
+        _o setPosASL [_x, _y, _z + _up];
+        _o
+    };
+    // [x, y of a point over the top] call _lip: the south lip of the top there.
+    private _lip = {
+        params ["_x", "_y"];
+        private _last = [];
+        for "_i" from 0 to 600 do {
+            private _q = _y - _i * 0.01;
+            private _h = [[_x, _q, _z + 30], [_x, _q, _z - 1]] call (bk_lay get "ray");
+            if (_h isEqualTo [] || { _last isNotEqualTo [] && { ((_h select 0) select 2) < (_last select 2) - 0.1 } }) exitWith {};
+            _last = _h select 0;
+        };
+        _last
+    };
+    private _house = ["Land_i_House_Big_02_V1_F", 1000, 1060, 0] call _put;
+    _house setPosATL [1000, 1060, 0];
+    private _eave = [998.5, 1057] call _lip;
+    private _back = ([[998.5, (_eave select 1) + 1.3, _z + 30], [998.5, (_eave select 1) + 1.3, _z]] call (bk_lay get "ray")) select 0;
+    ["the eave, and how much higher the roof is 1.3 m behind it", [_eave, (_back select 2) - (_eave select 2)]] call skd_fnc_evidence;
+    [(_back select 2) - (_eave select 2), ">", 0.2, "the roof rises behind its eave"] call skd_fnc_expect;
+    private _over = [_eave, 0] call agh_fnc_roomCheck;
+    [_over select 0, "==", true, "there is room on the pitched roof"] call skd_fnc_expect;
+    [(_over select 1) select 2, ">", _eave select 2, "the climber ends on the roof, not in it"] call skd_fnc_expect;
+    ["Land_Cargo20_military_green_F", 998.5, (_eave select 1) + 1.5, (_back select 2) - _z + 1] call _put;
+    [([_eave, 0] call agh_fnc_roomCheck) select 0, "==", false, "there is none with a container 1 m over it"] call skd_fnc_expect;
+    ["Land_Cargo20_military_green_F", 1030, 1060, 0] call _put;
+    private _flat = [1030, 1060] call _lip;
+    [([_flat, 0] call agh_fnc_roomCheck) select 0, "==", true, "there is room on a flat top"] call skd_fnc_expect;
+    private _step = ["Land_Cargo20_military_green_F", 1030, 1060, 0.5] call _put;
+    _step setPosASL [1030, (getPosASL _step select 1) + 0.5, (_flat select 2) - 2.09];
+    [([_flat, 0] call agh_fnc_roomCheck) select 0, "==", false, "there is none with a step 0.5 m high 0.5 m behind the lip"] call skd_fnc_expect;
 }] call skd_fnc_step;

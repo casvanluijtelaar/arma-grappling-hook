@@ -6,7 +6,9 @@
 // crouching player (CLB-08, CLB-15): a box the room width wide, from 0.1 m out in front of the lip back the
 // room depth, from 0.15 m above the lip up to the room height, inward being the direction from the lip onto
 // the top in degrees. Rays across the box at three heights and three places across it, and up through it at
-// its front and back, on the geometry LOD with the view geometry where a model has none (ROPE-03); they skip
+// its front and back. Where that box is not clear, it is tried once more leaning up with the top, as on a pitched roof,
+// whose surface a level box runs into: from the lip to the surface at the back of the room, no steeper than a top is
+// (ROPE-03, part 1). On the geometry LOD with the view geometry where a model has none (ROPE-03); they skip
 // ignore, the climber, and any rope, such as the one the climber hangs on, which runs down through the room's
 // front at a sill beside or below its anchor (CLB-15, M02-008). Returns [clear, endASL], endASL being where a climber over the lip ends: AGH_OVER_END of
 // the room depth back from the lip, on the surface there, down to the catch height and 0.2 m below the lip, so
@@ -27,18 +29,32 @@ private _ray = {
     ((lineIntersectsSurfaces [_a, _b, agh_edge_ignore, attachedTo agh_edge_ignore, true, 8, "GEOM", "VIEW"])
         findIf { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) >= 0
 };
-private _clear = true;
-{
-    private _off = _s vectorMultiply _x;
+// [rise] call _box: whether the box is clear, its back that much higher than its front.
+private _box = {
+    params ["_rise"];
+    private _clear = true;
+    private _back = (_u vectorMultiply _d) vectorAdd [0, 0, _rise];
     {
-        private _a = (_lip vectorAdd _off) vectorAdd [0, 0, _x];
-        if (_clear && { [_a vectorAdd (_u vectorMultiply -0.1), _a vectorAdd (_u vectorMultiply _d)] call _ray }) then { _clear = false };
-    } forEach [0.15, _h / 2, _h];
-    {
-        private _a = (_lip vectorAdd _off) vectorAdd (_u vectorMultiply _x);
-        if (_clear && { [_a vectorAdd [0, 0, 0.15], _a vectorAdd [0, 0, _h]] call _ray }) then { _clear = false };
-    } forEach [0.1, _d];
-} forEach [-_w, 0, _w];
+        private _off = _s vectorMultiply _x;
+        {
+            private _a = (_lip vectorAdd _off) vectorAdd [0, 0, _x];
+            if (_clear && { [_a vectorAdd (_back vectorMultiply (-0.1 / _d)), _a vectorAdd _back] call _ray }) then { _clear = false };
+        } forEach [0.15, _h / 2, _h];
+        {
+            private _a = (_lip vectorAdd _off) vectorAdd (_back vectorMultiply (_x / _d));
+            if (_clear && { [_a vectorAdd [0, 0, 0.15], _a vectorAdd [0, 0, _h]] call _ray }) then { _clear = false };
+        } forEach [0.1, _d];
+    } forEach [-_w, 0, _w];
+    _clear
+};
+private _clear = [0] call _box;
+if (!_clear) then {
+    private _most = _d * tan (acos agh_edgeTopNormal);
+    private _at = _lip vectorAdd (_u vectorMultiply _d);
+    private _top = [_at vectorAdd [0, 0, _most + 0.15], _at] call agh_fnc_edgeRay;
+    private _rise = if (_top isEqualTo []) then { 0 } else { ((_top select 0) select 2) - (_lip select 2) };
+    if (_rise > 0 && { _rise <= _most }) then { _clear = [_rise] call _box };
+};
 
 private _end = _lip vectorAdd (_u vectorMultiply (_d * AGH_OVER_END));
 private _hit = [_end vectorAdd [0, 0, _h], _end vectorAdd [0, 0, -(agh_edgeCatchHeight + 0.2)]] call agh_fnc_edgeRay;
