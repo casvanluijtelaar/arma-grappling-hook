@@ -22,8 +22,11 @@ button:focus-visible, input:focus-visible { outline: 2px solid var(--mark); outl
 button[aria-pressed="true"] { background: var(--ink); color: #fff; }
 button:disabled { color: #7b848c; cursor: default; background: none; }
 #hint { position: fixed; top: 48px; left: 12px; margin: 0; color: var(--soft); pointer-events: none; }
+#prompt { position: fixed; top: 0; left: 0; margin: 0; padding: 4px 9px; background: var(--ink); color: #fff; border-radius: 4px; white-space: nowrap; pointer-events: none; }
+#prompt[hidden] { display: none; }
 aside { position: fixed; right: 0; top: 0; bottom: 0; width: 320px; overflow-y: auto; border-left: 1px solid var(--line); padding: 10px 14px; }
 #sliders { border-top: 1px solid var(--line); margin-top: 10px; padding-top: 10px; }
+#sliders hr { border: 0; border-top: 1px solid var(--line); margin: 8px 0; }
 #readout { display: grid; grid-template-columns: 1fr auto; gap: 1px 10px; }
 #readout b { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
 #readout .sub { color: var(--soft); padding-left: 12px; }
