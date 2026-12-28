@@ -12,11 +12,11 @@ generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 
 ## Summary
 
-Release 0.1.0 was published on 2026-12-28 from `28a7c76` on gates run in singleplayer (`docs/milestones/m06.md`, "The close"). This item holds the rest of M06's gates but for the setups with two players, which are DEF-07's (`plan/deferred/07-multi-player-setups-on-another-machine.md`), and the two findings the release ships with, which are DEF-17's. M06 closed with it open (`plan/milestones/m06.md`, "Close"), and no milestone has it yet. A part of it is being run against 0.1.0 on another machine; the results are pending.
+Release 0.1.0 was published on 2026-12-28 from `28a7c76` on gates run in singleplayer (`docs/milestones/m06.md`, "The close"). This item holds the rest of M06's gates but for the setups with two players, which are DEF-07's (`plan/deferred/07-multi-player-setups-on-another-machine.md`), and the two findings the release ships with, which are DEF-17's. M06 closed with it open (`plan/milestones/m06.md`, "Close"), and no milestone has it yet. A part of it ran against 0.1.0: ten checks in `dedicated-hc-cba`, G5 among them, of which one fails and the user accepts it, and the user's word on the Workshop version, the key and BattlEye (`docs/milestones/m06-multiplayer.md`).
 
 ## Current behaviour
 
-None of this has run on `28a7c76`. What is not run is not known to fail; earlier builds of M06 passed parts of it (`docs/milestones/m06.md`).
+But for the part above, none of this has run on `28a7c76`. What is not run is not known to fail; earlier builds of M06 passed parts of it (`docs/milestones/m06.md`).
 
 - **G4** in `dedicated-hc-cba` and `dedicated-hc-cba-ace`, and **G5** in both.
 - **G8** but for the release contents: the acceptance suite in `dedicated-hc-cba` and `dedicated-hc-cba-ace`, and the checks of the performance run that name `dedicated-hc-cba` (`docs/testing.md`, "The performance run").
