@@ -9,9 +9,8 @@
 
 agh_rope_list = [];
 agh_rope_cache = [-1, objNull, objNull, objNull, objNull, objNull];
-// The ropes this machine draws, by the anchor's netId: [anchor, objects that show its hanging part,
-// its coil's objects, hip drawn through, coil objects shown, when, bare hook, objects of its hanging part at rest]; and the
-// EachFrame handler that keeps the held ones drawn, or -1.
+// The ropes this machine draws, by the anchor's netId, each a HashMap (agh_fnc_ropeDraw); and the EachFrame handler that
+// keeps the held ones drawn, or -1.
 agh_rope_drawn = createHashMap;
 // How many drawn objects the engine refused as a feature (agh_fnc_ropeObject).
 agh_rope_nearOnly = 0;
@@ -37,11 +36,7 @@ agh_rope_drawEh = -1;
     ["agh_ropeDown", _this] call CBA_fnc_localEvent;
 }] call CBA_fnc_addEventHandler;
 
-// The laid rope (plan/milestones/m14.md, "The order of the build"). Off: a landing is decided by agh_fnc_landingDecide
-// and no code of the laid rope runs but the reading of this variable, there and where a landing is reported. A check turns
-// it on, on every machine, and every hook that may then leaves a rope (agh_fnc_layDecide), which nobody can climb.
-agh_lay_live = false;
-// Metres between two rays down; and the ms a frame the trace is given.
+// The laying of a rope (ROPE-10, agh_fnc_layTick): metres between two rays down; and the ms a frame the trace is given.
 agh_lay_spacing = 0.5;
 agh_lay_ms = 0.45;
 agh_lay_queue = [];

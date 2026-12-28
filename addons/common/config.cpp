@@ -27,7 +27,6 @@ class CfgFunctions {
             AGH_CFGFUNC(isEdgeHost,isedgehost);
             AGH_CFGFUNC(edgeJudge,edgejudge);
             AGH_CFGFUNC(edgeWalk,edgewalk);
-            AGH_CFGFUNC(findEdge,findedge);
             AGH_CFGFUNC(findEdgeTop,findedgetop);
             AGH_CFGFUNC(findStepTop,findsteptop);
             AGH_CFGFUNC(roomCheck,roomcheck);
@@ -36,20 +35,12 @@ class CfgFunctions {
     };
 };
 
-// The catch and miss sounds, and the one cling of every hook that lands with agh_lay_live on (FB-02, SIG-01): vanilla files until the mod has its own, each heard to about 50 m.
-// The server plays them once at a point with agh_fnc_playSound.
+// The one cling of every hook that lands (FB-02, SIG-01): a vanilla file until the mod has its own, heard to about 50 m.
+// The server plays it once at a point with agh_fnc_playSound.
 class CfgSounds {
-    class agh_snd_catch {
-        name = "Grappling hooks: catch";
-        sound[] = {"A3\Sounds_F\weapons\Grenades\handgrenade_drops\handg_drop_Metal_1.wss", 3, 1, 50};
-        titles[] = {};
-    };
-    class agh_snd_cling: agh_snd_catch {
+    class agh_snd_cling {
         name = "Grappling hooks: cling";
-    };
-    class agh_snd_miss {
-        name = "Grappling hooks: miss";
-        sound[] = {"A3\Sounds_F\arsenal\sfx\bullet_hits\soft_ground_01.wss", 3, 0.8, 50};
+        sound[] = {"A3\Sounds_F\weapons\Grenades\handgrenade_drops\handg_drop_Metal_1.wss", 3, 1, 50};
         titles[] = {};
     };
 };

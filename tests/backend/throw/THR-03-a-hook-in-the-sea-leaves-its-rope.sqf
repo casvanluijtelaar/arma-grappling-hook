@@ -7,7 +7,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// Step 3 of M14's build (plan/milestones/m14.md), with agh_lay_live on. No other test has water in it, which slows a hook
+// Step 3 of M14's build (plan/milestones/m14.md). No other test has water in it, which slows a hook
 // to about 5 m/s and takes nearly all its way across the ground, so that the velocity it touches the bed with is of no
 // flight (agh_fnc_seaTop): thrown from the shores north of Molos into 4 m and 7 m of water, and from a container out at
 // sea into 80 m.
@@ -17,11 +17,8 @@ call skd_lib_backend_throw;
 call skd_lib_backend_lay;
 call (bk_rope get "cleanup");
 { ["server", _x] call skd_fnc_record } forEach ["agh_decided", "agh_ropeLaid"];
-[{ agh_lay_live = false; publicVariable "agh_lay_live"; call (bk_lay get "clear"); { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder") }, [], "server"] call skd_fnc_cleanup;
+[{ call (bk_lay get "clear"); { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder") }, [], "server"] call skd_fnc_cleanup;
 private _p1 = ["p1"] call skd_fnc_player;
-agh_lay_live = true;
-publicVariable "agh_lay_live";
-["p1", { agh_lay_live }, "p1 has the switch on", 10] call skd_fnc_waitUntil;
 
 {
     _x params ["_name", "_at", "_top"];

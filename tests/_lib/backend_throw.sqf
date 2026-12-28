@@ -148,7 +148,7 @@ bk_throw = createHashMapFromArray [
     }],
 
     // [code, args] call outcome (body): runs the code in the body, then waits until the server's time is 4 s
-    // on, past the 2 s a landing report may wait for its throw, and returns what the server made of it:
+    // on, past the 2 s a landing report may wait for its throw, and every hook it took has its rope, and returns what the server made of it:
     // [the code's value, the agh_decided arguments new on the server, the anchors new on the server, the
     // holders new on the server, the agh_soundPlayed arguments new on the server]. Needs agh_decided and
     // agh_soundPlayed recorded on the server. For a step that expects a decision, decideP1 below is quicker.
@@ -160,14 +160,14 @@ bk_throw = createHashMapFromArray [
         private _s0 = count (["server", "agh_soundPlayed"] call skd_fnc_events);
         private _v = _args call _code;
         private _t0 = ["server", { time }] call skd_fnc_on;
-        ["server", { time > (_this select 0) + 4 }, "the server's time is 4 s on", 15, [_t0]] call skd_fnc_waitUntil;
+        ["server", { time > (_this select 0) + 4 && { agh_lay_queue isEqualTo [] } }, "the server's time is 4 s on and no hook waits for its rope", 25, [_t0]] call skd_fnc_waitUntil;
         [_v, ((["server", "agh_decided"] call skd_fnc_events) select [_d0]) apply { _x get "args" },
             (allMissionObjects "agh_anchor") - _a0, (allMissionObjects "agh_hook_holder") - _h0,
             ((["server", "agh_soundPlayed"] call skd_fnc_events) select [_s0]) apply { _x get "args" }]
     }],
 
     // [magazine, targetASL, angle, forgery] call decideP1 (body): p1 throws (throw above) and the server
-    // decides it, within 8 s; returns [the throw's HashMap, the agh_decided arguments, the anchors new on the
+    // decides it, within 25 s, the time a hook may take to fall and lie still in it; returns [the throw's HashMap, the agh_decided arguments, the anchors new on the
     // server, the holders new on the server, the agh_soundPlayed arguments new on the server]. Needs
     // agh_decided and agh_soundPlayed recorded on the server.
     ["decideP1", {
@@ -180,7 +180,7 @@ bk_throw = createHashMapFromArray [
         private _t = ["p1", { _this call (call skd_lib_backend_throw get "throw") }, [_u, _mag, _target, _angle, _forgery], 30] call skd_fnc_on;
         _t = createHashMapFromArray _t;
         [_t get "thrown", "==", true, format ["p1 throws the %1", _mag]] call skd_fnc_expect;
-        private _dec = ["server", "agh_decided", 8, _d0] call skd_fnc_waitEvent;
+        private _dec = ["server", "agh_decided", 25, _d0] call skd_fnc_waitEvent;
         // The sound, the anchor and the holder are made in the frame of the decision.
         private _snd = ((["server", "agh_soundPlayed"] call skd_fnc_events) select [_s0]) apply { _x get "args" };
         [_t, _dec, (allMissionObjects "agh_anchor") - _a0, (allMissionObjects "agh_hook_holder") - _h0, _snd]

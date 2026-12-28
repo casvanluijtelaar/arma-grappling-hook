@@ -5,7 +5,7 @@
 // [hold, feetASL] call agh_fnc_feetGround, on the climber's machine, in a frame the climber moves down or swings:
 // whether there is solid ground under the feet to go onto them on (CLB-16; section 1 of 04, "Ground under the
 // feet"): a surface within AGH_FEET_GROUND below the feet, found by one ray down, at least as level as the top-normal
-// setting, on terrain or a static object, other than the ground at the rope's foot that ends a climb (CLB-07), with
+// setting, on terrain or a static object, other than what the part's bottom lies on, which ends a climb (CLB-07), with
 // room above it for the crouch of the room check (CLB-08). The room is looked at once for each surface found.
 // The surface the climber got on from stays skipped until their hip has moved 0.5 m up or down from where they got
 // on, so a get on at the edge of a balcony does not stand them up on it again. Returns [found, surfaceASL, crouch],
@@ -22,9 +22,8 @@ private _hits = (lineIntersectsSurfaces [_feet vectorAdd [0, 0, 0.3], _feet vect
 if (_hits isEqualTo []) exitWith { [false] };
 (_hits select 0) params ["_at", "_normal", "_obj"];
 if ((_normal select 2) < agh_edgeTopNormal) exitWith { [false] };
-// The ground at the rope's foot ends the climb as CLB-07 says.
-private _anchor = _m get "anchor";
-if ((_m get "ground") && { abs ((_at select 2) - ((_anchor getVariable ["agh_bottomASL", [0, 0, -1e9]]) select 2)) < 0.3 }) exitWith { [false] };
+// What the part's bottom lies on ends the climb as CLB-07 says.
+if ((_m get "ground") && { abs ((_at select 2) - (_m get "bottomZ")) < 0.3 }) exitWith { [false] };
 _m getOrDefault ["feetSkip", []] params [["_skipZ", -1e9], ["_hipZ", 0]];
 if (abs ((_at select 2) - _skipZ) < 0.3) exitWith {
     if (abs ((_feet select 2) - _hipZ) >= 0.5) then { _m set ["feetSkip", []] };

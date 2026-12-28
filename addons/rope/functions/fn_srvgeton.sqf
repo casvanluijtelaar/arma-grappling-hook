@@ -7,8 +7,9 @@
 // on no rope asks, so a rope the server still has this one on is one whose leave never arrived: it is freed first,
 // whatever becomes of the request (MP-02), and nobody but its own holder frees it so (AUTH-02). A second request
 // sent before the answer to the first arrived is the one exception: until the holder's machine has reported its
-// first height, for AGH_ASK_TWICE at most, it changes nothing. Refusals: outOfReach, taken. On success the unit is the holder, hanging, and its machine is told
-// whether it got on from the top.
+// first height, for AGH_ASK_TWICE at most, it changes nothing. Refusals: outOfReach, taken. On success the unit is the holder, hanging
+// from the part it faces of those in reach (agh_fnc_ropeWayOn, CLB-13), and its machine is told which, and the length of
+// rope above the hip it begins with.
 #include "..\script_component.hpp"
 
 if (!isServer) exitWith {};
@@ -24,15 +25,11 @@ if (isNull _held || {(_held getVariable ["agh_holder", objNull]) isNotEqualTo _u
 if (!isNull _held && {!(_held getVariable ["agh_rope_heard", false])} && {time - (_held getVariable ["agh_rope_heldAt", -1e9]) < AGH_ASK_TWICE}) exitWith {};
 if (!isNull _held) then { [_held, objNull] call agh_fnc_setHolder };
 
-private _reach = [_unit, _anchor] call agh_fnc_ropeReach;
-if (_reach isEqualTo "") exitWith { [_unit, "refused", "outOfReach"] call agh_fnc_answer };
+private _way = [_unit, _anchor] call agh_fnc_ropeWayOn;
+if (_way isEqualTo []) exitWith { [_unit, "refused", "outOfReach"] call agh_fnc_answer };
 if !([_anchor] call agh_fnc_ropeIsFree) exitWith { [_unit, "refused", "taken"] call agh_fnc_answer };
 
-[_anchor, _unit] call agh_fnc_setHolder;
-// The length of rope above the hip the holder starts with, as the holder's machine sets it (agh_fnc_holdStart).
-([_anchor] call agh_fnc_ropeLenRange) params ["_lenTop", "_lenMax"];
-private _len = if (_reach isEqualTo "top") then { _lenTop } else {
-    (((((([_anchor] call agh_fnc_ropeLine) select 0) select 2) - (((getPosASL _unit) select 2) + AGH_HIP_UP)) max _lenTop) min _lenMax)
-};
-[_anchor, _lenMax - _len] call agh_fnc_ropeSetHeight;
-[_unit, "granted", [_anchor, _reach isEqualTo "top"]] call agh_fnc_answer;
+_way params ["_i", "", "_len"];
+[_anchor, _unit, _i] call agh_fnc_setHolder;
+[_anchor, (([_anchor, _i] call agh_fnc_ropePart) get "lenMax") - _len] call agh_fnc_ropeSetHeight;
+[_unit, "granted", [_anchor, _i, _len]] call agh_fnc_answer;

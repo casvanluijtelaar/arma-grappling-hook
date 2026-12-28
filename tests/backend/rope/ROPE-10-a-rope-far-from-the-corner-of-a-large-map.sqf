@@ -20,7 +20,7 @@ private _x0 = [1200, 26800] select _far;
 private _y0 = [2600, 24600] select _far;
 private _p1 = ["p1"] call skd_fnc_player;
 private _objs = [];
-[{ agh_lay_live = false; publicVariable "agh_lay_live"; call (bk_lay get "clear"); { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder") }, [], "server"] call skd_fnc_cleanup;
+[{ call (bk_lay get "clear"); { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder") }, [], "server"] call skd_fnc_cleanup;
 
 ["the server lays ropes over four targets", {
     private _use = ["Land_i_Shop_01_V1_F", "Land_i_House_Big_02_V1_F", "Land_CncWall4_F", "Land_Cargo20_military_green_F"];
@@ -105,9 +105,6 @@ private _objs = [];
 }] call skd_fnc_step;
 
 ["a hook p1 throws there leaves its rope", {
-    agh_lay_live = true;
-    publicVariable "agh_lay_live";
-    ["p1", { agh_lay_live }, "p1 has the switch on", 10] call skd_fnc_waitUntil;
     private _box = (_objs select { (_x select 1) == "Land_Cargo20_military_green_F" }) select 0 select 0;
     private _lip = (([_box] call (bk_lay get "lips")) select { ((_x select 1) select 1) < -0.5 }) select 0 select 0;
     private _at = [_lip select 0, (_lip select 1) - 9, getTerrainHeightASL [_lip select 0, (_lip select 1) - 9]];

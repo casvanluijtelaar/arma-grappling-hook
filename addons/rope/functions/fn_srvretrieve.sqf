@@ -16,7 +16,7 @@ if (isNull _anchor || {!(_anchor isKindOf "agh_anchor")} || {_anchor getVariable
     diag_log text format ["AGH|refused|agh_fnc_srvRetrieve|%1", remoteExecutedOwner];
 };
 if (!alive _unit) exitWith {};
-if (([_unit, _anchor, true] call agh_fnc_ropeReach) isEqualTo "") exitWith { [_unit, "refused", "outOfReach"] call agh_fnc_answer };
+if !([_unit, _anchor] call agh_fnc_ropeReach) exitWith { [_unit, "refused", "outOfReach"] call agh_fnc_answer };
 if !([_anchor] call agh_fnc_ropeIsFree) exitWith { [_unit, "refused", "taken"] call agh_fnc_answer };
 
 private _item = _anchor getVariable ["agh_item", ""];
@@ -25,9 +25,5 @@ if (_item isEqualTo "") exitWith {};
 if (_unit canAdd _item) then {
     [_unit, "retrieved", _item] call agh_fnc_answer;
 } else {
-    // A laid rope's hook lies as a missed hook does.
-    if (!isNil { _anchor getVariable "agh_corners" }) exitWith { [_item, getPosASL _unit, [0, 0, 1]] call agh_fnc_missedHook };
-    private _holder = createVehicle ["GroundWeaponHolder", [0, 0, 0], [], 0, "CAN_COLLIDE"];
-    _holder setPosASL getPosASL _unit;
-    if (isClass (configFile >> "CfgMagazines" >> _item)) then { _holder addMagazineCargoGlobal [_item, 1] } else { _holder addItemCargoGlobal [_item, 1] };
+    [_item, getPosASL _unit, [0, 0, 1]] call agh_fnc_missedHook;
 };

@@ -3,14 +3,17 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [anchor, heightOnRope] call agh_fnc_ropeSetHeight, on the server: keeps the holder's height on the rope, the
-// height of their hip above the lowest point the hip reaches, and so the length of rope above the hip
-// (agh_fnc_ropeLenRange). Every machine draws the rope through the holder's hip only within that length
+// length of rope from their hip down to the lowest point the hip reaches on their part, and so the length of rope above
+// the hip (agh_fnc_ropePart). Every machine draws the rope through the holder's hip only within that length
 // plus the range tolerance (AUTH-06), so the server shares the length, agh_rope_above on the anchor, each
 // time it has moved 0.25 m from the length it last shared, at most 10 times a second.
 #include "..\script_component.hpp"
 
 params ["_anchor", "_height"];
-([_anchor] call agh_fnc_ropeLenRange) params ["_lenTop", "_lenMax"];
+private _part = [_anchor] call agh_fnc_ropePart;
+if (count _part == 0) exitWith {};
+private _lenTop = _part get "lenTop";
+private _lenMax = _part get "lenMax";
 _height = (_height max 0) min (_lenMax - _lenTop);
 _anchor setVariable ["agh_rope_height", _height];
 private _len = _lenMax - _height;

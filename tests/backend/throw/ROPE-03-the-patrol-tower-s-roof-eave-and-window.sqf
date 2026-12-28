@@ -26,11 +26,11 @@ _pt setPosATL [1100, 3000, 0];
         params ["_o"];
         private _b = getPosASL _o;
         private _p = _b vectorAdd [-2.639, -0.996, 6.663];
-        ([_p, [1, 0, -0.3], _p vectorAdd [-7, 0, -1.5], objNull, _o] call agh_fnc_findEdge) + [_b]
+        ([_p, [1, 0, -0.3], _p vectorAdd [-7, 0, -1.5], _o] call (call skd_lib_backend_lay get "catch")) + [_b]
     }, [_pt]] call skd_fnc_on;
     ["the decision", _r] call skd_fnc_evidence;
     [_r select 0, "==", true, "the roof's touch has an edge (ROPE-03)"] call skd_fnc_expect;
-    private _b = _r select 5;
+    private _b = _r select 3;
     [((_r select 2) select 0) - (_b select 0), "<", -3.1, "the lip is the eave's, out past the roof's lip"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
@@ -39,8 +39,8 @@ _pt setPosATL [1100, 3000, 0];
         params ["_o"];
         private _b = getPosASL _o;
         private _p = _b vectorAdd [-1, 2.459, 5.2857];
-        [_p, [0, -1, -0.06], _b vectorAdd [-1.233, 7.63, 5.1422], objNull, _o] call agh_fnc_findEdge
+        [_p, [0, -1, -0.06], _b vectorAdd [-1.233, 7.63, 5.1422], _o] call (call skd_lib_backend_lay get "catch")
     }, [_pt]] call skd_fnc_on;
     ["the decision", _r] call skd_fnc_evidence;
-    [(_r select [0, 2]), "==", [false, "no surface"], "the grazing touch is on no surface (ROPE-03)"] call skd_fnc_expect;
+    [_r select 0, "==", false, "the grazing touch is on no surface (ROPE-03)"] call skd_fnc_expect;
 }] call skd_fnc_step;

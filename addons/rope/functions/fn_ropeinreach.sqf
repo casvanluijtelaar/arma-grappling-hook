@@ -17,12 +17,12 @@ if (diag_tickTime - (agh_rope_cache select 0) >= 0.2 || { (agh_rope_cache select
         private _rope = _x;
         private _free = [_rope] call agh_fnc_ropeIsFree;
         {
-            if (([_unit, _rope, _x] call agh_fnc_ropeReach) isNotEqualTo "") then {
+            if (_x) then {
                 private _i = 2 * _forEachIndex;
                 if (isNull (_found select _i)) then { _found set [_i, _rope] };
                 if (_free && { isNull (_found select (_i + 1)) }) then { _found set [_i + 1, _rope] };
             };
-        } forEach [false, true];
+        } forEach [([_unit, _rope] call agh_fnc_ropeWayOn) isNotEqualTo [], [_unit, _rope] call agh_fnc_ropeReach];
     } forEach agh_rope_list;
     agh_rope_cache = [diag_tickTime, _unit] + _found;
 };

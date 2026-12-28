@@ -6,7 +6,7 @@
 // showed its hook until then, so a player sees one hook and one rope in every frame (ROPE-11, FB-01). Of a hook that fell,
 // the hook and its loose rope go from sight at once; the machine that made the loose rope takes it down, and the server
 // deletes the hook a moment later (agh_fnc_layPlace). Of one that caught where it touched, the laid rope waits for the
-// drawn hook to come in, as today's rope does (agh_fnc_looseShow): of the hooks of that thrower still waiting here
+// drawn hook to come in (agh_fnc_looseShow): of the hooks of that thrower still waiting here
 // within AGH_LOOSE_MINE m of the touched point, the nearest, so no other hook thrown near it loses its rope.
 #include "..\script_component.hpp"
 

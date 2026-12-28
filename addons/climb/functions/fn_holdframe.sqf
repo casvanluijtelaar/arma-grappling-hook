@@ -28,6 +28,7 @@ private _load = ((1 - agh_loadSlowdown * load _unit) max agh_loadFloor) min 1;
 private _len = _m get "len";
 private _lenTop = _m get "lenTop";
 private _lenMax = _m get "lenMax";
+private _bottomZ = _m get "bottomZ";
 private _out = _m get "out";
 
 // Stamina (CLB-04) is the game's own: the stamina value of each rope state drains or recovers it, as on the
@@ -94,10 +95,10 @@ private _right = [-(_out select 1), _out select 0, 0];
 _m set ["sideDir", [[0, 0, 0], _right vectorMultiply ([-1, 1] select (_side isEqualTo "right"))] select _sideOn];
 _m set ["sideMax", agh_speedSide * _load];
 
-// The swing; at the top the climber hangs still straight below the anchor (CLB-06).
+// The swing; at the top the climber hangs still straight below the edge (CLB-06).
 if (_atTop) then {
     _m set ["len", _lenTop];
-    _m set ["hang", (_m get "top") vectorAdd [0, 0, -_lenTop]];
+    _m set ["hang", _m get "topHang"];
     _m set ["vel", [0, 0, 0]];
 } else {
     [_m, _frame] call agh_fnc_swingStep;
@@ -146,14 +147,21 @@ if (_unit isEqualTo player && { isNull findDisplay 602 }) then {
 private _dir = [_m] call agh_fnc_ropeFace;
 private _feet = _hang vectorAdd [0, 0, -AGH_HIP_UP];
 
-// Reaching the ground ends the climb standing: the climber is put on the surface below their feet first,
-// in the same frame (US-009, CLB-07).
-if (_len >= _lenMax - 0.001 && { _m get "ground" } && { _input in ["down", "slide"] }) exitWith {
-    // The held rope and its coil lie on this line: they are skipped.
-    private _hit = (lineIntersectsSurfaces [_feet vectorAdd [0, 0, 1], _feet vectorAdd [0, 0, -3], _unit, objNull, true, 32, "GEOM", "VIEW"])
-        select { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } };
-    if (_hit isNotEqualTo []) then { _feet = (_hit select 0) select 0 };
-    [_unit, _feet, _dir, [0, 0, 0]] call agh_fnc_holdMove;
+// Reaching the part's bottom where it lies on something ends the climb standing: the climber is put on what is below their
+// feet first, in the same frame (US-009, CLB-07), or, where the part comes down on a ledge so narrow that they hang out
+// past it, on that ledge. With nothing there to stand on they fall from where they are.
+if ((_len >= _lenMax - 0.001 || { _feet select 2 <= _bottomZ }) && { _m get "ground" } && { _input in ["down", "slide"] }) exitWith {
+    private _foot = ((_m get "part") get "way") select -1;
+    private _at = [];
+    {
+        private _p = _x;
+        // The held rope and its coil lie on this line: they are skipped.
+        private _hit = (lineIntersectsSurfaces [[_p select 0, _p select 1, (_bottomZ + 1) max (_feet select 2) + 0.1], [_p select 0, _p select 1, _bottomZ - 0.6], _unit, objNull, true, 32, "GEOM", "VIEW"])
+            select { isNull (_x select 2) || { !(((getModelInfo (_x select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } };
+        if (_hit isNotEqualTo [] && { ((_hit select 0) select 1) select 2 >= agh_edgeTopNormal }) exitWith { _at = (_hit select 0) select 0 };
+    } forEach [_feet, _foot vectorDiff (_out vectorMultiply 0.2), _foot vectorDiff (_out vectorMultiply 0.4)];
+    if (_at isEqualTo []) exitWith { [_unit, "letGo"] call agh_fnc_holdEnd };
+    [_unit, _at, _dir, [0, 0, 0]] call agh_fnc_holdMove;
     [_unit, "ground"] call agh_fnc_holdEnd;
 };
 
@@ -220,8 +228,8 @@ if (vectorMagnitude _vel < AGH_REST_SPEED) then {
     _m set ["atRest", false];
 };
 
-// The server is told the length of rope above the hip, as the height of the hip on the rope above its
-// lowest point, at most four times a second and on every change of state (PR-07 step 5).
+// The server is told the length of rope above the hip, as the length of the part from the hip down to the hip's
+// lowest point on it, at most four times a second and on every change of state (PR-07 step 5).
 if ((abs (_len - (_m get "sentLen")) > 0.1 && { diag_tickTime - (_m get "sentAt") >= 0.25 }) || { _state isNotEqualTo (_m get "sentState") }) then {
     _m set ["sentLen", _len];
     _m set ["sentAt", diag_tickTime];

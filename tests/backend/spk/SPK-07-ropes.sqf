@@ -41,9 +41,7 @@ private _throws = [];
                     if (_target == "rock cliff" && { !([_from, _aim, (([_o] call (bk_lay get "lips")) select _lip)] call (bk_lay get "realLip")) }) then { _rough = _expect; _expect = false };
                 };
             };
-            private _old = false;
-            if (_expect || _rough) then { isNil { _old = ([_f select 0, _f select 2, _from, objNull, _f select 3] call agh_fnc_findEdge) select 0 } };
-            _throws pushBack [_n, _from, _f, _what, _lip, _yaw, _expect, _old, _rough];
+            _throws pushBack [_n, _from, _f, _what, _lip, _yaw, _expect, _rough];
         } forEach _all;
     } forEach _objs;
     ["each target's lips: m above the ground, outward", _lips] call skd_fnc_evidence;
@@ -53,13 +51,13 @@ private _throws = [];
 }] call skd_fnc_step;
 
 // Every spacing is read before any is judged: [spacing, share of the ropes through something solid, share of the landings
-// at an edge that catch, the same for today's edge check, facings more than 10 degrees off the nearest wall and off every wall within 0.1 m,
+// at an edge that catch, facings more than 10 degrees off the nearest wall and off every wall within 0.1 m,
 // upright parts, the kinds of target under 95%].
 private _judged = [];
 {
     private _spacing = _x;
     [format ["%1 m between rays", _spacing], {
-        private _rows = _objs apply { [_x select 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
+        private _rows = _objs apply { [_x select 1, 0, 0, 0, 0, 0, 0, 0, 0, 0] };
         private _through = [];
         private _wide = [];
         private _missed = [];
@@ -72,11 +70,11 @@ private _judged = [];
         private _units = [0, 0];
         private _unitMs = [0, 0];
         private _parts = 0;
-        private _rocks = [0, 0, 0];
+        private _rocks = [0, 0];
         private _fence = 0;
         private _fire = 0;
         {
-            _x params ["_n", "_from", "_f", "_what", "_lip", "_yaw", "_expect", "_old", "_isRough"];
+            _x params ["_n", "_from", "_f", "_what", "_lip", "_yaw", "_expect", "_isRough"];
             private _id = _forEachIndex;
             isNil {
                 ([_from, _f, _spacing] call (bk_lay get "lay")) params ["_l", "_ms", "_turns"];
@@ -87,14 +85,13 @@ private _judged = [];
                 if (_expect) then {
                     [2, 1] call _add;
                     if (_l get "caught") then { [3, 1] call _add } else { _missed pushBack [_id, (_rows select _n) select 0, _what, _lip, _yaw, _f select 0] };
-                    if (_old) then { [4, 1] call _add };
                 };
-                if (_isRough) then { _rocks = [(_rocks select 0) + 1, (_rocks select 1) + parseNumber (_l get "caught"), (_rocks select 2) + parseNumber _old] };
+                if (_isRough) then { _rocks = [(_rocks select 0) + 1, (_rocks select 1) + parseNumber (_l get "caught")] };
                 if (((_objs select _n) select 2) == "wire fence" && { _l get "caught" }) then { _fence = _fence + 1 };
-                [5, _l get "rays"] call _add;
-                _row set [6, (_row select 6) max (_l get "rays")];
-                [7, _ms] call _add;
-                _row set [8, (_row select 8) max _ms];
+                [4, _l get "rays"] call _add;
+                _row set [5, (_row select 5) max (_l get "rays")];
+                [6, _ms] call _add;
+                _row set [7, (_row select 7) max _ms];
                 {
                     _x params ["_on", "_u", "_t"];
                     if (_t > (_most select 0)) then { _most = [_t, _u, _on] };
@@ -109,9 +106,9 @@ private _judged = [];
                 private _t = [_c, _l get "past"] call (bk_lay get "through");
                 private _solid = _t select { !(_x select 4) && { (_x select 3) < 0 || { (_x select 3) >= 0.1 } } };
                 if (_t isNotEqualTo []) then {
-                    [9, 1] call _add;
+                    [8, 1] call _add;
                     if (_solid isNotEqualTo []) then {
-                        [10, 1] call _add;
+                        [9, 1] call _add;
                         _through pushBack [_id, (_rows select _n) select 0, _what, _lip, _yaw, _l get "caught", _solid apply { [_x select 0, _x select 2, _x select 3] }, _c];
                     } else {
                         private _thin = _t select 0;
@@ -136,13 +133,12 @@ private _judged = [];
         _off sort false;
         private _wanted = 0;
         private _caught = 0;
-        private _old = 0;
-        { _wanted = _wanted + (_x select 2); _caught = _caught + (_x select 3); _old = _old + (_x select 4) } forEach _rows;
-        ["target, throws, expected to catch, caught, caught by today's edge check, rays mean, rays most, trace ms mean, ms most, through anything, through something solid", _rows apply {
+        { _wanted = _wanted + (_x select 2); _caught = _caught + (_x select 3) } forEach _rows;
+        ["target, throws, expected to catch, caught, rays mean, rays most, trace ms mean, ms most, through anything, through something solid", _rows apply {
             private _r = +_x;
             private _k = 1 max (_r select 1);
-            _r set [5, (_r select 5) / _k];
-            _r set [7, (_r select 7) / _k];
+            _r set [4, (_r select 4) / _k];
+            _r set [6, (_r select 6) / _k];
             _r
         }] call skd_fnc_evidence;
         ["ropes through something solid: throw, target, aim, lip, yaw, caught, [where, model, thickness], corners", _through] call skd_fnc_evidence;
@@ -151,7 +147,7 @@ private _judged = [];
         ["upright parts, those with no wall near them, the facings more than 10 degrees off", [_parts, _noFace, _off select { (_x select 0) > 10 }, { (_x select 0) <= 10 } count _off, count _off]] call skd_fnc_evidence;
         ["corners by the angle they turn: under 10, 20, 45, 80 and over", _bends] call skd_fnc_evidence;
         ["ropes that meet the fire geometry", _fire] call skd_fnc_evidence;
-        ["landings at rough rock lips, not held to the bar: all, caught, today's edge check", _rocks] call skd_fnc_evidence;
+        ["landings at rough rock lips, not held to the bar: all, caught", _rocks] call skd_fnc_evidence;
         ["hooks at the wire fence that catch", _fence] call skd_fnc_evidence;
         [_fence, "==", 0, "no hook catches on the wire fence"] call skd_fnc_expect;
         ["units of work a rope mean and most, the dearest slice as ms, units and phase, microseconds a unit, ms a rope, the sum of all corners", [(_units select 0) / count _throws, _units select 1, _most, (_unitMs select 0) * 1000 / (_units select 0), (_unitMs select 0) / count _throws, _sum]] call skd_fnc_evidence;
@@ -159,24 +155,24 @@ private _judged = [];
         private _kinds = createHashMap;
         {
             private _k = (_objs select _forEachIndex) select 2;
-            private _s = _kinds getOrDefault [_k, [0, 0, 0], true];
-            { _s set [_forEachIndex, (_s select _forEachIndex) + _x] } forEach (_x select [2, 3]);
+            private _s = _kinds getOrDefault [_k, [0, 0], true];
+            { _s set [_forEachIndex, (_s select _forEachIndex) + _x] } forEach (_x select [2, 2]);
         } forEach _rows;
-        private _shares = (keys _kinds) apply { (_kinds get _x) params ["_w", "_c", "_o"]; [_x, _w, _c / (_w max 1), _o / (_w max 1)] };
-        ["each kind of target: landings at an edge, share caught, share today's edge check catches", _shares] call skd_fnc_evidence;
-        _judged pushBack [_spacing, (count _through) / count _throws, _caught / (_wanted max 1), _old / (_wanted max 1), { (_x select 0) > 10 } count _off, { (_x select 1) > 10 } count _off, _parts, _shares select { (_x select 1) > 0 && { (_x select 2) < 0.95 } }];
+        private _shares = (keys _kinds) apply { (_kinds get _x) params ["_w", "_c"]; [_x, _w, _c / (_w max 1)] };
+        ["each kind of target: landings at an edge, share caught", _shares] call skd_fnc_evidence;
+        _judged pushBack [_spacing, (count _through) / count _throws, _caught / (_wanted max 1), { (_x select 0) > 10 } count _off, { (_x select 1) > 10 } count _off, _parts, _shares select { (_x select 1) > 0 && { (_x select 2) < 0.95 } }];
     }] call skd_fnc_step;
 } forEach [0.25, 0.5, 1];
 ["the bar of SPK-07 at every spacing", {
-    ["spacing, share through something solid, share caught, today's edge check, facings over 10 degrees off the nearest wall, off every wall within 0.1 m, upright parts, kinds under 95%", _judged] call skd_fnc_evidence;
+    ["spacing, share through something solid, share caught, facings over 10 degrees off the nearest wall, off every wall within 0.1 m, upright parts, kinds under 95%", _judged] call skd_fnc_evidence;
     // A bar the spike misses is a reading, reported with the result (docs/milestones/m14.md); what the mod's own spacing
     // holds is asserted, so that a change to the port that costs it shows.
     ["the spacings that miss a bar: through something solid, a kind of target under 95%, a facing off every wall within 0.1 m", [
-        _judged select { (_x select 1) > 0.01 } apply { _x select 0 }, _judged select { (_x select 7) isNotEqualTo [] } apply { _x select 0 }, _judged select { (_x select 5) > 0 } apply { [_x select 0, _x select 5] }
+        _judged select { (_x select 1) > 0.01 } apply { _x select 0 }, _judged select { (_x select 6) isNotEqualTo [] } apply { _x select 0 }, _judged select { (_x select 4) > 0 } apply { [_x select 0, _x select 4] }
     ]] call skd_fnc_evidence;
     private _own = _judged select { (_x select 0) == agh_lay_spacing };
     [count _own, "==", 1, "the mod's spacing was read"] call skd_fnc_expect;
-    (_own select 0) params ["", "_solid", "", "", "", "_offAll", "", "_low"];
+    (_own select 0) params ["", "_solid", "", "", "_offAll", "", "_low"];
     [_solid, "<=", 0.01, "at most one rope in a hundred through something solid"] call skd_fnc_expect;
     [_low, "==", [], "at least 95% of the landings at an edge of every kind of target catch"] call skd_fnc_expect;
     [_offAll, "<=", 3, "no more upright parts face off every wall near them than the three of the result"] call skd_fnc_expect;

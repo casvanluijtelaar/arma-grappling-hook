@@ -24,8 +24,10 @@ if (agh_rope_drawEh < 0) then {
                 // The climber's feet stay on the wall as this machine sees them turn (CLB-03, agh_fnc_turnPose).
                 private _u = _x getVariable "agh_holder";
                 private _d = vectorDirVisual _u;
-                private _turn = (((_d select 0) atan2 (_d select 1)) - (_x getVariable ["agh_facing", getDir _x]) + 720) mod 360 - 180;
-                [_u, _turn] call agh_fnc_turnPose;
+                private _part = [_x] call agh_fnc_ropePart;
+                if (count _part > 0) then {
+                    [_u, (((_d select 0) atan2 (_d select 1)) - (_part get "facing") + 720) mod 360 - 180] call agh_fnc_turnPose;
+                };
             };
         } forEach _held;
         if (_held isEqualTo []) then { call agh_fnc_ropeDrawHeld };

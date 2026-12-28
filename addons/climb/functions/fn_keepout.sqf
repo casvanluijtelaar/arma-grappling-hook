@@ -13,7 +13,8 @@
 // geometry where a model has none, as the edge check looks (ROPE-03); they skip the climber and the drawn rope.
 // Each surface a ray meets is taken as its plane, and the step may not cross nearer to it than the body and the
 // keep-out; the side rays hold the body off a face or a corner the step passes beside, which a ray along the step
-// alone does not meet. Returns [step, velocity].
+// alone does not meet. On a part that leans, the slope it lies down is not looked at, since the hold keeps the hip out
+// from it (agh_fnc_swingStep). Returns [step, velocity].
 #include "..\script_component.hpp"
 
 params ["_m", "_hang", "_step", "_v"];
@@ -22,6 +23,8 @@ private _len = vectorMagnitude _sh;
 if (_len < 0.0001) exitWith { [_step, _v] };
 
 private _unit = _m get "unit";
+private _leans = _m get "leans";
+private _out = _m get "out";
 private _dir = _sh vectorMultiply (1 / _len);
 private _origin = _hang vectorAdd [0, 0, -AGH_HIP_UP];
 private _room = AGH_BODY_REACH + AGH_KEEP_OUT;
@@ -41,6 +44,7 @@ private _rays = [_dir, [(_dx - _dy) * 0.70711, (_dx + _dy) * 0.70711, 0], [(_dx 
             if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith {
                 // The surface's normal across the ground; one that faces straight up or down stops along the ray.
                 private _nh = [_n select 0, _n select 1, 0];
+                if (_leans && { _n select 2 > 0.1 } && { _nh vectorDotProduct _out > 0.3 }) exitWith {};
                 _nh = if (vectorMagnitude _nh < 0.01) then { _ray vectorMultiply -1 } else { vectorNormalized _nh };
                 private _allowed = (((_p vectorDiff _pos) vectorDotProduct _nh) - _room) max 0;
                 private _into = -(_sh vectorDotProduct _nh);

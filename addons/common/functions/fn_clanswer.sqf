@@ -17,8 +17,8 @@ switch (_kind) do {
         if (_unit isEqualTo player) then { [_data] call agh_fnc_hint };
     };
     case "granted": {
-        _data params [["_anchor", objNull, [objNull]], ["_fromTop", false, [false]]];
-        [_unit, _anchor, _fromTop] call agh_fnc_holdStart;
+        _data params [["_anchor", objNull, [objNull]], ["_part", -1, [0]], ["_len", 0, [0]]];
+        [_unit, _anchor, _part, _len] call agh_fnc_holdStart;
     };
     case "climbOver": {
         _data params [["_lip", [], [[]]], ["_end", [], [[]]], ["_inward", 0, [0]]];

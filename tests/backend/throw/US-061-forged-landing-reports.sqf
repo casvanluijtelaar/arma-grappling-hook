@@ -11,7 +11,8 @@
 // sent them. The malicious client is p1's own machine, which calls agh_fnc_srvLanding with remoteExecCall as
 // a modified client would. Two containers stand stacked north of p1, their top an edge. After each case the
 // server's time runs 4 s on, past the 2 s a report waits for its throw, and the check counts what the server
-// made of it: agh_decided, missed hooks and ropes.
+// made of it: agh_decided, missed hooks and ropes. What a forged report that answers a real throw gets is
+// THR-03-every-hook-leaves-a-rope's.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_throw;
@@ -57,39 +58,13 @@ private _report = ["a real throw onto open ground is decided once, and its own r
     private _o = [_throw, ["agh_hook_short"]] call (bk_throw get "outcome");
     private _report = (_o select 0) get "report";
     [count _report, "==", 7, "the hook's own report is read"] call skd_fnc_expect;
-    // The throw goes where p1 aims, which a check before this one can leave raised: on open ground it is noEdge
-    // within the short rope's 15 m of the throw's origin and outOfReach beyond, in PR-04's order.
-    private _d = (_report select 3) distance (_report select 2);
-    private _why = ["noEdge", "outOfReach"] select (_d > agh_ropeLengthShort);
-    ["a real throw: the touch's distance from its origin, and the reason it gives", [_d, _why]] call skd_fnc_evidence;
-    ["a real throw", _o, [[_p1, "agh_hook_short", "miss", _why]], [["agh_hook_short"]], 0] call _judge;
+    ["a real throw", _o, [[_p1, "agh_hook_short", "rest", ""]], [], 1] call _judge;
     _o = [{ _this call _send; _this call _send }, _report] call (bk_throw get "outcome");
     ["the report repeated", _o, [], [], 0] call _judge;
     _report
 }] call skd_fnc_step;
 
-["a forged report for a real throw, beyond the rope's reach, answers it as a miss with outOfReach (US-061 criterion 1)", {
-    private _o = [_throw, ["agh_hook_short", ["agh_hook_short", _hand vectorAdd [0, -25, -1.5]]]] call (bk_throw get "outcome");
-    ["beyond reach", _o, [[_p1, "agh_hook_short", "miss", "outOfReach"]], [["agh_hook_short"]], 0] call _judge;
-}] call skd_fnc_step;
-
-["a forged report for a real throw with its origin 6 m off answers it as a miss with outOfReach (US-061 criterion 2)", {
-    private _o = [_throw, ["agh_hook_short", ["agh_hook_short", [998, _southY + 0.15, _topZ], [6, 0, 0]]]] call (bk_throw get "outcome");
-    ["origin 6 m off", _o, [[_p1, "agh_hook_short", "miss", "outOfReach"]], [["agh_hook_short"]], 0] call _judge;
-}] call skd_fnc_step;
-
-["a forged report for a real throw on a face with no edge answers it as a miss with noEdge (US-061 criterion 3)", {
-    private _o = [_throw, ["agh_hook_short", ["agh_hook_short", [999, _southY, _ground + 2]]]] call (bk_throw get "outcome");
-    ["no edge", _o, [[_p1, "agh_hook_short", "miss", "noEdge"]], [["agh_hook_short"]], 0] call _judge;
-}] call skd_fnc_step;
-
 ["a forged report naming the long hook for a throw of the short one counts for nothing; the short hook's own report is decided", {
     private _o = [_throw, ["agh_hook_short", ["agh_hook_long", _hand vectorAdd [0, -8, -1.5]]]] call (bk_throw get "outcome");
-    // The short hook's own report is decided as the real throw's above: noEdge within the short rope of its origin,
-    // outOfReach beyond, as far as the launch speed carries it (THR-01).
-    private _own = ((_o select 0) get "report") param [3, []];
-    private _d = if (_own isEqualTo []) then { 0 } else { _own distance (((_o select 0) get "report") select 2) };
-    private _why = ["noEdge", "outOfReach"] select (_d > agh_ropeLengthShort);
-    ["wrong item: the short hook's touch from its origin, and the reason it gives", [_d, _why]] call skd_fnc_evidence;
-    ["wrong item", _o, [[_p1, "agh_hook_short", "miss", _why]], [["agh_hook_short"]], 0] call _judge;
+    ["wrong item", _o, [[_p1, "agh_hook_short", "rest", ""]], [], 1] call _judge;
 }] call skd_fnc_step;

@@ -9,8 +9,8 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // ROPE-03, "down any step", and US-025 criterion 4, at the south lip of Land_Cargo_Patrol_V1_F's platform where
 // a throw of finding M01-007 missed with "drop too short" (docs/thrown-hook.md, "The edge finder"). Below that
-// lip, 0.4 m down, a top rises outward at 15 degrees, 1 m deep; its own lip is the edge. First the server's
-// edge check at the touch the check reported, then p1 throws with the game's throw (backend_throw, "throw"),
+// lip, 0.4 m down, a top rises outward at 15 degrees, 1 m deep; its own lip is the edge. First the catch of the laid rope
+// (backend_lay, "catch") at the touch the check reported, then p1 throws with the game's throw (backend_throw, "throw"),
 // steered from 7 m out, straight on and 45 degrees either way, onto the platform 0.3 m in from the lip. Each
 // must catch: agh_decided [p1, item, catch, ""]. The evidence holds each throw's report and decision.
 
@@ -39,10 +39,10 @@ private _o = objNull;
 // relative to the tower's position, with the way it was thrown.
 ["the server's edge check finds an edge at the touch the check of M01-007 reported", {
     private _p = (getPosASL _o) vectorAdd [0.114, -2.28, 6.6629];
-    private _arr = vectorNormalized [3.716, -3.392, -1];
-    private _r = [_p, _arr, _p vectorAdd ((vectorNormalized [3.716, -3.392, 0]) vectorMultiply 5), objNull, _o] call agh_fnc_findEdge;
-    ["reported touch", [_r select 0, _r select 1, (_r select 2) apply { round (_x * 1000) / 1000 }]] call skd_fnc_evidence;
-    [_r select [0, 2], "==", [true, "edge"], "the touch has an edge (ROPE-03), [found, reason]"] call skd_fnc_expect;
+    private _arr = vectorNormalized [-3.716, 3.392, -1];
+    private _r = [_p, _arr, _p vectorAdd ((vectorNormalized [3.716, -3.392, 0]) vectorMultiply 5) vectorAdd [0, 0, -2], _o] call (call skd_lib_backend_lay get "catch");
+    ["reported touch", _r] call skd_fnc_evidence;
+    [_r select 0, "==", true, "the touch has an edge (ROPE-03)"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 private _aim = [];

@@ -2,9 +2,11 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [anchor] call agh_fnc_layPose: how a laid rope is drawn (ROPE-01, ROPE-05, ROPE-10), as [points, coil points, hook]:
+// [anchor] call agh_fnc_layPose: how a rope nobody is on is drawn (ROPE-01, ROPE-05, ROPE-10), as [points, coil points,
+// hook, parts]:
 // the points, ASL, of the rope from the hook's eye to its end, the next ones of the coil that what is left over lies in,
-// and the bare hook as [position, dir, up]. Worked out once on each machine from the state the server shares, so every
+// the bare hook as [position, dir, up], and for each part that can be climbed the indexes of its two ends among the points,
+// the hook's first, and its corners as drawn, from the top down, the hook's eye for one the hook covers. Worked out once on each machine from the state the server shares, so every
 // machine gets the same (MP-01), and kept on the anchor. The rope runs through its corners AGH_LAY_OFF m off what it
 // lies on or hangs against. On a lip the hook sits over the edge as agh_fnc_lipHook has it; else it lies flat on the
 // surface with its shank the way the rope goes. A piece of rope is as long as its model, so the last one of each straight
@@ -66,11 +68,18 @@ if ((_anchor getVariable ["agh_caught", false]) && { (_to select 2) < -0.7 }) th
     _k = 1;
 };
 private _through = [_eye];
+// Where among those each corner is, the eye for those the hook covers.
+private _at = _corners apply { 0 };
 if (_k > 0) then {
-    { if (_x distance (_through select -1) >= 0.05) then { _through pushBack _x } } forEach (_line select [_k]);
+    {
+        if (_x distance (_through select -1) >= 0.05) then { _through pushBack _x };
+        _at set [_forEachIndex + _k, count _through - 1];
+    } forEach (_line select [_k]);
 };
 private _pts = [];
+private _starts = [0];
 for "_i" from 1 to (count _through - 1) do {
+    if (_i > 1) then { _starts pushBack count _pts };
     private _a = _through select (_i - 1);
     private _d = _a distance (_through select _i);
     private _u = ((_through select _i) vectorDiff _a) vectorMultiply (1 / _d);
@@ -78,8 +87,9 @@ for "_i" from 1 to (count _through - 1) do {
     for "_q" from 0 to (_n - 2) do { _pts pushBack (_a vectorAdd (_u vectorMultiply (_q * AGH_ROPE_SEG))) };
     _pts pushBack (_a vectorAdd (_u vectorMultiply (0 max (_d - AGH_ROPE_SEG))));
 };
+if (count _through > 1) then { _starts pushBack count _pts };
 _pts pushBack (_through select -1);
-// The coil: a flat spiral like agh_fnc_ropeCoil's on what the end lies on, 4.5 cm further out each turn.
+// The coil: a flat spiral on what the end lies on, 4.5 cm further out each turn.
 private _coil = [];
 private _on = vectorNormalized (_way vectorDiff (_endUp vectorMultiply (_way vectorDotProduct _endUp)));
 private _side = _endUp vectorCrossProduct _on;
@@ -91,6 +101,14 @@ for "_i" from 1 to floor ((_anchor getVariable ["agh_spare", 0]) / AGH_ROPE_SEG)
     _r = 0.25 + 0.00716 * _phi;
     _coil pushBack (_end vectorAdd (_side vectorMultiply (_r * sin deg _phi)) vectorAdd (_on vectorMultiply (0.25 - _r * cos deg _phi)));
 };
-_pose = [_pts, _coil, _hook];
+private _ends = (_anchor getVariable ["agh_parts", []]) apply {
+    private _i = _corners find (_x select 0);
+    private _j = _corners find (_x select 1);
+    private _drawn = [];
+    for "_c" from (_i min _j) to (_i max _j) do { _drawn pushBack (_through select (_at select _c)) };
+    if (_i > _j) then { reverse _drawn };
+    [_starts select (_at select (_i min _j)), _starts select (_at select (_i max _j)), _drawn]
+};
+_pose = [_pts, _coil, _hook, _ends];
 _anchor setVariable ["agh_rope_laid", _pose];
 _pose

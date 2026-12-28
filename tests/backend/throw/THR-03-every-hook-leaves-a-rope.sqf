@@ -1,15 +1,15 @@
-// @check THR-03 With the laid rope on every hook thrown or fired leaves a rope, from the edge it holds on or from where it lies still, with one cling where it touched, and a forged landing leaves none
+// @check THR-03 Every hook thrown or fired leaves a rope, from the edge it holds on or from where it lies still, with one cling where it touched, and a forged landing leaves none
 // @tags backend backend-m14 backend-throw THR-03 ROPE-11 FB-01 ROPE-05 RET-01 CFG-03 ROPE-07 THR-02 GUN-04 FB-02 SIG-01 AUTH-03 US-001 US-017 US-025 US-061 ROPE-03 PERF-06
-// @setups sp-cba dedicated-hc-cba
+// @setups sp-cba sp-cba-ace dedicated-hc-cba
 // @timeout 600
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// Step 2 of M14's build (plan/milestones/m14.md), the landing with agh_lay_live on, from a real throw or shot to the
+// Step 2 of M14's build (plan/milestones/m14.md), the landing from a real throw or shot to the
 // rope. No other test covers it: SPK-07's checks hand computed landings to the server and read the trace, and
-// US-001-thrown-hook-catches and US-061-forged-landing-reports read the landing with the switch off. It holds the outcome
+// US-061-forged-landing-reports reads which reports answer a throw. It holds the outcome
 // and the one cling of each landing, the hook that falls past what holds none and lies on the ground, a hook that never
 // lies still, the check of the claimed flight against what a modified client sends and against hooks really thrown and
 // fired, and what making the hook that falls costs apart from the trace. Of each rope it holds the state a check may read
@@ -28,8 +28,6 @@ private _p1 = ["p1"] call skd_fnc_player;
 bk_fell = [];
 bk_fellEh = ["agh_rope_missed", { params ["_h"]; bk_fell pushBack [_h, getPosASL _h, typeOf _h] }] call CBA_fnc_addEventHandler;
 [{
-    agh_lay_live = false;
-    publicVariable "agh_lay_live";
     agh_lay_log = nil;
     ["agh_rope_missed", bk_fellEh] call CBA_fnc_removeEventHandler;
     call (bk_lay get "clear");
@@ -40,9 +38,6 @@ private _s = call (bk_throw get "stack");
 private _ground = _s get "ground";
 private _topZ = _s get "topZ";
 private _southY = _s get "southY";
-agh_lay_live = true;
-publicVariable "agh_lay_live";
-["p1", { agh_lay_live }, "p1 has the switch on", 10] call skd_fnc_waitUntil;
 agh_lay_log = [];
 
 // [name, code, args, machine code answers] call _landed: runs the throw or shot on p1 and waits for its rope. Returns
@@ -92,7 +87,7 @@ private _judge = {
     // The hook at the end the rope leaves, the rope tied at its eye.
     ["p1", {
         params ["_a"];
-        private _hook = (agh_rope_drawn get (netId _a)) select 6;
+        private _hook = (agh_rope_drawn get (netId _a)) get "hook";
         [(_hook modelToWorldVisualWorld [0, 0, 0]) distance ((_a getVariable "agh_ropeDrawn") select 0), (vectorUp _hook) select 2]
     }, [bk_a]] call skd_fnc_on params ["_eye", "_up"];
     [_eye, "<", 0.35, _name + ": the rope leaves the hook at its eye"] call skd_fnc_expect;

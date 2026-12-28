@@ -6,8 +6,8 @@
 // an edge whose lip is within the placing reach of the unit's feet: 1.5 m horizontally, from 0.5 m below them
 // to 0.5 m or the catch height above them, whichever is higher, so the lip may be the top of a railing, parapet
 // or sill the unit stands behind (spec/04-functional-requirements.md, section 1). It looks the way the unit
-// faces and 30 and 60 degrees to each side, and walks from the top under the feet as agh_fnc_findEdge drags a
-// hook (agh_fnc_edgeWalk). Returns [found, lipASL, facing], facing being the direction out over the drop in
+// faces and 30 and 60 degrees to each side, and walks from the top under the feet as a dragged hook goes
+// (agh_fnc_edgeWalk). Returns [found, lipASL, facing], facing being the direction out over the drop in
 // degrees.
 #include "..\script_component.hpp"
 

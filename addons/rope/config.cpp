@@ -63,7 +63,6 @@ class CfgFunctions {
             AGH_CFGFUNC(srvPlace,srvplace);
             AGH_CFGFUNC(srvLanding,srvlanding);
             AGH_CFGFUNC(claimShot,claimshot);
-            AGH_CFGFUNC(landingDecide,landingdecide);
             AGH_CFGFUNC(missedHook,missedhook);
             AGH_CFGFUNC(hookFall,hookfall);
             AGH_CFGFUNC(hookRest,hookrest);
@@ -72,19 +71,21 @@ class CfgFunctions {
             AGH_CFGFUNC(retrieve,retrieve);
             AGH_CFGFUNC(srvRetrieve,srvretrieve);
             AGH_CFGFUNC(clRopeAppeared,clropeappeared);
-            AGH_CFGFUNC(ropeCreate,ropecreate);
             AGH_CFGFUNC(anchorUp,anchorup);
             AGH_CFGFUNC(ropeRemove,roperemove);
             AGH_CFGFUNC(ropeBroken,ropebroken);
             AGH_CFGFUNC(onDisconnect,ondisconnect);
-            AGH_CFGFUNC(ropeLine,ropeline);
+            AGH_CFGFUNC(ropePart,ropepart);
+            AGH_CFGFUNC(ropeAt,ropeat);
+            AGH_CFGFUNC(ropeOver,ropeover);
+            AGH_CFGFUNC(ropeHeld,ropeheld);
+            AGH_CFGFUNC(ropeOff,ropeoff);
+            AGH_CFGFUNC(ropeNear,ropenear);
+            AGH_CFGFUNC(ropeWayOn,ropewayon);
             AGH_CFGFUNC(ropePose,ropepose);
-            AGH_CFGFUNC(ropeParts,ropeparts);
-            AGH_CFGFUNC(ropeCoil,ropecoil);
             AGH_CFGFUNC(ropeSegment,ropesegment);
             AGH_CFGFUNC(ropeObject,ropeobject);
             AGH_CFGFUNC(ropeHands,ropehands);
-            AGH_CFGFUNC(ropeLenRange,ropelenrange);
             AGH_CFGFUNC(ropeSetHeight,ropesetheight);
             AGH_CFGFUNC(ropeDraw,ropedraw);
             AGH_CFGFUNC(ropeUndraw,ropeundraw);
@@ -95,7 +96,7 @@ class CfgFunctions {
             AGH_CFGFUNC(setHolder,setholder);
             AGH_CFGFUNC(ropeInReach,ropeinreach);
             AGH_CFGFUNC(addActions,addactions);
-            // The laid rope, off (agh_lay_live).
+            // How a rope is laid.
             AGH_CFGFUNC(layDecide,laydecide);
             AGH_CFGFUNC(flightBack,flightback);
             AGH_CFGFUNC(layAside,layaside);
@@ -116,7 +117,6 @@ class CfgFunctions {
             AGH_CFGFUNC(layQueue,layqueue);
             AGH_CFGFUNC(layTick,laytick);
             AGH_CFGFUNC(layPlace,layplace);
-            AGH_CFGFUNC(layDraw,laydraw);
             AGH_CFGFUNC(layPose,laypose);
             AGH_CFGFUNC(seaTop,seatop);
             AGH_CFGFUNC(layAdd,layadd);

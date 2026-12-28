@@ -8,7 +8,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // SPK-07 step 5 (plan/implementation-plan.md, section 4). Computed landings at ten targets go to the server's own
-// decision with the laid rope on: one alone, ten within a second and ten in one frame, half of them hooks that catch
+// decision: one alone, ten within a second and ten in one frame, half of them hooks that catch
 // where they touch and the rest hooks that fall first. The queue keeps the time of each of its frames, the trace
 // apart from the rest: making the hook that falls, putting the rope up and drawing it. The first simulated thing to come
 // near a rough rock, here the tenth hook, makes the engine take 70 to 110 ms for that frame, whoever makes it
@@ -77,7 +77,7 @@ private _judged = [];
                 [bk_a] call agh_fnc_ropeUndraw;
                 bk_a setVariable ["agh_rope_laid", nil];
                 private _pose = (diag_codePerformance [{ [bk_a] call agh_fnc_layPose }, [], 1]) select 0;
-                private _draw = (diag_codePerformance [{ [bk_a] call agh_fnc_layDraw }, [], 1]) select 0;
+                private _draw = (diag_codePerformance [{ [bk_a] call agh_fnc_ropeDraw }, [], 1]) select 0;
                 [bk_a getVariable "agh_length", count (bk_a getVariable ["agh_ropeDrawn", []]) - 1, _pose, _draw]
             }
         }] call skd_fnc_on] call skd_fnc_evidence;

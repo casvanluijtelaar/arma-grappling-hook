@@ -59,8 +59,10 @@ md = createHashMapFromArray [
     // [lipASL, facing, length] call rope: a placed rope from that lip.
     ["rope", {
         params ["_lip", "_facing", ["_length", 15]];
-        private _a = [_lip, _facing, _length, "agh_placed_short", "placed"] call agh_fnc_ropeCreate;
+        private _l = [objNull, "agh_placed_short", _lip, _facing, _length, "placed"] call agh_fnc_layFromLip;
         private _t = diag_tickTime;
+        waitUntil { !isNil { _l get "anchor" } || { diag_tickTime - _t > 5 } };
+        private _a = _l getOrDefault ["anchor", objNull];
         waitUntil { !isNil { _a getVariable "agh_ropeDrawn" } || { diag_tickTime - _t > 5 } };
         _a
     }],

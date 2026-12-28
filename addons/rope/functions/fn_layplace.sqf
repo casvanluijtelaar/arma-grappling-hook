@@ -6,7 +6,8 @@
 // the hook with the rope's state as public variables (07-tech-stack.md, section 6.4), agh_facing last, which a machine
 // waits for (agh_fnc_clRopeAppeared). The rope is counted already, since the server took its hook (CFG-03). For the
 // machines that draw it, agh_rope_from holds [unit, where the hook touched, the hook that fell or objNull, the way up
-// off what the hook lies on, the way up off what the rope's end lies on]. The hook that fell stays AGH_LAY_FELL_GONE s,
+// off what the hook lies on, the way up off what the rope's end lies on], and agh_rope_hangs whether that end hangs in the
+// air, or on something too steep to stand on. The hook that fell stays AGH_LAY_FELL_GONE s,
 // so that each machine takes it and its loose rope away in the frame it shows the laid rope (ROPE-11). Raises on
 // the server agh_decided, [unit, itemClass, "catch" | "rest", ""], a catch where it holds on an edge and a rest where it
 // lies with none (THR-03), for a hook thrown or fired, and agh_ropeLaid, [anchor, seconds since the hook caught or lay
@@ -30,6 +31,7 @@ private _facing = if (_caught && { _parts isNotEqualTo [] } && { ((_parts select
     (((_way select 0) atan2 (_way select 1)) + 360) mod 360
 };
 private _fell = _l get "holder";
+private _foot = [_end vectorAdd [0, 0, 0.1], _end vectorAdd [0, 0, -0.3], _l get "ign", _l get "solid", _l get "past"] call agh_fnc_layPast;
 
 private _anchor = createVehicle ["agh_anchor", [0, 0, 0], [], 0, "CAN_COLLIDE"];
 _anchor setDir _facing;
@@ -49,6 +51,7 @@ _anchor setPosASL _hook;
     ["agh_item", _l get "item"], ["agh_source", _l get "source"],
     ["agh_rope_from", [_l get "unit", _l get "touched", _fell,
         if (_caught) then { [0, 0, 1] } else { _hook call _upAt }, if (_spare < AGH_ROPE_SEG) then { [0, 0, 1] } else { _end call _upAt }]],
+    ["agh_rope_hangs", _foot isEqualTo [] || { (_foot select 1) select 2 < agh_edgeTopNormal }],
     ["agh_facing", _facing]
 ];
 _l set ["anchor", _anchor];

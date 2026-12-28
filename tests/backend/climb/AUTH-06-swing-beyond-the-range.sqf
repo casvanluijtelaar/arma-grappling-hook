@@ -46,7 +46,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     {
         private _r = [_x, {
             params ["_a"];
-            private _top = ([_a] call agh_fnc_ropeLine) select 0;
+            private _top = (([_a] call agh_fnc_ropePart) get "way") select 0;
             private _max = (_a getVariable ["agh_rope_above", 0]) + 1.5;
             private _h = [_a] call agh_fnc_ropeHands;
             [(_h distance _top) <= _max + 0.01, (_h select 2) <= (_top select 2), round ((_h distance _top) * 100) / 100, _max]
@@ -56,7 +56,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
     } forEach ["server", "p1"];
     ["p1", {
         params ["_a"];
-        private _top = (([_a] call agh_fnc_ropeLine) select 0);
+        private _top = ((([_a] call agh_fnc_ropePart) get "way") select 0);
         private _max = (_a getVariable ["agh_rope_above", 0]) + 1.5;
         private _pts = _a getVariable ["agh_ropeDrawn", []];
         private _hands = [_a] call agh_fnc_ropeHands;

@@ -24,7 +24,7 @@ private _ropes = [];
         params ["_topZ"];
         private _out = [];
         for "_i" from 0 to 19 do {
-            _out pushBack ([[997.6 + _i * 0.25, 1038.76, _topZ], 180, agh_ropeLengthLong, "agh_placed_long", "placed"] call agh_fnc_ropeCreate);
+            _out pushBack ([[997.6 + _i * 0.25, 1038.76, _topZ], 180, agh_ropeLengthLong, "agh_placed_long", "placed"] call (call skd_lib_backend_rope get "put"));
         };
         _out
     }, [_scene get "topZ"]] call skd_fnc_on;

@@ -27,7 +27,7 @@ private _a = objNull;
         params ["_x0", "_topZ"];
         private _out = [];
         for "_i" from -3 to 3 do {
-            _out pushBack ([[_x0 + _i * 0.6, 1038.76, _topZ], 180, agh_ropeLengthLong, "agh_placed_long", "placed"] call agh_fnc_ropeCreate);
+            _out pushBack ([[_x0 + _i * 0.6, 1038.76, _topZ], 180, agh_ropeLengthLong, "agh_placed_long", "placed"] call (call skd_lib_backend_rope get "put"));
         };
         _out
     }, [(_scene get "belowA") select 0, _scene get "topZ"]] call skd_fnc_on;

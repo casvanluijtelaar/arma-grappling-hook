@@ -32,6 +32,21 @@ bk_rope = createHashMapFromArray [
         ]
     }],
 
+    // [lipASL, facing, length, item, source] call put, on the server: a rope from that lip, up in this frame, by the mod's
+    // own way for a placed hook (agh_fnc_layFromLip) with nobody who placed it. Returns its anchor.
+    ["put", {
+        params ["_lip", "_facing", ["_length", 30], ["_item", "agh_placed_long"], ["_source", "placed"]];
+        private _a = objNull;
+        isNil {
+            private _l = [objNull, _item, _lip, _facing, _length, _source] call agh_fnc_layFromLip;
+            for "_i" from 1 to 2000 do {
+                if (!isNil { _l get "anchor" }) exitWith { _a = _l get "anchor" };
+                call agh_fnc_layTick;
+            };
+        };
+        _a
+    }],
+
     // [point, polyline] call distLine: the distance from the point to the nearest point of the line.
     ["distLine", {
         params ["_p", "_line"];
@@ -90,11 +105,11 @@ bk_rope = createHashMapFromArray [
         };
         private _origin = { (_x select 0) ^ 2 + (_x select 1) ^ 2 < 10000 } count _pts;
         if (_origin > 0) then { _problems pushBack format ["%1 points at the map origin", _origin] };
-        (agh_rope_drawn getOrDefault [netId _a, [objNull, [], [], 0, 0]]) params ["", "_hang", "_coilObjs", "", "_coilN"];
-        private _objs = _hang + (_coilObjs select [0, _coilN]);
+        private _entry = agh_rope_drawn getOrDefault [netId _a, createHashMap];
+        private _objs = ((_entry getOrDefault ["laid", []]) select { !isObjectHidden _x }) + (_entry getOrDefault ["moving", []]);
         if (count _objs != count _pts - 1) then { _problems pushBack format ["%1 objects for %2 points", count _objs, count _pts] };
         private _off = 0;
-        { _off = _off max ((getPosWorld _x) distance (_pts select _forEachIndex)) } forEach _objs;
+        { private _o = getPosWorld _x; _off = _off max selectMin (_pts apply { _o distance _x }) } forEach _objs;
         if (_off >= 0.05) then { _problems pushBack format ["an object %1 m off its point", _off call _r] };
         if (_held) then {
             private _hands = [_a] call agh_fnc_ropeHands;

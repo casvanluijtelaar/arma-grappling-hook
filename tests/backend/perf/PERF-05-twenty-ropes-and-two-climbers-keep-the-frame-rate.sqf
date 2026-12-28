@@ -92,7 +92,7 @@ private _ropes = [];
             private _cx = _x0 + _x * (_lenX + 0.05);
             for "_i" from 0 to 8 do {
                 private _gun = _out isEqualTo [];
-                _out pushBack ([[_cx - 2.4 + _i * 0.6, _lipY, _topZ], 180, agh_ropeLengthLong, ["agh_placed_long", "agh_gunhook_long"] select _gun, ["placed", "gun"] select _gun] call agh_fnc_ropeCreate);
+                _out pushBack ([[_cx - 2.4 + _i * 0.6, _lipY, _topZ], 180, agh_ropeLengthLong, ["agh_placed_long", "agh_gunhook_long"] select _gun, ["placed", "gun"] select _gun] call (call skd_lib_backend_rope get "put"));
             };
         } forEach [-1, 1];
         _out

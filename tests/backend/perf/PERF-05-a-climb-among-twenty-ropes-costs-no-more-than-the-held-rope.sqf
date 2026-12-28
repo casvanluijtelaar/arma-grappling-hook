@@ -26,7 +26,7 @@ private _ropes = [];
         params ["_topZ"];
         private _out = [];
         for "_i" from 0 to 19 do {
-            _out pushBack ([[997.6 + _i * 0.25, 1038.76, _topZ], 180, agh_ropeLengthLong, "agh_placed_long", "placed"] call agh_fnc_ropeCreate);
+            _out pushBack ([[997.6 + _i * 0.25, 1038.76, _topZ], 180, agh_ropeLengthLong, "agh_placed_long", "placed"] call (call skd_lib_backend_rope get "put"));
         };
         _out
     }, [_scene get "topZ"]] call skd_fnc_on;
@@ -44,7 +44,10 @@ private _a = _ropes select 2;
 ["the held rope's hanging part is drawn with no simple object, its objects at rest hidden", {
     (["p1", {
         params ["_a"];
-        (agh_rope_drawn get (netId _a)) params ["", "_hang", "", "", "", "", "", ["_rest", []]];
+        private _e = agh_rope_drawn get (netId _a);
+        private _hang = _e get "moving";
+        ((([_a] call agh_fnc_layPose) select 3) select (_a getVariable "agh_holderPart")) params ["_from", "_to"];
+        private _rest = (_e get "laid") select [_from, _to - _from];
         [{ isSimpleObject _x } count _hang, count _hang, { !isObjectHidden _x } count _rest, count _rest]
     }, [_a]] call skd_fnc_on) params ["_simple", "_hang", "_shown", "_rest"];
     ["simple objects among the objects of the held part, those objects; objects at rest still shown, those objects", [_simple, _hang, _shown, _rest]] call skd_fnc_evidence;
@@ -57,7 +60,7 @@ private _a = _ropes select 2;
     private _ms = ["p1", {
         params ["_a"];
         private _key = netId _a;
-        private _hang = (agh_rope_drawn get _key) select 1;
+        private _hang = (agh_rope_drawn get _key) get "moving";
         private _n = 40;
         private _ms = 0;
         isNil {
@@ -68,8 +71,8 @@ private _a = _ropes select 2;
             _t = diag_tickTime;
             // Drawn again as if the hip had moved since: the hip and the time it was last drawn at are put out of date.
             for "_i" from 1 to _n do {
-                (agh_rope_drawn get _key) set [3, [0, 0, 0]];
-                (agh_rope_drawn get _key) set [5, -1];
+                (agh_rope_drawn get _key) set ["hip", [0, 0, 0]];
+                (agh_rope_drawn get _key) set ["at", -1];
                 { _x setPosWorld ((getPosWorld _x) vectorAdd [0.03, 0, 0]) } forEach _hang;
                 [_a] call agh_fnc_ropeDraw;
             };
@@ -95,7 +98,7 @@ private _a = _ropes select 2;
     ["p1", { player call (call skd_lib_backend_rope get "stopKeepAlive"); player call (call skd_lib_backend_rope get "heal") }] call skd_fnc_on;
     ["p1", {
         params ["_a"];
-        (agh_rope_drawn get (netId _a)) params ["", "_hang", "", "", "", "", "", "_rest"];
-        [_hang isEqualTo _rest, { isObjectHidden _x } count _rest, { typeOf _x == "RopeSegment" && { !isNull _x } && { isNull (ropeAttachedTo _x) } } count (nearestObjects [player, ["RopeSegment"], 60])]
+        private _e = agh_rope_drawn get (netId _a);
+        [(_e get "moving") isEqualTo [], { isObjectHidden _x } count (_e get "laid"), { typeOf _x == "RopeSegment" && { !isNull _x } && { isNull (ropeAttachedTo _x) } } count (nearestObjects [player, ["RopeSegment"], 60])]
     }, "==", [true, 0, 0], "the rope is drawn by its objects at rest alone", 10, [_a]] call skd_fnc_expectOn;
 }] call skd_fnc_step;

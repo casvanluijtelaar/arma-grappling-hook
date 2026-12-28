@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // ROPE-03 part 1 and finding M01-005 (docs/thrown-hook.md, "The edge finder"). Land_i_House_Big_02_V1_F
-// stands on VR facing north; each balcony has a floor 0.93 m below a parapet about 0.1 m thick. The server's
-// edge check runs on the landings the acceptance check reported: the hook touched the floor 0.1 m to 0.15 m
+// stands on VR facing north; each balcony has a floor 0.93 m below a parapet about 0.1 m thick. The catch of the
+// laid rope (backend_lay, "catch") runs on the landings the acceptance check reported: the hook touched the floor 0.1 m to 0.15 m
 // behind the parapet, arriving low over it, at about 9 degrees down, straight on and 45 degrees either side.
 // Such a ray along the arrival begins beyond the parapet, or inside it, and the hook lies on less of the floor
 // in front of it than the top depth. Every landing finds the lip on the parapet's top; the open ground in
@@ -38,8 +38,8 @@ private _landings = [
     private _wrong = [];
     {
         _x params ["_name", "_p", "_a", "_origin"];
-        ([[_p] call _rel, _a, [_origin] call _rel, objNull] call agh_fnc_findEdge) params ["_found", "_why", "_lip"];
-        if (!_found || { abs ((_lip select 2) - ((_o select 2) + 4.52)) > 0.05 }) then { _wrong pushBack [_name, _why, _lip] };
+        ([[_p] call _rel, _a, [_origin] call _rel] call (call skd_lib_backend_lay get "catch")) params ["_found", "_why", "_lip"];
+        if (!_found || { abs ((_lip param [2, 0]) - ((_o select 2) + 4.52)) > 0.05 }) then { _wrong pushBack [_name, _why, _lip] };
     } forEach _landings;
     [_wrong, "==", [], "every landing finds an edge at the parapet's top, [landing, reason, lip]"] call skd_fnc_expect;
 }] call skd_fnc_step;
@@ -49,8 +49,8 @@ private _landings = [
     // landings two probes find the floor either side of it (r-20261209-103655-17, 0.29 m behind).
     private _wrong = [];
     for "_y" from 124.28 to 124.78 step 0.005 do {
-        ([[[130, _y, 8.59]] call _rel, [-0.541, 11.919, -1.972], [[130.235, 119.189, 8.464]] call _rel, objNull] call agh_fnc_findEdge) params ["_found", "_why", "_lip"];
-        if (!_found || { abs ((_lip select 2) - ((_o select 2) + 4.52)) > 0.05 }) then { _wrong pushBack [_y, _why, _lip] };
+        ([[[130, _y, 8.59]] call _rel, [-0.541, 11.919, -1.972], [[130.235, 119.189, 8.464]] call _rel] call (call skd_lib_backend_lay get "catch")) params ["_found", "_why", "_lip"];
+        if (!_found || { abs ((_lip param [2, 0]) - ((_o select 2) + 4.52)) > 0.05 }) then { _wrong pushBack [_y, _why, _lip] };
     };
     [_wrong, "==", [], "every landing finds an edge at the parapet's top, [y, reason, lip]"] call skd_fnc_expect;
 }] call skd_fnc_step;
@@ -58,6 +58,6 @@ private _landings = [
 ["a hook on the open ground in front of the house finds no edge", {
     private _p = [[130, 141, 5]] call _rel;
     _p set [2, getTerrainHeightASL _p];
-    ([_p, [0, -0.7, -0.7], [[130, 146, 6.5]] call _rel, objNull] call agh_fnc_findEdge) params ["_found"];
+    ([_p, [0, -0.7, -0.7], [[130, 146, 6.5]] call _rel] call (call skd_lib_backend_lay get "catch")) params ["_found"];
     [_found, "==", false, "open ground has no edge"] call skd_fnc_expect;
 }] call skd_fnc_step;

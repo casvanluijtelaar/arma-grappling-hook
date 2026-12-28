@@ -12,14 +12,14 @@
 // r-20261209-100430-13 the server logged such a throw of p1's and then refused its landing report. Here the
 // server's fired handler is called as the engine called it then, with no projectile, for p1's throw of the
 // short hook, and p1 sends the landing report its machine sends at the hook's contact, on open ground. The
-// server ties the report to that throw and decides it, a miss with noEdge, and the missed hook lies there; a
+// server ties the report to that throw and the hook leaves its rope there; a
 // second report of the same throw is dropped with no decision (AUTH-03).
 
 private _p1 = ["p1"] call skd_fnc_player;
 private _ground = [2000, 2000, getTerrainHeightASL [2000, 2000]];
 ["p1", _ground, 90] call skd_fnc_place;
 ["server", { ((getPosASL (_this select 0)) distance2D [2000, 2000]) < 1 }, "the server has p1 where p1 stands", 10, [_p1]] call skd_fnc_waitUntil;
-[{ { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder") }, [], "server"] call skd_fnc_cleanup;
+[{ call (call skd_lib_backend_lay get "clear") }, [], "server"] call skd_fnc_cleanup;
 ["server", "agh_decided"] call skd_fnc_record;
 
 private _origin = _ground vectorAdd [0, 0, 1.5];
@@ -32,12 +32,11 @@ private _report = [_p1, "agh_hook_short", _origin, _touched, [0, 0, 1], objNull,
     [count _seen, "==", 1, "the server notes one throw of the short hook by p1"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["p1's landing report answers that throw and is decided, a miss on open ground", {
+["p1's landing report answers that throw and is decided, a rope from open ground", {
     ["p1", { _this remoteExecCall ["agh_fnc_srvLanding", 2]; true }, _report] call skd_fnc_on;
-    private _args = ["server", "agh_decided", 8] call skd_fnc_waitEvent;
-    [_args, "==", [_p1, "agh_hook_short", "miss", "noEdge"], "agh_decided names p1, the short hook, a miss and noEdge"] call skd_fnc_expect;
-    ["server", { count ((allMissionObjects "agh_hook_holder") select { "agh_hook_short" in magazineCargo _x }) }, "==", 1,
-        "one missed short hook lies on the ground", 10, []] call skd_fnc_expectOn;
+    private _args = ["server", "agh_decided", 25] call skd_fnc_waitEvent;
+    [_args, "==", [_p1, "agh_hook_short", "rest", ""], "agh_decided names p1, the short hook and a rest"] call skd_fnc_expect;
+    [count (allMissionObjects "agh_anchor"), "==", 1, "one rope is up"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["a second report of the same throw is dropped with no decision", {
@@ -45,6 +44,6 @@ private _report = [_p1, "agh_hook_short", _origin, _touched, [0, 0, 1], objNull,
     ["p1", { _this remoteExecCall ["agh_fnc_srvLanding", 2]; true }, _report] call skd_fnc_on;
     // A report with no throw waits up to 2 s for one: the outcome is in once that wait is over.
     ["server", { time > (_this select 0) + 3 }, "the server's wait for a throw is over", 10, [_t0]] call skd_fnc_waitUntil;
-    [count (allMissionObjects "agh_hook_holder"), "==", 1, "no second missed hook appeared"] call skd_fnc_expect;
+    [[count (allMissionObjects "agh_anchor"), agh_lay_queue], "==", [1, []], "no second rope"] call skd_fnc_expect;
     [count (["server", "agh_decided"] call skd_fnc_events), "==", 1, "the server decided once"] call skd_fnc_expect;
 }] call skd_fnc_step;

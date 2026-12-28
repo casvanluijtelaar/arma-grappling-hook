@@ -323,6 +323,20 @@ bk_lay = createHashMapFromArray [
         [_l, _ms, _turns]
     }],
 
+    // [touchedASL, arrival, originASL, object] call catch: whether a hook that touched there, come in that way, holds on an
+    // edge where it touched (ROPE-03), before it falls: [caught, stage it ended on, the lip, or []]. The arrival is a
+    // velocity, or a direction, taken as 12 m/s.
+    ["catch", {
+        params ["_at", "_v", "_from", ["_obj", objNull]];
+        if (vectorMagnitude _v < 2) then { _v = (vectorNormalized _v) vectorMultiply 12 };
+        private _l = [_from, _at, [0, 0, 0], _v, _obj, [agh_lay_spacing, 30] call agh_fnc_layOptions] call agh_fnc_layLanding;
+        for "_i" from 1 to 500 do {
+            if ((_l get "stage") in ["fall", "done"]) exitWith {};
+            [_l, 50] call agh_fnc_layAdvance;
+        };
+        [_l get "caught", _l get "stage", ((_l get "result") param [0, []]) param [0, []]]
+    }],
+
     // [corners ASL, past] call through: where a laid rope passes through something, by rays both ways apart from the
     // trace. Each straight of the rope is looked at in pieces of at most 0.5 m, 0.12 m short of its ends: raised 0.07 m
     // and 0.15 m, where both are to be clear, or, for one steeper than 45 degrees, moved 0.1 m to
@@ -503,7 +517,7 @@ bk_lay = createHashMapFromArray [
             agh_ropeCount = agh_ropeCount - 1;
         } forEach agh_lay_queue;
         agh_lay_queue = [];
-        { [_x, "retrieved"] call agh_fnc_ropeRemove } forEach ((allMissionObjects "agh_anchor") select { !isNil { _x getVariable "agh_corners" } });
+        { [_x, "retrieved"] call agh_fnc_ropeRemove } forEach (allMissionObjects "agh_anchor");
         agh_ropeCount = agh_ropeCount max 0;
         publicVariable "agh_ropeCount";
     }],
@@ -524,7 +538,7 @@ bk_lay = createHashMapFromArray [
                 { !isNil { _x getVariable "agh_ropeDrawn" } } count _new,
                 ({ (_x get "hook") call { !isNull _this && { !isObjectHidden _this } } } count _loose)
                     + (_shows count (nearestObjects [player, ["agh_hook_falling"], 200]))
-                    + ({ private _h = (agh_rope_drawn getOrDefault [netId _x, [0, 0, 0, 0, 0, 0, objNull]]) select 6; !isNull _h && { !isObjectHidden _h } } count _new)
+                    + ({ private _h = (agh_rope_drawn getOrDefault [netId _x, createHashMap]) getOrDefault ["hook", objNull]; !isNull _h && { !isObjectHidden _h } } count _new)
             ];
             if (bk_seen isEqualTo [] && { (_now select 0) == 0 }) exitWith {};
             if (bk_seen isNotEqualTo [] && { ((bk_seen select -1) select 0) isEqualTo _now }) then { private _e = bk_seen select -1; _e set [1, (_e select 1) + 1] } else { bk_seen pushBack [_now, 1] };
@@ -559,57 +573,27 @@ bk_lay = createHashMapFromArray [
             [_o, _cls, _target]
         };
         ["server", { ((_this select 0) findIf { abs (((getPosATL _x) select 1) - (_this select 1)) > 1 }) == -1 }, "every target stands in the row", 10, [_objs apply { _x select 0 }, _y]] call skd_fnc_waitUntil;
-        [{ ["server", { agh_lay_live = false; call (call skd_lib_backend_lay get "clear") }] call skd_fnc_on }, [], "server"] call skd_fnc_cleanup;
+        [{ ["server", { call (call skd_lib_backend_lay get "clear") }] call skd_fnc_on }, [], "server"] call skd_fnc_cleanup;
         _objs
     }],
 
     // [landings, seconds between them] call land: hands computed flights, [origin, flight], to the server's own decision
-    // (agh_fnc_landingDecide) with the laid rope on, as reports of p1's throws, and waits until each has its rope.
+    // (agh_fnc_layDecide), as reports of p1's throws, and waits until each has its rope.
     // Returns the landings.
     ["land", {
         params ["_flights", "_every", "_u"];
-        private _was = agh_lay_live;
-        agh_lay_live = true;
         bk_layLast = [];
         private _all = [];
         {
             _x params ["_o", "_f"];
             _f params ["_at", "_n", "_v", "_obj", "_speed"];
             private _next = time + _every;
-            isNil { _all pushBack ([_u, "agh_hook_long", _o, _at, _n, _v, _o, _obj, "local", ["thrown", "gun"] select (_speed > agh_throwSpeed)] call agh_fnc_landingDecide) };
+            isNil { _all pushBack ([_u, "agh_hook_long", _o, _at, _n, _v, _o, _obj, ["thrown", "gun"] select (_speed > agh_throwSpeed)] call agh_fnc_layDecide) };
             if (_every > 0) then { waitUntil { time >= _next } };
         } forEach _flights;
         private _end = time + 25;
         waitUntil { agh_lay_queue isEqualTo [] || { time > _end } };
-        agh_lay_live = _was;
         _all
-    }],
-
-    // call look (body): the scene of SPK-07's G7: nine targets in a row, each with ropes the server laid for computed
-    // throws at it, drawn on p1; the laid rope stays on, so p1's own throws leave one too. On Altis, sp-altis-cba, the row
-    // stands by the airfield of Molos. Returns [targets, landings].
-    ["look", {
-        private _use = ["Land_i_Shop_01_V1_F", "Land_i_House_Big_02_V1_F", "Land_Cargo_HQ_V1_F", "Land_i_Stone_HouseBig_V1_F", "Land_Mil_WallBig_4m_F", "Land_Cargo20_military_green_F", "Land_Cargo_Patrol_V1_F", "Land_Cargo_Tower_V1_F", "Land_BluntRock_wallH"];
-        private _far = worldName == "Altis";
-        private _objs = [(bk_lay get "targets") select { (_x select 0) in _use }, [2600, 24600] select _far, [1200, 26800] select _far, 22] call (bk_lay get "row");
-        private _flights = [];
-        {
-            private _all = [_x select 0] call (bk_lay get "throws");
-            // One hook just under a lip from the side p1 stands on, one on the top, and one thrown over, at a slant.
-            {
-                _x params ["_what", "_yaw"];
-                private _i = _all findIf { (_x select 3) == _what && { (_x select 5) == _yaw } };
-                if (_i >= 0) then {
-                    (_all select _i) params ["_o", "_aim", "_up"];
-                    private _f = [_o, _aim, _up] call (bk_lay get "fly");
-                    if (_f isNotEqualTo []) then { _flights pushBack [_o, _f] };
-                };
-            } forEach [["face", 0], ["top 1.5", 30], ["over", -30], ["half way up", 0]];
-        } forEach _objs;
-        private _u = ["p1"] call skd_fnc_player;
-        private _landings = [_flights, 0.15, _u] call (bk_lay get "land");
-        agh_lay_live = true;
-        [_objs, _landings]
     }]
 ];
 bk_lay

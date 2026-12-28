@@ -3,8 +3,10 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, itemClass, originASL, touchedASL, surfaceNormal, arrival, throwPosASL, touchedObject, source, throwSpeed] call
-// agh_fnc_layDecide, on the server, in place of the rest of agh_fnc_landingDecide while agh_lay_live is on: PR-04 for a
-// hook that never misses for want of an edge. Plays the hook's one cling at the touched point (FB-02) and checks whether
+// agh_fnc_layDecide, on the server, for a landing report agh_fnc_srvLanding has tied to a throw or shot (PR-04).
+// throwPosASL is where the server had the thrower at that throw; touchedObject is the object the report names, objNull for
+// terrain; source is "thrown" or "gun", as the server saw the hook leave (agh_fnc_thrown). A hook never misses for want
+// of an edge. Plays the hook's one cling at the touched point (FB-02) and checks whether
 // it may leave a rope:
 //   1. The item is switched on. Every item is on until M08.
 //   2. The origin is within the report tolerance of where the server has the unit now or had it at the throw, and the hook

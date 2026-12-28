@@ -15,6 +15,8 @@
 // A frame longer than this counts as this long (US-074).
 #define AGH_MAX_STEP 0.05
 #define AGH_KEEP_OUT 0.3
+// How fast, m/s, the rope above a climber takes up what it is too long by as what they swing about changes (agh_fnc_swingStep).
+#define AGH_TAKE_UP 2
 // How far the climber's body reaches from the hip it hangs by, to every side: the keep-out is measured from here, so
 // a climber at rest against a face has room for every turn (CLB-03, CLB-14). With the feet on the wall the legs
 // span the keep-out as well.

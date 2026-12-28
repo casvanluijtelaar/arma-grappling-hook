@@ -11,16 +11,7 @@
 
 ["agh_ropeUp", {
     params ["_anchor"];
-    if (!isNil { _anchor getVariable "agh_corners" }) exitWith { [_anchor] call agh_fnc_looseLaid };
-    private _lip = getPosASL _anchor;
-    {
-        private _l = agh_loose get _x;
-        if ((_l get "state") in ["flying", "landed"] && { ((_l get "eye") distance _lip) < 4 }) then {
-            [_l, objNull, _anchor] call agh_fnc_looseShow;
-            // A machine without a player draws no hook to wait for.
-            if ((_l get "state") isNotEqualTo "joining") then { [_x] call agh_fnc_looseRemove };
-        };
-    } forEach keys agh_loose;
+    [_anchor] call agh_fnc_looseLaid;
 }] call CBA_fnc_addEventHandler;
 
 // The server makes the missed hook after this machine has placed the drawn hook for the frame: hidden at once, so the two

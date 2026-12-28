@@ -1,4 +1,4 @@
-// @check PLC-02 With the laid rope on a placed rope goes straight out over the drop and lies over what is under it to the foot of the last drop, at every lip of every target, and is counted, drawn, retrieved from any point and never offered to get on
+// @check PLC-02 A placed rope goes straight out over the drop and lies over what is under it to the foot of the last drop, at every lip of every target, and is counted, drawn, retrieved from any point, and offered to get on where a part of it is in reach
 // @tags backend backend-m14 backend-rope PLC-02 ROPE-10 ROPE-01 RET-01 RET-02 CFG-03 PR-05 PR-10 FB-02 PERF-01
 // @setups sp-cba dedicated-hc-cba
 // @timeout 900
@@ -7,7 +7,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// Step 3 of M14's build (plan/milestones/m14.md) for a rope with no arc, with agh_lay_live on. No other test covers it:
+// Step 3 of M14's build (plan/milestones/m14.md) for a rope with no arc. No other test covers it:
 // SPK-07-ropes and THR-03-every-hook-leaves-a-rope lay ropes from a flight. It reads ropes from every lip the oracle of
 // backend_lay finds on its targets by that oracle's own rays, and plays one placed by p1 over a ledge: its state, the
 // count from the moment it is granted, its drawing, the two actions at its hook, on the ledge, at its coil and out of
@@ -19,8 +19,6 @@ call (bk_rope get "cleanup");
 ["server", "agh_soundPlayed"] call skd_fnc_record;
 ["server", "agh_ropeLaid"] call skd_fnc_record;
 [{
-    agh_lay_live = false;
-    publicVariable "agh_lay_live";
     call (bk_lay get "clear");
     { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder");
 }, [], "server"] call skd_fnc_cleanup;
@@ -88,9 +86,6 @@ private _p1 = ["p1"] call skd_fnc_player;
     [_topZ - _ledgeZ, ">", 4, "the top stands over the ledge"] call skd_fnc_expect;
     [_ledgeZ - _ground, ">", 2, "the ledge stands over the ground"] call skd_fnc_expect;
     ["p1", { (([[_this select 0, _this select 1, 40], [_this select 0, _this select 1, 0]] call { params ["_a", "_b"]; lineIntersectsSurfaces [_a, _b, objNull, objNull, true, 1, "GEOM", "VIEW"] }) param [0, [[0, 0, 0]]]) select 0 select 2 > (_this select 2) - 0.1 }, "p1 has the containers", 20, [_x0, _y0, _topZ]] call skd_fnc_waitUntil;
-    agh_lay_live = true;
-    publicVariable "agh_lay_live";
-    ["p1", { agh_lay_live }, "p1 has the switch on", 10] call skd_fnc_waitUntil;
     // Every frame: hooks in the queue, ropes up, the count.
     bk_counts = [];
     bk_countEh = addMissionEventHandler ["EachFrame", {
@@ -128,33 +123,36 @@ private _p1 = ["p1"] call skd_fnc_player;
     [["p1", { agh_rope_drawEh }] call skd_fnc_on, "==", -1, "nor on p1"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-["it is retrieved within reach of any point of it, and nobody is offered to get on", {
+["it is retrieved within reach of any point of it, and offered to get on only within reach of a part", {
     private _acts = { ["p1", { params ["_u"]; ["STR_agh_rope_actionGetOn", "STR_agh_rope_actionRetrieve"] apply { [_u, localize _x] call (call skd_lib_backend_rope get "offered") } }, [_p1]] call skd_fnc_on };
     {
-        _x params ["_name", "_pos", "_in"];
+        _x params ["_name", "_pos", "_in", "_on"];
         if (isNull bk_a || { bk_a getVariable ["agh_rope_removed", false] }) then {
             bk_a = ["p1", "agh_placed_long", [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
         };
         ["p1", _pos, 0] call skd_fnc_place;
         ["server", { (getPosASL (_this select 0)) distance (_this select 1) < 0.3 }, format ["the server has p1 there, %1", _name], 10, [_p1, _pos]] call skd_fnc_waitUntil;
         ["p1", { agh_rope_cache set [0, -1] }] call skd_fnc_on;
-        [call _acts, "==", [false, _in], _name + ": get on offered, retrieve offered"] call skd_fnc_expect;
+        [call _acts, "==", [_on, _in], _name + ": get on offered, retrieve offered"] call skd_fnc_expect;
         ["p1", "agh_refused"] call skd_fnc_record;
         private _n = count (["p1", "agh_refused"] call skd_fnc_events);
-        ["p1", { _this call agh_fnc_getOn }, [_p1, bk_a]] call skd_fnc_on;
-        private _no = ["p1", "agh_refused", 5, _n] call skd_fnc_waitEvent;
-        [_no select 1, "==", "outOfReach", _name + ": the server lets nobody on"] call skd_fnc_expect;
+        if (!_on) then {
+            ["p1", { _this call agh_fnc_getOn }, [_p1, bk_a]] call skd_fnc_on;
+            private _no = ["p1", "agh_refused", 5, _n] call skd_fnc_waitEvent;
+            [_no select 1, "==", "outOfReach", _name + ": the server lets nobody on"] call skd_fnc_expect;
+            _n = _n + 1;
+        };
         if (_in) then { ["p1", bk_a] call (bk_rope get "retrieve") } else {
             ["p1", { _this call agh_fnc_retrieve }, [_p1, bk_a]] call skd_fnc_on;
-            _no = ["p1", "agh_refused", 5, _n + 1] call skd_fnc_waitEvent;
+            private _no = ["p1", "agh_refused", 5, _n] call skd_fnc_waitEvent;
             [_no select 1, "==", "outOfReach", _name + ": refused"] call skd_fnc_expect;
         };
     } forEach [
-        ["4 m from its coil", [_x0, _south - 5.9, _ground], false],
-        ["on the ledge, 1.5 m beside it", [_x0 + 1.5, _south - 0.6, _ledgeZ], true],
-        ["at its foot, beside it", [_x0 + 1.4, _south - 2.3, _ground], true],
-        ["at its coil", [_x0, _south - 3.5, _ground], true],
-        ["on the top at its hook", [_x0 - 1, _south + 1, _topZ], true]
+        ["4 m from its coil", [_x0, _south - 5.9, _ground], false, false],
+        ["on the ledge, 1.5 m beside it", [_x0 + 1.5, _south - 0.6, _ledgeZ], true, true],
+        ["at its foot, beside it", [_x0 + 1.4, _south - 2.3, _ground], true, true],
+        ["at its coil", [_x0, _south - 3.5, _ground], true, false],
+        ["on the top at its hook", [_x0 - 1, _south + 1, _topZ], true, true]
     ];
 }] call skd_fnc_step;
 

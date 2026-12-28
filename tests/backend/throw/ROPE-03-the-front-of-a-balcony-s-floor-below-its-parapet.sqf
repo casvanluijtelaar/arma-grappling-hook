@@ -46,12 +46,12 @@ private _o = getPosASL _house;
                 // How much higher or lower the arrival met the front of the geometry LOD than the reported touch.
                 for "_mm" from 936 to 1110 step 2 do {
                     private _p = [_o select 0, _y, _top - _mm / 1000];
-                    ([_p, _a, _p vectorDiff (_a vectorMultiply 6), objNull, _house] call agh_fnc_findEdge) params ["_found", "_why", "_lip"];
+                    ([_p, _a, _p vectorDiff (_a vectorMultiply 6), _house] call (call skd_lib_backend_lay get "catch")) params ["_found", "_why", "_lip"];
                     private _low = _mm / 1000 + 0.1 * abs _up;
                     private _high = _mm / 1000 - 0.1 * abs _up;
                     if (_low <= 1.045) then {
                         _n = _n + 1;
-                        if (!_found || { abs ((_lip select 2) - _top) > 0.05 }) then { _missed pushBack [_up, _x, _mm, _why, _lip] };
+                        if (!_found || { abs ((_lip param [2, 0]) - _top) > 0.05 }) then { _missed pushBack [_up, _x, _mm, _why, _lip] };
                     };
                     if (_high >= 1.07 && { _found }) then { _caught pushBack [_up, _x, _mm, _lip] };
                 };
