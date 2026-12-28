@@ -9,4 +9,3 @@
 * [CTL-01 The rope keys](CTL-01-rope-keys.sqf) - Climb up, climb down and let go are CBA keybinds with their defaults, act while held, and act only on a rope.
 * [CTL-02 The actions offered when they apply](CTL-02-actions-offered-when-they-apply.sqf) - Place hook, get on, retrieve and let go are scroll-menu actions, offered only when they apply, that do what they say.
 * [CTL-02-2 The actions after a respawn](CTL-02-2-actions-after-respawn.sqf) - A player who dies and respawns is offered the actions as before.
-* [CTL-02-3 A respawn on the rope](CTL-02-3-respawn-on-the-rope.sqf) - A player who dies on a rope respawns off it, the rope freed on every machine, with get on, retrieve and let go offered and working as before.

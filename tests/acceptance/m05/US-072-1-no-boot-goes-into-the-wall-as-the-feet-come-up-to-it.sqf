@@ -4,7 +4,7 @@
 // @timeout 150
 //
 // US-072 criterion 1: "I stop against it with my feet on it, with no part of me through it".
-// acceptance/m02/US-072-1-swing-back-into-the-wall holds p1's drawn joints out of the face; a joint
+// The joints a script reads of the drawn body do not show where a boot ends; a joint
 // lies inside the boot, so this check reads the boots themselves. p1 hangs on M00's face with 6 m
 // of rope above its hip. Each frame p1's machine casts rays along the face, 0.015, 0.02, 0.03,
 // 0.04, 0.06 and 0.08 m inside it, 0.03 m apart from 0.12 m below p1's lowest foot or toe joint to

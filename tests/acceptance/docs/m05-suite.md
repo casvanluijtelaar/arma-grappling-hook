@@ -6,7 +6,7 @@ description: "How the test developer's checks of M05 use the climber's rifle and
 
 # The acceptance suite of M05
 
-The checks in `tests/acceptance/m05/` hold M05's story US-008 and its requirements CLB-03 and CLB-09 (`plan/milestones/m05.md`), and the exit criteria a script can read: the climb and the wall walk played at their pace (CLB-01), the rope at the climber's hip (ROPE-01), the rope drawn at the game rope's own size (ROPE-05), the scroll menu in every rope state (CTL-02), every machine showing the climber's weapon state (PLAT-04), and the items' own models and pictures (ITM-03). They are written from the contract alone: `spec/07-tech-stack.md`, section 6, `docs/climbing.md`, "Weapons on the rope", `docs/animations.md`, `docs/milestones/m05.md`, `spec/02-domain-model.md`, "Weapons", `spec/04-functional-requirements.md` and US-008. The helpers are the test developer's library file `tests/_lib/acceptance_m05.sqf`, `call skd_lib_acceptance_m05`; the checks also call M00's and M02's helpers (the scene, the cleanup, getting on, climbing to a height, the frame log, the free hang, the settings, the load). The M00 to M04 suites are unchanged.
+The checks in `tests/acceptance/m05/` hold M05's story US-008 and its requirements CLB-03 and CLB-09 (`plan/milestones/m05.md`), and the exit criteria a script can read: the climb and the wall walk played at their pace (CLB-01), the scroll menu in every rope state (CTL-02), every machine showing the climber's weapon state (PLAT-04), and the items' own models and pictures (ITM-03). They are written from the contract alone: `spec/07-tech-stack.md`, section 6, `docs/climbing.md`, "Weapons on the rope", `docs/animations.md`, `docs/milestones/m05.md`, `spec/02-domain-model.md`, "Weapons", `spec/04-functional-requirements.md` and US-008. The helpers are the test developer's library file `tests/_lib/acceptance_m05.sqf`, `call skd_lib_acceptance_m05`; the checks also call M00's and M02's helpers (the scene, the cleanup, getting on, climbing to a height, the frame log, the free hang, the settings, the load). US-008 criterion 3, the rope at the climber's hip (ROPE-01) and the rope's drawn size (ROPE-05) have no check until M14's test round (`tests/acceptance/coverage/m05.md`).
 
 Every check is tagged `acceptance`, `acceptance-m05` and the IDs it holds the mod to, so `shakedown run --tag acceptance-m05` runs the milestone.
 
@@ -42,21 +42,15 @@ US-008-2 turns p1 at rest against the face by 60 each way, and by 180 to each si
 
 CLB-01 is read from the game: the loops a second of the state played are its `speed` in the game's config, or for a walk, whose animation holds a loop for every turn on the wall (`agh_turns` 2), 33.25 loops in all, its `speed` times 33.25 (`docs/animations.md`, "The pace of the walk"); the pace in the state's name, the loops a second in hundredths, must agree with it. Each loop is 0.6 m of wall up or down and 0.4 m to a side (`docs/animations.md`), and the speed is the unit's origin over the steady part of a 1.5 m climb or 2 s of walking, from 0.4 s after the move starts. The two must agree within a fifth. The soldier's own kit loads him 0.38 and with only his weapons 0.29, so the default climb-up runs at 0.43 m/s and plays the pace 0.71; the fast climb of exactly 0.6 m/s needs a soldier with no weapon, which US-008's checks do not have.
 
-## The rope
+## The boots at the wall
 
 US-072-1's check of the boots casts rays just inside the face against p1's own fire geometry, the wall's blocks ignored, because the joints `selectionPosition` gives lie inside the boot. The fire geometry is not the drawn boot to the centimetre, so a boot's tip 1 to 2 cm in the wall may pass it (M05-002).
-
-ROPE-01 reads the points p1's machine draws the rope through (`agh_ropeDrawn`) against p1's drawn hip, each frame. ROPE-05 reads the rope's segments themselves, the simple objects with the game's rope model near the rope's line, and their `getObjectScale`, from three distances.
-
-## Leaving the rope
-
-The game's state a climber is left in is read by its name, `amov` + `perc` or `pknl` + the weapon's `wrfl` or `wpst` (the game's own naming of its standing and crouching states), and a round of that weapon then fires. Each leave starts with the other weapon in hand, so the weapon kept is the one last held, not the one got on with.
 
 ## Setups
 
 - `sp-*` and `dedicated-hc-*` for US-008: the climber's own machine, singleplayer and a client of a dedicated server.
 - `dedicated-hc-*` and `dedicated-two-cba` for CLB-03's other machines: every machine but p1's, the server and the headless client, or the server and the second player p2 (DEF-07), shows p1 in the state p1's machine has it in. Its promise does not concern ACE, so it names no `dedicated-two-cba-ace`.
-- `sp-*` for US-008-2-3, US-008-2-4, US-072-1's boots, ROPE-01, ROPE-05, CLB-01's pace and CTL-02's menu, which are the climber's machine's alone; `sp-cba` for ITM-03, which reads the config.
+- `sp-*` for US-008-2-3, US-008-2-4, US-072-1's boots, CLB-01's pace and CTL-02's menu, which are the climber's machine's alone; `sp-cba` for ITM-03, which reads the config.
 - A player who joins late is given each climber's last rope state by its join-in-progress entry (`spec/07-tech-stack.md`, section 6.5, `agh_fnc_clAnim`); the backend's `PLAT-04-late-joiner-sees-no-rope-state-of-a-downed-climber` holds it in `dedicated-late-*`, and no M05 check names those setups.
 
 ## What goes to G7

@@ -3,7 +3,7 @@
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 150
 //
-// CLB-05 for unconscious (death is M00's CTL-02-3 check), US-032 criterion 2's "unless they
+// CLB-05 for unconscious (death is M03's US-053 check), US-032 criterion 2's "unless they
 // themselves fall unconscious". p1 hangs with its feet 3 m above the ground. It is knocked
 // unconscious: without ACE the game's own state (setUnconscious), with ACE ACE's
 // (ace_medical_fnc_setUnconscious, CMP-01). Within 0.5 s its machine reads it off the rope,

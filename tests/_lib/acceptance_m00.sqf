@@ -4,19 +4,12 @@
 // spec/07-tech-stack.md, section 6, docs/placed-rope.md and the stories (tests/acceptance/docs/).
 //
 // The scene: two VR blocks stacked into a face 18 m high, its top at TOP, its south face at
-// y = FACE_Y. p1 places the long hook from the top facing south, so the rope hangs down the
+// y = 124.75. p1 places the long hook from the top facing south, so the rope hangs down the
 // south face to the ground.
 //
 // Keys marked (body) run in a check's body; the others run on the machine named.
 
 private _m = createHashMap;
-
-_m set ["X", 100];
-_m set ["Y_BLOCK", 130];
-_m set ["FACE_Y", 124.75];
-
-// The ground at the foot of the face, ASL.
-_m set ["ground", { getTerrainHeightASL [100, 122] }];
 
 // (body) Builds the face and returns the ASL height of its top.
 _m set ["scene", {

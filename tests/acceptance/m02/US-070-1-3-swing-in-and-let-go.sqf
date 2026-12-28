@@ -3,7 +3,7 @@
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 60
 //
-// US-070 criteria 1, 2 and 3; criterion 4, the window, is US-070-4, and criterion 5, how the
+// US-070 criteria 1, 2 and 3; criterion 4, the window, has no check until M14's test round, and criterion 5, how the
 // server and the headless client draw the swing in, is US-070-swing-in-through-an-opening, which
 // waits on DEF-08. The opening is the library's "opening": a gap 2.5 m high and 10.5 m wide in a
 // wall of two VR blocks, the face plane y = 134.75, its floor 9 m above the ground, the long hook

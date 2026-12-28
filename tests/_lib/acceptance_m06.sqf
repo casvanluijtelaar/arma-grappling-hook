@@ -246,18 +246,6 @@ _m set ["running", {
     ]
 }];
 
-// (any) Every variable of the mod on the objects _objs, as text, but what each machine draws for
-// itself (agh_ropeDrawn): what the mod could have sent about them.
-_m set ["vars", {
-    params ["_objs"];
-    _objs apply {
-        private _o = _x;
-        private _v = (allVariables _o) select { ("agh_" in _x) && { _x isNotEqualTo "agh_ropedrawn" } };
-        _v sort true;
-        str (_v apply { [_x, _o getVariable _x] })
-    }
-}];
-
 // (p1) From M02's log since tick _t0: [frames, frames off the rope, the climb states seen, feet
 // at the start, the lowest, the highest and the last feet, m ASL, frames of 0.25 s or longer].
 _m set ["ridden", {

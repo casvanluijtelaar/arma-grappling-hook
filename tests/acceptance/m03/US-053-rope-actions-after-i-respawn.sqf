@@ -11,7 +11,7 @@
 // (15 m)" with the short hook in its inventory, and is offered all three at the rope's foot
 // (criterion 1); it gets on from the menu, climbs up with the climb up key held 4 s, climbs down
 // with the climb down key held 1 s, and lets go with the let go key (criterion 2); then it
-// retrieves the rope from the menu. As M00's CTL-02-3, the check reads what it holds and asserts
+// retrieves the rope from the menu. As M00's CTL-02-2, the check reads what it holds and asserts
 // last, and has p1 leave first only where the respawned unit is not as promised, so such a unit
 // does not spill into the checks that follow (tests/acceptance/docs/m00-suite.md).
 

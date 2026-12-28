@@ -7,8 +7,8 @@
 // the face's end up to the catch height above", and "where the lip is the top of a railing,
 // parapet or sill no higher than the catch height, the floor behind it that the hook lies on" is
 // its top. Land_i_House_Big_02_V1_F has a balcony on its south and its north side: the parapet's
-// top 0.93 m above the floor, and below the parapet the front of the floor itself. US-025-6 throws
-// onto the floor behind the parapet; this check throws at the front of the floor, 0.055 m to
+// top 0.93 m above the floor, and below the parapet the front of the floor itself. This check
+// throws at the front of the floor, 0.055 m to
 // 0.095 m under its top a centimetre apart, aimed at the lip and 0.03 m and 0.06 m in from it,
 // straight on and 45 degrees either way, from 6 m, p1 standing: 90 throws. A throw is judged when
 // it touched that front, a level face, with the parapet's top above it by no more than the catch

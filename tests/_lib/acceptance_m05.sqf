@@ -243,30 +243,6 @@ _m set ["expectFeetOn", {
     [(_f findIf { _x > 0.3 || { _x < -0.02 } }), "==", -1, format ["p1's feet are on the wall (%1): %2 m out", _what, _f]] call skd_fnc_expect;
 }];
 
-// (body) p1, off the rope after a leave of kind _how, holds the weapon of kind _kind: it is the
-// weapon in hand, p1 is in the game's own state of that weapon (standing, or crouching with
-// _crouch), and a round of it fires.
-_m set ["expectHolds", {
-    params ["_kind", "_how", ["_crouch", false]];
-    private _acc = call skd_lib_acceptance_m05;
-    ["p1", {
-        params ["_kind"];
-        private _w = [player, _kind] call ((call skd_lib_acceptance_m05) get "weaponOf");
-        [currentWeapon player isEqualTo _w, player getVariable ["agh_climbState", "OFF"], isNull (player getVariable ["agh_onRope", objNull])]
-    }, "==", [true, "OFF", true], format ["after %1 p1 is off the rope holding its %2: [weapon in hand, climb state, no rope held]", _how, _kind], 5, [_kind]] call skd_fnc_expectOn;
-    private _st = ["p1", {
-        params ["_kind", "_crouch"];
-        private _s = animationState player;
-        ((_s select [0, 4]) isEqualTo "amov")
-            && { (["w" + _kind, toLower _s] call BIS_fnc_inString) }
-            && { (_s select [4, 4]) isEqualTo (["perc", "pknl"] select _crouch) }
-    }, format ["after %1 p1 is in the game's own %2 state of its %3", _how, ["standing", "crouching"] select _crouch, _kind], 5, [_kind, _crouch]] call skd_fnc_tryWaitUntil;
-    private _s = ["p1", { [animationState player, stance player, currentWeapon player] }] call skd_fnc_on;
-    [format ["after %1: [state, stance, weapon]", _how], _s] call skd_fnc_evidence;
-    [_st, "==", true, format ["after %1 p1 is in the game's own %2 state of its %3, %4", _how, ["standing", "crouching"] select _crouch, _kind, _s select 0]] call skd_fnc_expect;
-    [1, format ["%1 after %2", _kind, _how]] call (_acc get "fire");
-}];
-
 // (p1) Whether p1 is on a rope: a climb state but OFF and an anchor held.
 _m set ["onRope", {
     (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo "OFF" && { !isNull (player getVariable ["agh_onRope", objNull]) }

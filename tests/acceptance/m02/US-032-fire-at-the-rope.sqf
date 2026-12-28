@@ -10,7 +10,7 @@
 // from it (its damage to p1 read and not dealt). After each: the anchor stands, the server still has p1 as
 // the holder and the rope's length as before, p1 is on the rope as it was, and p1's machine still
 // draws the rope from the lip. Criterion 2's other side, falling unconscious or dying, is CLB-05's
-// check and M00's CTL-02-3. Criterion 3: no scroll-menu action offered to p1, at the foot of the
+// check and M03's US-053. Criterion 3: no scroll-menu action offered to p1, at the foot of the
 // rope or on it, has "cut" in its title.
 
 private _acc = call skd_lib_acceptance_m02;

@@ -23,7 +23,7 @@ private _unit = ["p1"] call skd_fnc_player;
         acc_m02_hitEh = player addEventHandler ["HandleDamage", { acc_m02_hits pushBack [_this select 1, _this select 2, _this select 4]; nil }];
         private _p0 = getPosASL player;
         // The drawn body hangs from the hip, leant back with the thighs level (CLB-01), so the shot
-        // aims at the drawn pelvis, where the legs join it, read as M02's "limbs" reads the joints.
+        // aims at the drawn pelvis, where the legs join it.
         private _leg = player modelToWorldVisualWorld (player selectionPosition "pelvis");
         private _from = _leg vectorAdd [0, -3, 0];
         private _b = createVehicleLocal ["B_9x21_Ball", ASLToATL _from, [], 0, "CAN_COLLIDE"];

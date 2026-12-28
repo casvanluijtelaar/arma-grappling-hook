@@ -302,21 +302,6 @@ _m set ["swing", {
     [_d0, _peak - _d0, ((_rows select _ip) select 0) - _t0, if (_ib < 0) then { -1 } else { ((_rows select _ib) select 0) - _t0 }, _min, _side, ((_rows select 0) select 2) select 2, ((_rows select (count _rows - 1)) select 2) select 2, _away, count _rows]
 }];
 
-// (p1) The largest change of a frame's step, m, in the log from _t0 to _t1 (MP-06's "no jump",
-// as SPK-08 reads it): |step(n) - step(n-1)| over consecutive frames, and the largest step.
-_m set ["jumps", {
-    params ["_t0", ["_t1", 1e12]];
-    private _rows = acc_m02_log select { (_x select 0) >= _t0 && { (_x select 0) <= _t1 } };
-    private _big = 0; private _step = 0;
-    for "_i" from 2 to (count _rows - 1) do {
-        private _a = ((_rows select (_i - 1)) select 2) vectorDiff ((_rows select (_i - 2)) select 2);
-        private _b = ((_rows select _i) select 2) vectorDiff ((_rows select (_i - 1)) select 2);
-        _big = _big max (vectorMagnitude (_b vectorDiff _a));
-        _step = _step max (vectorMagnitude _b);
-    };
-    [_big, _step, count _rows]
-}];
-
 // (any) Starts logging, each frame on this machine, where it draws p1's unit: in acc_m02_seen,
 // [tick, position ASL (visual)], at most 20000 rows. A watcher's view (MP-06): the body is drawn
 // round that point, and a let go leaves it where it is (m02-suite.md).
@@ -352,38 +337,6 @@ _m set ["watchStop", {
     };
     private _span = if (count _r > 1) then { ((_r select (count _r - 1)) select 0) - ((_r select 0) select 0) } else { 0 };
     [_big, _step, _n, if (_span > 0) then { (count _r) / _span } else { 0 }]
-}];
-
-// (any) Starts logging, each frame on this machine, where it draws the parts of _unit's body
-// from its feet to its hands: in acc_m02_limbs, [tick, [[selection, position ASL (visual)], ...]]
-// for the hands, the feet, the head, the pelvis and the chest (spine3), at most 20000 rows.
-_m set ["limbs", {
-    params ["_unit"];
-    acc_m02_limbs = [];
-    acc_m02_limbsUnit = _unit;
-    if (!isNil "acc_m02_limbsEh") then { removeMissionEventHandler ["EachFrame", acc_m02_limbsEh] };
-    acc_m02_limbsEh = addMissionEventHandler ["EachFrame", {
-        private _u = acc_m02_limbsUnit;
-        if (count acc_m02_limbs < 20000) then {
-            acc_m02_limbs pushBack [diag_tickTime, ["lefthand", "righthand", "leftfoot", "rightfoot", "head", "pelvis", "spine3"] apply { [_x, _u modelToWorldVisualWorld (_u selectionPosition _x)] }];
-        };
-    }];
-    true
-}];
-
-// (any) Ends "limbs" and returns, over its frames, the least of _code over every part, with
-// the part and the tick: _code takes a position ASL and gives how far it lies out of a surface
-// (negative inside it). Returns [least, selection, tick, frames].
-_m set ["limbsStop", {
-    params ["_code"];
-    if (!isNil "acc_m02_limbsEh") then { removeMissionEventHandler ["EachFrame", acc_m02_limbsEh] };
-    acc_m02_limbsEh = nil;
-    private _least = [1e9, "", 0];
-    {
-        private _t = _x select 0;
-        { private _d = (_x select 1) call _code; if (_d < (_least select 0)) then { _least = [_d, _x select 0, _t] } } forEach (_x select 1);
-    } forEach acc_m02_limbs;
-    _least + [count acc_m02_limbs]
 }];
 
 // (any) How far the rope this machine draws for _anchor lies from the server's rope _pose: the

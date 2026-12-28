@@ -19,9 +19,8 @@
 //    where it hung within 2 s, still the holder.
 // After 1 to 3 the server has the west rope free within 1 s, up and as long as before, and the east
 // rope and its holder as they were. 5. The other dies: the server has the east rope free within 1 s.
-// The other ways off have checks of their own: let go (m00/PR-07 and its neighbours), climb over
-// (m02/US-007-2), step off (m02/US-071), solid ground (m17/US-080), unconsciousness (m02/CLB-05),
-// respawn (m00/CTL-02-3) and leaving the game (m03/PLAT-09, m04/US-029-1).
+// Other ways off with checks of their own: let go (m00/US-009-1 and its neighbours), unconsciousness
+// (m02/CLB-05), respawn (m03/US-053) and leaving the game (m03/PLAT-09).
 
 private _m6 = call skd_lib_acceptance_m06;
 private _m3 = call skd_lib_acceptance_m03;

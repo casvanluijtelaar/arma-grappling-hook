@@ -12,7 +12,7 @@
 // gets on from the top (PLC-02) and climb over's key brings it standing onto the top. On a
 // dedicated server the server and hc1 have no agh_ropeDrawn (a dedicated server and a headless
 // client draw nothing, docs/placed-rope.md) and hc1 carries no action of the mod. The late joiner
-// of criterion 3 is US-046-3, waiting on DEF-07.
+// of criterion 3 has no check until M14's test round (tests/acceptance/coverage/m03.md).
 
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
