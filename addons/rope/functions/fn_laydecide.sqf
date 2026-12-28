@@ -10,7 +10,8 @@
 //   2. The origin is within the report tolerance of where the server has the unit now or had it at the throw, and the hook
 //      could have flown from it to the touched point (AUTH-03, agh_fnc_flightBack): the flight run back passes within the
 //      report tolerance of the origin, no faster there than the launch speed of the item with the speed the server has the
-//      thrower moving at, throwSpeed at the throw, and a tenth more. Reason: outOfReach.
+//      thrower moving at, throwSpeed at the throw, and a tenth more. A hook that touched under the sea flew to the surface
+//      above there (agh_fnc_seaTop). Reason: outOfReach.
 //   3. The rope count is below the limit. There is no limit until M08.
 // A hook that may is in the laid rope's queue from here on (agh_fnc_layQueue), which decides whether it holds on an edge
 // or lies with none and raises agh_decided then. One that may not is a miss (agh_fnc_missedHook). Returns its landing in the
@@ -24,7 +25,7 @@ private _may = call {
     if (_arrival isEqualTo []) exitWith { false };
     _moving = _moving max vectorMagnitude velocity vehicle _unit;
     private _most = AGH_FLIGHT_OVER * (([agh_throwSpeed, agh_gunSpeed] select (_source isEqualTo "gun")) + _moving);
-    ([_origin, _touched, _arrival, _most] call agh_fnc_flightBack) params ["_gap", "_speed"];
+    ([_origin, [_touched] call agh_fnc_seaTop, _arrival, _most] call agh_fnc_flightBack) params ["_gap", "_speed"];
     _gap <= AGH_REPORT_NEAR && { _speed <= _most }
 };
 if (!_may) exitWith {

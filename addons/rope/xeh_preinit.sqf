@@ -8,7 +8,7 @@
 #include "script_component.hpp"
 
 agh_rope_list = [];
-agh_rope_cache = [-1, objNull, objNull, objNull];
+agh_rope_cache = [-1, objNull, objNull, objNull, objNull, objNull];
 // The ropes this machine draws, by the anchor's netId: [anchor, objects that show its hanging part,
 // its coil's objects, hip drawn through, coil objects shown, when, bare hook, objects of its hanging part at rest]; and the
 // EachFrame handler that keeps the held ones drawn, or -1.
@@ -33,7 +33,7 @@ agh_rope_drawEh = -1;
     if (!isNull _anchor && {!(_anchor getVariable ["agh_rope_removed", false])}) exitWith {};
     [_anchor] call agh_fnc_ropeUndraw;
     agh_rope_list = agh_rope_list - [_anchor, objNull];
-    agh_rope_cache = [-1, objNull, objNull, objNull];
+    agh_rope_cache = [-1, objNull, objNull, objNull, objNull, objNull];
     ["agh_ropeDown", _this] call CBA_fnc_localEvent;
 }] call CBA_fnc_addEventHandler;
 
@@ -46,11 +46,3 @@ agh_lay_spacing = 0.5;
 agh_lay_ms = 0.45;
 agh_lay_queue = [];
 agh_lay_eh = -1;
-agh_lay_anchors = [];
-// What this machine draws the laid ropes with, by the anchor's netId.
-agh_lay_drawn = createHashMap;
-["agh_lay_up", { _this call agh_fnc_layDraw }] call CBA_fnc_addEventHandler;
-["agh_lay_clear", {
-    { deleteVehicle _y } forEach agh_lay_drawn;
-    agh_lay_drawn = createHashMap;
-}] call CBA_fnc_addEventHandler;

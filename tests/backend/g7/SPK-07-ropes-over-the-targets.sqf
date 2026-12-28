@@ -1,6 +1,6 @@
 // @check SPK-07 The user looks at ropes laid over a roof, a balcony, a parapet, a pitched roof, a wall, a container, two towers and a rock, and throws hooks that leave one
 // @tags G7 G7-m14
-// @setups sp-cba
+// @setups sp-cba sp-altis-cba
 // @timeout 300
 
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -9,9 +9,10 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // The look of SPK-07 (plan/implementation-plan.md, section 4) and the first of M14's G7: the scene is backend_lay's
 // "look", which backend/spk/SPK-07-look-scene shows builds. The laid rope is on (agh_lay_live), so every hook the user
-// throws leaves one, which nobody can climb: a rope of the spike has no actions.
+// throws leaves one, which can be retrieved from anywhere along it and not climbed.
 // Run it alone with the user at the machine:
-// `shakedown run --setup sp-cba backend/g7/SPK-07-ropes-over-the-targets`.
+// `shakedown run --setup sp-cba backend/g7/SPK-07-ropes-over-the-targets`, and with `--setup sp-altis-cba` for the same row
+// 36 km from the corner of a large map, where the engine holds a position to 2 mm.
 
 call skd_lib_backend_lay;
 ["the targets in a row, each with ropes laid over it", {
@@ -41,6 +42,6 @@ call skd_lib_backend_lay;
     "1. Walk along the row and round each target. Look at every rope: it lies on roofs, balconies and ground and hangs straight down from edges, as a rope would that was thrown there and pulled tight.",
     "2. Look for a rope that goes through a wall, a roof, a floor or a rock, that hangs in the air where it should lie on something, or that bends where nothing is under it.",
     "3. Look at the hooks: one caught lies over the edge it holds on to, one that missed lies on the ground or roof with its rope leading off over what is between.",
-    "4. You carry six long hooks in a backpack, and no rifle or vest. Select the hook with the game's throwable selection (default G) and throw it at anything here: at a roof's edge, under a balcony, over the wall and right over a house. A second or so after your hook lies still, its rope is laid. Judge how long that takes and whether the rope lies where you threw it. The loose rope that flies with the hook is today's and stays for some seconds beside the new one.",
-    "5. These ropes cannot be climbed, and have no actions: that is M14's. Tell the round what you see, and which target and rope it is at."
+    "4. You carry six long hooks in a backpack, and no rifle or vest. Select the hook with the game's throwable selection (default G) and throw it at anything here: at a roof's edge, under a balcony, over the wall and right over a house. A second or so after your hook lies still, its rope is laid. Judge how long that takes and whether the rope lies where you threw it. The loose rope that flies with the hook goes as the laid one shows.",
+    "5. These ropes cannot be climbed yet. Take one back with Retrieve rope in the scroll menu, from its hook, its middle and its end. Tell the round what you see, and which target and rope it is at."
 ]] call skd_fnc_handOver;

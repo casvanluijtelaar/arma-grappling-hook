@@ -21,7 +21,7 @@ private _toward = if (_arrival isNotEqualTo []) then { _arrival } else {
 };
 createHashMapFromArray [
     ["stage", "touch"], ["origin", _origin], ["touched", _touched], ["normal", _normal], ["toward", _toward],
-    ["object", _object], ["opts", _o], ["ign", _ign], ["arc", [_origin, _touched, _arrival] call agh_fnc_layArc],
+    ["object", _object], ["opts", _o], ["ign", _ign], ["arc", [_origin, [_touched] call agh_fnc_seaTop, _arrival] call agh_fnc_layArc],
     ["solid", []], ["past", []], ["trace", createHashMap], ["rest", []], ["rays", 0], ["units", 0],
     ["caught", false], ["result", []]
 ]

@@ -35,6 +35,14 @@ mode = "singleplayer"
 mods = ["cba", "ace", "agh"]
 world = "VR"
 
+# A large map, where a position is held to 2 mm: past 16.384 km from its south-west corner on both axes, on the runway of
+# Molos (spec/07-tech-stack.md, section 6.7).
+[setups.sp-altis-cba]
+mode = "singleplayer"
+mods = ["cba", "agh"]
+world = "Altis"
+spawn = [26800, 24600]
+
 # The pictures and the video of a release's Workshop page (tools/media, docs/releasing.md). No check names it.
 [setups.media]
 mode = "singleplayer"

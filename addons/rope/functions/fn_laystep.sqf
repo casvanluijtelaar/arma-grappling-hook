@@ -278,6 +278,21 @@ while { _going && { _used < _budget } } do {
             if (_used > 0 && { _used + _need > _budget }) exitWith { _going = false };
             _used = _used + _need;
             reverse _corners;
+            // A rope that falls from a lip with no arc ends at the foot of its last drop, short of anything it would go
+            // up again, or at its lowest where it drops nowhere far enough to climb.
+            if (_t getOrDefault ["foot", false]) then {
+                private _foot = -1;
+                {
+                    _x params ["_i", "_j"];
+                    if (((_corners select _i) select 1) < ((_corners select _j) select 1)) exitWith {};
+                    _foot = _j;
+                } forEach ([_corners] call agh_fnc_layClimbs);
+                if (_foot < 0) then {
+                    private _heights = _corners apply { _x select 1 };
+                    _foot = _heights find (selectMin _heights);
+                };
+                _corners resize (_foot + 1);
+            };
             ([_corners, _o get "length"] call agh_fnc_layLength) params ["_laid", "_spare"];
             _t set ["laid", _laid];
             _t set ["spare", _spare];

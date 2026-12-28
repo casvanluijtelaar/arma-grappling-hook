@@ -23,6 +23,9 @@
 #define AGH_LOOSE_DRAWN 25
 // The first place it is drawn to start at is no further behind its end than the end has gone since the hook left, and this, m.
 #define AGH_LOOSE_FIRST 1
+// The rope that went up is that of a hook drawn within this, m, of where the server says its hook touched
+// (agh_fnc_looseLaid).
+#define AGH_LOOSE_MINE 4
 // Once the hook has touched, the drawn hook is at the rope's end within this, m, and is waited for at most this, s, by the
 // missed hook or the rope that takes its place (ROPE-11).
 #define AGH_LOOSE_JOINED 0.1

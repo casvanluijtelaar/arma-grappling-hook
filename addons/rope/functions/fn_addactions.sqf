@@ -36,9 +36,9 @@ _ids pushBack (_unit addAction [localize "STR_agh_rope_actionGetOn", {
 
 _ids pushBack (_unit addAction [localize "STR_agh_rope_actionRetrieve", {
     params ["_target"];
-    private _anchor = [_target, true] call agh_fnc_ropeInReach;
-    if (isNull _anchor) then { _anchor = [_target, false] call agh_fnc_ropeInReach };
+    private _anchor = [_target, true, true] call agh_fnc_ropeInReach;
+    if (isNull _anchor) then { _anchor = [_target, false, true] call agh_fnc_ropeInReach };
     if (!isNull _anchor) then { [_target, _anchor] call agh_fnc_retrieve };
-}, nil, 1.3, false, true, "", _off + " && {!isNull ([_target, false] call agh_fnc_ropeInReach)}"]);
+}, nil, 1.3, false, true, "", _off + " && {!isNull ([_target, false, true] call agh_fnc_ropeInReach)}"]);
 
 _unit setVariable ["agh_rope_actions", [_unit, _ids]];

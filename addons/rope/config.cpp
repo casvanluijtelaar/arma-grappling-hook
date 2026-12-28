@@ -73,6 +73,7 @@ class CfgFunctions {
             AGH_CFGFUNC(srvRetrieve,srvretrieve);
             AGH_CFGFUNC(clRopeAppeared,clropeappeared);
             AGH_CFGFUNC(ropeCreate,ropecreate);
+            AGH_CFGFUNC(anchorUp,anchorup);
             AGH_CFGFUNC(ropeRemove,roperemove);
             AGH_CFGFUNC(ropeBroken,ropebroken);
             AGH_CFGFUNC(onDisconnect,ondisconnect);
@@ -116,7 +117,10 @@ class CfgFunctions {
             AGH_CFGFUNC(layTick,laytick);
             AGH_CFGFUNC(layPlace,layplace);
             AGH_CFGFUNC(layDraw,laydraw);
-            AGH_CFGFUNC(layRemove,layremove);
+            AGH_CFGFUNC(layPose,laypose);
+            AGH_CFGFUNC(seaTop,seatop);
+            AGH_CFGFUNC(layAdd,layadd);
+            AGH_CFGFUNC(layFromLip,layfromlip);
         };
     };
 };

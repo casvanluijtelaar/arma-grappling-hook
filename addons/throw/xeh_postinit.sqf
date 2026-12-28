@@ -11,6 +11,7 @@
 
 ["agh_ropeUp", {
     params ["_anchor"];
+    if (!isNil { _anchor getVariable "agh_corners" }) exitWith { [_anchor] call agh_fnc_looseLaid };
     private _lip = getPosASL _anchor;
     {
         private _l = agh_loose get _x;

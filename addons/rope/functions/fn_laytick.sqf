@@ -14,7 +14,7 @@
 // hook leaves its rope. The frame that lets a hook fall or puts a rope up traces no further. Where agh_lay_log is an
 // array, a check's, each frame adds [ms of the trace, units, landings in the queue, whether it let a hook fall,
 // whether it put a rope up, ms of the frame before, the dearest slice as [ms, stage, phase], ms of making the hook
-// that falls].
+// that falls, ms of putting the rope up on the server].
 #include "..\script_component.hpp"
 
 private _left = agh_lay_ms;
@@ -25,6 +25,7 @@ private _units = 0;
 private _fell = false;
 private _placed = false;
 private _made = 0;
+private _put = 0;
 private _at0 = count agh_lay_queue;
 private _order = [];
 { _order pushBack [_x get "stillAt", _forEachIndex] } forEach agh_lay_queue;
@@ -34,7 +35,12 @@ _order sort true;
     if ((_l get "stage") isEqualTo "fall") then {
         private _holder = _l get "holder";
         if (isNull _holder) then {
-            if (_l getOrDefault ["dropped", false]) exitWith { _over pushBack _l };
+            // Something else took the hook: it leaves no rope, and none is counted.
+            if (_l getOrDefault ["dropped", false]) exitWith {
+                _over pushBack _l;
+                agh_ropeCount = agh_ropeCount - 1;
+                publicVariable "agh_ropeCount";
+            };
             // The hook the server lets fall, made once in a frame.
             if (_left <= 0) exitWith {};
             private _make = {
@@ -112,14 +118,17 @@ _order sort true;
         if (_ms > (_dear select 0)) then { _dear = [_ms] + _on };
     };
     if (_left > 0 && { (_l get "stage") isEqualTo "done" } && { !(_l getOrDefault ["dropped", false]) || { time - (_l get "stillAt") >= AGH_LAY_STILL } }) then {
-        [_l] call agh_fnc_layPlace;
+        if (isNil "agh_lay_log") then { [_l] call agh_fnc_layPlace } else {
+            _put = (diag_codePerformance [{ _this call agh_fnc_layPlace }, [_l], 1]) select 0;
+            if (isNil { _l get "anchor" }) then { [_l] call agh_fnc_layPlace };
+        };
         _over pushBack _l;
         _left = 0;
         _placed = true;
     };
 } forEach (_order apply { agh_lay_queue select (_x select 1) });
 if (_over isNotEqualTo []) then { agh_lay_queue = agh_lay_queue select { private _l = _x; (_over findIf { _x isEqualRef _l }) < 0 } };
-if (!isNil "agh_lay_log") then { agh_lay_log pushBack [_traced, _units, _at0, _fell, _placed, diag_deltaTime * 1000, _dear, _made] };
+if (!isNil "agh_lay_log") then { agh_lay_log pushBack [_traced, _units, _at0, _fell, _placed, diag_deltaTime * 1000, _dear, _made, _put] };
 if (agh_lay_queue isEqualTo [] && { agh_lay_eh >= 0 }) then {
     removeMissionEventHandler ["EachFrame", agh_lay_eh];
     agh_lay_eh = -1;

@@ -11,10 +11,12 @@
 // once the hip has moved 2 cm: in any frame within AGH_ROPE_NEAR of the player's view, where a rope beside the hip
 // of a swinging climber would show, and at most 20 times a second further off. Keeps the points it drew in the anchor's local
 // variable agh_ropeDrawn. Every rope shows the bare hook on its lip (ROPE-05).
+// A laid rope is drawn by agh_fnc_layDraw.
 #include "..\script_component.hpp"
 
 params ["_anchor"];
 if (!hasInterface || {isNull _anchor} || {_anchor getVariable ["agh_rope_removed", false]}) exitWith {};
+if (!isNil { _anchor getVariable "agh_corners" }) exitWith { [_anchor] call agh_fnc_layDraw };
 
 private _hip = [_anchor] call agh_fnc_ropeHands;
 private _key = netId _anchor;

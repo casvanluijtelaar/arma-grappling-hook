@@ -67,6 +67,7 @@ class CfgFunctions {
             AGH_CFGFUNC(looseDrawn,loosedrawn);
             AGH_CFGFUNC(looseShow,looseshow);
             AGH_CFGFUNC(looseShown,looseshown);
+            AGH_CFGFUNC(looseLaid,looselaid);
             AGH_CFGFUNC(looseRemove,looseremove);
             AGH_CFGFUNC(looseTie,loosetie);
             AGH_CFGFUNC(srvTaken,srvtaken);

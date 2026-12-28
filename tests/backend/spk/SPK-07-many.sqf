@@ -10,7 +10,9 @@
 // SPK-07 step 5 (plan/implementation-plan.md, section 4). Computed landings at ten targets go to the server's own
 // decision with the laid rope on: one alone, ten within a second and ten in one frame, half of them hooks that catch
 // where they touch and the rest hooks that fall first. The queue keeps the time of each of its frames, the trace
-// apart from the rest, making the hook that falls and the anchor.
+// apart from the rest: making the hook that falls, putting the rope up and drawing it. The first simulated thing to come
+// near a rough rock, here the tenth hook, makes the engine take 70 to 110 ms for that frame, whoever makes it
+// (docs/milestones/m14.md, "The long frame").
 
 call skd_lib_backend_lay;
 private _flights = [];
@@ -62,11 +64,25 @@ private _judged = [];
         { if (_forEachIndex > 0) then { private _was = _log select (_forEachIndex - 1); _long pushBack [_x select 5, _was select 3, _was select 4, _was select 0, _was select 7] } } forEach _log;
         ["the five longest frames: ms, let a hook fall, put a rope up, ms trace, ms making the hook that falls", ([_long, [], { _x select 0 }, "DESCEND"] call BIS_fnc_sortBy) select [0, 5]] call skd_fnc_evidence;
         ["ms of making each hook that falls", (_log select { _x select 3 }) apply { _x select 7 }] call skd_fnc_evidence;
+        ["ms of putting each rope up on the server, p1's drawing in the same game not among them", (_log select { _x select 4 }) apply { _x select 8 }] call skd_fnc_evidence;
         ["each rope: caught, fell first, seconds from lying still until laid, units", _late] call skd_fnc_evidence;
         ["the server: frames a second", diag_fps] call skd_fnc_evidence;
         _judged pushBack [_spacing, _share, _name, selectMax _trace, { _x >= 1 } count _trace, count _trace, selectMax (_late apply { _x select 2 }), { (_x select 2) > 0.5 } count _late];
         [{ (_x select 2) > 100 } count _late, "==", 0, "every landing has its rope"] call skd_fnc_expect;
-        call agh_fnc_layRemove;
+        // Drawn again, as each machine with a player draws it once: [m of rope with its coil, objects, ms of the pose, ms of the drawing].
+        ["p1", { count agh_rope_drawn == (_this select 0) }, "p1 draws every rope", 10, [count _landings]] call skd_fnc_waitUntil;
+        ["what drawing each rope costs p1: m, objects, ms working out the pose, ms drawing", ["p1", {
+            agh_rope_list apply {
+                bk_a = _x;
+                [bk_a] call agh_fnc_ropeUndraw;
+                bk_a setVariable ["agh_rope_laid", nil];
+                private _pose = (diag_codePerformance [{ [bk_a] call agh_fnc_layPose }, [], 1]) select 0;
+                private _draw = (diag_codePerformance [{ [bk_a] call agh_fnc_layDraw }, [], 1]) select 0;
+                [bk_a getVariable "agh_length", count (bk_a getVariable ["agh_ropeDrawn", []]) - 1, _pose, _draw]
+            }
+        }] call skd_fnc_on] call skd_fnc_evidence;
+        call (bk_lay get "clear");
+        ["p1", { count agh_rope_drawn == 0 }, "p1 draws none of them", 10] call skd_fnc_waitUntil;
     }] call skd_fnc_step;
 } forEach [
     [0.25, 0.45, "one hook alone", [1, 1], 0], [0.25, 0.45, "ten hooks within a second", [0, 10], 0.1], [0.25, 0.45, "ten hooks in one frame", [0, 10], 0],

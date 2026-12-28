@@ -1,5 +1,5 @@
 // @check THR-03 With the laid rope on every hook thrown or fired leaves a rope, from the edge it holds on or from where it lies still, with one cling where it touched, and a forged landing leaves none
-// @tags backend backend-m14 backend-throw THR-03 THR-02 GUN-04 FB-02 SIG-01 AUTH-03 US-001 US-017 US-025 US-061 ROPE-03 PERF-06
+// @tags backend backend-m14 backend-throw THR-03 ROPE-11 FB-01 ROPE-05 RET-01 CFG-03 ROPE-07 THR-02 GUN-04 FB-02 SIG-01 AUTH-03 US-001 US-017 US-025 US-061 ROPE-03 PERF-06
 // @setups sp-cba dedicated-hc-cba
 // @timeout 600
 
@@ -12,11 +12,15 @@
 // US-001-thrown-hook-catches and US-061-forged-landing-reports read the landing with the switch off. It holds the outcome
 // and the one cling of each landing, the hook that falls past what holds none and lies on the ground, a hook that never
 // lies still, the check of the claimed flight against what a modified client sends and against hooks really thrown and
-// fired, and what making the hook that falls costs apart from the trace.
+// fired, and what making the hook that falls costs apart from the trace. Of each rope it holds the state a check may read
+// (spec/07-tech-stack.md, section 6.4), that p1 draws it as the server poses it, that p1 shows one rope and one hook in
+// every frame from the throw on (ROPE-11), and that a lying hook's rope is counted, retrieved from its hook and its coil
+// and, when its anchor is deleted, leaves its hook where it lay.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_throw;
 call skd_lib_backend_gun;
+call skd_lib_backend_lay;
 call (bk_rope get "cleanup");
 private _p1 = ["p1"] call skd_fnc_player;
 { ["server", _x] call skd_fnc_record } forEach ["agh_decided", "agh_soundPlayed", "agh_ropeLaid"];
@@ -28,7 +32,7 @@ bk_fellEh = ["agh_rope_missed", { params ["_h"]; bk_fell pushBack [_h, getPosASL
     publicVariable "agh_lay_live";
     agh_lay_log = nil;
     ["agh_rope_missed", bk_fellEh] call CBA_fnc_removeEventHandler;
-    call agh_fnc_layRemove;
+    call (bk_lay get "clear");
     { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder");
 }, [], "server"] call skd_fnc_cleanup;
 
@@ -47,10 +51,18 @@ private _landed = {
     params ["_name", "_code", "_args"];
     private _n = ["agh_decided", "agh_soundPlayed", "agh_ropeLaid"] apply { count (["server", _x] call skd_fnc_events) };
     private _f = count bk_fell;
+    ["p1", { call (call skd_lib_backend_lay get "seenStart") }] call skd_fnc_on;
     private _t = createHashMapFromArray (["p1", _code, _args, 40] call skd_fnc_on);
     private _laid = ["server", "agh_ropeLaid", 25, _n select 2] call skd_fnc_waitEvent;
+    bk_a = _laid select 0;
+    ["p1", { !isNil { (_this select 0) getVariable "agh_ropeDrawn" } && { count agh_loose == 0 } }, _name + ": p1 shows the rope and nothing of the hook in flight", 5, [bk_a]] call skd_fnc_waitUntil;
+    private _seen = ["p1", { call (call skd_lib_backend_lay get "seenStop") }] call skd_fnc_on;
+    [_name + ": loose ropes, laid ropes and hooks p1 shows, and for how many frames", _seen] call skd_fnc_evidence;
+    [_seen select { ((_x select 0) select 0) + ((_x select 0) select 1) != 1 }, "==", [], _name + ": one rope in every frame, loose or laid"] call skd_fnc_expect;
+    [_seen select { ((_x select 0) select 2) != 1 }, "==", [], _name + ": one hook in every frame"] call skd_fnc_expect;
     private _new = { params ["_ev", "_from"]; ((["server", _ev] call skd_fnc_events) select [_from]) apply { _x get "args" } };
-    [_t, ["agh_decided", _n select 0] call _new, _laid, ["agh_soundPlayed", _n select 1] call _new, bk_fell select [_f], (_laid select 0) getVariable ["agh_lay_rope", []]]
+    [_t, ["agh_decided", _n select 0] call _new, _laid, ["agh_soundPlayed", _n select 1] call _new, bk_fell select [_f],
+        ["agh_corners", "agh_spare", "agh_parts", "agh_caught"] apply { bk_a getVariable _x }]
 };
 private _throw = {
     params ["_name", "_mag", "_stand", "_dir", "_target", "_angle"];
@@ -68,7 +80,23 @@ private _judge = {
     [_snd apply { _x select 0 }, "==", ["agh_snd_cling"], _name + ": one cling and no other sound"] call skd_fnc_expect;
     if (_touched isNotEqualTo []) then { [((_snd select 0) select 1) distance _touched, "<", 0.1, _name + ": the cling plays where the hook touched"] call skd_fnc_expect };
     [_fell apply { _x select 2 }, "==", _fell apply { "agh_hook_falling" }, _name + ": the falling hook is no ground holder to take from"] call skd_fnc_expect;
-    [{ !isNull (_x select 0) } count _fell, "==", 0, _name + ": the falling hook goes as its rope is laid"] call skd_fnc_expect;
+    ["server", { (_this findIf { !isNull (_x select 0) }) < 0 }, _name + ": the falling hook goes", 5, _fell] call skd_fnc_waitUntil;
+    private _c = _rope select 0;
+    private _long = getText (configFile >> "CfgMagazines" >> _item >> "agh_version") == "long";
+    [["agh_holder", "agh_holderPart", "agh_length", "agh_item", "agh_source"] apply { bk_a getVariable _x }, "==",
+        [objNull, -1, [15, 30] select _long, _item, ["thrown", "gun"] select ("gunhook" in _item)], _name + ": holder, its part, length, item and source"] call skd_fnc_expect;
+    [bk_a getVariable "agh_bottomASL", "==", _c select -1, _name + ": the bottom is the rope's last corner"] call skd_fnc_expect;
+    [(getPosASL bk_a) distance (_c select 0), "<", 0.05, _name + ": the anchor is at the hook"] call skd_fnc_expect;
+    [(_rope select 2) findIf { _x params ["_top", "_bottom", "_out"]; (_top select 2) - (_bottom select 2) < 1.4 || { !(_out isEqualType 0) } }, "==", -1, _name + ": each part has a top over its bottom and a facing"] call skd_fnc_expect;
+    [bk_a, ["p1"]] call (bk_rope get "expectDrawn");
+    // The hook at the end the rope leaves, the rope tied at its eye.
+    ["p1", {
+        params ["_a"];
+        private _hook = (agh_rope_drawn get (netId _a)) select 6;
+        [(_hook modelToWorldVisualWorld [0, 0, 0]) distance ((_a getVariable "agh_ropeDrawn") select 0), (vectorUp _hook) select 2]
+    }, [bk_a]] call skd_fnc_on params ["_eye", "_up"];
+    [_eye, "<", 0.35, _name + ": the rope leaves the hook at its eye"] call skd_fnc_expect;
+    if (_want == "catch") then { [_up, "<", -0.9, _name + ": its shank hangs down the face"] call skd_fnc_expect } else { [abs _up, "<", 0.5, _name + ": it lies along the ground"] call skd_fnc_expect };
     _rope select 0
 };
 
@@ -101,6 +129,31 @@ private _judge = {
     [abs (((_c select 0) select 2) - _ground), "<", 0.3, "shot at the bare face: the rope starts on the ground"] call skd_fnc_expect;
     // The seam between the stack's two containers, 2.6 m up: a hook in it falls in front of them and not inside one.
     [((_c select 0) select 1) < _southY, "==", true, "shot at the seam: the rope starts in front of the face"] call skd_fnc_expect;
+}] call skd_fnc_step;
+
+["a lying hook's rope is counted, retrieved from its hook and from its coil, and broken leaves its hook where it lay", {
+    call (bk_lay get "clear");
+    ["server", { agh_ropeCount == 0 }, "no rope is counted", 5] call skd_fnc_waitUntil;
+    {
+        private _where = _x;
+        private _r = ["to retrieve " + _where, "agh_hook_long", [1000, 1030, _ground], 180, [1000, 1021, _ground], 45] call _throw;
+        [agh_ropeCount, "==", 1, "the rope counts"] call skd_fnc_expect;
+        private _c = (_r select 5) select 0;
+        if (_where == "broken") then {
+            deleteVehicle bk_a;
+            ["server", { agh_ropeCount == 0 && { count (allMissionObjects "agh_hook_holder") == 1 } }, "broken, the rope is off the count and its hook is one to take", 5] call skd_fnc_waitUntil;
+            private _h = (allMissionObjects "agh_hook_holder") select 0;
+            [magazineCargo _h, "==", ["agh_hook_long"], "it is the hook thrown"] call skd_fnc_expect;
+            [_h distance ASLToAGL (_c select 0), "<", 1, "where the rope's hook lay"] call skd_fnc_expect;
+            deleteVehicle _h;
+        } else {
+            private _pos = if (_where == "its hook") then { (_c select 0) vectorAdd [0, -1.5, 0] } else { (_c select -1) vectorAdd [0, 2.2, 0] };
+            ["p1", { (_this select 0) removeMagazines "agh_hook_long" }, [_p1]] call skd_fnc_on;
+            ["p1", _pos, 0] call skd_fnc_place;
+            ["p1", bk_a] call (bk_rope get "retrieve");
+        };
+        ["p1", { count agh_rope_drawn == 0 && { isNull ((agh_rope_list - [objNull]) param [0, objNull]) } }, "p1 draws and lists it no more", 5] call skd_fnc_waitUntil;
+    } forEach ["its hook", "its coil", "broken"];
 }] call skd_fnc_step;
 
 ["a hook that hits a vehicle, a person, a fence, a tree or a bush goes on to the ground", {
@@ -236,5 +289,5 @@ private _judge = {
     { if (_x select 3 && { _forEachIndex + 1 < count agh_lay_log }) then { _after pushBack ((agh_lay_log select (_forEachIndex + 1)) select 5) } } forEach agh_lay_log;
     ["ms of making each hook that falls; mean, most", [_made, _made call BIS_fnc_arithmeticMean, selectMax _made]] call skd_fnc_evidence;
     ["ms of the frame that made each", _after] call skd_fnc_evidence;
-    [count _made, "==", count bk_fell - 3, "each hook that fell for a rope was timed, the three misses apart"] call skd_fnc_expect;
+    [count _made, "==", count bk_fell - 4, "each hook that fell for a rope was timed, the three misses and the broken rope's hook apart"] call skd_fnc_expect;
 }] call skd_fnc_step;

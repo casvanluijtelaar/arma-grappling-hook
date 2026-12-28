@@ -33,10 +33,17 @@ bk_lay = createHashMapFromArray [
 
     // --- on any machine -----------------------------------------------------------------------------
 
-    // [from, to] call ray: the first surface as the mod's own rays meet it, or []: [pos, normal, object, parent, ...].
+    // [from, to] call ray: the first surface as the mod's own rays meet it, or []: [pos, normal, object, parent, ...]. A
+    // rope or a hook this machine draws meets a ray too, and is no surface: it is looked past.
     ["ray", {
         params ["_a", "_b", ["_lod", "GEOM"]];
-        (lineIntersectsSurfaces [_a, _b, objNull, objNull, true, 1, _lod, "VIEW"]) param [0, []]
+        private _hit = (lineIntersectsSurfaces [_a, _b, objNull, objNull, true, 1, _lod, "VIEW"]) param [0, []];
+        private _drawn = { !isNull (_this select 2) && { ((getModelInfo (_this select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"] } };
+        if (_hit isNotEqualTo [] && { _hit call _drawn }) then {
+            private _all = lineIntersectsSurfaces [_a, _b, objNull, objNull, true, 32, _lod, "VIEW"];
+            _hit = _all param [_all findIf { !(_x call _drawn) }, []];
+        };
+        _hit
     }],
 
     // [cases, options] call port: the cases of SPK-07-port through the mod's functions. Returns [[worst gap of the
@@ -487,12 +494,57 @@ bk_lay = createHashMapFromArray [
         _worst + [count _pts, _span, _arc]
     }],
 
+    // call clear, on the server: every laid rope and every landing in the queue goes, with the hooks still falling, and the
+    // count is what is left.
+    ["clear", {
+        {
+            private _h = _x getOrDefault ["holder", objNull];
+            if (!isNull _h) then { deleteVehicle _h };
+            agh_ropeCount = agh_ropeCount - 1;
+        } forEach agh_lay_queue;
+        agh_lay_queue = [];
+        { [_x, "retrieved"] call agh_fnc_ropeRemove } forEach ((allMissionObjects "agh_anchor") select { !isNil { _x getVariable "agh_corners" } });
+        agh_ropeCount = agh_ropeCount max 0;
+        publicVariable "agh_ropeCount";
+    }],
+
+    // [] call seenStart, on a machine with a player: until [] call seenStop, keeps for every frame what this machine shows of
+    // the hooks thrown from now on (ROPE-11): [loose ropes, laid ropes, hooks], a hook being one drawn in flight, a falling
+    // one or the one of a laid rope. seenStop returns each different reading in turn as [reading, frames], from the first
+    // frame with a loose rope on.
+    ["seenStart", {
+        bk_seen = [];
+        bk_seenOld = +agh_rope_list;
+        bk_seenEh = addMissionEventHandler ["EachFrame", {
+            private _new = agh_rope_list - bk_seenOld - [objNull];
+            private _loose = values agh_loose;
+            private _shows = { !isNull _x && { !isObjectHidden _x } };
+            private _now = [
+                { !isNull (_x get "rope") } count _loose,
+                { !isNil { _x getVariable "agh_ropeDrawn" } } count _new,
+                ({ (_x get "hook") call { !isNull _this && { !isObjectHidden _this } } } count _loose)
+                    + (_shows count (nearestObjects [player, ["agh_hook_falling"], 200]))
+                    + ({ private _h = (agh_rope_drawn getOrDefault [netId _x, [0, 0, 0, 0, 0, 0, objNull]]) select 6; !isNull _h && { !isObjectHidden _h } } count _new)
+            ];
+            if (bk_seen isEqualTo [] && { (_now select 0) == 0 }) exitWith {};
+            if (bk_seen isNotEqualTo [] && { ((bk_seen select -1) select 0) isEqualTo _now }) then { private _e = bk_seen select -1; _e set [1, (_e select 1) + 1] } else { bk_seen pushBack [_now, 1] };
+        }];
+    }],
+    ["seenStop", {
+        removeMissionEventHandler ["EachFrame", bk_seenEh];
+        +bk_seen
+    }],
+
     // --- in the body ---------------------------------------------------------------------------------
 
     // [targets, y] call row (body): the targets in a row on VR, straight, with their simulation off, 30 m of open ground
-    // between them. Returns them as [object, class, target].
+    // between them. Returns them as [object, class, target]. The game's ambient animals are off until the check ends: a map
+    // such as Altis has them, and after a minute or two of them the engine takes over 14 s to delete a building, longer
+    // than the reset before the next check waits.
     ["row", {
         params ["_targets", ["_y", 2600], ["_x0", 1200], ["_gap", 30]];
+        ["p1", { bk_layLife = environmentEnabled; enableEnvironment [false, bk_layLife select 1] }] call skd_fnc_on;
+        [{ enableEnvironment bk_layLife }, [], "p1"] call skd_fnc_cleanup;
         private _px = _x0;
         private _objs = _targets apply {
             _x params ["_cls", "_target"];
@@ -507,7 +559,7 @@ bk_lay = createHashMapFromArray [
             [_o, _cls, _target]
         };
         ["server", { ((_this select 0) findIf { abs (((getPosATL _x) select 1) - (_this select 1)) > 1 }) == -1 }, "every target stands in the row", 10, [_objs apply { _x select 0 }, _y]] call skd_fnc_waitUntil;
-        [{ ["server", { agh_lay_live = false; call agh_fnc_layRemove }] call skd_fnc_on }, [], "server"] call skd_fnc_cleanup;
+        [{ ["server", { agh_lay_live = false; call (call skd_lib_backend_lay get "clear") }] call skd_fnc_on }, [], "server"] call skd_fnc_cleanup;
         _objs
     }],
 
@@ -534,10 +586,12 @@ bk_lay = createHashMapFromArray [
     }],
 
     // call look (body): the scene of SPK-07's G7: nine targets in a row, each with ropes the server laid for computed
-    // throws at it, drawn on p1; the laid rope stays on, so p1's own throws leave one too. Returns [targets, landings].
+    // throws at it, drawn on p1; the laid rope stays on, so p1's own throws leave one too. On Altis, sp-altis-cba, the row
+    // stands by the airfield of Molos. Returns [targets, landings].
     ["look", {
         private _use = ["Land_i_Shop_01_V1_F", "Land_i_House_Big_02_V1_F", "Land_Cargo_HQ_V1_F", "Land_i_Stone_HouseBig_V1_F", "Land_Mil_WallBig_4m_F", "Land_Cargo20_military_green_F", "Land_Cargo_Patrol_V1_F", "Land_Cargo_Tower_V1_F", "Land_BluntRock_wallH"];
-        private _objs = [(bk_lay get "targets") select { (_x select 0) in _use }, 2600, 1200, 22] call (bk_lay get "row");
+        private _far = worldName == "Altis";
+        private _objs = [(bk_lay get "targets") select { (_x select 0) in _use }, [2600, 24600] select _far, [1200, 26800] select _far, 22] call (bk_lay get "row");
         private _flights = [];
         {
             private _all = [_x select 0] call (bk_lay get "throws");

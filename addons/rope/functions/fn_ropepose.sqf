@@ -7,10 +7,15 @@
 // every machine that has the state gets the same points (MP-01). The hip is an ASL point or [] for none; left out,
 // it is the hip this machine sees, agh_fnc_ropeHands, as the contract's [anchor] call agh_fnc_ropePose has it
 // (spec/07-tech-stack.md, section 6.5). The server's rope, against which every machine's drawn rope is measured, is
-// this pose on the server with that hip, the one MP-01 holds every machine's drawn rope to.
+// this pose on the server with that hip, the one MP-01 holds every machine's drawn rope to. A laid rope lies as
+// agh_fnc_layPose has it.
 #include "..\script_component.hpp"
 
 params ["_anchor", "_hip"];
+if (!isNil { _anchor getVariable "agh_corners" }) exitWith {
+    ([_anchor] call agh_fnc_layPose) params ["_pts", "_coil"];
+    _pts + _coil
+};
 if (isNil "_hip") then { _hip = [_anchor] call agh_fnc_ropeHands };
 ([_anchor, _hip] call agh_fnc_ropeParts) params ["_hang", "_coil"];
 if (_coil == 0) exitWith { _hang };
