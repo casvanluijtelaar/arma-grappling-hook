@@ -1,5 +1,6 @@
 # How the acceptance suite works
 
+* [The checks by story](suite.md) - The 44 checks of the acceptance suite, one for each story or course of play, with the past faults each catches, and the stories no check holds and why.
 * [The faults a new check must still catch](regressions.md) - Each closed finding against the mod whose check is deleted until M14's test round, with the fault in one line and what a new check must show so that it fails if the fault returns.
 * [The acceptance suite of M00](m00-suite.md) - How the test developer's checks of M00 build their scene, drive the placed rope as the player, read a let go and a fall's damage, which setups they run in, and what building them learned.
 * [The acceptance suite of M01](m01-suite.md) - How the test developer's checks of M01 throw the hook as the player, aim it, find a balcony's lip themselves, forge landing reports as a modified client, judge the log after the run, what goes to G7, and what building them learned.
