@@ -1,5 +1,5 @@
 // @check SPK-07 Ten hooks landing within a second, through the server queue: under 1 ms of trace in any frame, each rope laid within 0.5 s of its hook lying still
-// @tags backend backend-m14 backend-rope SPK-07 ROPE-10 PERF-06 PERF-02
+// @tags backend backend-m14 backend-lay SPK-07 ROPE-10 PERF-06 PERF-02
 // @setups sp-cba dedicated-hc-cba
 // @timeout 600
 

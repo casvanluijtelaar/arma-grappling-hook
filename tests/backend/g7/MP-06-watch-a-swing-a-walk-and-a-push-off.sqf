@@ -12,7 +12,7 @@
 // lip A; p1 gets on from the foot of the face and, once the user has p2's window, goes through a loop for 10 minutes at
 // 10 m of rope above the hip: a push off straight out, a push off to the right, a walk to the left for 4 s and back, a
 // walk to the right for 4 s and back, a bound down the wall (a push off with slide held), then down to 2 m above the
-// ground, a let go, and on again. The swing onto a balcony is backend/g7/CLB-15-watch-a-step-off-onto-a-balcony. p2
+// ground, a let go, and on again. p2
 // stands 12 m out from the face. Run it alone with the user at the machine:
 // `shakedown run --setup dedicated-two-cba backend/g7/MP-06-watch-a-swing-a-walk-and-a-push-off`.
 

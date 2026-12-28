@@ -1,5 +1,5 @@
 // @check SPK-07 Ropes laid over every target of ROPE-03, a balcony, a railing, a pitched roof, a tower on legs and a wall under 0.2 m, at three spacings: none through anything solid, hooks caught, climbers faced to the wall
-// @tags backend backend-m14 backend-rope SPK-07 ROPE-10 ROPE-03 PERF-06
+// @tags backend backend-m14 backend-lay SPK-07 ROPE-10 ROPE-03 PERF-06
 // @setups sp-cba dedicated-hc-cba
 // @timeout 1800
 

@@ -139,7 +139,7 @@
 // Ground under a climber's feet is a surface within this of them, below (CLB-16).
 #define AGH_FEET_GROUND 0.1
 // The height of the game's standing soldier, for the room to stand up in (CLB-16), measured in M17
-// (tests/backend/climb/CLB-16-stand-height).
+// (tests/backend/climb/CLB-08-the-room-fits-the-crouch).
 #define AGH_STAND_HEIGHT 1.9
 // How far out from the face the ground under a climber's feet goes on for them to stand on it (CLB-16).
 #define AGH_FOOT_EDGE 0.15

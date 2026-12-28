@@ -24,7 +24,9 @@ But for the part above, none of this has run on `28a7c76`. What is not run is no
 - **G7**, every look of `plan/milestones/m06.md`, "Exit criteria". By hand on a Windows dedicated server: BattlEye on with the README's exception, a mission with the README's whitelist entries, and the same mission without `agh_fnc_srvHeight`. The README's BattlEye text rests on community notes the research marks unconfirmed. The user has approved the pictures and the video.
 - **The item**: Steam's public record shows the update with its description, tags, video, required item and change note. Nobody has recorded a look at the page, and the copy Steam delivers has not been held to the kept build.
 
-Two readings of `docs/milestones/m06.md`, "Left for the machine that runs two clients", items 2 and 4, wait too: whether a grapple gun's shot still reads no speed after `ROPE-11-the-loose-rope-is-the-game-s-rope` in a session at some 150 frames a second, and what the look for a top and a climb's frame cost there.
+Two readings of `docs/milestones/m06.md`, "Left for the machine that runs two clients", items 2 and 4, wait too: whether a grapple gun's shot still reads no speed after several throws in one session at some 150 frames a second, and what the look for a top and a climb's frame cost there.
+
+The performance run of the next release has no test for four of its readings, whose tests are deleted by the user's decision of 2026-12-28 and are in git at `26bfd9d`: what a hook in flight and a look for a top cost among 20 ropes, what ropes and hooks at rest cost (PERF-01, PERF-02), and that each rope is one join entry (PERF-04). Step 3 of M14 changes what a rope and its drawing are (`plan/milestones/m14.md`), so its own timings are where the first two and the third are read anew, and its dedicated pass is where the fourth is.
 
 ## The gap
 

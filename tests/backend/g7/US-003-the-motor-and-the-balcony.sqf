@@ -9,7 +9,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // M17's G7 (plan/milestones/m17.md, "Exit criteria"), the motor and the balcony: the stack of containers with a placed
 // long rope at lip A; a balcony, a container against the stack's south face 5.4 m up, its west end 1 m east of that
-// rope, as backend/climb/CLB-16-a-swing-onto-a-balcony-takes-the-climber-off-the-rope builds it; and p1 on the ground 10 m south of the stack with an MX, the grapple gun
+// rope; and p1 on the ground 10 m south of the stack with an MX, the grapple gun
 // loaded with a long gun hook and a second one. Run it alone with the user at the machine:
 // `shakedown run --setup sp-cba backend/g7/US-003-the-motor-and-the-balcony`.
 

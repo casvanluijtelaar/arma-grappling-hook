@@ -44,22 +44,22 @@ When a player leaves or crashes, the server's `HandleDisconnect` frees every rop
 
 ## Every way off a rope
 
-Every way a climber comes off a rope frees it on the server (MP-02). The climber's machine ends the hold, `agh_fnc_holdEnd`, with a reason, and tells the server with `agh_fnc_srvLeave`; the server frees the rope with `agh_fnc_setHolder`.
+Every way a climber comes off a rope frees it on the server (MP-02). The climber's machine ends the hold, `agh_fnc_holdEnd`, with a reason, and tells the server with `agh_fnc_srvLeave`; the server frees the rope with `agh_fnc_setHolder`. The ways with no test get one from the test developer in M14's step 5 (`plan/milestones/m14.md`).
 
 | How the climber comes off | What frees the rope | Held by |
 |---|---|---|
-| Lets go, by key or menu, swinging or still, and falls | `srvLeave`, `letGo` | `backend/climb/PR-07-get-on-climb-let-go`, `backend/climb/CLB-02-let-go-as-the-game-fall`, `backend/climb/CTL-02-let-go-scroll-menu` |
-| Climbs over at the top | the server's own grant, `agh_fnc_srvClimbOver` | `backend/climb/PR-08-slide-end-top-climb-over` |
-| Steps off onto a top beside the rope | the same | `backend/spk/SPK-08-step-off` |
+| Lets go, by key or menu, swinging or still, and falls | `srvLeave`, `letGo` | `backend/climb/PR-07-get-on-climb-let-go`, `backend/climb/US-009-1-let-go-falls-h2` |
+| Climbs over at the top | the server's own grant, `agh_fnc_srvClimbOver` | none until M14's step 5 |
+| Steps off onto a top beside the rope | the same | none until M14's step 5 |
 | Climbs or slides down to the ground | `srvLeave`, `ground` | `backend/climb/PR-07-get-on-climb-let-go`, `backend/climb/PR-07-ground-in-a-long-frame` |
-| Their feet come down on solid ground elsewhere | `srvLeave`, `ground` | `backend/climb/CLB-16-a-swing-onto-a-balcony-takes-the-climber-off-the-rope` |
-| Goes unconscious, by the game or by ACE | `srvLeave`, `down`, or the server's look twice a second, whichever is first | `backend/climb/CLB-05-unconscious-drops-at-the-foot`, `backend/climb/CLB-05-unconscious-after-a-slide` |
+| Their feet come down on solid ground elsewhere | `srvLeave`, `ground` | none until M14's step 5 |
+| Goes unconscious, by the game or by ACE | `srvLeave`, `down`, or the server's look twice a second, whichever is first | none until M14's step 5 |
 | Dies | the same | `backend/rope/MP-02-every-other-way-off-a-rope-frees-it` |
-| Respawns after dying on it | the death; the new unit is on no rope | `backend/rope/CTL-02-actions-after-respawn`, on a dedicated server |
+| Respawns after dying on it | the death; the new unit is on no rope | none until M14's step 5 |
 | Is put into a vehicle | `srvLeave`, `moved`, or the server's look | `backend/rope/MP-02-every-other-way-off-a-rope-frees-it` |
 | Is moved by a mission, an admin or another mod, more than 5 m in a frame (`AGH_MOVED_FAR`) | `srvLeave`, `moved` | the same |
-| Leaves the game or crashes | `HandleDisconnect`, `agh_fnc_onDisconnect` | the same, for the server's part; `backend/rope/US-029-holder-leaves`, on a dedicated server |
-| The rope is removed or breaks | the rope goes with its holder | `backend/rope/ROPE-07-anchor-deleted` |
+| Leaves the game or crashes | `HandleDisconnect`, `agh_fnc_onDisconnect` | the same, for the server's part |
+| The rope is removed or breaks | the rope goes with its holder | none until M14's step 5 |
 | Any of them, and the server never hears of it | the climber's next request to get on a rope | `backend/rope/MP-02-every-other-way-off-a-rope-frees-it` |
 
 A climber put into a vehicle or moved away stays there: the hold ends in the next frame and puts them nowhere. A move of 5 m or less in one frame is taken back by the hold, which puts the climber on the rope again. A modified client that moves its own climber further in a frame so takes them off the rope, and frees no other (US-073).
@@ -82,7 +82,7 @@ A blocked call drops nobody (MP-05): no machine waits on an answer to stay on a 
 
 ## A climber through lag
 
-The climber's machine moves its climber each frame by its own swing and asks the server for nothing to stay on (C3), and the server frees a hold only on a let go, a climb over, the ground, a removed or broken rope, unconsciousness or death, a vehicle, a move their own machine reports, their own next request to get on or a disconnect, never on a late or missing report (CLB-10). A frame of 0.05 s or longer counts as 0.05 s in the swing (US-074). `backend/climb/CLB-10-a-climber-stays-on-through-a-stalling-server-and-long-frames` climbs a climber up and down while the server and the climber's own game each hold a frame 0.3 s in every second, so every report and update arrives late and in bursts: the climber is on the rope in every frame.
+The climber's machine moves its climber each frame by its own swing and asks the server for nothing to stay on (C3), and the server frees a hold only on a let go, a climb over, the ground, a removed or broken rope, unconsciousness or death, a vehicle, a move their own machine reports, their own next request to get on or a disconnect, never on a late or missing report (CLB-10). A frame of 0.05 s or longer counts as 0.05 s in the swing (US-074). With the server and the climber's own game each holding a frame 0.3 s in every second, so every report and update arrives late and in bursts, a climber going up and down is on the rope in every frame.
 
 ## What ropes cost
 

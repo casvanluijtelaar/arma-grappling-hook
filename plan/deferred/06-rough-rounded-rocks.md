@@ -20,7 +20,7 @@ The edge finder decides a rough rock lip by ROPE-03 parts 1 to 3 as any lip, the
 
 The readings, in `sp-cba`, on the vanilla rocks of ROPE-03, 2026-12-09:
 
-| Build | Backend test, rock lips | Acceptance check `US-025-5-rock-cliff` |
+| Build | Backend test, rock lips | Acceptance check of the rock cliff, US-025 (in git at `3ae8235`) |
 |---|---|---|
 | Before the rounded top and the longer walk; the oracle counting only lips with a level top at the corner and a sheer drop | run `r-20261209-184741-1`: 1,483 of 1,521 landings, 97.5%; 27 of 27 placements | run `r-20261209-185152-1`: 25 of 50 throws; run `r-20261209-191942-1`: 24 of 50 |
 | The rounded top within 0.6 m; the oracle counting rounded tops and the drop down the face | run `r-20261209-194842-12`: 1,771 of 2,374, 74.6%; 61 of 111, 55.0% | run `r-20261209-195051-13`: 28 of 50 |
@@ -57,4 +57,4 @@ Option 4 until M14 is built and players have thrown at rocks with it, since a ro
 1. The backend test `backend/throw/ROPE-03-edge-finder-targets` holds the rough rock lips to ROPE-03's bar: at least 95% of their landings and 85% of their placements decided right, per kind of target.
 2. The rock cliff's real lips and every other kind of target decide no fewer right than in run `r-20261209-212056-3`, and no miss target catches.
 3. A landing decision costs a mean under 1 ms and a placement under 5 ms in the same run (PERF-06).
-4. ROPE-03 and US-025 criterion 3 hold the rock cliff at every lip, and `acceptance/m01/US-025-5-rock-cliff` catches at least 95 of 100 judged throws.
+4. ROPE-03 and US-025 criterion 3 hold the rock cliff at every lip, and an acceptance check that throws at it catches at least 95 of 100 judged throws.

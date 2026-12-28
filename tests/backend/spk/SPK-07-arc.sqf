@@ -1,5 +1,5 @@
 // @check SPK-07 The flight arc rebuilt from the origin and the first contact, within 0.25 m of the recorded flight of throws and shots
-// @tags backend backend-m14 backend-rope SPK-07 ROPE-10 THR-02 GUN-06
+// @tags backend backend-m14 backend-lay SPK-07 ROPE-10 THR-02 GUN-06
 // @setups sp-cba dedicated-hc-cba
 // @timeout 600
 

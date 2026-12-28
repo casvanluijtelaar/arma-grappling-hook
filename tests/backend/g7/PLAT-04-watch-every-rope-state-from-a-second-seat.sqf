@@ -10,8 +10,7 @@
 // M05's look with a second player, carried to M06 (DEF-07; PLAT-04, CLB-03, docs/animations.md, "Every machine shows
 // the climber's state"): every rope state, the hip and the turn on the wall, which other machines draw from the states
 // the server relays, from a second player's seat. The stack of containers with the long rope at lip A; p1 carries an MX
-// and a P07 and, once the user has p2's window, goes through the loop backend/g7/CLB-03-a-climber-seen-and-the-models
-// gives its soldier, for 10 minutes: to 14 m of rope above the hip, holds, switches to the pistol and back, turns 115
+// and a P07 and, once the user has p2's window, goes through a loop for 10 minutes: to 14 m of rope above the hip, holds, switches to the pistol and back, turns 115
 // degrees to the right and climbs up turned, turns 115 degrees to the left and climbs down turned, turns back to the
 // wall, walks the wall to the left and swings back, pushes off, climbs to 8 m and slides. p2 stands 10 m out from the
 // face. Run it alone with the user at the machine:

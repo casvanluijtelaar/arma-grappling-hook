@@ -104,16 +104,6 @@ bk_rope = createHashMapFromArray [
         _problems joinString "; "
     }],
 
-    // [] call drawnAs, on a machine with a player: what this machine draws its ropes with (ROPE-05): [objects
-    // made, objects the engine refused as a feature, objects not of the rope model, objects not at the
-    // model's own size].
-    ["drawnAs", {
-        private _objs = [];
-        { _y params ["", "_hang", "_coilObjs", "", "", "", "", "_rest"]; _objs append (_hang + _coilObjs + (_rest - _hang)) } forEach agh_rope_drawn;
-        [count _objs, agh_rope_nearOnly, { ((toLower ((getModelInfo _x) select 1)) find "rope.p3d") < 0 } count _objs,
-            { abs (getObjectScale _x - 1) > 0.001 } count _objs]
-    }],
-
     // [unit, items] call give, where the unit is local: a backpack, no placed hook but the items given.
     ["give", {
         params ["_u", "_items"];
@@ -179,29 +169,6 @@ bk_rope = createHashMapFromArray [
         _u setDamage 0;
         _u setUnconscious false;
         true
-    }],
-
-    // [unit] call medState, where the unit is local: what keeps it down, for a check's evidence: alive,
-    // lifeState, damage, the engine's unconscious flag and incapacitated state, the animation, and with
-    // ACE the medical state machine's state and every ace_medical variable on the unit, by name.
-    ["medState", {
-        params ["_u"];
-        private _out = [
-            ["alive", alive _u], ["lifeState", lifeState _u], ["damage", damage _u],
-            ["incapacitatedState", incapacitatedState _u], ["animationState", animationState _u],
-            ["time", time]
-        ];
-        if (!isNil "ace_medical_STATE_MACHINE") then {
-            _out pushBack ["aceState", [_u, ace_medical_STATE_MACHINE] call CBA_statemachine_fnc_getCurrentState];
-        };
-        {
-            if ((_x find "ace_medical") == 0 || { _x isEqualTo "ace_isunconscious" }) then {
-                private _v = _u getVariable [_x, "<nil>"];
-                if !(_v isEqualTypeAny [0, true, "", []]) then { _v = str _v };
-                _out pushBack [_x, _v];
-            };
-        } forEach (allVariables _u);
-        _out
     }],
 
     // [unit] call keepAlive, where the unit is local: the unit takes no damage, and the most damage the

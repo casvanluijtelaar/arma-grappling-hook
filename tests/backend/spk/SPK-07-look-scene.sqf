@@ -1,5 +1,5 @@
 // @check SPK-07 The scene of the look at the laid ropes builds: every rope laid and drawn, none through anything solid, and off again after
-// @tags backend backend-m14 backend-rope SPK-07 ROPE-10
+// @tags backend backend-m14 backend-lay SPK-07 ROPE-10
 // @setups sp-cba dedicated-hc-cba
 // @timeout 300
 

@@ -34,6 +34,6 @@ Option 1, as a round of its own after M17, for the gun hooks, the gun's own maga
 ## Acceptance criteria
 
 - Loading either gun hook into the gun, by the reload key or by the inventory, plays the mod's own reload gesture on the player's machine and on every machine that sees them, and the gun is loaded at its end, as ITM-04 says.
-- `backend/gun/ITM-04-the-gun-loads-as-any-magazine-and-fires-at-its-speed` passes, and a backend test reads the gesture played by a reload of the gun.
+- The gun loads as any magazine and fires at its speed (ITM-04), and a backend test reads that and the gesture played by a reload of the gun.
 - The user looks at it in G7 and accepts it as sticking the hook into the barrel.
 - A gun hook lying in the world, on the ground or in a box, shows a model of its own that the user tells apart from the thrown hook, and the user accepts it in G7.

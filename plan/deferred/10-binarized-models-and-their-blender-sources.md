@@ -36,5 +36,5 @@ Option 1, done in M05.
 
 1. The hook's and the gun's models have Blender sources in the repository, and one run of a script in `tools/` rebuilds them to the same files. Met.
 2. Each model has a texture, a shadow LOD and at least one lower LOD; the build binarizes them, and G1 passes with no warning. Met.
-3. `backend/items/ITM-03-own-models-and-pictures` passes, and no machine's log names a model error. Met (`docs/milestones/m05.md`).
+3. A check that every item and object of the mod shows a model and a picture of its own passes (ITM-03), and no machine's log names a model error. Met (`docs/milestones/m05.md`).
 4. The user signs off the models in G7.

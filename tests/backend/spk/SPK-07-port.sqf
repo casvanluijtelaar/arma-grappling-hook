@@ -1,5 +1,5 @@
 // @check SPK-07 The port: the prototype's profiles simplified, looked at for a lip, pulled taut and laid to length by the mod's SQF, every corner within 1 cm of the prototype's
-// @tags backend backend-m14 backend-rope SPK-07 ROPE-10
+// @tags backend backend-m14 backend-lay SPK-07 ROPE-10
 // @setups sp-cba dedicated-hc-cba
 // @timeout 120
 
