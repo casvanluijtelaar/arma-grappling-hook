@@ -17,4 +17,5 @@ As a player, I want a hook thrown over a wall to leave a rope that hangs down bo
 
 1. Given I throw a hook over a wall and it comes to rest on the far side, then its rope lies from the hook to the wall, up and over it and down my side, through no part of the wall, the same for every player.
 2. On either side I can get on at the foot of the wall, climb up and stop at the crest, hanging, and climb down or slide back to the ground.
-3. Given the rope is too short to come down my side, then it ends where its length ends, and never hangs from a point in the air beside the wall.
+3. When I climb over at the crest of a wall too thin to stand on, I am off the rope and fall down the other side, and the rope stays as it lay.
+4. Given the rope is too short to come down my side, then it ends where its length ends, and never hangs from a point in the air beside the wall.

@@ -181,7 +181,7 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 | CLIMBING_DOWN, SLIDING | Reaches a stop, a top the rope lies across with room to stand on it (CLB-13) | — | OFF, on it; the rope is FREE (CLB-16). |
 | CLIMBING_UP | Reaches the lip of a stop, or a crest (CLB-13) | — | AT_TOP there. |
 | CLIMBING_UP, CLIMBING_DOWN, SLIDING | Reaches any other bend of the rope (CLB-13) | — | Unchanged: they go on past it. |
-| AT_TOP | Climb over | Room above the lip for a crouching player (CLB-08) | CLIMBING_OVER, then OFF, crouched on the top. Without room: stays AT_TOP, "no room" hint. |
+| AT_TOP | Climb over | Room above the lip for a crouching player (CLB-08) | CLIMBING_OVER, then OFF, crouched on the top, or falling down the other side of one too thin to stand on (CLB-13). Without room: stays AT_TOP, "no room" hint. |
 | ON_ROPE | Let go | — | FALLING with the velocity they had, mid-swing included; normal fall damage (CLB-02, CLB-14). |
 | ON_ROPE | Unconscious or dead | — | Released at once, whole body, falls (CLB-05). |
 | ON_ROPE | Put into a vehicle, or moved more than 5 m in one frame, by the mission, an admin or another mod | — | OFF, where they were put; the rope is FREE (CLB-10, MP-02). |

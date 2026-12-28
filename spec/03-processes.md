@@ -81,7 +81,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 1. [player] At AT_TOP, or with a top within the reach to step off of their feet (CLB-15), presses climb over (CTL-01), or chooses it in the interaction menu where the menu is shown.
 2. [client] Sends the server the request.
 3. [server] Checks the player is the holder. At the top, runs the room check above the lip (CLB-08). Elsewhere on the rope, finds the top the way a placement does, looking the way the player faces from their feet as the server has them, within the reach to step off, and runs the room check above its lip (CLB-15). Refusal: no room; the player stays where they are and can wait, climb, swing or let go. With no top in reach, the request does nothing.
-4. [server] Grants and frees the rope. [client] Plays the climb-over movement over that lip and leaves the player crouched on the top, holding the weapon they held on the rope (CLB-09). The rope stays up for others (MP-03).
+4. [server] Grants and frees the rope. [client] Plays the climb-over movement over that lip and leaves the player crouched on the top, or falling down the other side of one too thin to stand on (CLB-13), holding the weapon they held on the rope (CLB-09). The rope stays up for others (MP-03).
 
 ## PR-09 Let go, and falling off
 
