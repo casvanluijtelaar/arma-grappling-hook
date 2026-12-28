@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m01/US-025-6-2-the-edge-of-a-balcony-s-floor-below-its-parapet]
 stories: [US-025]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-28T11:35:56+01:00, note: "On the geometry LOD the floor's front stands 1 cm out from the parapet and a slit of some 3 mm lies between them, and the seven landings came in at that centimetre or at the slit: the first was taken as a top with nothing behind it to hold, the second as no surface. A hook that touched a ledge narrower than the top depth with a face behind it, or arrived at a gap in a face narrower than 0.1 m, touched the face. The second reading is settled by ROPE-03's own example, a rim 1.003 m up that counts at a catch height of 1 m: a lip up to 0.05 m further up than the catch height counts, from a face, below a rounded top and for a placement as well as over a parapet. spec/04-functional-requirements.md (ROPE-03) and docs/thrown-hook.md say both. In sp-cba the check passes, 55 of 55 judged throws caught (r-20261228-093645-13), and backend/throw/ROPE-03-the-front-of-a-balcony-s-floor-below-its-parapet holds the front at every 2 mm of its height (r-20261228-092423-7)." }
 verified: []
 ---
 

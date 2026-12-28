@@ -2,6 +2,13 @@
 
 Every release of Advanced Grappling, the newest first. The entry of a release is the change note the Steam Workshop shows for its update (DOC-04, `docs/releasing.md`). The format is that of [Keep a Changelog](https://keepachangelog.com/en/1.0.0/). The Workshop shows an entry as plain text with headings, so an entry uses no other markup.
 
+## [Unreleased]
+
+### Fixed
+
+- A hook that strikes the front edge of a balcony's floor, right under its parapet, holds. Some fell to the ground.
+- A hook holds on an edge up to 5 cm further up than the catch height setting, so a wall a little over 1 m above where it strikes counts. This also goes for a hook you place.
+
 ## [0.1.0] - 2026-12-27
 
 This update replaces the old Advanced Grappling with a new mod, written from scratch. Read "Removed" and "What a server admin must do" before you update a server or a mission.

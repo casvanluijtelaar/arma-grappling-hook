@@ -20,7 +20,8 @@ private _best = [false, [], 0];
 // The top under the feet is where the hook lies, so its host holds as a landing's does (ROPE-03, part 3).
 if (_h isNotEqualTo [] && { [[_h select 3, _h select 2] select (isNull (_h select 3))] call agh_fnc_isEdgeHost }) then {
     private _level = ((_h select 1) select 2) >= agh_edgeTopNormal;
-    private _above = 0.5 max agh_edgeCatchHeight;
+    // Heights against the catch height are judged to 0.05 m (ROPE-03).
+    private _above = 0.5 max (agh_edgeCatchHeight + 0.05);
     {
         private _d = _facing + _x;
         private _r = [_h select 0, [sin _d, cos _d, 0], 1.5, _level] call agh_fnc_edgeWalk;
