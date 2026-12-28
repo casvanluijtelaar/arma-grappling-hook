@@ -121,9 +121,9 @@
 // (backend/climb/US-057-watchers-see-a-climber-turn-on-the-wall, 3.0 m, now and then). Held this long, the update it
 // brings carries the kick, and the one that sets the kick right follows within a few frames.
 #define AGH_NET_KICK_FRAMES 3
-// The climber's own machine switches the pose of a turn on the wall no more often than once in this many seconds, so
-// each switch's kick has brought the next update before the next switch (agh_fnc_turnPose, MP-06). A walk's loop
-// goes back at its end whatever the time.
+// In a multiplayer game the climber's own machine switches the pose of a turn on the wall no more often than once in
+// this many seconds, so each switch's kick has brought the next update before the next switch (agh_fnc_turnPose,
+// MP-06). A walk's loop goes back at its end whatever the time.
 #define AGH_SWITCH_GAP 0.15
 // A still pose drawn for a turn within this many degrees of the climber's is kept, and a state facing the wall within
 // it starts as the game plays it, with no switch (agh_fnc_turnPose, agh_fnc_holdAnim, MP-06): the feet then stand

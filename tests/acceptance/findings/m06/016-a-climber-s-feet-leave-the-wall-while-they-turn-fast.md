@@ -8,7 +8,8 @@ raised_by: tester
 for: backend
 checks: [acceptance/m05/US-008-2-5-my-feet-stay-on-the-wall-while-i-turn]
 stories: [US-008]
-addressed: []
+addressed:
+  - { by: "claude-code/backend", at: 2026-12-28T18:25:00+01:00, note: "Holds for singleplayer only. The pose was put at most once in 0.15 s in a turn, and the feet swung with the body between two puts; in a singleplayer game it is put in every frame of a turn (docs/animations.md, 'The turn on the wall'). The named check passes in sp-cba, r-20261228-165959-1, with backend/climb/CLB-03-feet-on-the-wall-in-a-fast-turn, which fails without the change (r-20261228-151416-1). In a multiplayer game the wait stays, and the feet still leave the wall: without it other players see the climber drop 0.6 to 1.3 m for a moment. That is a trade between CLB-03 and MP-06 for the user, with the readings of both sides in plan/deferred/17-the-findings-0-1-0-ships-with.md, 'The trade in multiplayer'." }
 verified: []
 ---
 

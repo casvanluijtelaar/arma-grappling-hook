@@ -1,7 +1,7 @@
 ---
 type: Deferred
 title: A rope walk first played outside a hold
-description: "Keeping a climber's feet on the wall through every loop of a turned walk once a rope walk state was played on a unit with no hold earlier in the game session, which sends the walk's loop back to the pose of the climber facing the wall, its feet up to 1.1 m off the wall, for the rest of the session on that machine."
+description: "Keeping a climber's feet on the wall through every loop of a turned walk once a rope walk state was played on a unit with no hold earlier in the game session, which sends the walk's loop back to the pose of the climber facing the wall, its feet up to 1.1 m off the wall, for the rest of the session on that machine; and drawing the frame in which any turned walk is put back a loop in its right pose."
 id: DEF-12
 state: open
 milestone: null
@@ -37,7 +37,16 @@ What starts it, each in a fresh `sp-cba` session followed by the test:
 
 Once started it holds for the rest of the session, whichever unit played the walk: the test fails again on each later run in the session.
 
-The readings above are of 2026-12-19, at a sideways speed of 0.5 m/s. On the mod of 0.1.0 (`28a7c76`), at 1.2 m/s and with the test's rope in the middle of the face, the test passes after `PLAT-04-own-states` in the same session, one run of one (`r-20261227-160204-2`, 2026-12-27). What in the mod between the two dates bears on it is not known, and G3 as a whole has not run with the test in that form.
+The readings above are of 2026-12-19, at a sideways speed of 0.5 m/s. On the mod of 0.1.0 (`28a7c76`), at 1.2 m/s and with the test's rope in the middle of the face, the test passes after `PLAT-04-own-states` in the same session, one run of one (`r-20261227-160204-2`, 2026-12-27), and again in `r-20261228-161118-27`. What in the mod between the two dates bears on it is not known, and G3 as a whole has not run with the test in that form.
+
+**One frame at each loop put back.** In a session with no walk played outside a hold, the test fails too, now and then, on the frame in which a turned walk is put back a loop. It fails on "no part of the drawn body is in the face" with a room of −0.04 m against −0.02 m, walking right turned −113.69°, with nothing in hand (`r-20261228-151416-1`) and with the MX (`r-20261228-155645-18`). The readings, all in `sp-cba` on 2026-12-28, read at `Draw3D` and by script alike:
+
+- In 9 of 12 such walks one frame has the right foot 0.03 m deeper than any other of the walk: the walk goes from place 11.98 of its row to 0.55, and the next frame is right again (`r-20261228-152438-4`). Played on, the walk never has the body more than 0.011 m in the wall there (`r-20261228-152717-5`).
+- Every put back a loop is drawn wrong for that one frame, and how it shows depends on where it lands: turned 60° right, the right foot 0.22 m off the wall where the walk has it at 0.11 m. A put forward in the same animation, as from one row to the next, is drawn exactly, within 0.001 m in most (`r-20261228-154811-13`). The pose drawn is near that of about 27 frames further on, which is in the next row, for a turn 10° off.
+- No form of the put changes it: put twice, with the restart flag, in the short syntax (`r-20261228-153110-7`), put first at an earlier place in the same frame (`r-20261228-160235-21`), or put a frame further into the row (`r-20261228-155910-19`). A blend of 0.25 to 0.75 is worse, with feet up to 0.51 m off (`r-20261228-153443-9`).
+- Put back into another state of the same animation, the pace beside it, the frame is exact turned 60° and 1.3 m off turned −113.69°, the pose of a climber facing the wall (`r-20261228-160616-23`, a run the machine's frame rate ended; the frames before that are read).
+
+These fit a game that keeps a short run of an animation's frames loaded for each state, some ahead of where it plays, and draws a frame from what is loaded when it is put where nothing is: near the place it left after a step back of 12 frames, and at the start of the animation in a state that has not played there. That would be the pose facing the wall of the table above as well. It is a reading of the results and is not proven.
 
 ## The gap
 
@@ -59,12 +68,13 @@ With the first change, a frame-by-frame record of the walk turned −60° shows 
 2. Lay each walk out as a looped state per row, so no loop is put back by the mod.
 3. Find in the engine what the first play of a state with no hold keeps, and play each rope state once at load in the way that keeps the right pose.
 4. Play the states of `PLAT-04-own-states` on a machine or session of their own.
+5. Lay each row out longer, some 40 frames, three loops and 4 frames that run on, so the pose 27 frames on is one of the same row, for the same turn. `tools/anim_ahead.py` shows how to make it from the walks with no Blender. A walk is then put back once in three loops, which also spares other machines two dips in three (MP-06), and the animations of the walks grow to two and a half times their size: 12 files of 3.3 MB each in the repository. One frame of each put is still drawn a few phases on in the step. Untried.
 
 ## Recommendation
 
-Option 2. Option 1's changes of state through another state and with a blend do not hold, which leaves the walk with no place the mod puts it at once it loops: a looped state per row of each walk, laid out by `tools/anim_poses.py` as it lays out the rows (`docs/animations.md`), plays its loop by itself, and the mod puts a walk at a place only as it starts. A test on a two-player setup (DEF-07) then shows whether a watcher's machine starts it through `agh_fnc_srvAnim` and `agh_fnc_clAnim`; the machine that holds the checkout runs those setups (DEF-07). Option 4 only hides it.
+Option 2, with option 5 as the smaller step if its size is taken. Option 1's changes of state through another state and with a blend do not hold, which leaves the walk with no place the mod puts it at once it loops: a looped state per row of each walk, laid out by `tools/anim_poses.py` as it lays out the rows (`docs/animations.md`), plays its loop by itself, and the mod puts a walk at a place only as it starts. A test on a two-player setup (DEF-07) then shows whether a watcher's machine starts it through `agh_fnc_srvAnim` and `agh_fnc_clAnim`; the machine that holds the checkout runs those setups (DEF-07). Option 4 only hides it.
 
 ## Acceptance criteria
 
-- `backend/climb/CLB-03-feet-on-the-wall-at-every-turn` passes after `backend/anims/PLAT-04-own-states` in the same session, and in G3 run as a whole.
+- `backend/climb/CLB-03-feet-on-the-wall-at-every-turn` passes after `backend/anims/PLAT-04-own-states` in the same session, alone in five runs of five, as one frame at a loop put back shows only now and then, and in G3 run as a whole.
 - On a two-player setup, after p2 has seen p1 walk the wall facing it, p1 and p2 each walk turned 60° and 113.69° to both sides with a foot within 0.16 m of the face throughout, as each machine draws them.
