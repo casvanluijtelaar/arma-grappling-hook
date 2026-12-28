@@ -16,12 +16,13 @@ A release is an update of the Steam Workshop item 3123207499, Advanced Grappling
 | `.hemtt/publish.toml` | What `hemtt publish` sets on the item: the title, the tags, CBA_A3 as the one required item, and the files of the description, the change note, the main picture and the gallery. |
 | `CHANGELOG.md` | One entry per release. The entry of the version in `addons/main/script_version.hpp` is the update's change note (DOC-04). HEMTT turns its headings into Steam's and sends the rest as it is written, so an entry has headings and plain lists and no other markup. |
 | `tools/media/page/` | The page of DOC-03: `description.md`, which HEMTT turns into Steam's markup, `main.jpg`, the main picture, and `gallery/`, the other pictures in their order. Each picture is under 1,000,000 bytes and the description under 8,000, which HEMTT refuses otherwise. |
-| `tools/media/` | What makes the pictures and the video, below. |
+| `tools/media/banner.jpg` | The banner of `README.md`, made from `main.jpg`. It is no part of the Workshop page. |
+| `tools/media/` | What makes the pictures, the video and the banner, below. |
 
 ## A release, in order
 
 1. **The version and the texts.** Set the version in `addons/main/script_version.hpp`, three numbers: HEMTT reads no changelog entry of a version of four. In `CHANGELOG.md` give the release's entry its date in place of "Unreleased"; it names what the release adds, what it takes away and what a server admin must do. `tools/media/page/description.md` says what the release does and nothing a later release adds, and has one link, to the source.
-2. **The pictures and the video**, from the release candidate's build, by the commands of "The pictures and the video" below. The session that makes them looks at every picture and at frames across every clip, and retakes what shows a body in a wall, the HUD, debug text, a jump or a halt. Then `python tools/media/media.py check`.
+2. **The pictures and the video**, from the release candidate's build, by the commands of "The pictures and the video" below. The session that makes them looks at every picture and at frames across every clip, and retakes what shows a body in a wall, the HUD, debug text, a jump or a halt. Then `python tools/media/media.py banner`, when `main.jpg` is a new one, and `python tools/media/media.py check`.
 3. **The user looks at them, and the video goes to YouTube (the user).** Upload `tools/media/out/advanced-grappling.mp4`, as unlisted or public. Put the 11 characters after `watch?v=` into `.hemtt/publish.toml` as the first entry of `additional_previews`: `{ type = "youtube", video_id = "..." },`.
 4. **The release commit.** Commit all of it. Nothing is committed between this commit and the tag; a change after it starts again here.
 5. **The gates.** G1 to G6 on the release commit. Then, in a checkout of it with nothing uncommitted, `hemtt release`, `hemtt script check_release`, and `python tools/release/gated.py keep`, which copies the signed build to `releases/gated` and records its commit and the hash of each file. G8 and G7 run on that copy (`spec/07-tech-stack.md`, section 5). The milestone report records what `hemtt --version` printed. The release commit gets the tag `v<version>`.
@@ -35,7 +36,7 @@ A release is an update of the Steam Workshop item 3123207499, Advanced Grappling
 
 ## The pictures and the video
 
-`tools/media/media.py` makes them, with Python's own library, Shakedown and FFmpeg (`spec/07-tech-stack.md`, section 2) and nothing else. Run it from the root of a checkout that has its `shakedown.local.toml`, after `tests\backend\rebuild.cmd` has put that checkout's build in the game folder, with the machine's lock held (`CLAUDE.md`) and nobody at the screen: the game's window must stay on top.
+`tools/media/media.py` makes them, with Python's own library, Shakedown and FFmpeg (`spec/07-tech-stack.md`, section 2) and nothing else. `banner` needs FFmpeg alone and no game. For the others, run it from the root of a checkout that has its `shakedown.local.toml`, after `tests\backend\rebuild.cmd` has put that checkout's build in the game folder, with the machine's lock held (`CLAUDE.md`) and nobody at the screen: the game's window must stay on top.
 
 ```
 python tools/media/media.py pictures           # all pictures, about 2 minutes
@@ -43,6 +44,7 @@ python tools/media/media.py pictures 2-hook    # one scene again
 python tools/media/media.py film               # the clips, with the game's sound
 python tools/media/media.py cut                # tools/media/out/advanced-grappling.mp4
 python tools/media/media.py check              # the page, and the video where there is one
+python tools/media/media.py banner             # the README's banner, without the game
 ```
 
 - **The scenes.** Each file of `tools/media/scenes` stages itself in the setup `media` (`shakedown.toml`), singleplayer in Agia Marina on Stratis with CBA and the mod alone, with the helpers of `tools/media/stage.sqf`. Its header names the picture it is for and how many seconds of it are filmed; the film plays the scenes in the order of their names. The hooks, ropes, climbs and moves are the mod's own, called as the mod's keys call them; a script cannot aim, so the scene sets the course of a hook the soldier has thrown or fired.
@@ -50,6 +52,8 @@ python tools/media/media.py check              # the page, and the video where t
 - **The film** is of the game's window, by FFmpeg's `gdigrab`. With the graphics card's `h264_nvenc` it is of 60 frames a second. Where the driver is too old for this FFmpeg's `h264_nvenc`, the same card encodes through Windows' Media Foundation (`h264_mf`), else the processor does, and the film is of 30: a machine that draws about 40 frames a second beside the film shows an uneven motion at 60 and an even one at 30. `film` plays each scene once unfilmed, so the textures the camera comes near are loaded, and prints how many of a clip's frames differ, still moments counted too. A halt that is left is taken again with `film <scene>`. The window is 40 lines higher than the film, which leaves its top out, where Steam draws its frame counter for a user who has that on.
 - **The sound** is what the default speakers play, which `tools/media/loopback.py` records by Windows' loopback, laid on the picture by the machine's clock. So nothing else may play sound on the machine, and the speakers must not be muted in the game's own mixer. Shakedown starts a game silent unless `session start --sound` asks for its sound, which Shakedown has from 0.2.6: `film` refuses an older one, and refuses a clip in which nothing is heard, so no silent video is made. Nothing else tells the game's sound from another program's, so a clip much louder than another take of its scene is taken again.
 - **`cut`** fades the clips into each other at the rate they were filmed at, raises the sound of a quiet clip by at most 10 dB, because ropes, boots and wind are far quieter than the shots, and refuses a video that is silent or not 60 to 90 s long.
+
+- **`banner`** cuts `tools/media/banner.jpg`, 1600 x 660, out of `main.jpg`, and writes the title and the tagline on its sky with Windows' own font Bahnschrift. Microsoft's font FAQ (https://learn.microsoft.com/en-us/typography/fonts/font-faq) allows a picture drawn with a font of Windows to be passed on; the font itself is not in the repository. A new `main.jpg` with the climber or the sky elsewhere needs another cut: the numbers are the `BANNER_` constants at the top of the script. Look at it at 900 and at 360 pixels wide, a page's column on GitHub and on a phone.
 
 ## What a publish does to the item
 

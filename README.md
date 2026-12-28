@@ -1,18 +1,68 @@
+<p align="center">
+  <img src="https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/banner.jpg" alt="Advanced Grappling. Throw a hook. Climb the rope. A soldier hangs on a rope at a white wall, the hook holding on the roof above." width="100%">
+</p>
+
 # Advanced Grappling
 
-Grappling hooks for Arma 3 multiplayer: throw a hook onto a roof, a wall or a ledge, or fire one from the grapple gun, and climb its rope; place a hook at an edge you stand on; swing, walk the wall, push off, climb over at the top or step off onto a balcony. Every rope is shared: the server decides every catch and who is on which rope, and a player who joins later sees every rope as it is.
+**Grappling hooks for Arma 3, in singleplayer and multiplayer: throw a hook onto a roof, a wall or a ledge, and climb its rope.**
 
-Requires **CBA_A3**. **ACE3** is optional. Runs in singleplayer and on Windows dedicated servers. It has not been checked on player-hosted servers or on Linux dedicated servers.
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499) · [Video](https://youtu.be/u4T9eJqN-1w) · [Changelog](https://github.com/casvanluijtelaar/arma-grappling-hook/blob/main/CHANGELOG.md) · [Report a problem](https://github.com/casvanluijtelaar/arma-grappling-hook/issues) · [Contributing](https://github.com/casvanluijtelaar/arma-grappling-hook/blob/main/CONTRIBUTING.md)
 
-Copyright (C) 2026 the arma-grappling-hook authors.
+[![Steam Workshop subscribers](https://img.shields.io/steam/subscriptions/3123207499?label=Workshop%20subscribers)](https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499) [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](#license-source-and-credits)
 
-This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but **WITHOUT ANY WARRANTY**; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License, in the file `LICENSE` beside this README, for more details.
+- **Three ways up.** Throw a hook, fire one from the grapple gun, or place one at an edge you stand on.
+- **Move on the rope.** Climb, slide, walk the wall, push off and swing. Climb over at the top, or step off onto a balcony.
+- **Keep fighting.** Aim, fire and reload while you hang.
+- **One rope for everyone.** The server decides every catch and who is on which rope. A player who joins later sees every rope as it is.
+
+**You need** [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997). ACE3 is optional. The mod runs in singleplayer and on Windows dedicated servers. It has not been checked on player-hosted servers or on Linux dedicated servers.
 
 ## Contents
 
-- [For players](#for-players)
-- [For server admins](#for-server-admins)
+- [Quickstart](#quickstart)
+- [Gallery](#gallery)
+- [For players](#for-players): the hooks, the keys, the grapple gun
+- [For server admins](#for-server-admins): installing, settings, remote execution, BattlEye
+- [Contributing](#contributing)
 - [License, source and credits](#license-source-and-credits)
+
+## Quickstart
+
+### Play
+
+1. Subscribe to [Advanced Grappling](https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499) and [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997) on the Steam Workshop, and load both in the Arma 3 launcher.
+2. In the Arsenal, take a **Grappling hook (15 m)** or **(30 m)** from the throwables.
+3. Choose the hook as you choose a grenade, aim at the edge of a roof and throw it with your throw key (G by default). You hear it catch, and its rope hangs down the wall.
+4. Walk up to the rope and choose **Get on rope** in the scroll menu. A hint shows your keys.
+
+| Key, by default | What it does |
+|---|---|
+| W, S | Climb up, climb down |
+| Shift+S | Slide down |
+| A, D | Walk along the wall |
+| V | Push off the wall |
+| Ctrl+C | Climb over at the top, or step off onto a balcony or ledge |
+| Ctrl+X | Let go |
+
+To take your hook back, stand at the rope and choose **Retrieve rope** in the scroll menu. More in [For players](#for-players).
+
+### Run a server
+
+1. Load CBA_A3 and this mod on the server and on every client.
+2. Copy the release's key, `keys/agh_<version>.bikey` in the mod's folder, into the server's `keys` folder.
+3. If a mission whitelists remote execution, or BattlEye is on, add the entries in [For server admins](#for-server-admins).
+
+## Gallery
+
+<p align="center">
+  <a href="https://youtu.be/u4T9eJqN-1w"><img src="https://i.ytimg.com/vi/u4T9eJqN-1w/maxresdefault.jpg" alt="Watch the video on YouTube: a soldier on a rope at a wall aims a rifle" width="640"></a><br>
+  <a href="https://youtu.be/u4T9eJqN-1w"><b>▶ Watch the video</b></a> (about a minute, on YouTube)
+</p>
+
+| ![A soldier has thrown a hook, which flies toward the roof of a house with its rope behind it](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/1-throw.jpg)<br>**Throw a hook at a roof** | ![A steel hook holds on the edge of a tiled roof, its rope hanging down the wall](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/2-hook.jpg)<br>**It holds on a real edge** |
+|:---:|:---:|
+| ![A soldier on a rope swings clear of the wall of a house](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/3-push-off.jpg)<br>**Push off the wall and swing** | ![A soldier hanging on a rope, feet on the wall, aims a rifle](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/4-weapons.jpg)<br>**Use your weapons on the rope** |
+| ![A soldier goes up a rope with the grapple gun in hand](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/5-motor.jpg)<br>**Let the grapple gun's motor pull you up** | ![A soldier crouches on the roof above the hook they climbed](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/6-over.jpg)<br>**Climb over onto the roof** |
 
 ## For players
 
@@ -25,7 +75,9 @@ This program is free software; you can redistribute it and/or modify it under th
 | Grapple gun | A handgun that fires a hook with its rope | Load it with a grapple gun hook and fire it at the edge you want, as any handgun. |
 | Grapple gun hook (15 m), Grapple gun hook (30 m) | The grapple gun's ammunition, one hook with its rope | Drag it onto the gun in the inventory, or press your reload key with the gun in hand. |
 
-A thrown or fired hook flies with its rope trailing behind it. If it lands on an edge it can hold on, its rope hangs down the face and you hear it catch; if not, it falls and lies on the ground with its rope, and you hear it miss. A hook only holds within its rope's length of where it left your hand or the gun. Pick a missed hook up with the game's own "Take" from where it lies, as any item on the ground.
+- **A catch.** If the hook lands on an edge it can hold on, its rope hangs down the face and you hear it catch.
+- **A miss.** If not, it falls and lies on the ground with its rope, and you hear it miss. Pick it up with the game's own "Take", as any item on the ground.
+- **The reach.** A hook only holds within its rope's length of where it left your hand or the gun.
 
 ### On the rope
 
@@ -43,11 +95,16 @@ Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, 
 | Climb over | Ctrl+C | "Climb over" | At the top, climbs over the lip; lower down, steps off onto a balcony, ledge, sill or roof within reach of your feet. |
 | Let go | Ctrl+X | "Let go of the rope" | Drops you at once. |
 
-Climbing up, climbing down, walking the wall and pushing off use your stamina; holding on, sliding and the grapple gun's motor do not. Out of stamina, you can still hold on, climb down, slide and let go. Your feet reaching the ground, or solid ground under your feet anywhere on the rope, take you off the rope standing. If you let go, or are knocked out or killed on the rope, you fall; if the rope ends above the ground you stop at its end and hold on. On the rope you turn and look with your mouse, use your weapons, sights and reload, and switch to your primary weapon or your sidearm with their own keys, as on foot.
+- **Stamina.** Climbing up, climbing down, walking the wall and pushing off use your stamina; holding on, sliding and the grapple gun's motor do not. Out of stamina, you can still hold on, climb down, slide and let go.
+- **Getting off.** Your feet reaching the ground, or solid ground under your feet anywhere on the rope, take you off the rope standing. If the rope ends above the ground you stop at its end and hold on.
+- **Falling.** If you let go, or are knocked out or killed on the rope, you fall.
+- **Weapons.** You turn and look with your mouse, use your weapons, sights and reload, and switch to your primary weapon or your sidearm with their own keys, as on foot.
 
 ### The grapple gun
 
-The gun fires its hook where your crosshair is, a long way: at 45° a hook flies about 100 m, but it only holds within its rope's length, 15 m or 30 m. Its rope ties nobody: walk to it and get on as on any rope. With the gun in your hands on any rope, climbing up and down is done by its motor, at a steady speed, whatever you carry and with no stamina. Draw your main weapon and you climb by hand again. Once fired, the gun is empty until you load another hook.
+- **Firing.** The gun fires its hook where your crosshair is, a long way: at 45° a hook flies about 100 m, but it only holds within its rope's length, 15 m or 30 m. Once fired, the gun is empty until you load another hook.
+- **Its rope** ties nobody: walk to it and get on as on any rope.
+- **Its motor.** With the gun in your hands on any rope, climbing up and down is done by its motor, at a steady speed, whatever you carry and with no stamina. Draw your main weapon and you climb by hand again.
 
 ### Getting your hook back
 
@@ -55,7 +112,7 @@ Stand where you could get on the rope, at its foot, beside it or at its hook at 
 
 ### What the license lets you do
 
-You may use, copy, modify, repack and redistribute this mod, in your unit's modpack too, under the GNU General Public License version 2 or later: pass it on with the license, the notices above and the source, or the offer of it below.
+You may use, copy, modify, repack and redistribute this mod, in your unit's modpack too, under the GNU General Public License version 2 or later: pass it on with the license, the notices and the source, or the offer of it, all [below](#license-source-and-credits).
 
 ## For server admins
 
@@ -63,7 +120,7 @@ You may use, copy, modify, repack and redistribute this mod, in your unit's modp
 
 1. Load CBA_A3 and this mod on the server and on every client. ACE3 is optional.
 2. Copy the key of this release, `keys/agh_<version>.bikey` in the mod's folder as Steam installed it, into the server's `keys` folder. Each release has its own key, so install the new key with each update and remove the old one.
-3. If the server's missions whitelist remote execution, or BattlEye filters it, add the entries below.
+3. If the server's missions whitelist remote execution, or BattlEye filters it, add the entries of [the whitelist](#remote-execution-the-whitelist) and [BattlEye](#remote-execution-battleye).
 
 ### Settings
 
@@ -147,11 +204,21 @@ BattlEye matches a call as its function's name, a space and its arguments, and `
 
 ### Other mods
 
-This release does not yet support ACE3's advanced throw and interaction menu, nor Animated Grenade Throwing's throw: throw the hooks with the game's own throw, and use the scroll menu or the keys above. It does not need Advanced Urban Rappelling, which the older Advanced Grappling required.
+- **ACE3 and Animated Grenade Throwing.** This release does not support ACE3's advanced throw and interaction menu, nor Animated Grenade Throwing's throw: throw the hooks with the game's own throw, and use the scroll menu or the keys above.
+- **Advanced Urban Rappelling.** The mod does not need it.
+- **Missions made for the old Advanced Grappling.** This mod has other items than the old one of the same name. The [changelog](https://github.com/casvanluijtelaar/arma-grappling-hook/blob/main/CHANGELOG.md) names what to replace in missions, loadouts and arsenal lists.
+
+## Contributing
+
+Found a problem, or have an idea? [Open an issue](https://github.com/casvanluijtelaar/arma-grappling-hook/issues). [CONTRIBUTING.md](https://github.com/casvanluijtelaar/arma-grappling-hook/blob/main/CONTRIBUTING.md) says what to put in a report, how to build the mod from source and how to propose a change.
 
 ## License, source and credits
 
-The mod is licensed under the GNU General Public License version 2, or at your option any later version, in the file `LICENSE`. Its own source files say so at their top.
+Copyright (C) 2026 the arma-grappling-hook authors.
+
+This program is free software; you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation; either version 2 of the License, or (at your option) any later version. This program is distributed in the hope that it will be useful, but **WITHOUT ANY WARRANTY**; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU General Public License, in the file `LICENSE` beside this README, for more details.
+
+Each of the mod's own source files says so at its top.
 
 **The complete source** of each release is in the repository at <https://github.com/casvanluijtelaar/arma-grappling-hook>, at the tag of the release, `v<version>`, such as `v0.1.0`: the scripts, configs, models' and animations' Blender sources, and the scripts that build them.
 

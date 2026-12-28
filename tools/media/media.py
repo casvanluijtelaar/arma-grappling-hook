@@ -1,10 +1,12 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
-"""Makes the pictures and the video of a release's Workshop page from the game (DOC-03, docs/releasing.md).
+"""Makes the pictures and the video of a release's Workshop page from the game, and the README's banner from its main
+picture (DOC-03, docs/releasing.md).
 
     python tools/media/media.py pictures [scene ...]   takes the pictures into tools/media/page
     python tools/media/media.py film [scene ...]       films the scenes, with the game's sound, into tools/media/out
     python tools/media/media.py cut                    cuts the clips into tools/media/out/advanced-grappling.mp4
     python tools/media/media.py check                  checks the page and, when it is there, the video
+    python tools/media/media.py banner                 makes tools/media/banner.jpg, the README's banner, without the game
 
 Each scene of tools/media/scenes is an SQF file that stages itself in the game of the Shakedown setup `media`
 (shakedown.toml). Its header names what is made of it: `@picture <file under page/>` and `@film <seconds>`. The file is
@@ -14,6 +16,7 @@ so Shakedown 0.2.6 or later (`session start --sound`), and `film` refuses to mak
 """
 import ctypes as C
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -40,6 +43,12 @@ VIDEO_SECONDS = (60, 90)
 FADE = 0.4
 # Rope, wind and boots are far quieter than a shot. A quiet clip is raised by at most RAISE dB, to a peak of at most PEAK dB.
 RAISE, PEAK = 10, -6
+# The README's banner: the part of the main picture it shows, wide by high from a corner, and where its text begins. The
+# font is Windows' own: Microsoft's font FAQ lets a picture drawn with it be passed on, and the font itself is not.
+BANNER = HERE / "banner.jpg"
+BANNER_WIDTH, BANNER_HEIGHT, BANNER_LEFT, BANNER_TOP = 1600, 660, 320, 110
+BANNER_TEXT = 905
+BANNER_FONT = pathlib.Path(os.environ.get("WINDIR", "C:/Windows")) / "Fonts" / "bahnschrift.ttf"
 
 
 def stop(message):
@@ -323,6 +332,27 @@ def check_video():
 
 # --- the page ------------------------------------------------------------------------------------------------------
 
+def banner():
+    """The title on the main picture's open sky, which a shade from the climber to the right edge darkens behind it."""
+    if not BANNER_FONT.exists():
+        stop(f"no {BANNER_FONT}; the banner is drawn with the font Bahnschrift, which Windows 10 and 11 have")
+    font = BANNER_FONT.as_posix().replace(":", "\\:")
+
+    def line(text, size, top, weight):
+        return f"drawtext=fontfile='{font}':text='{text}':fontsize={size}:fontcolor=white:borderw={weight}:bordercolor=white:x={BANNER_TEXT}:y={top}"
+
+    ramp = "clip((X-660)/640,0,1)"
+    graph = ";".join([
+        f"[0]format=gbrp,crop={BANNER_WIDTH}:{BANNER_HEIGHT}:{BANNER_LEFT}:{BANNER_TOP}[picture]",
+        f"color=0x10243c:s={BANNER_WIDTH}x{BANNER_HEIGHT},format=gbrp[ink]",
+        f"color=black:s={BANNER_WIDTH}x{BANNER_HEIGHT},format=gray,geq=lum='205*{ramp}*{ramp}*(3-2*{ramp})'[mask]",
+        "[ink][mask]alphamerge[shade]",
+        ",".join(["[picture][shade]overlay=format=gbrp", line("ADVANCED", 120, 195, 3), line("GRAPPLING", 120, 307, 3), line("Throw a hook. Climb the rope.", 43, 446, 0)]),
+    ])
+    run(["ffmpeg", "-y", "-v", "error", "-i", PAGE / "main.jpg", "-filter_complex", graph, "-frames:v", "1", "-pix_fmt", "yuvj444p", "-q:v", "3", BANNER], 60)
+    print(f"{BANNER}: {BANNER.stat().st_size} bytes")
+
+
 def check():
     listed = (ROOT / ".hemtt" / "publish.toml").read_text(encoding="utf-8")
     listed = "\n".join(line for line in listed.splitlines() if not line.startswith("#"))
@@ -348,12 +378,12 @@ def check():
 
 
 def main():
-    for tool in ("shakedown", "ffmpeg", "ffprobe"):
-        if not shutil.which(tool):
-            stop(f"{tool} is not on the path (spec/07-tech-stack.md, section 2)")
-    commands = {"pictures": lambda n: pictures(n), "film": lambda n: film(n), "cut": lambda n: cut(), "check": lambda n: check()}
+    commands = {"pictures": lambda n: pictures(n), "film": lambda n: film(n), "cut": lambda n: cut(), "check": lambda n: check(), "banner": lambda n: banner()}
     if len(sys.argv) < 2 or sys.argv[1] not in commands:
         stop(__doc__)
+    for tool in ("ffmpeg",) if sys.argv[1] == "banner" else ("shakedown", "ffmpeg", "ffprobe"):
+        if not shutil.which(tool):
+            stop(f"{tool} is not on the path (spec/07-tech-stack.md, section 2)")
     commands[sys.argv[1]](sys.argv[2:])
 
 
