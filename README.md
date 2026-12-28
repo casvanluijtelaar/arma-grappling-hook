@@ -56,7 +56,7 @@ To take your hook back, stand at the rope and choose **Retrieve rope** in the sc
 
 <p align="center">
   <a href="https://youtu.be/u4T9eJqN-1w"><img src="https://i.ytimg.com/vi/u4T9eJqN-1w/maxresdefault.jpg" alt="Watch the video on YouTube: a soldier on a rope at a wall aims a rifle" width="640"></a><br>
-  <a href="https://youtu.be/u4T9eJqN-1w"><b>▶ Watch the video</b></a> (about a minute, on YouTube)
+  <a href="https://youtu.be/u4T9eJqN-1w"><b>▶ Watch the video</b></a>
 </p>
 
 | ![A soldier has thrown a hook, which flies toward the roof of a house with its rope behind it](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/1-throw.jpg)<br>**Throw a hook at a roof** | ![A steel hook holds on the edge of a tiled roof, its rope hanging down the wall](https://raw.githubusercontent.com/casvanluijtelaar/arma-grappling-hook/main/tools/media/page/gallery/2-hook.jpg)<br>**It holds on a real edge** |
