@@ -4,7 +4,7 @@ title: What 0.1.0 was published without
 description: "The gates and looks that never ran on the published build of 0.1.0 and need no second game client on the project's machine: G4, G5 and G8 on a dedicated server with one player, the acceptance suite with ACE, G7 with the server run by hand with BattlEye on, and the look at the Workshop item and the copy Steam delivers."
 id: DEF-16
 state: open
-milestone: M06
+milestone: null
 generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 ---
 
@@ -12,7 +12,7 @@ generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 
 ## Summary
 
-Release 0.1.0 was published on 2026-12-28 from `28a7c76` on gates run in singleplayer (`docs/milestones/m06.md`, "The close"). This item holds the rest of M06's gates but for the setups with two players, which are DEF-07's (`plan/deferred/07-multi-player-setups-on-another-machine.md`), and the two findings the release ships with, which are DEF-17's.
+Release 0.1.0 was published on 2026-12-28 from `28a7c76` on gates run in singleplayer (`docs/milestones/m06.md`, "The close"). This item holds the rest of M06's gates but for the setups with two players, which are DEF-07's (`plan/deferred/07-multi-player-setups-on-another-machine.md`), and the two findings the release ships with, which are DEF-17's. M06 closed with it open (`plan/milestones/m06.md`, "Close"), and no milestone has it yet. A part of it is being run against 0.1.0 on another machine; the results are pending.
 
 ## Current behaviour
 

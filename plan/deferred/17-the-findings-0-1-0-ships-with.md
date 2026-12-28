@@ -4,7 +4,7 @@ title: The findings 0.1.0 ships with
 description: "Fixing the two findings open in release 0.1.0, a climber's feet that leave the wall in a fast turn (M06-016) and some hooks that miss at the front of a balcony's floor (M06-017), and mending the test developer's THR-01 check, which fails for a cause not shown."
 id: DEF-17
 state: open
-milestone: M06
+milestone: null
 generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 ---
 
@@ -12,7 +12,7 @@ generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 
 ## Summary
 
-G6 on `28a7c76` raised two findings against the mod, and the user ended that run as good enough. Release 0.1.0 was published with both, to be fixed in the next update; that is how the user's words were read, and they were told so. A third check, THR-01's, fails with no broken promise shown.
+G6 on `28a7c76` raised two findings against the mod, and the user ended that run as good enough. Release 0.1.0 was published with both, to be fixed in the next update; that is how the user's words were read, and they were told so. A third check, THR-01's, fails with no broken promise shown. M06 closed with all three open (`plan/milestones/m06.md`, "Close"), and no milestone has them yet.
 
 ## Current behaviour
 
@@ -22,7 +22,7 @@ G6 on `28a7c76` raised two findings against the mod, and the user ended that run
 
 ## The gap
 
-US-008 criterion 2 and ROPE-03 do not hold whole, so G6 of M06 does not pass. The cause of neither finding is proven. For M06-016 the likely one is that a put for a turn comes at most once in 0.15 s, which keeps other players from seeing the climber dip at each put (`docs/animations.md`, "What other machines see of a put"). M06-017 also asks whether ROPE-03's "judged to 0.05 m" makes a lip up to 1.05 m above the touch count.
+US-008 criterion 2 and ROPE-03 do not hold whole, so G6 of M06 did not pass. The cause of neither finding is proven. For M06-016 the likely one is that a put for a turn comes at most once in 0.15 s, which keeps other players from seeing the climber dip at each put (`docs/animations.md`, "What other machines see of a put"). M06-017 also asks whether ROPE-03's "judged to 0.05 m" makes a lip up to 1.05 m above the touch count.
 
 ## Options
 

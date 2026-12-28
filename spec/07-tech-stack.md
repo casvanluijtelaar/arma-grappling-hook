@@ -81,7 +81,7 @@ The backend developer owns these. The test developer and the frontend developer 
 
 ## 5. The gates
 
-A change lands on `main` when the gates of what it touched pass. A milestone is done when all pass. G3 to G8 start the game (section 6.7). The setups named below are those of section 6.7; the selection is the checks' tags, as `--tag rope` for the area a change touched.
+A change lands on `main` when the gates of what it touched pass. A milestone is done when all pass. The user may close a milestone whose gates are not all passed; each criterion not shown is then named in its report and owned by a deferral, and is never recorded as passed. G3 to G8 start the game (section 6.7). The setups named below are those of section 6.7; the selection is the checks' tags, as `--tag rope` for the area a change touched.
 
 **Once, in singleplayer.** The user's decision of 2026-12-16 (`human:casvanluijtelaar`): "lets run all tests once and in singleplayer only". G3 and G6 run each check once, in `sp-cba`, and a check that needs ACE once in `sp-cba-ace`. A check that failed is fixed and run again, and an `invalid` one is run again. G4, G5 and G6's runs in a dedicated setup are run when the user asks for them, and at a release: M06 runs every check that names `dedicated-two-*` or `dedicated-late-*` in each of them before its own work, and G8 runs the acceptance suite on the dedicated setups, the user's decision of 2026-12-22 (`human:casvanluijtelaar`; `plan/deferred/07-multi-player-setups-on-another-machine.md`, DEF-07). What has not run on a dedicated server is reported as not run, never as passed.
 

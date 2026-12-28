@@ -4,7 +4,7 @@ title: The setups with two players
 description: "Running the setups with two players, dedicated-two-* and dedicated-late-*, in G4 and G6 on the machine that holds the checkout, so the promises only they show are checked, and the looks with a second player that M00 to M05 and M17 carried here; M06 ran them before its own work, and they have not run on release 0.1.0."
 id: DEF-07
 state: open
-milestone: M06
+milestone: null
 generated: { by: "claude-code/writer", at: 2026-12-10T07:45:38+01:00 }
 ---
 
@@ -53,7 +53,7 @@ The user (`human:casvanluijtelaar`) did every look of the table but the two by e
 - `US-031-a-placer-s-crash-leaves-the-rope-for-another-player`: the user ended `p1`'s game process; the rope stayed up, and the user climbed it, climbed over and retrieved it: "everything works".
 - `FB-02-catch-and-miss-heard-by-a-second-player` and `SIG-01-the-gun-s-shot-heard-by-a-second-player`: skipped by the user, as Shakedown 0.2.1 starts every game client with `-noSound` (Shakedown issue #6). Both can be heard with `--sound p2`, from Shakedown 0.2.6.
 
-**Release 0.1.0 has none of this.** No check ran in these four setups on `28a7c76`, the published build, and the short list of them that a second machine was to run was never reported. The runs and looks above are of earlier builds. Since the looks, the drawing of a held rope, the loose rope's segments and the hook in flight have changed (`docs/milestones/m06.md`, "Left for the machine that runs two clients", items 3, 5 and 6). `backend/perf/PERF-05-twenty-ropes-and-two-climbers-keep-the-frame-rate` has never passed: it ended `invalid` three times on 2026-12-26, and has not run since the cause was fixed (the report, "The performance run").
+**Release 0.1.0 has none of this.** No check ran in these four setups on `28a7c76`, the published build, and the short list of them that a second machine was to run was never reported. They are being run against 0.1.0 on another machine; the results are pending. The runs and looks above are of earlier builds. Since the looks, the drawing of a held rope, the loose rope's segments and the hook in flight have changed (`docs/milestones/m06.md`, "Left for the machine that runs two clients", items 3, 5 and 6). `backend/perf/PERF-05-twenty-ropes-and-two-climbers-keep-the-frame-rate` has never passed: it ended `invalid` three times on 2026-12-26, and has not run since the cause was fixed (the report, "The performance run").
 
 ## The gap
 
@@ -79,7 +79,7 @@ The plan's later work leans on the same setups: M02's watcher and late joiner wh
 
 ## Recommendation
 
-Option 1, the user's decision of 2026-12-22 (`human:casvanluijtelaar`). M06 owns this item (`milestone: M06`) and runs it first; its G8 runs the acceptance suite of M00 to M06 and M17 on the dedicated setups.
+Option 1, the user's decision of 2026-12-22 (`human:casvanluijtelaar`). M06 ran it first, on builds before 0.1.0, and closed on 2026-12-28 with it open (`plan/milestones/m06.md`, "Close"). No milestone has it yet: the next release takes it, whose G8 runs the acceptance suite on the dedicated setups.
 
 M00 to M05 closed on 2026-12-18 and M17 on 2026-12-21 with these carried here, by the user's decision of 2026-12-16 that every test and check runs once and in singleplayer (`plan/milestones/m00.md` to `m05.md`, `m17.md`):
 
