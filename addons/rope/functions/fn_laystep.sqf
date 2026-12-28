@@ -278,16 +278,23 @@ while { _going && { _used < _budget } } do {
             if (_used > 0 && { _used + _need > _budget }) exitWith { _going = false };
             _used = _used + _need;
             reverse _corners;
-            // A rope that falls from a lip with no arc ends at the foot of its last drop, short of anything it would go
-            // up again, or at its lowest where it drops nowhere far enough to climb.
+            // A rope that goes down from a lip with no arc ends at the first thing under it that can be stood on, as the
+            // taut rope has it: no steeper than what is climbed, over the stand depth. Over anything else it goes on down,
+            // and it ends at its last foot where that leads nowhere or up.
             if (_t getOrDefault ["foot", false]) then {
-                private _foot = -1;
-                {
-                    _x params ["_i", "_j"];
-                    if (((_corners select _i) select 1) < ((_corners select _j) select 1)) exitWith {};
-                    _foot = _j;
-                } forEach ([_corners] call agh_fnc_layClimbs);
-                if (_foot < 0) then {
+                private _foot = 0;
+                private _i = 1;
+                private _on = true;
+                while { _on && { _i < count _corners } } do {
+                    (_corners select (_i - 1)) params ["_as", "_ah"];
+                    (_corners select _i) params ["_bs", "_bh"];
+                    private _rise = LAY_STEEP * abs (_bs - _as);
+                    if (_ah - _bh > _rise) then { _foot = _i } else {
+                        _on = _bh - _ah <= _rise && { _foot == 0 || { abs (_bs - ((_corners select _foot) select 0)) < (_o get "standDepth") } };
+                    };
+                    _i = _i + 1;
+                };
+                if (_foot == 0) then {
                     private _heights = _corners apply { _x select 1 };
                     _foot = _heights find (selectMin _heights);
                 };

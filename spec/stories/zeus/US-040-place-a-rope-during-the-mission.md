@@ -15,5 +15,5 @@ As Zeus, I want to put a rope up on an edge while the mission runs, so that I ca
 
 ## Acceptance criteria
 
-1. As Zeus, I can aim at a roof edge, a wall top or a cliff and place a Hooked rope, and the rope goes up on that lip, hanging out over the drop.
+1. As Zeus, I can aim at a roof edge, a wall top or a cliff and place a Hooked rope, and the rope goes up on that lip, hanging straight down the drop to the first thing a player can stand on.
 2. Every player sees it at once and can use it.

@@ -23,8 +23,6 @@
 #define AGH_LAY_FELL_GONE 1
 // A laid rope is drawn this far, m, off what it lies on (agh_fnc_layPose).
 #define AGH_LAY_OFF 0.02
-// A rope with no arc goes this far, m, straight out from its lip before it falls (agh_fnc_layFromLip).
-#define AGH_LAY_OUT 3
 // Within this, m, of a rope a player gets on or retrieves it (spec/04-functional-requirements.md, section 1).
 #define AGH_REACH 2
 // To get on from the top (CLB-13): within this, m, across the ground of the edge; which may lie this far below the feet, and

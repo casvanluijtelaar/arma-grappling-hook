@@ -76,7 +76,7 @@ To take your hook back, stand at the rope and choose **Retrieve rope** in the sc
 | Grapple gun hook (15 m), Grapple gun hook (30 m) | The grapple gun's ammunition, one hook with its rope | Drag it onto the gun in the inventory, or press your reload key with the gun in hand. |
 
 - **Its rope.** Every hook leaves a rope. Near an edge the hook holds on it. With no edge near, it falls or slides until it lies still, and its rope starts there. You hear one metal cling where it hits.
-- **Over things.** The rope lies over the roofs, balconies, walls and rocks under the hook's flight and hangs down between them. Vehicles, people, trees, bushes and fences hold no hook.
+- **Over things.** The rope lies over the roofs, balconies, walls and rocks under the hook's flight and hangs down between them. Vehicles, people, trees, bushes and fences hold no hook. The rope of a hook you place hangs straight down and ends on the first thing you can stand on: to go on from a balcony, place another hook there.
 - **The length.** The rope runs from the hook back toward you, 15 m or 30 m. Throw or fire too far and it ends before it reaches you: walk to it.
 
 ### On the rope

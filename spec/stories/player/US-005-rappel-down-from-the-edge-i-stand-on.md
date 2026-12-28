@@ -15,6 +15,6 @@ As a player, I want to place a hook at the edge I stand on and go down its rope,
 
 ## Acceptance criteria
 
-1. Given I stand within reach of a roof edge with a placed hook, when I choose Place hook, then a rope hangs from the lip down the face below me, and the hook leaves my inventory.
+1. Given I stand within reach of a roof edge with a placed hook, when I choose Place hook, then a rope hangs from the lip straight down the face below me to the first thing I can stand on, a balcony, a ledge, a lower roof or the ground, its spare length lying there, and the hook leaves my inventory. On what I cannot stand on, a slanted rock or a sill, it goes on down.
 2. I can get on the rope from the top and hang at the anchor.
 3. From there I can climb down or slide down to the ground, and I end up standing.

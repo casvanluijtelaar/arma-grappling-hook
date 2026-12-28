@@ -152,7 +152,9 @@ private _show = {
     ([_x0, 1040] call _lipOf) params ["_south", "_topZ"];
     private _ledgeZ = [_x0, _south - 0.5] call _down;
     ["p1", { abs ((((([[_this select 0, _this select 1, 40], [_this select 0, _this select 1, 0]] call (call skd_lib_backend_lay get "ray"))) param [0, [0, 0, 0]]) select 2) - (_this select 2)) < 0.05 }, "p1 has the containers", 20, [_x0, 1040, _topZ]] call skd_fnc_waitUntil;
-    bk_a = [[_x0, _south, _topZ], 180] call (bk_rope get "put");
+    // A thrown hook's, as a placed one's ends on the ledge (PLC-02).
+    private _from = [_x0, _south - 12, _ground + 1.6];
+    bk_a = (([[[_from, [_from, [_x0, _south + 0.5, _topZ], true] call (bk_lay get "fly")]], 0, _p1] call (bk_lay get "land")) select 0) get "anchor";
     ["ledge"] call _show;
     [count (bk_a getVariable "agh_parts"), "==", 2, "two parts"] call skd_fnc_expect;
     [[_x0 + 0.3, _south - 2.5, _ground], 0, "at the foot"] call _stand;
