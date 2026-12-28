@@ -118,7 +118,6 @@ class CfgFunctions {
             AGH_CFGFUNC(layTick,laytick);
             AGH_CFGFUNC(layPlace,layplace);
             AGH_CFGFUNC(layPose,laypose);
-            AGH_CFGFUNC(seaTop,seatop);
             AGH_CFGFUNC(layAdd,layadd);
             AGH_CFGFUNC(layFromLip,layfromlip);
         };

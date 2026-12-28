@@ -7,8 +7,7 @@
 // surfaceNormal, touchedObject, arrival] to agh_fnc_srvLanding, the arrival being the hook's velocity there, and
 // removes the hook in flight, which the server's rope or missed hook replaces. The rope is laid along the flight
 // rebuilt from the arrival, and the server holds it to the throw (AUTH-03): where the velocity is not the one the hook came in with, turned,
-// off a glance or of a hook that is gone, or reads none, it is worked out from the launch and the way flown. So it is for a
-// hook that sank through the sea, for the flight to the surface above where it touched (agh_fnc_seaTop).
+// off a glance or of a hook that is gone, or reads none, it is worked out from the launch and the way flown.
 #include "..\script_component.hpp"
 
 params ["_projectile", "_pos", "_normal", "_object", ["_velocity", []], ["_turned", false]];
@@ -16,11 +15,10 @@ private _throw = _projectile getVariable ["agh_throw", []];
 if (_throw isEqualTo []) exitWith {};
 _projectile setVariable ["agh_throw", []];
 _throw params ["_unit", "_item", "_origin", ["_launch", [0, 0, 0]], ["_leftAt", 0]];
-private _end = [_pos] call agh_fnc_seaTop;
-if (_turned || { _end isNotEqualTo _pos } || { vectorMagnitude _velocity < 0.5 }) then {
+if (_turned || { vectorMagnitude _velocity < 0.5 }) then {
     private _across = vectorMagnitude [_launch select 0, _launch select 1, 0];
-    private _t = (if (_across > 2) then { (_end distance2D _origin) / _across } else { time - _leftAt }) max 0.01;
-    _velocity = ((_end vectorDiff _origin) vectorMultiply (1 / _t)) vectorAdd [0, 0, -4.9033 * _t];
+    private _t = (if (_across > 2) then { (_pos distance2D _origin) / _across } else { time - _leftAt }) max 0.01;
+    _velocity = ((_pos vectorDiff _origin) vectorMultiply (1 / _t)) vectorAdd [0, 0, -4.9033 * _t];
 };
 [_unit, _item, _origin, _pos, _normal, _object, _velocity] remoteExecCall ["agh_fnc_srvLanding", 2];
 [{ if (!isNull _this) then { deleteVehicle _this } }, _projectile] call CBA_fnc_execNextFrame;

@@ -259,7 +259,7 @@ A `version` is the exact string the result file records for that mod; a start in
 | `dedicated-late-cba` | `dedicated`, `clients = 1`, `late = 1` | `server`, `p1`; `p2` joins late | `cba`, `agh` |
 | `dedicated-late-cba-ace` | the same | the same | `cba`, `ace`, `agh` |
 
-The setup `sp-altis-cba` is `singleplayer` with `p1`, `cba` and `agh` on the world `Altis`, with `p1` on the airfield of Molos, 36 km from the map's south-west corner. The engine holds a position in single precision, so there it is held to 2 mm, against 0.1 mm to 0.2 mm on `VR`. A check names it when its promise depends on where on a map it is, as the laid rope's few millimetres off a face do, or on the sea. G3 and G6 run such a check once in it.
+The setup `sp-altis-cba` is `singleplayer` with `p1`, `cba` and `agh` on the world `Altis`, with `p1` on the airfield of Molos, 36 km from the map's south-west corner. The engine holds a position in single precision, so there it is held to 2 mm, against 0.1 mm to 0.2 mm on `VR`. A check names it when its promise depends on where on a map it is, as the laid rope's few millimetres off a face do. G3 and G6 run such a check once in it.
 
 One more setup, `media`, is no check's: `singleplayer` on the world `Stratis`, with `cba` and `agh`, in which `tools/media` stages the scenes of the Workshop page (DOC-03, section 3).
 

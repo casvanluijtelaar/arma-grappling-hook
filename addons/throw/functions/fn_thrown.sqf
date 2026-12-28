@@ -52,8 +52,7 @@ _projectile addEventHandler ["Deflected", {
     params ["_projectile", "_pos", "_velocity", "_object"];
     [_projectile, _pos, [surfaceNormal _pos, [0, 0, 1]] select (!isNull _object), _object, _velocity, true] call agh_fnc_hookContact;
 }];
-// A hook that goes without touching anything, as out of the world, still lands where it was last. One that falls into the
-// sea sinks and touches the bed.
+// A hook that goes without touching anything, as out of the world, still lands where it was last.
 _projectile addEventHandler ["Deleted", {
     params ["_projectile"];
     [_projectile, getPosASL _projectile, [0, 0, 1], objNull, velocity _projectile, true] call agh_fnc_hookContact;
