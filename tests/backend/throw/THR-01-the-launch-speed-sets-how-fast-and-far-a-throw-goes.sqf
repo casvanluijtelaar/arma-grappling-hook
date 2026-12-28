@@ -11,7 +11,7 @@
 // of 2026-12-21: "just put the m/s in settings and set a default. 14ms sounds good". On the server and on p1
 // agh_throwSpeed is 14, and the thrown hooks' initSpeed is 14. p1 throws the short hook as the game throws it over
 // open ground, at the game's own elevation: it leaves at 14 m/s, a speed that carries a throw at 45 degrees
-// 14 x 14 / 9.81 = 20 m over flat ground, and the missed hook lies where a throw at that speed and elevation with no air
+// 14 x 14 / 9.81 = 20 m over flat ground, and the hook that leaves its rope lies where a throw at that speed and elevation with no air
 // friction comes down, within 1.5 m. With the setting at 10 m/s on p1 a throw leaves at 10 m/s and comes down where
 // 10 m/s carries it. The cleanup sets it back. A script cannot aim the game's throw; the helper that steers a throw
 // onto a target sets its own speed, so the throws here go as the game throws them.
@@ -30,11 +30,11 @@ private _throw = {
     params ["_x0", "_y0"];
     [[_x0, _y0, getTerrainHeightASL [_x0, _y0]], 180] call (bk_throw get "stand");
     ["p1", { (_this select 0) removeMagazines "agh_hook_short"; true }, [_p1]] call skd_fnc_on;
-    (["agh_hook_short", [], 45] call (bk_throw get "decideP1")) params ["_t", "_dec", "_anchors", "_new"];
+    (["agh_hook_short", [], 45] call (bk_throw get "decideP1")) params ["_t", "_dec", "_new"];
     private _v = _t get "speed";
     private _s = _t get "sin";
     private _at = _t get "at";
-    [count _new, "==", 1, "one missed hook"] call skd_fnc_expect;
+    [count _new, "==", 1, "one rope"] call skd_fnc_expect;
     private _land = getPosASL (_new param [0, objNull]);
     // Where a throw from where it was a frame after leaving the hand, at that speed and elevation, comes down.
     private _vh = _v * sqrt ((1 - _s * _s) max 0);

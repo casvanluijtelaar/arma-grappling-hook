@@ -11,6 +11,7 @@
 bk_swing = createHashMapFromArray [
     // number call r: rounded to the centimetre.
     ["r", { round (_this * 100) / 100 }],
+    ["r3", { round (_this * 1000) / 1000 }],
 
     // [unit, anchor, ceiling] call getOn: gets on from where the unit stands and waits until it is held.
     ["getOn", {

@@ -4,11 +4,11 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit] remoteExecCall ["agh_fnc_srvClimbOver", 2]: the holder asks to climb over (PR-08). At the top, as
 // the server has the holder's length of rope above the hip, the server runs the room check above the
-// edge their part of the rope hangs over, at the anchor or anywhere on the rope (CLB-08, CLB-13). Elsewhere on the rope it finds a top within the reach to step off of the holder's
-// feet as the server has them, the way a placement does, and runs the room check above its lip (CLB-15,
-// AUTH-06). Without room: refused noRoom, and the holder
-// stays. With no top in reach: nothing. Granted: the rope is freed, and the
-// holder's machine moves the holder over the lip (agh_fnc_climbOverMove).
+// edge their part of the rope hangs over, at the anchor or anywhere on the rope (CLB-08, CLB-13). Elsewhere on the
+// rope it finds a top within the reach to step off of the holder's feet as the server has them, the way a placement
+// does, and runs the room check above its lip (CLB-15, AUTH-06). Without room: refused noRoom, and the holder stays.
+// With no top in reach: nothing. Granted: the rope is freed, and the holder's machine moves the holder over the lip
+// (agh_fnc_climbOverMove).
 #include "..\script_component.hpp"
 
 if (!isServer) exitWith {};

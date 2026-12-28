@@ -11,7 +11,7 @@
 // 2026-12-20: with the grapple gun in hand on the rope, the player's key for the primary weapon did not switch to it.
 // The game's own key queues a weapon move that the still rope poses never end, so the hold reads the player's keys
 // for the primary weapon and the sidearm (SwitchPrimary, SwitchHandgun) and takes each press to agh_fnc_weaponKey;
-// pressing a key is the user's to look at in G7 (backend/g7/US-003-the-motor-and-the-balcony), and this test drives
+// pressing a key is the user's to look at in G7 (backend/g7/US-069-ropes-over-a-street), and this test drives
 // agh_fnc_weaponKey, the path a press takes. p1, with an MX, fires the long gun hook at lip A from 8 m out and gets
 // on the rope at the face's foot, the gun in hand. Holding still, the primary key's press switches to the MX through
 // the switch's own move (agh_rope_pst_rfl) to the still rifle pose (agh_rope_rfl), still HOLDING. Climbing up by hand,

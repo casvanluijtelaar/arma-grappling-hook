@@ -32,7 +32,7 @@
 
 1. Subscribe to [Advanced Grappling](https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499) and [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997) on the Steam Workshop, and load both in the Arma 3 launcher.
 2. In the Arsenal, take a **Grappling hook (15 m)** or **(30 m)** from the throwables.
-3. Choose the hook as you choose a grenade, aim at the edge of a roof and throw it with your throw key (G by default). You hear it catch, and its rope hangs down the wall.
+3. Choose the hook as you choose a grenade, aim at the edge of a roof and throw it with your throw key (G by default). You hear it hit, and its rope hangs down the wall.
 4. Walk up to the rope and choose **Get on rope** in the scroll menu. A hint shows your keys.
 
 | Key, by default | What it does |
@@ -41,7 +41,7 @@
 | Shift+S | Slide down |
 | A, D | Walk along the wall |
 | V | Push off the wall |
-| Ctrl+C | Climb over at the top, or step off onto a balcony or ledge |
+| Ctrl+C | Climb over at an edge the rope hangs over, or step off onto a balcony or ledge |
 | Ctrl+X | Let go |
 
 To take your hook back, stand at the rope and choose **Retrieve rope** in the scroll menu. More in [For players](#for-players).
@@ -75,13 +75,13 @@ To take your hook back, stand at the rope and choose **Retrieve rope** in the sc
 | Grapple gun | A handgun that fires a hook with its rope | Load it with a grapple gun hook and fire it at the edge you want, as any handgun. |
 | Grapple gun hook (15 m), Grapple gun hook (30 m) | The grapple gun's ammunition, one hook with its rope | Drag it onto the gun in the inventory, or press your reload key with the gun in hand. |
 
-- **A catch.** If the hook lands on an edge it can hold on, its rope hangs down the face and you hear it catch.
-- **A miss.** If not, it falls and lies on the ground with its rope, and you hear it miss. Pick it up with the game's own "Take", as any item on the ground.
-- **The reach.** A hook only holds within its rope's length of where it left your hand or the gun.
+- **Its rope.** Every hook leaves a rope. Near an edge the hook holds on it. With no edge near, it falls or slides until it lies still, and its rope starts there. You hear one metal cling where it hits.
+- **Over things.** The rope lies over the roofs, balconies, walls and rocks under the hook's flight and hangs down between them. Vehicles, people, trees, bushes and fences hold no hook.
+- **The length.** The rope runs from the hook back toward you, 15 m or 30 m. Throw or fire too far and it ends before it reaches you: walk to it.
 
 ### On the rope
 
-Walk up to the rope, within about 2 m of it at its foot or anywhere along it, or within 1.5 m of the hook at the top, and choose **Get on rope** in the scroll menu. A hint shows your keys for 5 seconds.
+Walk up to the rope, within about 2 m of it where it hangs, or within 1.5 m of an edge it hangs over, and choose **Get on rope** in the scroll menu. A hint shows your keys for 5 seconds.
 
 Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, Configure Addons, and every action is in the scroll menu while it applies. A key acts only while you are on a rope; otherwise it does what the game does.
 
@@ -92,9 +92,10 @@ Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, 
 | Slide down | Shift with your move-back key, held | "Slide down the rope" | Slides down fast, whatever you carry. |
 | Move left, move right along the wall | your strafe keys (A, D), held | "Move left along the wall", "Move right along the wall" | Walks the wall that way; let go of the key and gravity swings you back under the rope. |
 | Push off the wall | your jump key, the game's "Step over" (V) | "Push off the wall" | Pushes you out from the wall; with a strafe key held, out and to that side. |
-| Climb over | Ctrl+C | "Climb over" | At the top, climbs over the lip; lower down, steps off onto a balcony, ledge, sill or roof within reach of your feet. |
+| Climb over | Ctrl+C | "Climb over" | At an edge the rope hangs over, climbs onto it; elsewhere, steps off onto a balcony, ledge, sill or roof within reach of your feet. |
 | Let go | Ctrl+X | "Let go of the rope" | Drops you at once. |
 
+- **One stretch at a time.** Where the rope lies over a balcony, a ledge or a wall you stop at the edge. Climb over and you stand on it, off the rope. To go on, face the way you want to go, the wall above you or the drop on the other side, and get on again.
 - **Stamina.** Climbing up, climbing down, walking the wall and pushing off use your stamina; holding on, sliding and the grapple gun's motor do not. Out of stamina, you can still hold on, climb down, slide and let go.
 - **Getting off.** Your feet reaching the ground, or solid ground under your feet anywhere on the rope, take you off the rope standing. If the rope ends above the ground you stop at its end and hold on.
 - **Falling.** If you let go, or are knocked out or killed on the rope, you fall.
@@ -102,13 +103,13 @@ Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, 
 
 ### The grapple gun
 
-- **Firing.** The gun fires its hook where your crosshair is, a long way: at 45° a hook flies about 100 m, but it only holds within its rope's length, 15 m or 30 m. Once fired, the gun is empty until you load another hook.
+- **Firing.** The gun fires its hook where your crosshair is, a long way: at 45° a hook flies about 100 m, and its rope reaches 15 m or 30 m back from it. Once fired, the gun is empty until you load another hook.
 - **Its rope** ties nobody: walk to it and get on as on any rope.
 - **Its motor.** With the gun in your hands on any rope, climbing up and down is done by its motor, at a steady speed, whatever you carry and with no stamina. Draw your main weapon and you climb by hand again.
 
 ### Getting your hook back
 
-Stand where you could get on the rope, at its foot, beside it or at its hook at the top, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get the hook it was made with back, the thrown, placed or grapple gun hook alike. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A missed hook you take back with the game's "Take" from where it lies.
+Stand within about 2 m of the rope anywhere along it, at its hook, its middle or its end, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get the hook it was made with back, the thrown, placed or grapple gun hook alike. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A hook that lies on the ground without a rope you take with the game's "Take".
 
 ### What the license lets you do
 
@@ -148,7 +149,7 @@ Every setting is a CBA setting under **Grappling hooks** in Esc, Options, Addon 
 | Edge: catch height (m) | `agh_edgeCatchHeight` | 1.0 | 0.3 to 2 |
 | Edge: catch depth (m) | `agh_edgeCatchDepth` | 3.0 | 0.5 to 10 |
 
-Climbing speeds by hand and walking the wall are multiplied by 1 − load slowdown × load, where load is the share of the most a soldier can carry, never below the load factor floor. The edge settings decide what a hook holds on; leave them at their defaults unless hooks catch where they should not, or miss where they should hold.
+Climbing speeds by hand and walking the wall are multiplied by 1 − load slowdown × load, where load is the share of the most a soldier can carry, never below the load factor floor. The edge settings decide what a hook holds on; leave them at their defaults unless hooks hold where they should not, or fall where they should hold.
 
 With ACE3's advanced fatigue on, ACE's fatigue does not apply to climbing: ACE counts a player on a rope as at rest, and the mod blocks no climb for stamina. With it off, the game's own stamina applies as above.
 

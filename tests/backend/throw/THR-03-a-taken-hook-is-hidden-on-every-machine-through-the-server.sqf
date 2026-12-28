@@ -27,8 +27,12 @@ private _p1 = ["p1"] call skd_fnc_player;
     private _g = getTerrainHeightASL [1100, 1100];
     [[1100, 1100, _g], 0] call (bk_throw get "stand");
     ["p1", { params ["_u"]; _u removeMagazines "agh_hook_short"; _u addMagazine "agh_hook_short" }, [_p1]] call skd_fnc_on;
+    // The server takes the launch speed as 5 m/s, so it refuses the throw as one that could not have flown (AUTH-03) and leaves
+    // a missed hook: any other hook leaves a rope (THR-03).
+    private _launch = ["server", { private _v = agh_throwSpeed; agh_throwSpeed = 5; _v }] call skd_fnc_on;
+    [{ agh_throwSpeed = _this select 0 }, [_launch], "server"] call skd_fnc_cleanup;
     (["agh_hook_short", [1100, 1106, getTerrainHeightASL [1100, 1106]], 45] call (bk_throw get "decideP1")) params ["_t", "_dec", "_anchors", "_holders"];
-    [_dec select 2, "==", "miss", "the hook misses on open ground"] call skd_fnc_expect;
+    [_dec select 2, "==", "miss", "the server refuses the hook a rope"] call skd_fnc_expect;
     private _h = _holders select 0;
     ["server", { !isNil { (_this select 0) getVariable "agh_hook_laid" } }, "the server lays the hook", 20, [_h]] call skd_fnc_waitUntil;
     {

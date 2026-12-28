@@ -2,12 +2,10 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [startASL, toward, maxWalk, floorLevel, further, steps] call agh_fnc_edgeWalk: from a point on a surface, walks
+// [startASL, toward, maxWalk, floorLevel] call agh_fnc_edgeWalk: from a point on a surface, walks
 // toward the rope's side (horizontal) the way a hook is dragged when the rope is pulled, and judges each place
-// the surface falls away (agh_fnc_edgeJudge), until one is an edge or the walk has gone maxWalk, or maxWalk
-// plus further for the top of a railing, parapet or sill (ROPE-03). floorLevel is whether the start lies on a
-// top as level as the top-normal setting. steps is whether a hook's drag goes on down a step whose top the walk's
-// own probe misses, as across a gap between the lip and the top below it (a landing, ROPE-03: "down any step").
+// the surface falls away (agh_fnc_edgeJudge), until one is an edge or the walk has gone maxWalk (ROPE-03).
+// floorLevel is whether the start lies on a top as level as the top-normal setting.
 // Returns [found, reason, lipASL, host].
 //
 // Steps of 0.1 m. Each probe starts the catch height above the surface, so the hook is dragged up and over what
@@ -20,10 +18,7 @@
 // is there.
 #include "..\script_component.hpp"
 
-params ["_t", "_u", "_max", "_floorLevel", ["_further", 0], ["_steps", false]];
-// Beyond maxWalk, up to maxWalk plus further, the walk goes on across the floor and takes only a lip that is the
-// top of a railing, parapet or sill: more than 0.3 m and no more than the catch height above where it started.
-private _z0 = _t select 2;
+params ["_t", "_u", "_max", "_floorLevel"];
 // Heights against the catch height are judged to 0.05 m (ROPE-03): a 1 m parapet stands within a few
 // millimetres of 1 m, as the rim of Land_Cargo_HQ_V1_F stands 1.003 m above its roof.
 private _faceH = agh_edgeCatchHeight + 0.05;
@@ -60,9 +55,8 @@ private _obst = [];
 private _obstS = -1;
 private _done = false;
 private _judged = 0;
-for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
+for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
     if (_done) exitWith {};
-    private _beyond = _s > _max + 0.05;
     private _p = _t vectorAdd (_u vectorMultiply _s);
     private _pt = [_p select 0, _p select 1, _z + _faceH];
     private _pd = [_p select 0, _p select 1, _z - _drop];
@@ -93,13 +87,10 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
             };
         };
     };
-    // Beyond maxWalk only a railing, parapet or sill rising from the floor counts: a floor that falls away there,
-    // with nothing climbed, ends the walk.
-    if (_beyond && { !_climbed } && { _z - _z0 <= 0.3 } && { _hz < _z0 - 0.15 }) exitWith {};
     // Where a level top turns down into a face, steeper than the top normal, is a lip too (ROPE-03): a face of
     // 60 to 70 degrees falls less than 0.3 m in a step, and less still to a walk that crosses it at a slant,
     // as a hook pulled at 45 degrees across a rock's lip does. The drop is then followed down the face.
-    private _turn = !_climbed && { !_beyond } && { _h isNotEqualTo [] } && { _hz >= _z - 0.3 } && { ((_h select 1) select 2) < _topN } && { _lastLevel >= 0 } && { _judgedAt < _lastLevel } && { _s - _lastLevel <= 0.25 } && { _hz < _levelZ - 0.05 };
+    private _turn = !_climbed && { _h isNotEqualTo [] } && { _hz >= _z - 0.3 } && { ((_h select 1) select 2) < _topN } && { _lastLevel >= 0 } && { _judgedAt < _lastLevel } && { _s - _lastLevel <= 0.25 } && { _hz < _levelZ - 0.05 };
     if (!_climbed && { _hz < _z - 0.3 || _turn } && { _judged < 3 }) then {
         private _l = [];
         if (_obstS >= 0 && { _s - _obstS < 0.15 }) then { _l = +_obst } else {
@@ -122,20 +113,12 @@ for "_s" from 0.1 to (_max + _further + 0.05) step 0.1 do {
             _l = _t vectorAdd (_u vectorMultiply _lo);
             _l set [2, _lz];
         };
-        if (_beyond && { (_l select 2) - _z0 <= 0.3 || { (_l select 2) - _z0 > _faceH } }) exitWith { _done = true };
         _judged = _judged + 1;
         private _ls = (_l vectorDiff _t) vectorDotProduct _u;
         private _round = _lastLevel >= 0 && { _judgedAt < _lastLevel } && { _levelRun >= _depth } && { _ls - _lastLevel <= 1.25 } && { _levelZ - (_l select 2) <= _faceH } && { _levelZ - (_l select 2) >= -0.15 };
         private _j = [_l, _u, _bestRun >= _depth && { _lastLevel >= 0 } && { _s - _lastLevel <= 0.6 }, _round, _lastLevel < 0] call agh_fnc_edgeJudge;
         _judgedAt = _s;
         _res = [_j select 0, _j select 1, [[], _l] select (_j select 0), _j select 2];
-        if (_beyond && { !(_j select 0) }) then { _done = true; _res = [false, "no lip within reach", [], objNull] };
-        // The lip is a step whose top the probe missed: the hook is dragged down onto it and on from there.
-        private _stepAt = _j param [3, []];
-        if (_steps && { !_beyond } && { !(_j select 0) } && { _stepAt isNotEqualTo [] } && { _h isEqualTo [] || { _hz < (_stepAt select 2) - 0.05 } }) then {
-            _h = [_stepAt, [0, 0, 1]];
-            _hz = _stepAt select 2;
-        };
     };
     if (!_climbed) then {
         if ((_res select 0) || { _h isEqualTo [] } || { (_res select 1) in ["host", "lip closed"] }) then { _done = true } else {

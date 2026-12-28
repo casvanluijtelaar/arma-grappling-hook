@@ -1,4 +1,4 @@
-// @check FB-02 The user, at a second client about 50 m away on a dedicated server, hears another player's hooks catch and miss
+// @check FB-02 The user, at a second client about 50 m away on a dedicated server, hears another player's hooks hit
 // @tags G7 G7-m06
 // @setups dedicated-two-cba
 // @timeout 150
@@ -7,12 +7,12 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// M01's look with a second player, carried to M06 (DEF-07; plan/milestones/m01.md, "G7 results"): the catch and miss
-// sounds of FB-02 heard from a second client about 50 m away. p1 stands 6 m south of lip A of the stack of containers
+// M01's look with a second player, carried to M06 (DEF-07; plan/milestones/m01.md, "G7 results"): the cling
+// of FB-02 heard from a second client about 50 m away. p1 stands 6 m south of lip A of the stack of containers
 // and, once the user has p2's window, throws in a loop for 10 minutes: the long hook at the face below lip A, which
-// catches, and 10 s later the short hook at the open ground, which misses; the server takes each rope down 8 s after it
-// went up (g7RopesDown of tests/_lib/backend_rope.sqf), and each missed hook goes once the next miss has left. p2 stands 50 m south of the stack, facing it.
-// Run it alone with the user at the machine: `shakedown run --setup dedicated-two-cba --sound p2 backend/g7/FB-02-catch-and-miss-heard-by-a-second-player`.
+// catches, and 10 s later the short hook at the open ground, where it lies; the server takes each rope down 8 s after it
+// went up (g7RopesDown of tests/_lib/backend_rope.sqf). p2 stands 50 m south of the stack, facing it.
+// Run it alone with the user at the machine: `shakedown run --setup dedicated-two-cba --sound p2 backend/g7/FB-02-hooks-heard-by-a-second-player`.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_throw;
@@ -35,9 +35,7 @@ private _p1 = ["p1"] call skd_fnc_player;
             while { diag_tickTime - _t0 < 600 } do {
                 [player, "agh_hook_long", _face, 20] call (call skd_lib_backend_throw get "throw");
                 10 call _wait;
-                private _old = allMissionObjects "agh_hook_holder";
                 [player, "agh_hook_short", _open, 45] call (call skd_lib_backend_throw get "throw");
-                { deleteVehicle _x } forEach _old;
                 10 call _wait;
             };
         };
@@ -46,8 +44,8 @@ private _p1 = ["p1"] call skd_fnc_player;
 }] call skd_fnc_step;
 
 ["p2", [
-    "You stand about 50 m south of a container stack on a dedicated server. p1, another player, stands below its left lip and throws hooks for 10 minutes: every 20 s a long hook at the face, which catches on the lip, and 10 s later a short hook at the open ground to the right, which misses.",
-    "1. Listen from here: do you hear each catch and each miss once, as two different sounds (FB-02)?",
-    "2. Walk nearer and further, from about 10 m to 80 m: SIG-01 says each is heard up to about 50 m away and not beyond. Does it fade so?",
+    "You stand about 50 m south of a container stack on a dedicated server. p1, another player, stands below its left lip and throws hooks for 10 minutes: every 20 s a long hook at the face, which catches on the lip, and 10 s later a short hook at the open ground to the right, where it lies.",
+    "1. Listen from here: do you hear each hook hit once, the same metal cling on the lip and on the ground?",
+    "2. Walk nearer and further, from about 10 m to 80 m: each should be heard up to about 50 m away and not beyond. Does it fade so?",
     "3. Tell the round what you hear."
 ]] call skd_fnc_handOver;

@@ -5,9 +5,9 @@
 // [hold, frameTime] call agh_fnc_swingStep, on the climber's machine: one step of the climber's swing
 // (CLB-14). The climber is one point, the hip they hang by, with a velocity. They swing about what the rope above them
 // lies over last, the top of their part or a bend below it, with the rope from there to their hip (agh_fnc_ropeOver); and on
-// a part that leans out as it goes down the face it lies on holds the hip out where the part has it (agh_fnc_ropePart). The length of rope above the hip
-// changes by the hold's lenRate; gravity, along the swing's path on a taut rope, the damping and the
-// wall-walk push (CLB-11) change the velocity;
+// a part that leans out as it goes down the face it lies on holds the hip out where the part has it (agh_fnc_ropePart).
+// The length of rope above the hip changes by the hold's lenRate; gravity, along the swing's path on a taut rope, the
+// damping and the wall-walk push (CLB-11) change the velocity;
 // the keep-out stops the body at surfaces it moves toward across the ground (agh_fnc_keepOut); the rope
 // holds the hip no further from its top than the length above them, and takes away the part of the
 // velocity that would take them further, so it neither stretches nor bounces. A frame longer than

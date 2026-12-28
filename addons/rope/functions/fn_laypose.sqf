@@ -6,8 +6,8 @@
 // hook, parts]:
 // the points, ASL, of the rope from the hook's eye to its end, the next ones of the coil that what is left over lies in,
 // the bare hook as [position, dir, up], and for each part that can be climbed the indexes of its two ends among the points,
-// the hook's first, and its corners as drawn, from the top down, the hook's eye for one the hook covers. Worked out once on each machine from the state the server shares, so every
-// machine gets the same (MP-01), and kept on the anchor. The rope runs through its corners AGH_LAY_OFF m off what it
+// the hook's first, and its corners as drawn, from the top down, the hook's eye for one the hook covers. Worked out once on
+// each machine from the state the server shares, so every machine gets the same (MP-01), and kept on the anchor. The rope runs through its corners AGH_LAY_OFF m off what it
 // lies on or hangs against. On a lip the hook sits over the edge as agh_fnc_lipHook has it; else it lies flat on the
 // surface with its shank the way the rope goes. A piece of rope is as long as its model, so the last one of each straight
 // ends on the corner and lies back over the one before it, and never sticks out through what the corner lies on.

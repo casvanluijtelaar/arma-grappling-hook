@@ -1,5 +1,5 @@
 // @check PLC-01 A hook placed at a lip finds its edge on each kind of target to the bar of ROPE-03, and none where there is none
-// @tags backend backend-m01 backend-throw PLC-01 ROPE-03 PERF-06 US-027
+// @tags backend backend-m01 backend-rope PLC-01 ROPE-03 PERF-06 US-027
 // @setups sp-cba dedicated-hc-cba
 // @timeout 900
 
@@ -8,8 +8,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // PLC-01, ROPE-03 and PERF-06 (docs/placed-rope.md), SPK-03's run made a test for the placements
-// (docs/milestones/m01.md, "SPK-03"). Every ROPE-03 target stands in a row on VR, set straight with its
-// simulation off; trees and bushes are their models as simple objects. An oracle finds each object's lips
+// (docs/milestones/m01.md, "SPK-03"). The ROPE-03 targets stand in a row on VR, set straight with their
+// simulation off. An oracle finds each object's lips
 // by brute force, independently of the finder: level rays every 0.05 m up three columns of each of its four
 // sides; a lip is where a face that faces out ends upward, with a level top 0.08 m and 0.2 m behind it, or a
 // level top within 1.2 m behind it that the surface rounds over from (ROPE-03 part 1), and no top within 1.5 m
@@ -21,8 +21,7 @@
 // real lips: a corner, a level top at the lip itself and nothing within 1.5 m below the lip 0.3 m out; the placements at
 // its rough lips are counted apart as "rock cliff, rough lip" and not held to it (ROPE-03;
 // plan/deferred/06-rough-rounded-rocks.md). The mean cost of a placement must be under 5 ms (PERF-06). The landings are
-// SPK-07-ropes's. The evidence holds each kind's rates, and each
-// object's counts and wrong decisions.
+// SPK-07-ropes's. The evidence holds each kind's rates, and each object's counts and wrong decisions.
 
 private _hit = {
     params ["_a", "_b"];
@@ -57,19 +56,12 @@ private _targets = [
 ];
 
 private _objs = [];
-private _simple = [];
 private _rowY = 2600;
 ["the targets stand in a row on VR, straight, with their simulation off", {
     private _px = 1500;
     {
         _x params ["_cls", "_target", "_kind"];
-        private _o = objNull;
-        if (".p3d" in _cls) then {
-            _o = createSimpleObject [_cls, [0, 0, 0]];
-            _simple pushBack _o;
-        } else {
-            _o = [_cls, [_px, _rowY + 200, getTerrainHeightASL [_px, _rowY + 200]], 0] call skd_fnc_create;
-        };
+        private _o = [_cls, [_px, _rowY + 200, getTerrainHeightASL [_px, _rowY + 200]], 0] call skd_fnc_create;
         (boundingBoxReal _o) params ["_mn", "_mx"];
         private _w = ((_mx select 0) - (_mn select 0)) max ((_mx select 1) - (_mn select 1));
         _px = _px + _w / 2 + 12;
@@ -79,12 +71,11 @@ private _rowY = 2600;
         _px = _px + _w / 2 + 12;
         _objs pushBack [_o, _cls, _target, _kind];
     } forEach _targets;
-    [{ { deleteVehicle _x } forEach (_this select 0) }, [_simple], "server"] call skd_fnc_cleanup;
     ["server", { ((_this select 0) findIf { ((getPosATL _x) select 1) < 2599 || { ((getPosATL _x) select 1) > 2601 } }) == -1 }, "every target stands in the row", 10, [_objs apply { _x select 0 }]] call skd_fnc_waitUntil;
     [count _objs, "==", count _targets, "every target is made"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
-// The oracle (SPK-03): lips by brute force with level rays, and the faces by column.
+// The oracle (SPK-03): lips by brute force with level rays.
 private _sides = [[0, -1, 0], [1, 0, 0], [0, 1, 0], [-1, 0, 0]];
 private _oracle = {
     params ["_o"];
@@ -93,7 +84,6 @@ private _oracle = {
     private _zb = getTerrainHeightASL _c;
     private _zt = ((_o modelToWorldWorld [0, 0, _mx select 2]) select 2) + 0.2;
     private _lips = [];
-    private _cols = [];
     {
         private _u = _x;
         private _v = [_u select 1, -(_u select 0), 0];
@@ -110,7 +100,6 @@ private _oracle = {
                     _prof pushBack [_z, ([_a select 0, _a select 1, _z]) distance2D (_h select 0), _h];
                 };
             };
-            private _col = [_u, _prof, []];
             for "_i" from 0 to ((count _prof) - 2) do {
                 (_prof select _i) params ["_z", "_d", "_h"];
                 (_prof select (_i + 1)) params ["", "_dn", "_hn"];
@@ -172,14 +161,12 @@ private _oracle = {
                     };
                     if (_dropOk && { (_lips findIf { ((_x select 0) distance _l) < 0.3 }) == -1 }) then {
                         _lips pushBack [_l, _u, _rnd];
-                        (_col select 2) pushBack (_l select 2);
                     };
                 };
             };
-            _cols pushBack _col;
         } forEach [-0.35, 0, 0.35];
     } forEach _sides;
-    [_lips, _cols, _zb]
+    _lips
 };
 
 private _place = []; // [objIndex, feet, facing, expectFound, lip]
@@ -188,14 +175,12 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
         _x params ["_o", "_cls", "_target", "_kind"];
         private _oi = _forEachIndex;
         if (_kind in ["catch", "slope"]) then {
-            private _r = [];
-            isNil { _r = [_o] call _oracle };
-            _r params ["_lips"];
+            private _lips = [];
+            isNil { _lips = [_o] call _oracle };
             private _step = 1 max (ceil ((count _lips) / 24));
             {
                 if (_forEachIndex mod _step == 0) then {
                     _x params ["_l", "_u", "_rnd"];
-                    private _in = _u vectorMultiply -1;
                     {
                         private _back = _x;
                         private _p = _l vectorAdd (_u vectorMultiply -_back);
@@ -227,9 +212,7 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
                     if (_t isNotEqualTo []) then {
                         private _nz = (_t select 1) select 2;
                         if (_kind == "host" || { _nz < 0.8 && { _nz > 0.2 } }) then {
-                            if (_kind == "slope" || { _o isKindOf "AllVehicles" }) then {
-                                { _place pushBack [_oi, _t select 0, _x, false, []] } forEach [0, 90, 180, 270];
-                            };
+                            { _place pushBack [_oi, _t select 0, _x, false, []] } forEach [0, 90, 180, 270];
                         };
                     };
                 };

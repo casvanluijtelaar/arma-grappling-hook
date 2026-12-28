@@ -49,7 +49,7 @@ Every way a climber comes off a rope frees it on the server (MP-02). The climber
 | How the climber comes off | What frees the rope | Held by |
 |---|---|---|
 | Lets go, by key or menu, swinging or still, and falls | `srvLeave`, `letGo` | `backend/climb/PR-07-get-on-climb-let-go`, `backend/climb/US-009-1-let-go-falls-h2` |
-| Climbs over at the top | the server's own grant, `agh_fnc_srvClimbOver` | none until M14's step 5 |
+| Climbs over at the top of a part | the server's own grant, `agh_fnc_srvClimbOver` | `backend/climb/CLB-13-a-climber-goes-up-and-down-each-part-of-a-rope` |
 | Steps off onto a top beside the rope | the same | none until M14's step 5 |
 | Climbs or slides down to the ground | `srvLeave`, `ground` | `backend/climb/PR-07-get-on-climb-let-go`, `backend/climb/PR-07-ground-in-a-long-frame` |
 | Their feet come down on solid ground elsewhere | `srvLeave`, `ground` | none until M14's step 5 |

@@ -54,7 +54,7 @@ Option 4 until M14 is built and players have thrown at rocks with it, since a ro
 
 ## Acceptance criteria
 
-1. The backend test `backend/throw/ROPE-03-edge-finder-targets` holds the rough rock lips to ROPE-03's bar: at least 95% of their landings and 85% of their placements decided right, per kind of target.
+1. The backend tests `backend/spk/SPK-07-ropes` and `backend/rope/PLC-01-a-placed-hook-finds-the-lip-of-every-target` hold the rough rock lips to ROPE-03's bar: at least 95% of their landings and 85% of their placements decided right, per kind of target.
 2. The rock cliff's real lips and every other kind of target decide no fewer right than in run `r-20261209-212056-3`, and no miss target catches.
 3. A landing decision costs a mean under 1 ms and a placement under 5 ms in the same run (PERF-06).
 4. ROPE-03 and US-025 criterion 3 hold the rock cliff at every lip, and an acceptance check that throws at it catches at least 95 of 100 judged throws.

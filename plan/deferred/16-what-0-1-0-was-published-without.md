@@ -51,6 +51,6 @@ On `28a7c76`, or on the release commit of a later release:
 - The acceptance suite passes in `sp-cba-ace`, `dedicated-hc-cba` and `dedicated-hc-cba-ace`, and the performance run's checks for those setups pass (G6, G8).
 - By hand on a Windows dedicated server with BattlEye on and the documented exception, the user and a second player do the round of G7 and nobody is kicked; every action works in a mission with the README's whitelist entries; and with `agh_fnc_srvHeight` left out no climber is dropped. A climber lets go into a doorway there and the second player sees it (M02's look, DEF-07).
 - The test developer has recorded US-054, US-063, US-065, US-081 and US-082 as run whole and passed, the video looked at and the release contents and the dry run read among it (`tests/acceptance/coverage/m06.md`).
-- The user has done G7's singleplayer looks, `backend/g7/ROPE-01-a-held-rope-among-others` and `backend/g7/US-076-hooks-thrown-and-fired-with-their-rope`, the inventory key and the scroll menu beside a missed hook among them.
+- The user has done G7's singleplayer looks, `backend/g7/ROPE-01-a-held-rope-among-others` and `backend/g7/US-069-ropes-over-a-street`, the hooks thrown and fired with their loose rope among them.
 - At some 150 frames a second in `sp-cba`, the runs of items 2 and 4 above pass.
 - The results are in `docs/milestones/m06.md` or the later release's report, and a failure is a finding or a fix.

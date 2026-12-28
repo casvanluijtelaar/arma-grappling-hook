@@ -5,8 +5,8 @@
 // [projectile, touchedASL, surfaceNormal, touchedObject, velocity, turned] call agh_fnc_hookContact, on the thrower's machine:
 // the hook's first contact (PR-01 step 4). Reports it once to the server, [unit, itemClass, originASL, touchedASL,
 // surfaceNormal, touchedObject, arrival] to agh_fnc_srvLanding, the arrival being the hook's velocity there, and
-// removes the hook in flight, which the server's catch or missed hook replaces. The rope is laid along the flight rebuilt from the
-// arrival, and the server holds it to the throw (AUTH-03): where the velocity is not the one the hook came in with, turned,
+// removes the hook in flight, which the server's rope or missed hook replaces. The rope is laid along the flight
+// rebuilt from the arrival, and the server holds it to the throw (AUTH-03): where the velocity is not the one the hook came in with, turned,
 // off a glance or of a hook that is gone, or reads none, it is worked out from the launch and the way flown. So it is for a
 // hook that sank through the sea, for the flight to the surface above where it touched (agh_fnc_seaTop).
 #include "..\script_component.hpp"

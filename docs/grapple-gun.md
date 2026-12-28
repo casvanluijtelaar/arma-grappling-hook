@@ -26,11 +26,11 @@ The player chooses which gun hook the gun holds as they choose any magazine, and
 
 The gun fires a gun hook as the P07 fires: the pistol's firing animation and recoil, no throw, and the hook leaves in the frame of the trigger or the next (GUN-01). `agh_fnc_thrown`, on the shooter's machine, then sets the hook out itself, so it goes where the crosshair is whatever way the gun's model points in that frame: along where the player looks, the crosshair at the centre of their view (`positionCameraToWorld`), or where an AI unit's eyes look, from 0.8 m before the eyes, at the launch speed setting `agh_gunSpeed`, 31.3 m/s by default, whichever hook (GUN-06). The hook flies with no air friction, so the setting decides how far it flies: at the default a shot at 45° comes down about 100 m away over flat ground, at 20 m/s about 42 m. The gun's `initSpeed` and the gun hooks' are the setting's default (`AGH_GUN_SPEED`), the speed the engine gives the hook in the frame before the mod sets it out. It catches only within its rope's length (PR-04). From there it is a thrown hook: the server notes the shot with the source `gun` (AUTH-03), the shooter's machine follows the hook to its first contact and reports it (`agh_fnc_hookContact`), and every machine with a player that sees it leave draws the bare hook, and the shooter's machine makes the game's rope behind it (ROPE-11, `docs/thrown-hook.md`, "The loose rope").
 
-Its rope does not stop a hook in flight: the user's decision of 2026-12-20 (`human:casvanluijtelaar`, ROPE-11). A hook fired at nothing flies on as the shot takes it until it touches something, and its shooter's machine reports that contact as any other; one further from where it left than its rope is long is a miss with `outOfReach`, and it lies where it came down with its loose rope, nothing of it left at the shooter (GUN-04, GUN-06). A hook that goes without touching anything, into water, out of the world, or at the end of its ammunition's 60 s, lands where it was last seen.
+Its rope does not stop a hook in flight: the user's decision of 2026-12-20 (`human:casvanluijtelaar`, ROPE-11). A hook fired at nothing flies on as the shot takes it until it touches something, and its shooter's machine reports that contact as any other; one further from where it left than its rope is long holds or lies where it came down all the same, and its rope is laid from it back as far as it reaches, nothing of it left at the shooter (GUN-04, GUN-06). A hook that goes without touching anything, into water, out of the world, or at the end of its ammunition's 60 s, lands where it was last seen.
 
-## A catch
+## The landing
 
-The server decides the gun's hook as a thrown hook's, by the same code (PR-04, `agh_fnc_landingDecide`). On a catch it puts the rope up with source `gun`, its spare length on the ground out from the face, and plays the catch sound; the rope ties nobody, and the shooter walks to it and gets on as on any rope (GUN-02, PR-06). A miss falls and lies with its loose rope as a thrown hook's does (`docs/thrown-hook.md`, "The loose rope"). The rope stays up until it is retrieved, as every rope does.
+The server decides the gun's hook as a thrown hook's, by the same code (PR-04, `docs/thrown-hook.md`, "The server's decision"). It puts the rope up with source `gun`, from the edge the hook holds on or from where it lies; the rope ties nobody, and the shooter walks to it and gets on as on any rope (GUN-02, PR-06). The rope stays up until it is retrieved, as every rope does.
 
 ## The motor
 
@@ -38,12 +38,12 @@ With the gun in hand, loaded or empty, climbing up and down any rope goes at the
 
 ## Sound
 
-The shot plays `agh_snd_gun`, whose shader carries 50 m, and the catch and the miss play `agh_snd_catch` and `agh_snd_miss` at 50 m by script (SIG-01). AI hear a shot by its ammunition's `audibleFire` scaled by the muzzle device, and scripted sounds not at all (`research/tests/ai-hearing`): the hook's `audibleFire` 1 is below the 6.5 mm round's under the vanilla suppressor, 40 × 0.04 = 1.6, and 4 with ACE's suppressors; the gun fits no muzzle device. The hook does no harm and its landing makes no AI take cover (`dangerRadiusHit` -1).
+The shot plays `agh_snd_gun`, whose shader carries 50 m, and the hook's hit plays `agh_snd_cling` at 50 m by script (SIG-01). AI hear a shot by its ammunition's `audibleFire` scaled by the muzzle device, and scripted sounds not at all (`research/tests/ai-hearing`): the hook's `audibleFire` 1 is below the 6.5 mm round's under the vanilla suppressor, 40 × 0.04 = 1.6, and 4 with ACE's suppressors; the gun fits no muzzle device. The hook does no harm and its landing makes no AI take cover (`dangerRadiusHit` -1).
 
 ## State, functions and events
 
 - On the anchor: `agh_source` `gun`, and the rope's state as every rope's (`docs/placed-rope.md`).
-- `agh_decided` on the server for every catch and miss, with the hook's item, `agh_gunhook_short` or `agh_gunhook_long`; `agh_item` on the gun's anchor and the missed hook's ground holder hold the gun hook fired, which a retrieval and a pick-up give back (GUN-03, GUN-04, RET-01); `agh_soundPlayed` for the sounds; `agh_holderChanged` as for any rope.
+- `agh_decided` on the server for every landing, with the hook's item, `agh_gunhook_short` or `agh_gunhook_long`; `agh_item` on the gun's anchor and the missed hook's ground holder hold the gun hook fired, which a retrieval and a pick-up give back (GUN-03, GUN-04, RET-01); `agh_soundPlayed` for the sounds; `agh_holderChanged` as for any rope.
 
 ## Not built yet
 

@@ -8,7 +8,9 @@
 // the throw the open air under the lip reaches, where the trace ends. along is the throw's direction across the
 // ground; at a throw at an angle to the face, the steps are longer by the slant, so they reach as deep behind the face
 // as straight on. Under an eave or a slab that leans out over the hook by no more than 0.6 m, the lip is its edge, found
-// by halving the gap between the open air and its top.
+// by halving the gap between the open air and its top. A face that leans out as it rises, as the rim of
+// Land_Cargo_HQ_V1_F, ends further out than the hook, on a top that may be too narrow for those steps: that is looked
+// for down along the inside of the face.
 #include "..\script_component.hpp"
 #include "..\lay_component.hpp"
 
@@ -38,6 +40,16 @@ if (_n select 2 <= -0.5) then { _backs = [0.3, 0.6] };
         _rays = _rays + 1;
         if (_hit isNotEqualTo []) then { continue };
         private _leans = _x > 0.05;
+        private _ins = [0.03, 0.1, 0.3, 0.6];
+        if (_leans && { _n select 2 < -0.05 } && { _n select 2 > -0.5 }) then {
+            private _lean = (_high - _z) * -(_n select 2) / vectorMagnitude [_n select 0, _n select 1, 0];
+            private _foot = _p vectorAdd (_along vectorMultiply (0.03 * _slant));
+            private _head = _p vectorAdd (_along vectorMultiply ((0.03 - _lean) * _slant));
+            _head set [2, _high];
+            LAY_RAY(_hit,_head,_foot);
+            _rays = _rays + 1;
+            if (_hit isNotEqualTo []) then { _ins = [(((_hit select 0) vectorDiff _p) vectorDotProduct _along) / _slant] + _ins };
+        };
         {
             private _in = _x * _slant;
             private _x0 = _p vectorAdd (_along vectorMultiply _in);
@@ -83,12 +95,19 @@ if (_n select 2 <= -0.5) then { _backs = [0.3, 0.6] };
                     LAY_RAY(_hit,_off,_low);
                     _rays = _rays + 1;
                 };
+                // Nor is a ledge that stands out past the lip by less than the top depth: it is part of the face.
+                if (_hit isNotEqualTo [] && { _h - ((_hit select 0) select 2) < _drop }) then {
+                    private _off = _out vectorAdd (_along vectorMultiply (-agh_edgeTopDepth * _slant));
+                    _low = _off vectorAdd [0, 0, -_drop];
+                    LAY_RAY(_hit,_off,_low);
+                    _rays = _rays + 1;
+                };
                 // A top nearer than the drop below: a step, not an edge.
                 if (_hit isNotEqualTo [] && { _h - ((_hit select 0) select 2) < _drop }) exitWith {};
                 private _s = (_p vectorDiff _origin) vectorDotProduct _along;
                 _lip = [_s + _edge, _h, _s + _open];
             };
-        } forEach [0.03, 0.1, 0.3, 0.6];
+        } forEach _ins;
         // A throw at a slant to a narrow face, a wall's end, runs past the top behind it: that is looked for straight in,
         // and the hook holds where it touched.
         if (_lip isEqualTo [] && { _slant > 1.02 } && { !_leans }) then {
