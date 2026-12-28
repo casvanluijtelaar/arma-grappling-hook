@@ -1,7 +1,7 @@
 ---
 type: Deferred
 title: The setups with two players
-description: "Running the setups with two players, dedicated-two-* and dedicated-late-*, in G4 and G6 on the machine that holds the checkout, so the promises only they show are checked, and the looks with a second player that M00 to M05 and M17 carried here; M06 runs them before its own work."
+description: "Running the setups with two players, dedicated-two-* and dedicated-late-*, in G4 and G6 on the machine that holds the checkout, so the promises only they show are checked, and the looks with a second player that M00 to M05 and M17 carried here; M06 ran them before its own work, and they have not run on release 0.1.0."
 id: DEF-07
 state: open
 milestone: M06
@@ -41,7 +41,7 @@ Every look with a second player below has its G7 hand over, which waits for the 
 | M17: a climb by motor | `backend/g7/GUN-07-watch-a-motor-climb` | `dedicated-two-cba` |
 | M17: a late joiner who sees missed hooks with their ropes | `backend/g7/US-076-a-late-joiner-sees-missed-hooks-with-their-ropes` | `dedicated-late-cba` |
 
-M02's look named letting go into a doorway: the stack of containers has none, so `MP-06-watch-a-swing-a-walk-and-a-push-off` lets go 1 m above the ground, and the user judges a let go into a doorway on the release's server by hand, in M06's G7.
+M02's look named letting go into a doorway: the stack of containers has none, so `MP-06-watch-a-swing-a-walk-and-a-push-off` lets go 1 m above the ground, and the user judges a let go into a doorway on the release's server by hand (DEF-16).
 
 The user (`human:casvanluijtelaar`) did every look of the table but the two by ear on 2026-12-26, on the build of `b71fa87`, playing `p2` (`docs/milestones/m06.md`, "The user's looks with a second player", with each session id):
 
@@ -53,6 +53,8 @@ The user (`human:casvanluijtelaar`) did every look of the table but the two by e
 - `US-031-a-placer-s-crash-leaves-the-rope-for-another-player`: the user ended `p1`'s game process; the rope stayed up, and the user climbed it, climbed over and retrieved it: "everything works".
 - `FB-02-catch-and-miss-heard-by-a-second-player` and `SIG-01-the-gun-s-shot-heard-by-a-second-player`: skipped by the user, as Shakedown 0.2.1 starts every game client with `-noSound` (Shakedown issue #6). Both can be heard with `--sound p2`, from Shakedown 0.2.6.
 
+**Release 0.1.0 has none of this.** No check ran in these four setups on `28a7c76`, the published build, and the short list of them that a second machine was to run was never reported. The runs and looks above are of earlier builds. Since the looks, the drawing of a held rope, the loose rope's segments and the hook in flight have changed (`docs/milestones/m06.md`, "Left for the machine that runs two clients", items 3, 5 and 6). `backend/perf/PERF-05-twenty-ropes-and-two-climbers-keep-the-frame-rate` has never passed: it ended `invalid` three times on 2026-12-26, and has not run since the cause was fixed (the report, "The performance run").
+
 ## The gap
 
 **The promises only these setups show** (`spec/07-tech-stack.md`, section 6.7, "Three games at most"):
@@ -62,7 +64,7 @@ The user (`human:casvanluijtelaar`) did every look of the table but the two by e
 
 `dedicated-hc-*` shows MP-01 for one client against the server, and AUTH-02 for the headless client; neither shows a second player.
 
-These are held by the backend's passing checks (`docs/milestones/m06.md`), MP-06 between two players with the turned climber's dip the user took for release 0.1.0 (Current behaviour), and the user has done the looks with a second player. What is left is the last criterion below that is about a commit: the run of every backend and acceptance check that names these setups, in each of the four setups, at the commit M06 closes on, which is M06's G8 (`plan/milestones/m06.md`, "The order of the work", step 4). Until then this item stays open.
+These are held by the backend's passing checks (`docs/milestones/m06.md`), MP-06 between two players with the turned climber's dip the user took for release 0.1.0 (Current behaviour), and the user has done the looks with a second player. What is left is the last criterion below that is about a commit: the run of every backend and acceptance check that names these setups, in each of the four setups, at a release's commit, which G8 asks for, with PERF-05 and the looks at what has changed since. 0.1.0 was published without it, so this item stays open.
 
 The plan's later work leans on the same setups: M02's watcher and late joiner who see the swing smoothly (MP-06) and SPK-08's watcher on `dedicated-two-*` and `dedicated-late-*`; M03's two players asking for one rope in the same frame and a third who joined late; M17's second player who watches a hook fly with its rope, a climber step off the rope onto a balcony, and a climb by motor, and its late joiner who sees missed hooks with their loose ropes (`plan/milestones/m17.md`, "What only more machines show"); M06's release with two players climbing (G8); and M14 and SPK-07's held rope over a lower lip seen alike by a watcher and a late client.
 
@@ -92,6 +94,8 @@ M00 to M05 closed on 2026-12-18 and M17 on 2026-12-21 with these carried here, b
 ## Acceptance criteria
 
 - On the machine that holds the checkout, at the commit a milestone closes on, every backend and acceptance check that names `dedicated-two-cba`, `dedicated-two-cba-ace`, `dedicated-late-cba` or `dedicated-late-cba-ace` runs in each setup it names, one `shakedown run --setup` per setup, and passes; a check `invalid` on the health watch is run again with `--repeat 3` and passes at least once with no `fail`.
+- `backend/perf/PERF-05-twenty-ropes-and-two-climbers-keep-the-frame-rate` passes in `dedicated-two-cba` and `dedicated-two-cba-ace`, two climbers among 20 ropes within 15% of the frame rate without them, and the user has confirmed PERF-05's targets on it.
+- The user has looked again, from the second player's seat, at `backend/g7/PLAT-04-watch-every-rope-state-from-a-second-seat`, `backend/g7/MP-06-watch-a-swing-a-walk-and-a-push-off` and `backend/g7/US-076-watch-hooks-fly-from-a-second-seat`.
 - The run records the machine's cores and memory, the lowest free memory in each setup, the run ids and the summary lines in the milestone's report or coverage file.
 - MP-01 and MP-06 between two players, AUTH-04, AUTH-09, AUTH-02 and AUTH-03 for another player's unit, MP-03, PLAT-09, PLAT-08 and C5 are each held by a check that passed in those runs.
 - `spec/07-tech-stack.md`, section 5's rows of G4 and G6 and section 6.7, `docs/testing.md` and ORD-09 name the machine that runs these setups and how its runs reach a milestone.
