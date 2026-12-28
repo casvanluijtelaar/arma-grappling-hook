@@ -15,9 +15,12 @@ private _into = (animationState _unit) isNotEqualTo (_move select 0);
 _unit switchMove _move;
 private _m = missionNamespace getVariable ["agh_climb_hold", createHashMap];
 if (local _unit && { (_m getOrDefault ["unit", objNull]) isEqualTo _unit }) then {
-    // With no other machine there is nothing to send for.
-    if (isMultiplayer) then { _m set ["kickUntil", diag_frameNo + AGH_NET_KICK_FRAMES] };
-    _m set ["switchAt", diag_tickTime];
-    // The state the unit is put in from another is not one the game blends into (agh_fnc_turnPose).
-    if (_into) then { _m set ["putIn", _move select 0] };
+    // With no other machine there is nothing to send for, and no switch for the next one to wait for: the turn's pose
+    // waits only for a state the game blends into, which a state the unit is put in is not (agh_fnc_turnPose).
+    if (isMultiplayer) then {
+        _m set ["kickUntil", diag_frameNo + AGH_NET_KICK_FRAMES];
+        _m set ["switchAt", diag_tickTime];
+    } else {
+        if (_into) then { _m set ["putIn", _move select 0] };
+    };
 };

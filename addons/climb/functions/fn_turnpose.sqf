@@ -21,19 +21,15 @@ if ((_move select [0, 9]) isNotEqualTo "agh_rope_") exitWith { 0 };
 private _place = (getUnitMovesInfo _unit) select 0;
 private _hold = missionNamespace getVariable ["agh_climb_hold", createHashMap];
 private _own = local _unit && { (_hold getOrDefault ["unit", objNull]) isEqualTo _unit };
-// Whether the turn may switch the pose now: always on another machine, where a switch moves nothing. On the climber's
-// own it waits for the game's blend into the state, and for the gap where another machine draws the climber.
-private _free = !_own || {
-    diag_tickTime - (_hold getOrDefault ["blendAt", -1e9]) >= AGH_SWITCH_GAP
-    && { !isMultiplayer || { diag_tickTime - (_hold getOrDefault ["switchAt", -1e9]) >= AGH_SWITCH_GAP } }
-};
+// Whether the turn may switch the pose now: always on another machine, where a switch moves nothing.
+private _free = !_own || { diag_tickTime - (_hold getOrDefault ["switchAt", -1e9]) >= AGH_SWITCH_GAP };
 // The game goes into a weapon switch at any place in it: it is taken to the start of its row.
 if (_move isNotEqualTo (_unit getVariable ["agh_turn_move", ""])) then {
     _unit setVariable ["agh_turn_move", _move];
     // A state the game blends into reads the place of the state it blends from for a moment: the climber's own
-    // machine leaves its pose for the gap. A state it put the unit in itself reads its own place at once.
+    // machine leaves its pose for the gap. In a singleplayer game a state it was put in is not waited for.
     if (_own) then {
-        if ((_hold getOrDefault ["putIn", ""]) isNotEqualTo _move) then { _hold set ["blendAt", diag_tickTime]; _free = false };
+        if ((_hold getOrDefault ["putIn", ""]) isNotEqualTo _move) then { _hold set ["switchAt", diag_tickTime]; _free = false };
         _hold set ["putIn", ""];
     };
     if ("_rfl_pst" in _move || { "_pst_rfl" in _move }) then { [_unit, [_move, [_move, _turn] call agh_fnc_turnPlace, 0, false]] call agh_fnc_holdSwitch; _place = -1 };
