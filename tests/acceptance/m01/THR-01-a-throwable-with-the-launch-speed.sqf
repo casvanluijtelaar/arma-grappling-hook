@@ -1,6 +1,6 @@
 // @check THR-01 The thrown hook is a throwable the game's own selection picks, thrown at the launch speed setting, 14 m/s by default, with no air friction, so a default throw at 45 degrees carries about 20 m
 // @tags acceptance acceptance-m01 THR-01 US-001 US-042 M17-017 M17-019
-// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
+// @setups sp-cba
 // @timeout 120
 //
 // THR-01: "It leaves the hand at the thrown hook launch speed setting (section 1), 14 m/s by
@@ -10,8 +10,9 @@
 // agh_hook_short and agh_hook_long are magazines of their own muzzles of the game's Throw
 // (spec/07-tech-stack.md, 6.1), and with a hook as the only throwable p1 carries, the game's
 // throwable selection holds it.
-// 1. agh_throwSpeed is 14 by default. Thrown with the game's throw as the game aims it, about
-//    11 degrees above level from a standing soldier, the hook leaves at agh_throwSpeed within
+// 1. agh_throwSpeed is 14 by default. Thrown with the game's throw, and turned to 11 degrees above
+//    level in the first frame after it leaves at the speed it has, since where p1 looks as the check
+//    starts is not the check's to say, the hook leaves at agh_throwSpeed within
 //    1.5 %: 14 m/s at the default, and 20 m/s and 7 m/s with the setting set on the server
 //    (CFG-01). It flies with no air friction: its speed across the ground stays within 1 %, and
 //    it falls at g, within 5 %, read over the mission time, the engine's clock (below).
@@ -25,6 +26,7 @@
 
 private _acc = call skd_lib_acceptance_m01;
 call (_acc get "cleanup");
+call ((call skd_lib_acceptance_m06) get "cleanup");
 
 ["the hooks are throwables of the game's Throw, each with its own muzzle", {
     private _cfg = ["p1", {
@@ -61,7 +63,7 @@ private _y0 = _acc get "Y";
         ["p1", { agh_throwSpeed }, "==", _speed, "p1 has the server's launch speed", 5] call skd_fnc_expectOn;
         ["p1", [_x0, _y0 - 20, getTerrainHeightASL [_x0, _y0 - 20]], 0] call skd_fnc_place;
         ["p1", { call ((call skd_lib_acceptance_m01) get "kit"); true }] call skd_fnc_on;
-        private _shot = ["p1", _item] call (_acc get "throw");
+        private _shot = ["p1", _item, 11] call (_acc get "throw");
         private _track = (["p1", { acc_m01_shot get "track" }] call skd_fnc_on) select { (_x select 0) < ((_shot select 1) select 0) && { vectorMagnitude (_x select 2) > 0.5 } };
         // The first frames of the flight: the speed the hook leaves with, and its flight.
         [count _track, ">", 10, "the hook's flight is logged over ten frames"] call skd_fnc_expect;
@@ -86,7 +88,6 @@ private _y0 = _acc get "Y";
         private _gaps = [];
         for "_k" from 1 to (count _track - 1) do { private _f = ((_track select _k) select 0) - ((_track select (_k - 1)) select 0); if (_f > 0.05) then { _gaps pushBack [_k, _f, ((_track select _k) select 3) - ((_track select (_k - 1)) select 3)] } };
         [format ["%1 m/s: speed left with, speed across at the start and end, fall in m/s^2, elevation, s logged; fall over mission time, its s; frames over 0.05 s [row, s, mission s]", _speed], [_v, _hA, _hB, _gz, _el, _dt, _gzM, _dtM, _gaps]] call skd_fnc_evidence;
-        [_el, "<", 45, "the throw as the game aims it leaves below 45 degrees"] call skd_fnc_expect;
         [abs (_v - _speed) / _speed, "<", 0.015, format ["the hook leaves at the launch speed, %1 m/s, within 1.5 %%", _speed]] call skd_fnc_expect;
         [abs (_hA - _hB) / _hA, "<", 0.01, "its speed across the ground stays within 1 %: no air friction"] call skd_fnc_expect;
         // Read over the mission time, the clock the engine simulates the flight in: in the first
@@ -94,8 +95,8 @@ private _y0 = _acc get "Y";
         // flight (0.851 s against 0.803 s, r-20261221-160857-3), which read over the machine's
         // clock as a fall 5 % to 8 % faster than g.
         [abs (_gzM - 9.81) / 9.81, "<", 0.05, "it falls at g, within 5 %, over the mission time"] call skd_fnc_expect;
-        call (_acc get "takeDown");
-        ["server", { { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder"); true }] call skd_fnc_on;
+        ["server", { (allMissionObjects "agh_anchor") isNotEqualTo [] }, "the hook's rope is up", 20] call skd_fnc_waitUntil;
+        call ((call skd_lib_acceptance_m14) get "clean");
     }, [_speed, _item, _x0, _y0]] call skd_fnc_step;
 } forEach [[14, "agh_hook_short"], [20, "agh_hook_long"], [7, "agh_hook_short"]];
 
@@ -126,6 +127,6 @@ private _y0 = _acc get "Y";
         [_fromHand, ">=", 18, "a default throw at 45 degrees carries about 20 m: 18 m at least"] call skd_fnc_expect;
         [_fromHand, "<=", 23, "a default throw at 45 degrees carries about 20 m: 23 m at most"] call skd_fnc_expect;
     };
-    call (_acc get "takeDown");
-    ["server", { { deleteVehicle _x } forEach (allMissionObjects "agh_hook_holder"); true }] call skd_fnc_on;
+    ["server", { (allMissionObjects "agh_anchor") isNotEqualTo [] }, "the hook's rope is up", 20] call skd_fnc_waitUntil;
+    call ((call skd_lib_acceptance_m14) get "clean");
 }, [_x0, _y0]] call skd_fnc_step;

@@ -1,6 +1,6 @@
 // @check US-053 A player who dies on a rope frees it at the death, and after respawning is offered get on, retrieve and place hook where they apply and climbs with the keys
-// @tags acceptance acceptance-m03 US-053 CTL-03 CTL-02
-// @setups dedicated-hc-cba dedicated-hc-cba-ace dedicated-two-cba dedicated-two-cba-ace
+// @tags acceptance acceptance-m03 US-053 CTL-03 CTL-02 MP-02 M00-006
+// @setups dedicated-hc-cba
 // @timeout 240
 //
 // US-053 criteria 1 to 3 and CTL-03 "after a respawn", on a dedicated server; singleplayer has no

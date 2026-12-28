@@ -330,25 +330,6 @@ _m set ["placed", {
     [_top, _a]
 }];
 
-// (body) p1, on the rope, holds the climb key _key for _secs s or until it stops, with M02's
-// frame log and M05's state log running, and the climb is read: [the rate, as M04's "rate" reads
-// it over the rows in _states, the states seen, the stamina at the first and last row in
-// _states, its least and most there]. Rows are [tick, climb state, feet, stamina, ...].
-_m set ["climb", {
-    params ["_key", "_secs", "_states"];
-    ["p1", { call ((call skd_lib_acceptance_m02) get "log"); call ((call skd_lib_acceptance_m05) get "statesLog") }] call skd_fnc_on;
-    ([_key, _secs] call ((call skd_lib_acceptance_m04) get "ride")) params ["_t0", "_t1"];
-    ["p1", {
-        params ["_t0", "_t1", "_states"];
-        private _r = [_t0, _t1, _states] call ((call skd_lib_acceptance_m04) get "rate");
-        private _rows = acc_m02_log select { (_x select 0) >= _t0 && { (_x select 0) <= _t1 } && { (_x select 1) in _states } };
-        private _st = _rows apply { _x select 3 };
-        private _seen = call ((call skd_lib_acceptance_m05) get "statesStop");
-        call ((call skd_lib_acceptance_m02) get "logStop");
-        [_r, _seen apply { _x select 1 }, if (_st isEqualTo []) then { [] } else { [_st select 0, _st select (count _st - 1), selectMin _st, selectMax _st] }]
-    }, [_t0, _t1, _states]] call skd_fnc_on
-}];
-
 // (body) Puts the player of _who, healed and still, at _at (x, y on the ground), facing _dir,
 // and waits until the server has it there. Where skd_fnc_place also waits for the server to see
 // the facing, this waits for the place alone: a second player's game window can hold the focus
@@ -363,6 +344,318 @@ _m set ["putAt", {
     [_who, { params ["_p", "_dir"]; player setVelocity [0, 0, 0]; player setDir _dir; player setPosASL _p; true }, [_p, _dir]] call skd_fnc_on;
     ["server", { ((getPosASL (_this select 0)) distance2D (_this select 1)) < 0.2 }, format ["the server has %1 where it is put", _who], 10, [_u, _p]] call skd_fnc_waitUntil;
     [_who, { vectorMagnitude velocity player < 0.05 }, format ["%1 stands still where it is put", _who], 10] call skd_fnc_waitUntil;
+}];
+
+// (any) From the frames of a hook in flight as [where the rope is drawn to start, its end by
+// ropeEndPosition], both ASL, in order, the first in which the machine draws the rope, or -1. The
+// engine draws a rope in flight some 0.1 s of its travel behind that end, on the way the end came
+// (spec/04, section 1, "The loose rope as a check reads it"; docs/thrown-hook.md, "In flight": up to
+// 4.2 m for the gun's hook). So a place further than 5 m from the end, or more than 0.5 m off the
+// way from the rope's first end to this one, is no place on the rope but the map's origin or one on
+// the way from there, which crosses the scene in a frame.
+_m set ["firstDrawn", {
+    params ["_rows"];
+    if (_rows isEqualTo []) exitWith { -1 };
+    private _p0 = (_rows select 0) select 1;
+    _rows findIf {
+        _x params ["_start", "_end"];
+        _start isNotEqualTo [] && { (_start distance _end) <= 5 && { (_start distance _p0) + (_start distance _end) - (_p0 distance _end) <= 0.5 } }
+    }
+}];
+
+// (p1) Watches the hooks a player sees from the next hook p1 throws or fires until _secs s later, in
+// every frame p1's machine draws: acc_m17_one rows [tick, the hooks shown within 60 m of the hook's last place as
+// [kind, place ASL], where the loose rope is drawn to start or [], the rope's end by ropeEndPosition
+// or [], whether the projectile is there]. A kind is "fly", the bare hook in flight
+// (agh_hook_flying), "lip", any other object of a bare hook's model, or "missed", the missed or
+// falling hook (agh_hook_holder, agh_hook_falling). A bare hook's place is its eye ("bareEye"), a missed hook's its origin. An
+// object hidden on this machine is not shown. The touch is kept in acc_m17_oneTouch [tick, place].
+_m set ["oneWatch", {
+    params [["_secs", 6]];
+    acc_m17_one = [];
+    acc_m17_oneSecs = _secs;
+    acc_m17_oneTouch = [];
+    acc_m17_oneRope = objNull;
+    if (!isNil "acc_m17_oneFiredEh") then { player removeEventHandler ["Fired", acc_m17_oneFiredEh] };
+    acc_m17_oneFiredEh = player addEventHandler ["Fired", {
+        params ["", "", "", "", "_ammo", "", "_proj"];
+        if !(_ammo isEqualTo "agh_ammo_hook") exitWith {};
+        player removeEventHandler ["Fired", _thisEventHandler];
+        acc_m17_oneFiredEh = nil;
+        acc_m17_oneProj = _proj;
+        acc_m17_oneAt = getPosASL _proj;
+        acc_m17_oneT0 = diag_tickTime;
+        {
+            _x params ["_ev", "_i"];
+            _proj addEventHandler [_ev, compile format ["if (acc_m17_oneTouch isEqualTo []) then { acc_m17_oneTouch = [diag_tickTime, %1] }", _i]];
+        } forEach [["HitPart", "_this select 3"], ["Deflected", "_this select 1"], ["Deleted", "getPosASL (_this select 0)"]];
+        if (!isNil "acc_m17_oneEh") then { removeMissionEventHandler ["Draw3D", acc_m17_oneEh] };
+        acc_m17_oneEh = addMissionEventHandler ["Draw3D", {
+            if (diag_tickTime > acc_m17_oneT0 + acc_m17_oneSecs || { count acc_m17_one > 3000 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_oneEh = nil };
+            if (!isNull acc_m17_oneProj) then {
+                acc_m17_oneAt = getPosASLVisual acc_m17_oneProj;
+                private _r = acc_m17_oneProj getVariable ["agh_looseRope", objNull];
+                if (_r isEqualType objNull && { !isNull _r }) then { acc_m17_oneRope = _r };
+            };
+            acc_m17_one pushBack [
+                diag_tickTime,
+                [acc_m17_oneAt, 60] call ((call skd_lib_acceptance_m17) get "hooksShown"),
+                if (isNull acc_m17_oneRope) then { [] } else { [acc_m17_oneRope] call ((call skd_lib_acceptance_m17) get "ropeStart") },
+                if (isNull acc_m17_oneRope) then { [] } else { AGLToASL ((ropeEndPosition acc_m17_oneRope) select 0) },
+                !isNull acc_m17_oneProj
+            ];
+        }];
+    }];
+    true
+}];
+
+// (any machine with a player) The hooks this machine shows within _radius m of _pos ASL, as
+// "oneWatch" says: [kind, place ASL] each.
+_m set ["hooksShown", {
+    params ["_pos", "_radius"];
+    private _lib = call skd_lib_acceptance_m17;
+    private _fly = [_pos, _radius] call (_lib get "bareHooks");
+    private _lip = (allSimpleObjects []) select { ((getModelInfo _x) select 0) in ["hook_bare.p3d", "hook_bare_fly.p3d"] && { (_x distance (ASLToAGL _pos)) <= _radius } };
+    private _missed = ((allMissionObjects "agh_hook_holder") + (allMissionObjects "agh_hook_falling")) select { (_x distance (ASLToAGL _pos)) <= _radius };
+    ((_fly select { !isObjectHidden _x }) apply { ["fly", [_x] call (_lib get "bareEye")] })
+    + (((_lip - _fly) select { !isObjectHidden _x }) apply { ["lip", [_x] call (_lib get "bareEye")] })
+    + ((_missed select { !isObjectHidden _x }) apply { ["missed", getPosASLVisual _x] })
+}];
+
+// (p1) Ends "oneWatch" and reads it, as [key, value] pairs: "rows" from the first with a hook shown;
+// "drawnAfter" how long after that the rope is first drawn, s; "not1" the rows of those with none or more than one hook shown, [s after the touch, hooks];
+// "kinds" the kinds shown, in the order first shown; "flyLast" the last row that shows the hook in
+// flight [s after the touch, its place, m from the touch]; "next" the first row after it [s after
+// the touch, hooks]; "gap" from the one place to the other, m; "short" how far "flyLast" was from
+// the touch beyond what the hook, at the speed the machine drew it last, flies until the next row, m; "apart" the most the hook in flight
+// was from where the rope is drawn to start in the rows that draw it, m, with "apartRow"; "back" the
+// most a row draws the hook in flight nearer to where it left than a row before it, m; "early" the
+// rows before the touch that show another kind; "after" each row from 0.1 s before the touch until
+// 0.8 s after it [s, hooks, drawn start, end].
+_m set ["oneRead", {
+    if (!isNil "acc_m17_oneEh") then { removeMissionEventHandler ["Draw3D", acc_m17_oneEh]; acc_m17_oneEh = nil };
+    private _i = acc_m17_one findIf { (_x select 1) isNotEqualTo [] };
+    if (_i < 0 || { acc_m17_oneTouch isEqualTo [] }) exitWith { [["rows", 0]] };
+    acc_m17_oneTouch params ["_tt", "_at"];
+    private _rows = acc_m17_one select [_i, count acc_m17_one];
+    private _kinds = [];
+    { { _kinds pushBackUnique (_x select 0) } forEach (_x select 1) } forEach _rows;
+    private _isFly = { ((_this select 1) findIf { (_x select 0) isEqualTo "fly" }) >= 0 };
+    private _flyAt = { private _h = _this select 1; (_h select (_h findIf { (_x select 0) isEqualTo "fly" })) select 1 };
+    private _last = -1;
+    { if (_x call _isFly) then { _last = _forEachIndex } } forEach _rows;
+    private _flying = _rows select { _x call _isFly };
+    if (_last < 0) exitWith { [["rows", count _rows], ["kinds", _kinds]] };
+    private _from = (_flying select 0) call _flyAt;
+    private _roped = _flying select { (_x select 3) isNotEqualTo [] };
+    private _fd = [_roped apply { [_x select 2, _x select 3] }] call ((call skd_lib_acceptance_m17) get "firstDrawn");
+    private _tDrawn = if (_fd < 0) then { 1e12 } else { (_roped select _fd) select 0 };
+    private _far = 0; private _back = 0; private _apart = 0; private _apartRow = [];
+    // "step": the longer of the hook's last two steps forward before it went back the furthest.
+    private _step = 0; private _s1 = 0; private _s2 = 0; private _gone = 0;
+    {
+        private _p = _x call _flyAt;
+        private _g = _p distance2D _from;
+        if (_far - _g > _back) then { _back = _far - _g; _step = _s1 max _s2 };
+        if (_g > _gone) then { _s2 = _s1; _s1 = _g - _gone };
+        _gone = _g;
+        _far = _far max _g;
+        if ((_x select 0) >= _tDrawn && { (_x select 2) isNotEqualTo [] }) then {
+            private _d = _p distance (_x select 2);
+            if (_d > _apart) then { _apart = _d; _apartRow = [(_x select 0) - _tt, _p, _x select 2, _x select 3] };
+        };
+    } forEach _flying;
+    private _lastRow = _rows select _last;
+    private _place = _lastRow call _flyAt;
+    private _next = _rows param [_last + 1, []];
+    // A machine that draws no frame for a while cannot show where the hook comes in: what the hook
+    // flies in that time counts as flown.
+    private _flown = 0;
+    if (_last > 0 && { _next isNotEqualTo [] } && { (_rows select (_last - 1)) call _isFly }) then {
+        private _before = _rows select (_last - 1);
+        _flown = (_place distance (_before call _flyAt)) * ((_next select 0) - (_lastRow select 0)) / (((_lastRow select 0) - (_before select 0)) max 0.001);
+    };
+    [
+        ["rows", count _rows], ["drawnAfter", _tDrawn - ((_flying select 0) select 0)],
+        ["not1", (_rows select { count (_x select 1) != 1 }) apply { [(_x select 0) - _tt, _x select 1] }],
+        ["kinds", _kinds],
+        ["flyLast", [(_lastRow select 0) - _tt, _place, _place distance _at]],
+        ["next", if (_next isEqualTo []) then { [] } else { [(_next select 0) - _tt, _next select 1] }],
+        ["gap", if (_next isEqualTo [] || { (_next select 1) isEqualTo [] }) then { -1 } else { _place distance (((_next select 1) select 0) select 1) }],
+        ["short", (_place distance _at) - _flown],
+        ["apart", _apart], ["apartRow", _apartRow], ["back", _back], ["step", _step],
+        ["early", { (_x select 0) < _tt && { ((_x select 1) findIf { (_x select 0) isNotEqualTo "fly" }) >= 0 } } count _rows],
+        ["touch", _at],
+        ["after", (_rows select { (_x select 0) - _tt > -0.1 && { (_x select 0) - _tt < 0.8 } }) apply { [(round (((_x select 0) - _tt) * 1000)) / 1000, _x select 1, _x select 2, _x select 3] }]
+    ]
+}];
+
+// (any machine with a player) For DEF-07's second player and late joiner: watches, in every frame
+// this machine draws, for _secs s, the hook in flight it draws (the bare hook, "bareHooks" within
+// 300 m of its player, read at its eye) and the game's ropes it has hanging from agh_loose_end objects (spec/07, sections
+// 6.1 and 6.4), each read where this machine draws it to start ("ropeStart"). acc_m17_lw rows:
+// [tick, bare hooks drawn, from the first bare hook to the nearest rope's drawn start, m (-1 with no
+// bare hook or no rope), the ropes drawn to start within 1 m of that bare hook, their lengths, the most ropes on one end object, the
+// ropes on every end object, the first bare hook's drawn position ASL or [], the nearest rope's
+// length (-1 for none), the bare hooks this machine has but hides]. A hidden bare hook is not one
+// this machine draws: every machine but the thrower's shows it from the first frame it draws the
+// rope there, and hides it until then (docs/thrown-hook.md, "The loose rope").
+_m set ["looseWatch", {
+    params [["_secs", 20]];
+    acc_m17_lw = [];
+    acc_m17_lwEnd = diag_tickTime + _secs;
+    if (!isNil "acc_m17_lwEh") then { removeMissionEventHandler ["Draw3D", acc_m17_lwEh] };
+    acc_m17_lwEh = addMissionEventHandler ["Draw3D", {
+        if (diag_tickTime > acc_m17_lwEnd || { count acc_m17_lw > 3000 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_lwEh = nil };
+        private _all = [getPosASL player, 300] call ((call skd_lib_acceptance_m17) get "bareHooks");
+        private _bare = _all select { !isObjectHidden _x };
+        private _ropes = [];
+        private _most = 0;
+        { private _rs = ropes _x; _most = _most max (count _rs); _ropes append _rs } forEach (allMissionObjects "agh_loose_end");
+        private _nearest = -1;
+        private _nearestLen = -1;
+        private _near = [];
+        private _b = if (_bare isEqualTo []) then { [] } else { [_bare select 0] call ((call skd_lib_acceptance_m17) get "bareEye") };
+        if (_bare isNotEqualTo [] && { _ropes isNotEqualTo [] }) then {
+            {
+                private _start = [_x] call ((call skd_lib_acceptance_m17) get "ropeStart");
+                if (_start isNotEqualTo []) then {
+                    private _d = _start distance _b;
+                    if (_nearest < 0 || { _d < _nearest }) then { _nearest = _d; _nearestLen = (round ((ropeLength _x) * 100)) / 100 };
+                    if (_d <= 1) then { _near pushBack ((round ((ropeLength _x) * 100)) / 100) };
+                };
+            } forEach _ropes;
+        };
+        acc_m17_lw pushBack [diag_tickTime, count _bare, _nearest, count _near, _near, _most, count _ropes, _b, _nearestLen, (count _all) - (count _bare)];
+    }];
+    true
+}];
+
+// (that machine) Ends "looseWatch" and reads it, as [key, value] pairs: "rows"; "drawn" rows with
+// a bare hook drawn; "fly" of those, the rows in flight: the bare hook drawn more than 0.01 m from
+// where the row before drew it ("in flight", spec/04, section 1); "withRope" of those, rows with a
+// rope; "worst" the farthest the nearest rope's drawn start lay from the drawn bare hook in a row in
+// flight with both, m; "worstRow" that row; "over" the rows in flight where it lay beyond 0.3 m;
+// "firstFly" and "firstRope" the ticks of the first row in flight and of the first with a rope;
+// "near" the least and the most ropes within 1 m of the bare hook in a row in flight; "lengths"
+// the lengths of the nearest rope in the rows in flight with one; "most" the most ropes on one end object in any row; "series" each
+// row with a bare hook drawn as [s from the first, the nearest rope's drawn start m, in flight]; "hidden"
+// the rows in which this machine had a bare hook but drew none.
+_m set ["looseRead", {
+    if (!isNil "acc_m17_lwEh") then { removeMissionEventHandler ["Draw3D", acc_m17_lwEh]; acc_m17_lwEh = nil };
+    private _drawn = acc_m17_lw select { (_x select 1) > 0 };
+    private _prev = [];
+    private _fly = [];
+    private _series = [];
+    private _t0 = if (_drawn isEqualTo []) then { 0 } else { (_drawn select 0) select 0 };
+    {
+        private _b = _x select 7;
+        private _moving = _prev isNotEqualTo [] && { (_b distance _prev) > 0.01 };
+        if (_moving) then { _fly pushBack _x };
+        _series pushBack [(round (((_x select 0) - _t0) * 1000)) / 1000, (round ((_x select 2) * 100)) / 100, _moving];
+        _prev = _b;
+    } forEach _drawn;
+    private _with = _fly select { (_x select 2) >= 0 };
+    private _worst = -1; private _worstRow = [];
+    { if ((_x select 2) > _worst) then { _worst = _x select 2; _worstRow = _x } } forEach _with;
+    private _lens = [];
+    { _lens pushBackUnique (_x select 8) } forEach _with;
+    private _nears = _fly apply { _x select 3 };
+    [
+        ["rows", count acc_m17_lw], ["drawn", count _drawn], ["fly", count _fly], ["withRope", count _with], ["worst", _worst], ["worstRow", _worstRow],
+        ["over", { (_x select 2) > 0.3 } count _with], ["series", _series],
+        ["firstFly", if (_fly isEqualTo []) then { -1 } else { (_fly select 0) select 0 }],
+        ["firstRope", if (_with isEqualTo []) then { -1 } else { (_with select 0) select 0 }],
+        ["near", if (_nears isEqualTo []) then { [] } else { [selectMin _nears, selectMax _nears] }],
+        ["lengths", _lens],
+        ["most", selectMax ([0] + (acc_m17_lw apply { _x select 5 }))],
+        ["hidden", { (_x select 1) == 0 && { (_x param [9, 0]) > 0 } } count acc_m17_lw]
+    ]
+}];
+
+// (any machine with a player) Watches a catch in every frame this machine draws, for _secs s from
+// now, around _at ASL, with no other rope up: acc_m17_catch rows [tick, the hooks it shows
+// ("hooksShown"), the loose ropes it has (the ropes of every agh_loose_end), the points of the
+// hanging rope it draws (agh_ropeDrawn), the pieces of the hanging rope it shows (simple objects of
+// the rope model, not hidden), whether it has the anchor's state, the rope's holder]. With _getOn
+// this machine's player asks for the rope (agh_fnc_getOn) in the first frame it has the anchor.
+_m set ["catchWatch", {
+    params ["_at", ["_secs", 12], ["_getOn", false]];
+    acc_m17_catch = [];
+    acc_m17_catchAt = _at;
+    acc_m17_catchEnd = diag_tickTime + _secs;
+    acc_m17_catchGetOn = _getOn;
+    if (!isNil "acc_m17_catchEh") then { removeMissionEventHandler ["Draw3D", acc_m17_catchEh] };
+    acc_m17_catchEh = addMissionEventHandler ["Draw3D", {
+        if (diag_tickTime > acc_m17_catchEnd || { count acc_m17_catch > 3000 }) exitWith { removeMissionEventHandler ["Draw3D", _thisEventHandler]; acc_m17_catchEh = nil };
+        private _anchors = (allMissionObjects "agh_anchor") select { !isNil { _x getVariable "agh_holder" } };
+        private _loose = 0;
+        { _loose = _loose + count ((ropes _x) select { !isNull _x }) } forEach (allMissionObjects "agh_loose_end");
+        private _points = 0;
+        { _points = _points + count (_x getVariable ["agh_ropeDrawn", []]) } forEach _anchors;
+        acc_m17_catch pushBack [
+            diag_tickTime,
+            [acc_m17_catchAt, 60] call ((call skd_lib_acceptance_m17) get "hooksShown"),
+            _loose,
+            _points,
+            { !isObjectHidden _x && { "rope.p3d" in toLower ((getModelInfo _x) select 1) } } count (allSimpleObjects []),
+            _anchors isNotEqualTo [],
+            if (_anchors isEqualTo []) then { objNull } else { (_anchors select 0) getVariable ["agh_holder", objNull] }
+        ];
+        if (acc_m17_catchGetOn && { _anchors isNotEqualTo [] }) then {
+            acc_m17_catchGetOn = false;
+            [player, _anchors select 0] call agh_fnc_getOn;
+        };
+    }];
+    true
+}];
+
+// (that machine) Ends "catchWatch" and reads it, as [key, value] pairs: "rows"; "loose" whether a
+// loose rope was there; "shownAt" the tick of the first row that draws the hanging rope, or -1, and
+// "anchorAt" of the first with the anchor's state; "waited" the rows with the anchor and no hanging
+// rope drawn; "both" and "neither" the rows, from the first loose rope on, with the loose and the
+// hanging rope or with none, and "bothFor" and "neitherFor" their longest stretch, s; "piecesWaiting"
+// the most pieces of a hanging rope shown before "shownAt", "piecesShown" those in its row and
+// "piecesEnd" in the last; "lipBefore" the rows before it that show a hook on a lip, "hooksShown" the
+// kinds of hook in its row; "not1" the rows from the first with a hook that show none or more than
+// one; "holdAt" the tick of the first row with a holder, or -1, and "heldUndrawn" the rows with a
+// holder and no hanging rope drawn; "around" the rows from 0.3 s before "shownAt" to 0.1 s after it
+// [s from it, kinds of hook, loose ropes, points, pieces, anchor, held].
+_m set ["catchRead", {
+    if (!isNil "acc_m17_catchEh") then { removeMissionEventHandler ["Draw3D", acc_m17_catchEh]; acc_m17_catchEh = nil };
+    private _rows = acc_m17_catch;
+    private _longest = {
+        params ["_rows", "_bad"];
+        private _best = 0; private _from = -1;
+        { if (_x call _bad) then { if (_from < 0) then { _from = _x select 0 }; _best = _best max ((_x select 0) - _from) } else { _from = -1 } } forEach _rows;
+        _best
+    };
+    private _tick = { params ["_i"]; if (_i < 0) then { -1 } else { (_rows select _i) select 0 } };
+    private _l = _rows findIf { (_x select 2) > 0 };
+    private _s = _rows findIf { (_x select 3) > 0 };
+    private _h = _rows findIf { (_x select 1) isNotEqualTo [] };
+    private _after = if (_l < 0) then { [] } else { _rows select [_l, count _rows] };
+    private _before = if (_s < 0) then { _rows } else { _rows select [0, _s] };
+    private _hooked = if (_h < 0) then { [] } else { _rows select [_h, count _rows] };
+    private _isBoth = { (_this select 2) > 0 && { (_this select 3) > 0 } };
+    private _isNeither = { (_this select 2) == 0 && { (_this select 3) == 0 } };
+    private _shownAt = [_s] call _tick;
+    [
+        ["rows", count _rows], ["loose", _l >= 0], ["shownAt", _shownAt],
+        ["anchorAt", [_rows findIf { _x select 5 }] call _tick],
+        ["waited", { (_x select 5) && { (_x select 3) == 0 } } count _rows],
+        ["both", { _x call _isBoth } count _after], ["neither", { _x call _isNeither } count _after],
+        ["bothFor", [_after, _isBoth] call _longest], ["neitherFor", [_after, _isNeither] call _longest],
+        ["piecesWaiting", selectMax ([0] + (_before apply { _x select 4 }))],
+        ["piecesShown", if (_s < 0) then { 0 } else { (_rows select _s) select 4 }],
+        ["piecesEnd", if (_rows isEqualTo []) then { 0 } else { (_rows select (count _rows - 1)) select 4 }],
+        ["lipBefore", { ((_x select 1) findIf { (_x select 0) isEqualTo "lip" }) >= 0 } count _before],
+        ["hooksShown", if (_s < 0) then { [] } else { ((_rows select _s) select 1) apply { _x select 0 } }],
+        ["not1", { count (_x select 1) != 1 } count _hooked],
+        ["holdAt", [_rows findIf { !isNull (_x select 6) }] call _tick],
+        ["heldUndrawn", { !isNull (_x select 6) && { (_x select 3) == 0 } } count _rows],
+        ["around", (_rows select { (_x select 0) > _shownAt - 0.3 && { (_x select 0) < _shownAt + 0.1 } }) apply { [(round (((_x select 0) - _shownAt) * 1000)) / 1000, (_x select 1) apply { _x select 0 }, _x select 2, _x select 3, _x select 4, _x select 5, !isNull (_x select 6)] }]
+    ]
 }];
 
 _m

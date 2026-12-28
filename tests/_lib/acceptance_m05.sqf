@@ -223,26 +223,6 @@ _m set ["expectUp", {
     }, "==", [true, _state, _kind, true], format ["p1 holds its %1 up on the rope, in %3 (%2): [weapon in hand, state, kind, on the rope]", _kind, _what, _state], _secs, [_kind]] call skd_fnc_expectOn;
 }];
 
-// (body) p1, on the rope at M00's face, has its feet on the wall (US-008 criterion 2, CLB-01):
-// each foot's drawn joint lies within 0.3 m out from the face and no more than 0.02 m in it, the
-// depth of a boot's tread. At rest facing the face they lie some 5 to 11 cm out.
-_m set ["expectFeetOn", {
-    params ["_what"];
-    // The check's turn comes in one frame, which no mouse does, and a still pose is put for a turn
-    // at most once in 0.15 s (docs/animations.md, "What other machines see of a put"): the feet
-    // have 0.5 s to come to rest. The feet while p1 turns are US-008-2-5's.
-    ["p1", {
-        private _o = (call skd_lib_acceptance_m02) get "FY";
-        (["leftfoot", "rightfoot"] findIf { private _d = _o - ((player modelToWorldVisualWorld (player selectionPosition _x)) select 1); _d > 0.3 || { _d < -0.02 } }) < 0
-    }, "the feet come to rest on the wall", 0.5] call skd_fnc_tryWaitUntil;
-    private _f = ["p1", {
-        private _o = (call skd_lib_acceptance_m02) get "FY";
-        ["leftfoot", "rightfoot"] apply { _o - ((player modelToWorldVisualWorld (player selectionPosition _x)) select 1) }
-    }] call skd_fnc_on;
-    [format ["the feet out from the face, m (%1): [left, right]", _what], _f] call skd_fnc_evidence;
-    [(_f findIf { _x > 0.3 || { _x < -0.02 } }), "==", -1, format ["p1's feet are on the wall (%1): %2 m out", _what, _f]] call skd_fnc_expect;
-}];
-
 // (p1) Whether p1 is on a rope: a climb state but OFF and an anchor held.
 _m set ["onRope", {
     (player getVariable ["agh_climbState", "OFF"]) isNotEqualTo "OFF" && { !isNull (player getVariable ["agh_onRope", objNull]) }

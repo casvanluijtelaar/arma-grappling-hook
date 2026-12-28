@@ -46,20 +46,6 @@ _m set ["gsStop", {
     [missionNamespace getVariable ["acc_m04_gs", []], missionNamespace getVariable ["acc_m04_lines", []]]
 }];
 
-// (body) p1 holds the CBA key _key down for _secs s on the line and lets it go, or until it is at
-// the top or off the line; p1's frame log (M02's "log") is started unless it runs. Returns [p1's
-// tick at the press, p1's tick at the release].
-_m set ["ride", {
-    params ["_key", "_secs"];
-    ["p1", { if (isNil "acc_m02_logEh") then { call ((call skd_lib_acceptance_m02) get "log") }; true }] call skd_fnc_on;
-    private _t0 = ["p1", { diag_tickTime }] call skd_fnc_on;
-    ["p1", "Grappling hooks", _key, "down"] call skd_fnc_pressKey;
-    ["p1", { diag_tickTime > (_this select 0) + (_this select 1) || { (player getVariable ["agh_climbState", "OFF"]) in ["AT_TOP", "OFF"] } }, format ["%1 is held %2 s", _key, _secs], _secs + 15, [_t0, _secs]] call skd_fnc_waitUntil;
-    ["p1", "Grappling hooks", _key, "up"] call skd_fnc_pressKey;
-    private _t1 = ["p1", { diag_tickTime }] call skd_fnc_on;
-    [_t0, _t1]
-}];
-
 // (unit, p1) From M02's frame log between _t0 and _t1, the rows in one of _states: their speed
 // from the first such row 0.3 s on to the last (the motor's start aside), [m/s, s, m, rows, the
 // farthest a row lies from the straight line through the first and last of them (m), the climb

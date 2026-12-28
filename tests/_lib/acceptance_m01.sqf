@@ -192,14 +192,6 @@ _m set ["forge", {
     diag_tickTime
 }];
 
-// The forge for "throw": at the apex of a real throw, before the hook touches anything, the
-// thrower's machine sends the report held in acc_m01_forgeArgs, [item, origin, touched, normal,
-// object] ([] as the origin for where the hook really left the hand), with an arrival of 8 m/s
-// from the origin's side and 5 m/s down. The forged report reaches the server first and so
-// answers the throw; the mod's own report then finds no throw left. Notes the tick it sent it
-// in acc_m01_shot under "forged".
-_m set ["forgeCode", "params ['_p', '_o']; private _a = +acc_m01_forgeArgs; if ((_a select 1) isEqualTo []) then { _a set [1, _o] }; private _d = (_a select 2) vectorDiff (_a select 1); _d set [2, 0]; _a pushBack (((vectorNormalized _d) vectorMultiply 8) vectorAdd [0, 0, -5]); acc_m01_shot set ['forged', [_a] call ((call skd_lib_acceptance_m01) get 'forge')]"];
-
 // (body) Builds a container at X, Y and stands p1 on a block _dist m south of its south lip,
 // feet 1.5 m below its top, facing it. Returns [container, lip, the top 0.3 m behind the lip,
 // the block] (the oracle of "lips").
@@ -529,6 +521,102 @@ _m set ["cleanup", {
         if (agh_throwSpeed != 14) then { ["agh_throwSpeed", 14, 1, "server"] call CBA_settings_fnc_set };
         if (agh_ropeLengthShort != 15) then { ["agh_ropeLengthShort", 15, 1, "server"] call CBA_settings_fnc_set };
     }, [], "server"] call skd_fnc_cleanup;
+}];
+
+// (any) Whether a lip "lips" found on _obj, the hook travelling the way _dir, is a real lip as
+// ROPE-03 holds the rock cliff to its bar: the face meets a level top (normal z at least the
+// top-normal setting) the top-depth setting deep at a corner, its height 0.05 m, 0.1 m and the
+// top depth behind the lip within 0.05 m of each other and of the lip's, so the top does not
+// round over to the lip; and it drops sheer, nothing within the drop setting below the lip 0.3 m
+// out from it, so the face does not lean out below it. A lip that fails either is a rough
+// rounded rock, not held to the bar (plan/deferred/06-rough-rounded-rocks.md).
+_m set ["realLip", {
+    params ["_obj", "_entry", "_dir"];
+    private _acc = call skd_lib_acceptance_m01;
+    private _lip = _entry select 0;
+    private _zl = _lip select 2;
+    private _d = [sin _dir, cos _dir, 0];
+    private _nz = missionNamespace getVariable ["agh_edgeTopNormal", 0.8];
+    private _depth = missionNamespace getVariable ["agh_edgeTopDepth", 0.15];
+    private _dropH = missionNamespace getVariable ["agh_edgeDrop", 1.5];
+    private _hs = [];
+    {
+        private _at = _lip vectorAdd (_d vectorMultiply _x);
+        private _h = [[_at select 0, _at select 1, _zl + 0.5], [_at select 0, _at select 1, _zl - 0.5], _obj] call (_acc get "rayOn");
+        _hs pushBack ([-1e9, (_h select 0) select 2] select (_h isNotEqualTo [] && { ((_h select 1) select 2) >= _nz }));
+    } forEach [0.05, 0.1, _depth];
+    private _flat = ((selectMax _hs) - (selectMin _hs)) < 0.05 && { (selectMax _hs) < _zl + 0.1 } && { (selectMin _hs) > _zl - 0.1 };
+    private _out = _lip vectorAdd (_d vectorMultiply -0.3);
+    private _sheer = !([[_out select 0, _out select 1, _zl - 0.05], [_out select 0, _out select 1, _zl - _dropH]] call (_acc get "rayAny"));
+    _flat && _sheer
+}];
+
+// (any) Whether the top of a lip "lips" found, _entry, the hook travelling the way _dir, lies
+// under a hook thrown at it whichever of the check's three approaches it comes from: on the way
+// it is pulled back, from where it is aimed to the lip, straight on and 45 degrees either way, a
+// ray down every 0.05 m, from 1 m above the lip to 0.3 m below it, meets _obj, but for one ray in
+// a row, a gap narrower than 0.1 m (ROPE-03). A column that runs along a beam over an opening, as
+// the middle of the south side of Land_Cargo_Patrol_V1_F's platform runs along the 0.06 m beam
+// beside its ladder hatch, is a top only straight on: from 45 degrees the hook meets the beam's
+// side over the hatch, with no top below it (M01-007). A top lower than the lip, the floor behind
+// a railing, parapet or sill, holds. US-025-4 keeps by it; the rock cliff keeps by "realLip",
+// whose narrow tops a hook from 45 degrees can leave at a corner and still touch where aimed.
+_m set ["topEachWay", {
+    params ["_obj", "_entry", "_dir"];
+    private _acc = call skd_lib_acceptance_m01;
+    _entry params ["_lip", "_top"];
+    if (_top isEqualTo [] || { (_top select 2) < (_lip select 2) - 0.1 }) exitWith { true };
+    private _zl = _lip select 2;
+    private _d = [sin _dir, cos _dir, 0];
+    private _back = ((_top vectorDiff _lip) vectorDotProduct _d) max 0;
+    private _ok = true;
+    {
+        private _way = [sin (_dir + _x), cos (_dir + _x), 0];
+        private _len = (_back / cos _x) - 0.02;
+        private _gap = 0;
+        for "_t" from 0 to _len step 0.05 do {
+            if (_ok) then {
+                private _p = _top vectorAdd (_way vectorMultiply -_t);
+                private _h = [[_p select 0, _p select 1, _zl + 1], [_p select 0, _p select 1, _zl - 0.3], _obj] call (_acc get "rayOn");
+                if (_h isNotEqualTo []) then { _gap = 0 } else { _gap = _gap + 1 };
+                if (_gap > 1) then { _ok = false };
+            };
+        };
+    } forEach [0, 45, -45];
+    _ok
+}];
+
+// (any) A point of _obj a hook thrown from the way _bearing can touch: horizontal rays toward it
+// every 0.1 m across, out to 3 m either side of its position, and every 0.3 m up from _z0 to
+// _z1 ASL, on the fire geometry, which a projectile meets, and else on the geometry LOD. Of the
+// points met, the one nearest the object's position across, then the lowest. [] when none.
+_m set ["aimPoint", {
+    params ["_obj", "_bearing", "_z0", "_z1"];
+    private _b = [sin _bearing, cos _bearing, 0];
+    private _n = [cos _bearing, -(sin _bearing), 0];
+    private _c = getPosASL _obj;
+    private _best = [];
+    {
+        private _lod = _x;
+        if (_best isEqualTo []) then {
+            for "_i" from 0 to 60 do {
+                private _side = (ceil (_i / 2)) * 0.1 * ([1, -1] select (_i mod 2 == 0));
+                if (_best isEqualTo []) then {
+                    for "_z" from _z0 to _z1 step 0.3 do {
+                        if (_best isEqualTo []) then {
+                            private _from = (_c vectorAdd (_b vectorMultiply 15)) vectorAdd (_n vectorMultiply _side);
+                            _from set [2, _z];
+                            private _to = (_c vectorAdd (_b vectorMultiply -15)) vectorAdd (_n vectorMultiply _side);
+                            _to set [2, _z];
+                            private _h = (lineIntersectsSurfaces [_from, _to, objNull, objNull, true, 4, _lod, "NONE"]) select { ((_x select 2) isEqualTo _obj) || { (_x select 3) isEqualTo _obj } };
+                            if (_h isNotEqualTo []) then { _best = (_h select 0) select 0 };
+                        };
+                    };
+                };
+            };
+        };
+    } forEach ["FIRE", "GEOM"];
+    _best
 }];
 
 _m

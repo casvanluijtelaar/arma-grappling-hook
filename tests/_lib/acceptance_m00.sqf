@@ -244,16 +244,6 @@ _m set ["cleanup", {
     }, [], "p1"] call skd_fnc_cleanup;
 }];
 
-// (body) p1 retrieves the rope from the foot of the face with the scroll menu, and the server
-// has it down.
-_m set ["takeDown", {
-    private _unit = ["p1"] call skd_fnc_player;
-    ["p1", { player getVariable ["agh_climbState", "OFF"] }, "==", "OFF", "p1 is off the rope", 10] call skd_fnc_expectOn;
-    ["p1", [100, 123.5, getTerrainHeightASL [100, 123.5]], 0] call skd_fnc_place;
-    ["p1", _unit, "Retrieve rope", 10] call skd_fnc_useAction;
-    ["server", { count (allMissionObjects "agh_anchor") }, "==", 0, "the rope is down", 10] call skd_fnc_expectOn;
-}];
-
 // (body) p1, on the rope, lets go by the key ("key") or the scroll menu ("menu"), and what
 // US-009-1 promises holds: within 0.5 s p1's own machine has it off the rope and falling, the
 // server frees the rope within 2 s, every machine with a player reads it free within 3 s, and

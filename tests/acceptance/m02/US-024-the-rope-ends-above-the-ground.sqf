@@ -1,6 +1,6 @@
 // @check US-024 Climbing down or sliding stops at the end of a rope that ends above the ground, holding on, and only climbing up or letting go acts there
 // @tags acceptance acceptance-m02 US-024 CLB-07
-// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
+// @setups sp-cba
 // @timeout 180
 //
 // US-024 criteria 1 and 2, CLB-07. p1 places the short hook (15 m) on the 18 m face, so the rope

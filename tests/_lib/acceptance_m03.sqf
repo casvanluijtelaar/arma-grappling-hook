@@ -19,13 +19,6 @@ _m set ["BESIDE", [101.2, 123.4]];
 // (body) The players in the game: ["p1"], or ["p1", "p2"].
 _m set ["players", { (call skd_fnc_machines) select { (_x select [0, 1]) isEqualTo "p" } }];
 
-// (body) The machines that watch without a player: ["server", "hc1"] on a dedicated server with
-// a headless client, ["server"] on one without, [] in singleplayer.
-_m set ["watchers", {
-    if !(["server", { isDedicated }] call skd_fnc_on) exitWith { [] };
-    ["server"] + ((call skd_fnc_machines) select { (_x select [0, 2]) isEqualTo "hc" })
-}];
-
 // (body) The other, of side _side: [machine, unit]. With p2 in the game, p2 (switched to _side
 // when it is not west). Else a soldier made on p1's machine with its AI off, standing at FOOT,
 // and the cleanup on p1 that lets it go and deletes it.
@@ -207,38 +200,6 @@ _m set ["watchStop", {
     } forEach _r;
     private _span = ((_r select (count _r - 1)) select 0) - ((_r select 0) select 0);
     [_big, _back, (((_r select (count _r - 1)) select 1) select 2) - (((_r select 0) select 1) select 2), count _r, if (_span > 0) then { (count _r) / _span } else { 0 }, (_r select (count _r - 1)) select 1]
-}];
-
-// (any) Starts noting, each frame on this machine, each change of the length of rope above the
-// hip that the anchor _a carries (agh_rope_above, docs/multiplayer.md): in acc_m03_shares,
-// [tick, value].
-_m set ["shares", {
-    params ["_a"];
-    acc_m03_shares = [];
-    acc_m03_sharesA = _a;
-    acc_m03_sharesLast = _a getVariable ["agh_rope_above", -1];
-    if (!isNil "acc_m03_sharesEh") then { removeMissionEventHandler ["EachFrame", acc_m03_sharesEh] };
-    acc_m03_sharesEh = addMissionEventHandler ["EachFrame", {
-        private _v = acc_m03_sharesA getVariable ["agh_rope_above", -1];
-        if (_v isNotEqualTo acc_m03_sharesLast) then { acc_m03_shares pushBack [diag_tickTime, _v]; acc_m03_sharesLast = _v };
-    }];
-    true
-}];
-
-// (any) Ends "shares": [changes, the least time between two, s, the most in any 1 s from one
-// of them on, the last value, frames a second of this machine].
-_m set ["sharesStop", {
-    if (!isNil "acc_m03_sharesEh") then { removeMissionEventHandler ["EachFrame", acc_m03_sharesEh] };
-    acc_m03_sharesEh = nil;
-    private _r = acc_m03_shares;
-    private _least = 1e9;
-    for "_i" from 1 to (count _r - 1) do { _least = _least min (((_r select _i) select 0) - ((_r select (_i - 1)) select 0)) };
-    private _most = 0;
-    {
-        private _t = _x select 0;
-        _most = _most max ({ (_x select 0) >= _t && { (_x select 0) < _t + 1 } } count _r);
-    } forEach _r;
-    [count _r, _least, _most, if (_r isEqualTo []) then { -1 } else { (_r select (count _r - 1)) select 1 }, diag_fps]
 }];
 
 // (body) _who stands at the rope's foot (FOOT, or _at), healed and still, and chooses
