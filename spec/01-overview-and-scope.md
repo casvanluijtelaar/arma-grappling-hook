@@ -83,9 +83,7 @@ A requirement is cited by its ID. A decision the spec cannot settle goes into `0
 - **Anchor.** The point a rope runs from, at its hook, on a lip or where a hook with no edge came to rest, and the invisible object the mod puts there to carry the rope and its state.
 - **Rope.** What runs from an anchor and can be climbed where it hangs: any rope left by a thrown hook, a 40mm round, the grapple gun, a placed hook, the editor or Zeus.
 - **Loose rope.** The rope tied to a hook that has no rope of its own laid: it trails from a hook in flight or falling, and lies with a missed hook. It cannot be got on or retrieved, and goes when the rope is laid or with its hook.
-- **Part.** A stretch of a rope that hangs or lies steep, high enough to climb, with a top, a bottom and a facing (ROPE-10, CLB-13).
-- **Stop.** A top a rope lies across with room to stand on it, where a climb ends (CLB-13).
-- **Crest.** Where a rope goes up one side of something and down the other over a top that is no stop, such as a wall's (CLB-13).
+- **Part.** A stretch of a rope that hangs or lies steep, high enough to climb, with a top, a bottom and a facing (ROPE-10, CLB-13). Its top is an edge the rope hangs over.
 - **Holder.** The one player on a rope, hanging from it or standing tied to it on solid ground (CLB-16).
 - **On foot.** Attached to a rope while walking on one's own feet, as the grapple gun leaves the player who fired it (GUN-02) and a swing or a climb onto solid ground leaves a climber (CLB-16).
 - **By hand, by motor.** How a player climbs: by motor with the grapple gun in hand (GUN-07), by hand otherwise.

@@ -161,7 +161,7 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 | SLIDING | Lengthens the rope above the hip at the slide speed, not slowed by load. | Neither drains nor recovers. | Release (HOLDING), climb up, move left or right as well, push off, climb over onto a top in reach, let go. |
 | MOVING_SIDEWAYS | Walks the wall: only move left or move right held, with a face within the wall reach, pushes them along the face with the wall-walk push while slower than the sideways speed, slowed by load, against gravity's pull back under the top (CLB-11). Held together with climb up, climb down or slide, the state is that one, with the push added. | Drains as climbing up; blocked at zero stamina. | Release (HOLDING, and swings back under the top), climb up, climb down, slide, push off, climb over onto a top in reach, let go. |
 | PUSHING_OFF | From the push until they are back within the wall reach of the face, moving toward it: swings out with the push-off speed, straight out or to one side, and back onto the face, where the keep-out stops them; the rope above the hip lengthens meanwhile with climb down or slide held (CLB-12). Back on the face, the state the held keys give. | Drains as climbing up while it lasts; refused at zero stamina. | Climb down, slide, climb over onto a top in reach, let go (leaves with the velocity they have). Move left and move right do nothing until they are back on the face. |
-| AT_TOP | Hangs still just below the top of the part they climb: straight below the anchor (CLB-06), at the lip of a stop, or at a crest (CLB-13). | Recovers as standing still. | Climb over, climb down, slide, let go. |
+| AT_TOP | Hangs still just below the top of the part they climb: straight below the anchor (CLB-06), or at another edge the rope hangs over (CLB-13). | Recovers as standing still. | Climb over, climb down, slide, let go. |
 | AT_END | Holds on at the bottom end of a rope that ends above the ground, and swings there as in HOLDING (CLB-07). | Recovers as standing still. | Climb up, move left or right, push off, climb over onto a top in reach, let go. Climb down and slide do nothing. |
 | CLIMBING_OVER | Goes over the lip onto the top, at the anchor or onto a top beside the rope (CLB-15), and ends crouched; takes the time of the climb-over movement. | Neither drains nor recovers. | None. |
 
@@ -169,7 +169,7 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 |---|---|---|---|
 | ON_ROPE, not AT_TOP or CLIMBING_OVER | A swing or a climb puts solid ground under the feet, other than the ground at the rope's foot (section 1 of `04`, "Ground under the feet") | Room above it for at least a crouch | OFF, standing or crouched on it, as at the rope's foot; the rope is FREE and stays where it was (CLB-16). Without room: unchanged. |
 | OFF | Get on at the bottom, or along the rope | Granted by the server | HOLDING, on the part of the rope nearest the player, at its point nearest their hip, at rest, with the length of rope above that point. |
-| OFF | Get on from the top, standing at the anchor or on a stop at its lip (CLB-13) | Granted by the server | AT_TOP of the part below. |
+| OFF | Get on from the top, standing at the anchor or at another edge the rope hangs over (CLB-13) | Granted by the server | AT_TOP of the part below. |
 | ON_ROPE | Climb up held | Stamina above zero, or the grapple gun in hand | CLIMBING_UP; refused with the "out of stamina" hint otherwise. |
 | ON_ROPE, not AT_TOP or CLIMBING_OVER | Move left or right held | A face within the wall reach (CLB-11); stamina above zero | MOVING_SIDEWAYS, or the vertical state with the wall-walk push added; nothing without a face. |
 | ON_ROPE, not AT_TOP or CLIMBING_OVER | Push off | A face within the wall reach, not moving away from it (CLB-12); stamina above zero | PUSHING_OFF; refused with the "out of stamina" hint at zero; nothing without a face. |
@@ -178,10 +178,10 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 | CLIMBING_UP, CLIMBING_DOWN, SLIDING | Meets a surface over the head, or under the feet that is no ground to stand on (section 1 of `04`, "A surface over the head or under the feet") | — | The length above the hip stops changing there; the state stays while the key is held (CLB-14). |
 | CLIMBING_DOWN, SLIDING | Reaches the bottom end above the ground | — | AT_END. |
 | CLIMBING_DOWN, SLIDING | Reaches the ground | — | OFF, standing; the rope is FREE. |
-| CLIMBING_DOWN, SLIDING | Reaches a stop, a top the rope lies across with room to stand on it (CLB-13) | — | OFF, on it; the rope is FREE (CLB-16). |
-| CLIMBING_UP | Reaches the lip of a stop, or a crest (CLB-13) | — | AT_TOP there. |
-| CLIMBING_UP, CLIMBING_DOWN, SLIDING | Reaches any other bend of the rope (CLB-13) | — | Unchanged: they go on past it. |
-| AT_TOP | Climb over | Room above the lip for a crouching player (CLB-08) | CLIMBING_OVER, then OFF, crouched on the top, or falling down the other side of one too thin to stand on (CLB-13). Without room: stays AT_TOP, "no room" hint. |
+| CLIMBING_DOWN, SLIDING | Feet come down on what the rope lies across (CLB-13) | Room above it for at least a crouch (CLB-16) | OFF, on it; the rope is FREE (CLB-16). |
+| CLIMBING_UP | Reaches another edge the rope hangs over (CLB-13) | — | AT_TOP there. |
+| CLIMBING_UP, CLIMBING_DOWN, SLIDING | Reaches a slight bend within the part (CLB-13) | — | Unchanged: they go on past it. |
+| AT_TOP | Climb over | Room above the lip for a crouching player (CLB-08) | CLIMBING_OVER, then OFF, crouched on the top. Without room: stays AT_TOP, "no room" hint. |
 | ON_ROPE | Let go | — | FALLING with the velocity they had, mid-swing included; normal fall damage (CLB-02, CLB-14). |
 | ON_ROPE | Unconscious or dead | — | Released at once, whole body, falls (CLB-05). |
 | ON_ROPE | Put into a vehicle, or moved more than 5 m in one frame, by the mission, an admin or another mod | — | OFF, where they were put; the rope is FREE (CLB-10, MP-02). |
