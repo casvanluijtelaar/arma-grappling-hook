@@ -122,7 +122,7 @@ private _tieHook = {
                 _end setVelocity [0, 0, 0];
                 [_l, _l get "rope", _l get "eye"] call _tieHook;
             };
-            private _h = (nearestObjects [ASLToAGL (_l get "eye"), ["agh_hook_holder"], 4]) select { isNil { _x getVariable "agh_loose_key" } };
+            private _h = (nearestObjects [ASLToAGL (_l get "eye"), ["agh_hook_holder", "agh_hook_falling"], 4]) select { isNil { _x getVariable "agh_loose_key" } };
             if (_h isNotEqualTo []) then {
                 [_l, _h select 0] call agh_fnc_looseShow;
                 if (isNull _end) exitWith {

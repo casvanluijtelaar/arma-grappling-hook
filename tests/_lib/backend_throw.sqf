@@ -22,8 +22,8 @@ bk_throw = createHashMapFromArray [
     // with the game's own throw (forceWeaponFire with the hook's muzzle), up to four tries, as a throw at times
     // does not leave the hand (research/tests/hook-projectile). A script cannot aim, so a frame after the hook
     // leaves the hand it is put on the arc from where it left the hand to the target, arriving at angle degrees
-    // below level (negative: rising); with targetASL [] it flies as thrown. A forgery, [item, touchedASL,
-    // originShift], is a landing report for this throw sent to the server in that frame, while the hook flies,
+    // below level (negative: rising); with an angle that is a velocity instead it leaves the hand at that, wherever the
+    // target; with targetASL [] it flies as thrown. A forgery, [item, touchedASL, originShift, arrival], is a landing report for this throw sent to the server in that frame, while the hook flies,
     // with the origin the mod recorded shifted by originShift. Returns the pairs of a HashMap, so they cross the network: thrown, tries, origin (as the
     // mod recorded it), speed and sin (of the elevation) a frame after the throw and at (where the hook was then), report (the mod's own
     // landing report, read from the hook's first HitPart, or []), contactS (seconds from the throw until the
@@ -63,15 +63,17 @@ bk_throw = createHashMapFromArray [
                     private _flown = ((getPosASL _p) distance _o) / ((vectorMagnitude _v) max 1);
                     private _d = _target vectorDiff _o;
                     private _h = vectorMagnitude [_d select 0, _d select 1, 0];
-                    private _tt = sqrt ((((_d select 2) + _h * tan _angle) / 4.905) max 0.0225);
-                    private _v0 = (_d vectorMultiply (1 / _tt)) vectorAdd [0, 0, 4.905 * _tt];
+                    private _tt = sqrt ((((_d select 2) + _h * tan (if (_angle isEqualType []) then { 45 } else { _angle })) / 4.905) max 0.0225);
+                    private _v0 = if (_angle isEqualType []) then { _angle } else { (_d vectorMultiply (1 / _tt)) vectorAdd [0, 0, 4.905 * _tt] };
+                    // The mod's record of the launch is this throw's.
+                    _rec set [3, _v0];
                     _p setPosASL (_o vectorAdd (_v0 vectorMultiply _flown) vectorAdd [0, 0, -4.905 * _flown * _flown]);
                     _p setVelocity (_v0 vectorAdd [0, 0, -9.81 * _flown]);
                 };
                 private _f = bk_throwState get "forgery";
                 if (_f isNotEqualTo [] && { _rec isNotEqualTo [] }) then {
-                    _f params ["_fItem", "_fTouched", ["_fShift", [0, 0, 0]]];
-                    [_u, _fItem, (_rec select 2) vectorAdd _fShift, _fTouched, [0, 0, 1], objNull, []] remoteExecCall ["agh_fnc_srvLanding", 2];
+                    _f params ["_fItem", "_fTouched", ["_fShift", [0, 0, 0]], ["_fArrival", []]];
+                    [_u, _fItem, (_rec select 2) vectorAdd _fShift, _fTouched, [0, 0, 1], objNull, _fArrival] remoteExecCall ["agh_fnc_srvLanding", 2];
                 };
             }, [_p, _u]] call CBA_fnc_execNextFrame;
         }];

@@ -4,7 +4,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, itemClass] remoteExecCall ["agh_fnc_srvPlace", 2]: the server places a hook (PR-05). It checks the
 // item is a placed hook the unit carries, and finds the edge in front of the unit's feet (PLC-01), puts the rope
-// up and plays the catch sound at the anchor (PR-05 step 4). Every item
+// up and plays the catch sound at the anchor, the hook's cling with agh_lay_live on (PR-05 step 4, FB-02). Every item
 // is switched on and there is no rope limit until M08. Refusal: noEdge.
 #include "..\script_component.hpp"
 
@@ -24,4 +24,4 @@ private _version = getText (configFile >> "CfgWeapons" >> _item >> "agh_version"
 private _length = [agh_ropeLengthShort, agh_ropeLengthLong] select (_version == "long");
 [_unit, "placed", _item] call agh_fnc_answer;
 private _anchor = [_lip, _facing, _length, _item, "placed"] call agh_fnc_ropeCreate;
-["agh_snd_catch", getPosASL _anchor] call agh_fnc_playSound;
+[["agh_snd_catch", "agh_snd_cling"] select agh_lay_live, getPosASL _anchor] call agh_fnc_playSound;

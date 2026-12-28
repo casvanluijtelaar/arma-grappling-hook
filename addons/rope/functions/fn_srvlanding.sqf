@@ -8,7 +8,7 @@
 // A well-formed one counts only for a throw or shot the server saw that no report has answered yet
 // (agh_fnc_claimShot); it answers that throw, so it is decided once (agh_fnc_landingDecide). A forged or
 // repeated report leaves neither a rope nor a missed hook. The arrival, the hook's velocity at contact,
-// may be left out.
+// may be left out while agh_lay_live is off.
 #include "..\script_component.hpp"
 
 if (!isServer) exitWith {};
@@ -23,8 +23,12 @@ if (!(_item in ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gun
     diag_log text format ["AGH|refused|agh_fnc_srvLanding|%1", _sender];
 };
 if !(_arrival call _isVec && { vectorMagnitude _arrival > 0.1 }) then { _arrival = [] };
+// The laid rope needs the arrival to rebuild the hook's flight (ROPE-10, AUTH-03).
+if (agh_lay_live && { _arrival isEqualTo [] }) exitWith {
+    diag_log text format ["AGH|refused|agh_fnc_srvLanding|%1", _sender];
+};
 
 [_unit, _item, {
-    params ["_unit", "_item", "_origin", "_touched", "_normal", "_arrival", "_object", "_sender", "_at", "_source"];
-    [_unit, _item, _origin, _touched, _normal, _arrival, _at, _object, _sender, _source] call agh_fnc_landingDecide;
+    params ["_unit", "_item", "_origin", "_touched", "_normal", "_arrival", "_object", "_sender", "_at", "_source", "_moving"];
+    [_unit, _item, _origin, _touched, _normal, _arrival, _at, _object, _sender, _source, _moving] call agh_fnc_landingDecide;
 }, [_unit, _item, _origin, _touched, _normal, _arrival, _object, _sender], "agh_fnc_srvLanding"] call agh_fnc_claimShot;

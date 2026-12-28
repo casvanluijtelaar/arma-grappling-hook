@@ -4,7 +4,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CBA's fired handler of every man, on every machine (05-integrations.md, section 4): finds the mod's own
 // hook in flight, a thrown hook from the hand or a gun hook fired by the grapple gun (C9). The server notes each throw it sees, when, where the thrower
-// stood, which item and whether the gun fired it: a landing report
+// stood, which item, whether the gun fired it and how fast the thrower moved: a landing report
 // counts only for a throw noted here that no report has answered yet (AUTH-03, agh_fnc_srvLanding).
 // The thrower's machine alone records where the hook left the hand, gives the throw the launch speed setting
 // (THR-01), and follows the hook to its first contact (agh_fnc_hookContact).
@@ -17,7 +17,7 @@ if (_ammo != "agh_ammo_hook") exitWith {};
 // frame or two of leaving the hand, the server's fired event comes with no projectile (finding M01-006).
 if (isServer) then {
     private _seen = (_unit getVariable ["agh_throw_seen", []]) select { time - (_x select 0) < 60 };
-    _seen pushBack [time, getPosASL _unit, _magazine, ["thrown", "gun"] select (_weapon isEqualTo "agh_gun")];
+    _seen pushBack [time, getPosASL _unit, _magazine, ["thrown", "gun"] select (_weapon isEqualTo "agh_gun"), vectorMagnitude velocity vehicle _unit];
     _unit setVariable ["agh_throw_seen", _seen];
 };
 if (isNull _projectile) exitWith {};
@@ -42,7 +42,7 @@ if (_weapon isEqualTo "Throw") then {
     // The game's reload of the gun takes the version it last fired first (agh_fnc_gunReload).
     _unit setVariable ["agh_gunLast", _magazine];
 };
-_projectile setVariable ["agh_throw", [_unit, _magazine, getPosASL _projectile]];
+_projectile setVariable ["agh_throw", [_unit, _magazine, getPosASL _projectile, velocity _projectile, time]];
 _projectile addEventHandler ["HitPart", {
     params ["_projectile", "_object", "", "_pos", "_velocity", "_normal"];
     [_projectile, _pos, _normal, _object, _velocity] call agh_fnc_hookContact;
@@ -50,11 +50,11 @@ _projectile addEventHandler ["HitPart", {
 // A hook that glances off the ground touched it there.
 _projectile addEventHandler ["Deflected", {
     params ["_projectile", "_pos", "_velocity", "_object"];
-    [_projectile, _pos, [surfaceNormal _pos, [0, 0, 1]] select (!isNull _object), _object, _velocity] call agh_fnc_hookContact;
+    [_projectile, _pos, [surfaceNormal _pos, [0, 0, 1]] select (!isNull _object), _object, _velocity, true] call agh_fnc_hookContact;
 }];
 // A hook that goes without touching anything (into water, out of the world) still lands where it was last.
 _projectile addEventHandler ["Deleted", {
     params ["_projectile"];
-    [_projectile, getPosASL _projectile, [0, 0, 1], objNull, velocity _projectile] call agh_fnc_hookContact;
+    [_projectile, getPosASL _projectile, [0, 0, 1], objNull, velocity _projectile, true] call agh_fnc_hookContact;
 }];
 [_projectile, _magazine, true] call agh_fnc_looseStart;

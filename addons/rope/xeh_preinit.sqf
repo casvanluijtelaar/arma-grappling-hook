@@ -37,9 +37,9 @@ agh_rope_drawEh = -1;
     ["agh_ropeDown", _this] call CBA_fnc_localEvent;
 }] call CBA_fnc_addEventHandler;
 
-// The laid rope (SPK-07, plan/implementation-plan.md, section 4). Off: a landing is decided by agh_fnc_landingDecide
-// and no code of the laid rope runs but the reading of this variable there. A check turns it on, on the server, to
-// lay a rope for every accepted landing, which nobody can climb.
+// The laid rope (plan/milestones/m14.md, "The order of the build"). Off: a landing is decided by agh_fnc_landingDecide
+// and no code of the laid rope runs but the reading of this variable, there and where a landing is reported. A check turns
+// it on, on every machine, and every hook that may then leaves a rope (agh_fnc_layDecide), which nobody can climb.
 agh_lay_live = false;
 // Metres between two rays down; and the ms a frame the trace is given.
 agh_lay_spacing = 0.5;

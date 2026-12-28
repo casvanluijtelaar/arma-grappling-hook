@@ -36,13 +36,16 @@ class CfgFunctions {
     };
 };
 
-// The catch and miss sounds (FB-02, SIG-01): vanilla files until the mod has its own, each heard to about 50 m.
+// The catch and miss sounds, and the one cling of every hook that lands with agh_lay_live on (FB-02, SIG-01): vanilla files until the mod has its own, each heard to about 50 m.
 // The server plays them once at a point with agh_fnc_playSound.
 class CfgSounds {
     class agh_snd_catch {
         name = "Grappling hooks: catch";
         sound[] = {"A3\Sounds_F\weapons\Grenades\handgrenade_drops\handg_drop_Metal_1.wss", 3, 1, 50};
         titles[] = {};
+    };
+    class agh_snd_cling: agh_snd_catch {
+        name = "Grappling hooks: cling";
     };
     class agh_snd_miss {
         name = "Grappling hooks: miss";

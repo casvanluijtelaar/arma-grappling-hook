@@ -522,9 +522,9 @@ bk_lay = createHashMapFromArray [
         private _all = [];
         {
             _x params ["_o", "_f"];
-            _f params ["_at", "_n", "_v", "_obj"];
+            _f params ["_at", "_n", "_v", "_obj", "_speed"];
             private _next = time + _every;
-            isNil { _all pushBack ([_u, "agh_hook_long", _o, _at, _n, _v, _o, _obj, "local", "thrown"] call agh_fnc_landingDecide) };
+            isNil { _all pushBack ([_u, "agh_hook_long", _o, _at, _n, _v, _o, _obj, "local", ["thrown", "gun"] select (_speed > agh_throwSpeed)] call agh_fnc_landingDecide) };
             if (_every > 0) then { waitUntil { time >= _next } };
         } forEach _flights;
         private _end = time + 25;

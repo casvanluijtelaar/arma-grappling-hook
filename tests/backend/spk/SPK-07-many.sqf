@@ -57,6 +57,11 @@ private _judged = [];
         ["the five dearest frames: ms trace, units, landings, let a hook fall, put a rope up, ms of the frame before, the dearest slice", ([_log, [], { _x select 0 }, "DESCEND"] call BIS_fnc_sortBy) select [0, 5]] call skd_fnc_evidence;
         private _len = _log apply { _x select 5 };
         ["frames a second while it traced, from the mean length of a frame, and the longest, ms", [1000 / (_len call BIS_fnc_arithmeticMean), selectMax _len]] call skd_fnc_evidence;
+        // A frame's length is in the entry of the next one.
+        private _long = [];
+        { if (_forEachIndex > 0) then { private _was = _log select (_forEachIndex - 1); _long pushBack [_x select 5, _was select 3, _was select 4, _was select 0, _was select 7] } } forEach _log;
+        ["the five longest frames: ms, let a hook fall, put a rope up, ms trace, ms making the hook that falls", ([_long, [], { _x select 0 }, "DESCEND"] call BIS_fnc_sortBy) select [0, 5]] call skd_fnc_evidence;
+        ["ms of making each hook that falls", (_log select { _x select 3 }) apply { _x select 7 }] call skd_fnc_evidence;
         ["each rope: caught, fell first, seconds from lying still until laid, units", _late] call skd_fnc_evidence;
         ["the server: frames a second", diag_fps] call skd_fnc_evidence;
         _judged pushBack [_spacing, _share, _name, selectMax _trace, { _x >= 1 } count _trace, count _trace, selectMax (_late apply { _x select 2 }), { (_x select 2) > 0.5 } count _late];

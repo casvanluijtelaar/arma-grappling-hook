@@ -8,7 +8,7 @@
 class CfgPatches {
     class ADDON {
         name = "Grappling hooks: rope";
-        units[] = {"agh_anchor", "agh_hook_holder"};
+        units[] = {"agh_anchor", "agh_hook_holder", "agh_hook_falling"};
         weapons[] = {};
         requiredAddons[] = {"agh_common", "agh_items"};
         AGH_PATCH_COMMON;
@@ -40,6 +40,19 @@ class CfgVehicles {
         displayName = CSTRING(hookHolder);
         model = AGH_BARE_HOOK_MODEL;
     };
+
+    class ThingX;
+    // A hook that falls and slides until its rope is laid from where it lies (THR-03): the bare hook under the engine's
+    // physics, made by the server and gone as its rope is laid. It has no inventory, so the game offers no Take at it;
+    // a ground holder with nothing in it is one the game deletes in the next frame.
+    class agh_hook_falling: ThingX {
+        author = "arma-grappling-hook authors";
+        scope = 1;
+        scopeCurator = 0;
+        displayName = CSTRING(hookHolder);
+        model = AGH_BARE_HOOK_MODEL;
+        destrType = "DestructNo";
+    };
 };
 
 class CfgFunctions {
@@ -52,6 +65,7 @@ class CfgFunctions {
             AGH_CFGFUNC(claimShot,claimshot);
             AGH_CFGFUNC(landingDecide,landingdecide);
             AGH_CFGFUNC(missedHook,missedhook);
+            AGH_CFGFUNC(hookFall,hookfall);
             AGH_CFGFUNC(hookRest,hookrest);
             AGH_CFGFUNC(getOn,geton);
             AGH_CFGFUNC(srvGetOn,srvgeton);
@@ -80,7 +94,10 @@ class CfgFunctions {
             AGH_CFGFUNC(setHolder,setholder);
             AGH_CFGFUNC(ropeInReach,ropeinreach);
             AGH_CFGFUNC(addActions,addactions);
-            // The laid rope of SPK-07, off (agh_lay_live).
+            // The laid rope, off (agh_lay_live).
+            AGH_CFGFUNC(layDecide,laydecide);
+            AGH_CFGFUNC(flightBack,flightback);
+            AGH_CFGFUNC(layAside,layaside);
             AGH_CFGFUNC(layOptions,layoptions);
             AGH_CFGFUNC(layArc,layarc);
             AGH_CFGFUNC(layLanding,laylanding);
