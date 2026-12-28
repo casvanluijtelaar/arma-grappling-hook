@@ -3,8 +3,8 @@ type: Deferred
 title: The findings 0.1.0 ships with
 description: "Fixing the two findings open in release 0.1.0, a climber's feet that leave the wall in a fast turn (M06-016) and some hooks that miss at the front of a balcony's floor (M06-017), and mending the test developer's THR-01 check, which fails for a cause not shown."
 id: DEF-17
-state: open
-milestone: null
+state: planned
+milestone: M14
 generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 ---
 
@@ -12,7 +12,7 @@ generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 
 ## Summary
 
-G6 on `28a7c76` raised two findings against the mod, and the user ended that run as good enough. Release 0.1.0 was published with both, to be fixed in the next update; that is how the user's words were read, and they were told so. A third check, THR-01's, fails with no broken promise shown. M06 closed with all three open (`plan/milestones/m06.md`, "Close"), and no milestone has them yet.
+G6 on `28a7c76` raised two findings against the mod, and the user ended that run as good enough. Release 0.1.0 was published with both, to be fixed in the next update; that is how the user's words were read, and they were told so. A third check, THR-01's, fails with no broken promise shown. M06 closed with all three open (`plan/milestones/m06.md`, "Close"). M14 takes them (`plan/milestones/m14.md`, "The order of the build"). The fix of M06-017 is on `main` (`005d7a4`) and waits on the test developer to verify it.
 
 ## Current behaviour
 
@@ -22,7 +22,7 @@ G6 on `28a7c76` raised two findings against the mod, and the user ended that run
 
 ## The gap
 
-US-008 criterion 2 and ROPE-03 do not hold whole, so G6 of M06 did not pass. The cause of neither finding is proven. For M06-016 the likely one is that a put for a turn comes at most once in 0.15 s, which keeps other players from seeing the climber dip at each put (`docs/animations.md`, "What other machines see of a put"). M06-017 also asks whether ROPE-03's "judged to 0.05 m" makes a lip up to 1.05 m above the touch count.
+US-008 criterion 2 and ROPE-03 do not hold whole, so G6 of M06 did not pass. The cause of neither finding is proven. For M06-016 the likely one is that a put for a turn comes at most once in 0.15 s, which keeps other players from seeing the climber dip at each put (`docs/animations.md`, "What other machines see of a put"). ROPE-03 says that a lip up to 1.05 m above the touch counts, which M06-017 asked.
 
 ## Options
 
@@ -32,11 +32,11 @@ US-008 criterion 2 and ROPE-03 do not hold whole, so G6 of M06 did not pass. The
 
 ## Recommendation
 
-Option 1. For a climber others watch, a remedy that costs them more dips is a trade between CLB-03 and MP-06, and the user's to make. The second reading of ROPE-03 is settled in the spec before M06-017 is fixed.
+Option 1. For a climber others watch, a remedy that costs them more dips is a trade between CLB-03 and MP-06, and the user's to make.
 
 ## Acceptance criteria
 
 - `acceptance/m05/US-008-2-5-my-feet-stay-on-the-wall-while-i-turn` and `acceptance/m01/US-025-6-2-the-edge-of-a-balcony-s-floor-below-its-parapet` pass, and the test developer has closed M06-016 and M06-017.
 - `backend/climb/US-057-watchers-see-a-climber-turn-on-the-wall` still passes in `dedicated-hc-cba`.
-- ROPE-03 says whether a lip between 1.0 m and 1.05 m above the touch counts.
+- `backend/climb/CLB-03-feet-on-the-wall-at-every-turn` passes.
 - The test developer has mended THR-01's check, and it passes in a session after the rest of M01.

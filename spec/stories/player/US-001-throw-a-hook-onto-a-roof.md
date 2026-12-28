@@ -15,7 +15,7 @@ As a player, I want to throw a grappling hook onto a roof edge, so that I leave 
 
 ## Acceptance criteria
 
-1. Given I select the thrown hook with the game's throwable selection, when I throw it at a flat roof's edge within its rope length, then it catches and within one second a rope hangs taut from the lip down the face.
-2. The rope runs from the lip toward where I threw from, its spare length lies on the ground toward me in the same place for every player, and it is not attached to me.
-3. I, and players within about 50 m, hear the catch sound once, at the anchor.
+1. Given I select the thrown hook with the game's throwable selection, when I throw it at a flat roof's edge, then it catches and within one second a rope hangs taut from the lip down the face.
+2. The rope runs from the lip toward where I threw from, its spare length lies at its end, toward me, in the same place for every player, and it is not attached to me.
+3. I, and players within about 50 m, hear the hook's metal cling once, where it hits.
 4. The hook has left my inventory, and the server's rope count is one higher.

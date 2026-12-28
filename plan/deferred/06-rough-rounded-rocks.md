@@ -16,7 +16,7 @@ ROPE-03 holds the rock cliff to its bar, 95% of landings and 85% of placements d
 
 ## Current behaviour
 
-The edge finder decides a rough rock lip by ROPE-03 parts 1 to 4 as any lip, the rounded top within 1.2 m and the drop measured down the face included, and decides about four in five of the backend test's landings at them right (below). Every miss target still misses: no rough rock lip makes the finder catch where it must not.
+The edge finder decides a rough rock lip by ROPE-03 parts 1 to 3 as any lip, the rounded top within 1.2 m and the drop measured down the face included, and decides about four in five of the backend test's landings at them right (below). Every miss target still misses: no rough rock lip makes the finder catch where it must not.
 
 The readings, in `sp-cba`, on the vanilla rocks of ROPE-03, 2026-12-09:
 
@@ -38,6 +38,8 @@ A hook thrown at a rough rock lip, which a player reads as a lip, misses on abou
 
 The leading reading of the gap, not a proven one: the rock tops round over in slopes of 50° to 70° and in rough steps. Where the surface rises more than the walk's fall, 0.3 m in a 0.1 m step, the rounded top ends there by part 1; the finder's walk, in 0.1 m steps and judging at most three falls, stops on those steps before the lip, while an oracle reading part 1 every 0.04 m finds a level top within 1.2 m behind it. On `Land_StoneSharp_small` the rounded slope ends 0.7 m above the ground, which is within the drop setting, so it has no lip by part 2. Widening the rounded top from 0.6 m to 1.2 m moved the backend test's rock landings by two points and the acceptance throws not at all, so a wider top alone does not reach these lips.
 
+A hook that finds no edge leaves its rope from where it stops (THR-03, M14), so a throw at a rough lip that does not catch still leaves a rope, laid over the rock from wherever the hook came to rest. What the gap costs then is a rope that starts lower or further back than the lip the player aimed at.
+
 ## Options
 
 1. **Prove the reading first.** Profile each rough-lip miss of the backend test along the pull, every 0.02 m, and sort them by where the walk stopped: a rough step, the judge's limit of three falls, the drop, or an underside. Costs one round and changes nothing the player sees; it says which of the next options would pay.
@@ -48,7 +50,7 @@ The leading reading of the gap, not a proven one: the rock tops round over in sl
 
 ## Recommendation
 
-Option 1, then option 2 if the profiles bear out the rough-step reading and the cost stays within PERF-06; option 5 alongside, since a terrain cliff still waits for a run on a map with one (ROPE-03). Option 3 only if the profiles show the misses are shoulders no walk can cross.
+Option 4 until M14 is built and players have thrown at rocks with it, since a rope that lies from where the hook stops may be all they need. If it is not: option 1, then option 2 if the profiles bear out the rough-step reading and the cost stays within PERF-06; option 5 alongside, since a terrain cliff still waits for a run on a map with one (ROPE-03). Option 3 only if the profiles show the misses are shoulders no walk can cross.
 
 ## Acceptance criteria
 

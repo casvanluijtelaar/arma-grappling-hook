@@ -15,7 +15,7 @@ As a player, I want to take a rope back from wherever I stand along it, so that 
 
 ## Acceptance criteria
 
-1. Given nobody is on a rope, when I stand within reach of its anchor, its bottom or any point along it and choose Retrieve rope, then it comes down on every machine.
+1. Given nobody is on a rope, when I stand within reach of its hook, its end or any point along it, hanging or lying flat, and choose Retrieve rope, then it comes down on every machine.
 2. I get the item it came from, version included; if it does not fit in my inventory, it lies at my feet.
 3. The server's rope count is one lower.
 4. Retrieving an editor or Zeus rope gives me the long placed hook.

@@ -1,7 +1,7 @@
 ---
 type: Specification
 title: Processes
-description: "Every process of arma-grappling-hook end to end, throw, fire, catch and miss, place, get on, climb, climb over, let go, retrieve, pick up, join in progress, disconnect, respawn, editor and Zeus, naming the machine for each step, what the server checks and what each player sees."
+description: "Every process of arma-grappling-hook end to end, throw, fire, where a hook holds and how its rope is laid, place, get on, climb, climb over, let go, retrieve, pick up, join in progress, disconnect, respawn, editor and Zeus, naming the machine for each step, what the server checks and what each player sees."
 status: stable
 generated: { by: "claude-code/writer", at: 2026-11-01T21:00:00+01:00 }
 verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
@@ -19,7 +19,7 @@ Every request from a client to the server carries the acting player's unit. The 
 2. [client] The engine, ACE or Animated Grenade Throwing launches the hook. The hook leaves the inventory.
 3. [client] The thrower's machine finds its own hook in flight by whichever path the throw raised (`05-integrations.md`, section 4) and records where it left the hand. [server] The server notes the throw it sees: when, where the thrower stood and which item (AUTH-03).
 4. [client] When the hook first touches a surface, the thrower's machine sends the server: the item class, the point it left the hand, the point it touched, the surface normal, the object touched (none for terrain), and the hook's velocity as it touched. Continue at PR-04.
-5. [all] Every machine draws the bare hook in flight with its loose rope, from the moment the hook leaves the hand (ROPE-11). Only the thrower's report counts. A hook that gets as far from where it left the hand as its rope is long loses its speed there and falls, and is reported when it touches.
+5. [all] Every machine draws the bare hook in flight with its loose rope, from the moment the hook leaves the hand (ROPE-11). Only the thrower's report counts. The rope's length does not stop the hook (ROPE-11).
 
 ## PR-02 Fire a 40mm grapple round
 
@@ -32,46 +32,47 @@ Every request from a client to the server carries the acting player's unit. The 
 1. [player] Loads a gun hook, short or long, into the grapple gun with the game's reload, aims at an edge and pulls the trigger. With no hook in the gun nothing launches and it gives the dry click (ITM-04).
 2. [client] The engine fires the hook with the gun's shot sound (SIG-01). The gun is empty.
 3. [client] As PR-01 steps 3 to 5, by the same path as a thrown hook, with the hook leaving at the gun's speed where the shooter aims (C9). Continue at PR-04, with the rope length of the hook's version (GUN-06).
-4. [server] On a catch the rope goes up free, as a thrown hook's does: the shooter is tied to nothing (GUN-02). [player] Walks to it and gets on as on any rope (PR-02, PR-06). With the gun in hand they climb by its motor (GUN-07).
-5. On a miss the hook lies on the ground with its loose rope, as PR-04 step 4 says (GUN-04). [player] Picks it up (PR-11), or retrieves the rope that caught (PR-10), and loads the gun with it.
+4. [server] The rope goes up free, as a thrown hook's does, from the edge it catches on or from where it lies still (GUN-04): the shooter is tied to nothing (GUN-02). [player] Walks to it and gets on as on any rope (PR-02, PR-06). With the gun in hand they climb by its motor (GUN-07).
+5. [player] Retrieves the rope (PR-10), or picks the hook up if it was a miss (PR-11), and loads the gun with it.
 
-## PR-04 Decide catch or miss
+## PR-04 Decide where a hook holds, and lay its rope
 
 Runs on the server for every reported landing of a thrown hook, a 40mm round or a hook the grapple gun fired that belongs to a throw or shot the server saw and no report has answered yet (AUTH-03; `04-functional-requirements.md`, section 1). A report that belongs to none is dropped: it makes no rope and no missed hook.
 
-1. [server] Checks, in this order; the first that fails makes it a miss with that reason:
+1. [server] Plays the hook's cling at the touched point for players within the sound distance (FB-02, SIG-01), and checks, in this order, whether the hook may leave a rope; the first that fails makes it a miss with that reason (step 6):
    1. The item is switched on (CFG-02). Reason: switched off.
-   2. The reported origin is within the report tolerance of where the server has the player (`04-functional-requirements.md`, section 1), and the touched point is within the item's reach of the origin, its rope length (ROPE-02), fired from the gun as thrown (GUN-06). Reason: out of reach; no hint, the miss itself shows it.
-   3. The server's own edge check at the touched point finds an edge (ROPE-03). Reason: no edge; no hint. An edge whose lip lies beyond the item's reach of the origin (ROPE-03, part 4) is the reason out of reach.
-   4. The rope count is below the limit (CFG-03). Reason: rope limit.
-2. [server] **Catch.** Creates the anchor on the lip found in step 1.3 and the rope, plays the catch sound at the anchor for players within the sound distance (FB-02, SIG-01), and counts the rope.
-3. [all] Every machine with a player draws the rope from the server's state, taut from the lip down the face, its spare length coiled on the ground on the thrower's side, with the bare hook on the lip, so every player sees it hang from the lip in the same place (FB-01, ROPE-01, ROPE-05, MP-01). Each machine shows the rope and the hook on the lip once the hook it draws in flight has come in to where it touched, and takes its loose rope away in that frame, so a player sees one hook fly in and stay and never sees both ropes or neither (ROPE-11).
-4. [server] **Miss.** Plays the miss sound at the touched point. Creates a ground holder with the item at the touched point; it falls under gravity and comes to rest (FB-01, THR-03, GL-02, GUN-04). [all] The loose rope goes on from the hook in flight to the missed hook, lies with it on what it fell on, and is still once the hook is (ROPE-11). The server lays the hook flat on the surface it came to rest on (THR-03).
-5. [client] For the reasons switched off and rope limit, the shooter sees the hint.
+   2. The reported origin is within the report tolerance of where the server has the player, and the hook could have flown from it to the touched point (`04-functional-requirements.md`, section 1, "Flight a landing report may claim"). Reason: out of reach; no hint.
+   3. The rope count is below the limit (CFG-03). Reason: rope limit. A hook that passes is counted from here on.
+2. [server] **An edge.** Looks for an edge near the touched point (ROPE-03). With one, the hook holds on its lip: a catch. Go on at step 4.
+3. [server] **No edge.** The hook falls and slides from the touched point, its loose rope with it (FB-01, ROPE-11), until it lies still, and past any vehicle, person, animal, tree, bush or fence. The server looks for an edge once more there. With one, it is a catch; with none, the hook lies where it is, flat on the surface (THR-03).
+4. [server] **The rope.** Works out the rope's corners and parts from the hook back along the arc (ROPE-10), in its turn after the hooks that were ready before it and a small share of each frame at a time (PERF-06). Then it creates the anchor at the hook with the rope's state.
+5. [all] Every machine with a player draws the rope from the server's state, its spare length coiled at its end, with the bare hook at the anchor, so every player sees it lie in the same place (ROPE-01, ROPE-05, MP-01). Each machine shows the laid rope once it has come and the hook that machine draws in flight has come in to where it touched, and takes its loose rope away in that frame, so a player sees one hook fly in and stay and never sees both ropes or neither (ROPE-11).
+6. [server] **Miss.** Creates a ground holder with the item at the touched point; it falls under gravity and comes to rest (FB-01, THR-03). [all] The loose rope goes on from the hook in flight to the missed hook, lies with it on what it fell on, and is still once the hook is (ROPE-11). The server lays the hook flat on the surface it came to rest on.
+7. [client] For the reasons switched off and rope limit, the shooter sees the hint.
 
 ## PR-05 Place a hook
 
 1. [player] Stands at an edge with a placed hook and chooses "Place hook" (CTL-02).
 2. [client] Sends the server the request with the item class.
 3. [server] Checks the item is in the player's inventory and switched on, runs the top-side edge check within reach of the player's feet (PLC-01), and checks the rope count. Refusals: no edge here; switched off; rope limit.
-4. [server] Removes the item from the player, creates the anchor on the lip with the rope's state, plays the catch sound. [all] Every machine with a player draws the rope hanging down the face below (PLC-02, ROPE-01).
+4. [server] Removes the item from the player, plays the hook's cling at the lip (FB-02), works out the rope's corners and parts from the lip out over the drop (ROPE-10), and creates the anchor on the lip with the rope's state. [all] Every machine with a player draws the rope hanging down the face below (PLC-02, ROPE-01).
 5. [player] Can get on from the top (PR-06) and climb or slide down.
 
 ## PR-06 Get on a rope
 
-1. [player] Near a rope, chooses "Get on rope" in the interaction menu or ACE interaction (CTL-02). Near the anchor on the top, the same action gets them on from the top.
+1. [player] Near a part of a rope that can be climbed, chooses "Get on rope" in the interaction menu or ACE interaction (CTL-02). On the top near the anchor, or on a stop near the lip the rope goes on down from (CLB-13), the same action gets them on from the top.
 2. [client] Sends the server the request with the rope.
-3. [server] In one step that nothing else can interrupt (US-036): checks the player is alive and awake; frees a rope it still has them on, since a player who asks is on none (MP-02); and checks they are within reach of the rope, and the rope is free (a null or dead holder counts as free). Refusals: rope taken; out of reach. On success, sets the player as the holder, hanging from the rope.
-4. [server] Answers the client. [client] Only then moves the player onto the rope (AUTH-06): HOLDING at the nearest point, or AT_TOP from the top. The weapon in hand stays in hand (CLB-09). The key hint shows (FB-04).
+3. [server] In one step that nothing else can interrupt (US-036): checks the player is alive and awake; frees a rope it still has them on, since a player who asks is on none (MP-02); and checks they are within reach of such a part, and the rope is free (a null or dead holder counts as free). Refusals: rope taken; out of reach. On success, sets the player as the holder, hanging from that part.
+4. [server] Answers the client. [client] Only then moves the player onto the rope (AUTH-06): HOLDING at the nearest point of the part, or AT_TOP from the top. The weapon in hand stays in hand (CLB-09). The key hint shows (FB-04).
 5. [all] Every player sees who is on the rope (MP-01).
 
 ## PR-07 Climb
 
 1. [player] Holds climb up, climb down or slide (CTL-01), and move left or move right (CLB-11), or presses push off (CLB-12); or chooses one in the scroll menu. Releasing the key holds on.
-2. [client] Each frame, runs its own player's swing (CLB-14): climb up, climb down and slide shorten or lengthen the rope above the hip at the speed of that movement (CLB-01, CLB-04), climbing up and down at the motor speed with the grapple gun in hand (GUN-07); gravity, the damping, the wall-walk push while move left or move right is held with a face within the wall reach (CLB-11) and a push off's push (CLB-12) change the velocity of the hip; the rope holds them no further from its top than the length above them; the keep-out stops the body at any surface it moves toward. It moves the player's unit itself there with `setVelocityTransformation`, with half the swing's velocity, attached to nothing, so the player turns, aims and uses the scroll menu by their own input (CLB-03, CTL-02), within the range the server granted: from the rope's bottom to the anchor, and no further from the rope's top than the length of rope above the hip that the server has, plus the range tolerance (AUTH-06). Other players see the swing smoothly (MP-06).
+2. [client] Each frame, runs its own player's swing (CLB-14): climb up, climb down and slide shorten or lengthen the rope above the hip at the speed of that movement (CLB-01, CLB-04), climbing up and down at the motor speed with the grapple gun in hand (GUN-07); gravity, the damping, the wall-walk push while move left or move right is held with a face within the wall reach (CLB-11) and a push off's push (CLB-12) change the velocity of the hip; the rope holds them no further from its top than the length above them; the keep-out stops the body at any surface it moves toward. It moves the player's unit itself there with `setVelocityTransformation`, with half the swing's velocity, attached to nothing, so the player turns, aims and uses the scroll menu by their own input (CLB-03, CTL-02), within the range the server granted: from the bottom of the part they are on to its top, and no further from that top than the length of rope above the hip that the server has, plus the range tolerance (AUTH-06). Other players see the swing smoothly (MP-06).
 3. [client] Stamina, the game's own through the stamina value of the animation state played (CLB-04): climbing up, climbing down and walking the wall drain at half the sprint rate, a push off drains at that rate while it lasts (CLB-12), holding on recovers as standing, and sliding and climbing by motor neither drain nor recover. At zero stamina, climbing up and walking the wall stop and a push off is refused, with the "out of stamina" hint, until any stamina has come back; climbing up by motor, holding on, swinging, climbing down, sliding and letting go still work.
-4. [client] Reaching the anchor stops at AT_TOP, straight below it. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope. Where a swing or a climb puts solid ground under the feet anywhere else, such as a balcony, with room above it, the player goes onto their feet there and off the rope, as at the ground, and the client tells the server, which frees the rope where it is (CLB-16). A climb up or down stops at a surface over the head or under the feet that the posed rope runs through (CLB-14). From M14, a top the held rope lies across stops a climber at its lip or on it, and a shallower bend is passed, as CLB-13 says.
-5. [client] Keeps the server informed of the player's height on the rope, which gives the length of rope above their hip. [all] Every machine with a player draws the rope running through the player's hip, as that machine sees the player, swinging or not (ROPE-01, MP-01). With the rope's physics after 0.1.0 it swings below the hip as ROPE-09 says (DEF-03).
+4. [client] Reaching the anchor stops at AT_TOP, straight below it, and so does reaching the lip of a stop or a crest (CLB-13). Climbing or sliding down onto a stop puts the player on their feet on it, off the rope. Every other bend of the rope is climbed past without stopping. Reaching the bottom end above the ground stops at AT_END (CLB-07). Reaching the ground ends the climb: the player stands, and the client tells the server, which frees the rope. Where a swing or a climb puts solid ground under the feet anywhere else, such as a balcony, with room above it, the player goes onto their feet there and off the rope, as at the ground, and the client tells the server, which frees the rope where it is (CLB-16). A climb up or down stops at a surface over the head or under the feet (CLB-14).
+5. [client] Keeps the server informed of the player's height on the rope, which gives the length of rope above their hip. [all] Every machine with a player draws the rope running through the player's hip, as that machine sees the player, swinging or not (ROPE-01, MP-01), and the parts above and below as they were laid.
 6. [client] While a face is within the wall reach, looks at most twice a second for a top within the reach to step off of the player's feet, and offers climb over while it finds one (CLB-15, PR-08).
 7. Nothing but the player's own let go or climb over, unconsciousness or death, Zeus removing the rope, the engine breaking it, or the mission, an admin or another mod putting them elsewhere takes the player off (CLB-10).
 
@@ -93,7 +94,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 
 ## PR-10 Retrieve a rope
 
-1. [player] Standing within reach of any point of a rope, at the anchor, at the bottom or along it, chooses "Retrieve rope" (CTL-02).
+1. [player] Standing within reach of any point of a rope, at its hook, at its end or along it, hanging or lying flat, chooses "Retrieve rope" (CTL-02).
 2. [client] Sends the server the request.
 3. [server] Checks the rope is free (RET-02) and the player is within reach. Refusals: someone is on the rope; out of reach.
 4. [server] Deletes the anchor and rope, lowers the rope count, and puts the item the rope came from into the player's inventory (RET-01): the long placed hook for an editor or Zeus rope, the gun hook of the version fired for a rope the grapple gun put up, nothing for a rope whose item is switched off. If it does not fit, the item goes on the ground at the player's feet as a missed hook does.
@@ -106,9 +107,9 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 ## PR-12 Join in progress
 
 1. [client] A player joins a running mission.
-2. [server] Before the player's own scripts run, the joining machine receives every rope that is up, with its current state (anchor, length, bottom, item, source, holder), one entry per rope; a removed rope sends nothing.
-3. [client] For each rope it receives, the joining machine lists the rope, so the player's get on and retrieve actions, menu and ACE, offer it in reach (`07-tech-stack.md`, C6), and draws the rope from its state, as a catch does (PR-04 step 3), through the holder's hip where it has one.
-4. [client] Every missed hook on the ground is there with its item, as for any ground item, and the joining machine lays its loose rope from the hook toward where it was thrown from, on what is below it (ROPE-11).
+2. [server] Before the player's own scripts run, the joining machine receives every rope that is up, with its current state (anchor, corners, parts, length, item, source, holder), one entry per rope; a removed rope sends nothing.
+3. [client] For each rope it receives, the joining machine lists the rope, so the player's get on and retrieve actions, menu and ACE, offer it in reach (`07-tech-stack.md`, C6), and draws the rope from its state, as the others did (PR-04 step 5), through the holder's hip where it has one.
+4. [client] Every missed hook on the ground is there with its item, as for any ground item, and the engine gives the joining machine its loose rope, tied to the hook (ROPE-11). A hook still falling, or whose rope is still being laid, is there with its loose rope too, and its rope comes as for everyone.
 5. [player] Sees every rope where it is and who is on each, and can use every action as a player who was there from the start (MP-01, CTL-03, US-030).
 
 ## PR-13 Disconnect
@@ -116,7 +117,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 1. A player's game leaves the mission, or crashes.
 2. [server] When the server learns the player is gone, it frees any rope they held (MP-02). The ropes they put up stay (MP-03).
 3. [server] A rope whose holder turns out to be gone or dead when another player asks for it counts as free, so a missed disconnect event never blocks it.
-4. A hook in flight from the player who left is lost (`02-domain-model.md`, section 3).
+4. A hook in flight from the player who left is lost (`02-domain-model.md`, section 3). One that has touched and been reported leaves its rope as if they were there (MP-03).
 
 ## PR-14 Respawn
 

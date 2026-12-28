@@ -16,4 +16,4 @@ As a server admin, I want to know exactly what to put in Animated Grenade Throwi
 ## Acceptance criteria
 
 1. The admin documentation gives the exact text to paste into "External scripts for grenades" for every thrown-hook class.
-2. With that text in place, hooks thrown with Animated Grenade Throwing catch and miss as vanilla throws do.
+2. With that text in place, hooks thrown with Animated Grenade Throwing catch, and lie where they stop, as vanilla throws do.

@@ -15,14 +15,14 @@ Every functional requirement in `spec/client-requirements.md` and every non-func
 
 | Kind | Stories | Share |
 |---|---|---|
-| feature | 34 | 44% |
+| feature | 35 | 44% |
 | error | 11 | 14% |
 | mistake | 10 | 13% |
-| system fail | 16 | 21% |
+| system fail | 16 | 20% |
 | malicious intent | 7 | 9% |
-| **all** | **78** | |
+| **all** | **79** | |
 
-Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 of 78 stories (56%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
+Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 of 79 stories (56%) are errors, mistakes, system fails or malicious intent. Most of the system fails come from the failure modes players report for other rope mods (`research/03-player-complaints.md`): F1 falls (US-048), F2 movement-mod conflicts (US-051), F3 and F4 Linux servers (US-056), F5 missing actions (US-052, US-053), F6 remote-execution filters (US-054), F7 leaking helper objects (US-055), F9 desync (US-057), F10 broken ropes (US-050), F11 performance (US-065).
 
 ## Requirement to stories
 
@@ -36,7 +36,7 @@ Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 o
 | ITM-02 | US-015 |
 | ITM-03 | US-015, US-038 |
 | ITM-04 | US-028, US-078 |
-| THR-01 | US-001, US-044 |
+| THR-01 | US-001, US-042, US-044 |
 | THR-02 | US-001, US-061 |
 | THR-03 | US-016, US-058 |
 | GL-01 | US-002 |
@@ -49,7 +49,7 @@ Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 o
 | GUN-07 | US-003 |
 | PLC-01 | US-005, US-027 |
 | PLC-02 | US-005, US-011 |
-| ROPE-01 | US-001, US-080 |
+| ROPE-01 | US-001, US-069, US-080 |
 | ROPE-02 | US-015, US-018, US-061 |
 | ROPE-03 | US-025 |
 | ROPE-04 | US-011, US-019, US-034, US-036 |
@@ -58,25 +58,25 @@ Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 o
 | ROPE-07 | US-050 |
 | ROPE-08 | US-055 |
 | ROPE-09 | US-068 |
-| ROPE-10 | US-069 |
+| ROPE-10 | US-016, US-069, US-083 |
 | ROPE-11 | US-002, US-016, US-017, US-030, US-076 |
 | CLB-01 | US-005, US-006 |
 | CLB-02 | US-009, US-064, US-067, US-070 |
 | CLB-03 | US-008 |
-| CLB-04 | US-003, US-012, US-022, US-066, US-067 |
+| CLB-04 | US-003, US-012, US-022, US-042, US-066, US-067 |
 | CLB-05 | US-020, US-021 |
-| CLB-06 | US-007, US-023 |
+| CLB-06 | US-007, US-023, US-083 |
 | CLB-07 | US-024, US-080 |
 | CLB-08 | US-023, US-071, US-080 |
 | CLB-09 | US-008 |
 | CLB-10 | US-020, US-032, US-048, US-051, US-072, US-074 |
 | CLB-11 | US-014, US-066, US-071 |
 | CLB-12 | US-014, US-067, US-070, US-071 |
-| CLB-13 | US-069 |
+| CLB-13 | US-069, US-072, US-083 |
 | CLB-14 | US-066, US-067, US-069, US-070, US-071, US-072, US-074, US-080 |
 | CLB-15 | US-070, US-071, US-073, US-080 |
 | CLB-16 | US-048, US-069, US-072, US-080 |
-| RET-01 | US-010, US-078 |
+| RET-01 | US-010, US-016, US-078 |
 | RET-02 | US-026, US-034 |
 | SIG-01 | US-013 |
 | FB-01 | US-001, US-016, US-025, US-076 |
@@ -86,7 +86,7 @@ Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 o
 | CTL-01 | US-006, US-007, US-009, US-014, US-059 |
 | CTL-02 | US-007, US-009, US-010, US-014, US-016, US-071 |
 | CTL-03 | US-019, US-046, US-052, US-053 |
-| MP-01 | US-030, US-068, US-069 |
+| MP-01 | US-030, US-068, US-069, US-083 |
 | MP-02 | US-029 |
 | MP-03 | US-011, US-031 |
 | MP-04 | US-034, US-036, US-045 |

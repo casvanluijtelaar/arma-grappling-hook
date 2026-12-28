@@ -29,8 +29,8 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 ## In scope for the first version
 
 - The four items, all but the grapple gun in a short and a long version (ITM-01, ITM-02); the gun fires its own gun hooks, short and long (ITM-04).
-- Ropes that hang from an edge and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at the top, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
-- Hooks that trail their rope in flight and lie with it after a miss (ROPE-11).
+- Ropes that hang from an edge or lie from where a hook stopped, lie over the roofs, balconies, walls and rocks under them (ROPE-10), and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at the top, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
+- Hooks that trail their rope in flight (ROPE-11).
 - The grapple gun, its gun hooks as its ammunition, a rope that holds back and catches the player it attaches, and its motor on any rope (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
@@ -44,8 +44,7 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 
 - RHS, CUP and 3CB launchers and buildings (CMP-03, DEF-01).
 - Climbing that drains ACE's advanced fatigue reserves (DEF-02).
-- Ropes with physics of the mod's own: a rope that swings and settles, lies on what it meets without passing through it, and flies as a thrown rope behind its hook (ROPE-09, ROPE-10, DEF-03). Release 0.1.0 ships the posed rope, the user's decision of 2026-12-18 (`human:casvanluijtelaar`) after SPK-10 measured the physics at several times its budget; the swaying stays deferred, the user's decision of 2026-12-22 (`human:casvanluijtelaar`).
-- A rope with a player on it that lies over every edge below its anchor, and is climbed past them (ROPE-10, CLB-13), in M14 with release 0.2.0 (`plan/milestones/m14.md`).
+- Ropes with physics of the mod's own: a rope that swings and settles (ROPE-09, DEF-03). Release 0.1.0 ships the posed rope, the user's decision of 2026-12-18 (`human:casvanluijtelaar`) after SPK-10 measured the physics at several times its budget; the swaying stays deferred, the user's decision of 2026-12-22 (`human:casvanluijtelaar`).
 - A rope that falls when its anchor is destroyed.
 - Climbing over into a standing, crouching or prone end pose, chosen by the room above the edge.
 - AI that notices hooks and ropes and reacts to them.
@@ -81,13 +80,16 @@ A requirement is cited by its ID. A decision the spec cannot settle goes into `0
 - **Bare hook.** The hook without the bundle of rope it is carried with, as it looks in flight, on an edge and after a miss.
 - **Edge.** A line where a top surface meets a drop, as `04-functional-requirements.md` defines it under ROPE-03.
 - **Lip.** The point of an edge where a hook holds.
-- **Anchor.** The point a rope hangs from, on the lip, and the invisible object the mod puts there to carry the rope and its state.
-- **Rope.** What hangs from an anchor and can be climbed: any rope left by a thrown hook, a 40mm round, the grapple gun, a placed hook, the editor or Zeus.
-- **Loose rope.** The rope tied to a hook that holds on nothing: it trails from a hook in flight and lies with a missed hook. It cannot be got on or retrieved, and goes with its hook.
+- **Anchor.** The point a rope runs from, at its hook, on a lip or where a hook with no edge came to rest, and the invisible object the mod puts there to carry the rope and its state.
+- **Rope.** What runs from an anchor and can be climbed where it hangs: any rope left by a thrown hook, a 40mm round, the grapple gun, a placed hook, the editor or Zeus.
+- **Loose rope.** The rope tied to a hook that has no rope of its own laid: it trails from a hook in flight or falling, and lies with a missed hook. It cannot be got on or retrieved, and goes when the rope is laid or with its hook.
+- **Part.** A stretch of a rope that hangs or lies steep, high enough to climb, with a top, a bottom and a facing (ROPE-10, CLB-13).
+- **Stop.** A top a rope lies across with room to stand on it, where a climb ends (CLB-13).
+- **Crest.** Where a rope goes up one side of something and down the other over a top that is no stop, such as a wall's (CLB-13).
 - **Holder.** The one player on a rope, hanging from it or standing tied to it on solid ground (CLB-16).
 - **On foot.** Attached to a rope while walking on one's own feet, as the grapple gun leaves the player who fired it (GUN-02) and a swing or a climb onto solid ground leaves a climber (CLB-16).
 - **By hand, by motor.** How a player climbs: by motor with the grapple gun in hand (GUN-07), by hand otherwise.
-- **Catch.** The server's decision that a hook holds on an edge. **Miss.** The server's decision that it does not.
+- **Catch.** The server's decision that a hook holds on an edge. **Rest.** Its decision that a hook with no edge near lies where it stopped, its rope laid from there. **Miss.** Its decision that a hook may leave no rope (THR-03).
 - **Free.** A rope with no holder.
 - **Hint.** A short text the mod shows one player, through the game's hint display.
 - **Server.** The machine that runs the mission: the dedicated server, the host of a player-hosted server, or the player's own machine in singleplayer.

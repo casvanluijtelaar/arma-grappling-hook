@@ -3,7 +3,7 @@ type: Deferred
 title: Taking back a missed hook from its rope
 description: "Letting a player take back a missed hook, thrown or fired, from any point of the loose rope that lies tied to it, and not only at the hook itself, the user's wish of 2026-12-20."
 id: DEF-15
-state: open
+state: planned
 milestone: M14
 generated: { by: "claude-code/backend", at: 2026-12-20T23:30:00+01:00 }
 ---
@@ -30,11 +30,11 @@ The rope is up to 30 m long, and its free part may lie far from the hook, across
 
 ## Recommendation
 
-In M14, the server knows where the rope lies, so the action is offered along the laid rope and the server checks the player's distance to it. Should M14 not be built, option 1, with ACE's "Pick up hook" at the same points. It acts on what the player sees, as the user asked, and asks the server for nothing it cannot check.
+M14, where every hook that finds no edge leaves a laid rope: the server knows where that rope lies, so "Retrieve rope" is offered within its reach of any point along it, as on every rope, and the server checks the player's distance to it (RET-01, THR-03). A hook that is a miss, switched off or over the rope limit, keeps its loose rope and is picked up at the hook. Should M14 not be built, option 1, with ACE's "Pick up hook" at the same points. It acts on what the player sees, as the user asked, and asks the server for nothing it cannot check.
 
 ## Acceptance criteria
 
-- A player within 2.0 m of any point of a missed hook's loose rope, as their own machine has it, is offered "Pick up hook", and with ACE the ACE interaction; taking it gives them the hook, its rope with it, as the item it was thrown or fired as (THR-03, GUN-04), and the holder and its rope are gone on every machine.
-- A player further than the rope's length plus the reach from the hook is refused by the server.
-- A backend test throws a hook that misses, puts p1 by the rope's far part, more than 5 m from the hook, and picks it up from there.
+- A player within 2.0 m of any point of the rope of a hook that found no edge is offered "Retrieve rope", and with ACE the ACE interaction; taking it gives them the item it was thrown or fired as, and the hook and its rope are gone on every machine.
+- A player further from every point of it is refused by the server.
+- A backend test throws a hook that finds no edge, puts p1 by the rope's far part, more than 5 m from the hook, and retrieves it from there.
 - The user tries it in G7 and accepts it.

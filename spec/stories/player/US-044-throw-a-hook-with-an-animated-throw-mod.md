@@ -15,7 +15,7 @@ As a player, I want my hook to work with the throw mods my unit runs, so that I 
 
 ## Acceptance criteria
 
-1. With ACE loaded, a hook thrown with ACE's advanced throw catches and misses as a vanilla throw does.
-2. With Animated Grenade Throwing loaded and the hook entered in its "External scripts for grenades" setting, a hook thrown with its throw catches and misses as a vanilla throw does.
-3. With either mod loaded, the game's own throw of a hook still catches and misses as without them.
-4. With Animated Grenade Throwing loaded and no entry in its setting, a hook thrown with its throw still catches and misses, and no hook is lost.
+1. With ACE loaded, a hook thrown with ACE's advanced throw catches on an edge, and lies where it stops without one, as a vanilla throw does.
+2. With Animated Grenade Throwing loaded and the hook entered in its "External scripts for grenades" setting, a hook thrown with its throw lands as a vanilla throw does.
+3. With either mod loaded, the game's own throw of a hook still lands as without them.
+4. With Animated Grenade Throwing loaded and no entry in its setting, a hook thrown with its throw still catches or lies with its rope, and no hook is lost.
