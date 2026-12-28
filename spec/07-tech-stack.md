@@ -176,7 +176,7 @@ Client functions, which the actions and keys call and a check may call on the ma
 
 | Function | Arguments | Process |
 |---|---|---|
-| `agh_fnc_getOn` | `[unit, anchor]` | PR-06: onto the part of the rope nearest the unit |
+| `agh_fnc_getOn` | `[unit, anchor]` | PR-06: onto the part of the rope the unit faces of those in reach, or the nearest where it faces none (CLB-13) |
 | `agh_fnc_setClimbInput` | `[unit, "up" \| "down" \| "slide" \| "none"]` | PR-07 |
 | `agh_fnc_setSideInput` | `[unit, "left" \| "right" \| "none"]` | PR-07, CLB-11 |
 | `agh_fnc_pushOff` | `[unit]` | PR-07, CLB-12 |
@@ -197,7 +197,7 @@ Server functions, the only ones a client may remote-execute, each whitelisted fo
 
 | Function | Arguments |
 |---|---|
-| `agh_fnc_srvGetOn` | `[unit, anchor]` |
+| `agh_fnc_srvGetOn` | `[unit, anchor]`; the server picks the part itself, from where it has the unit and the way it faces (CLB-13), and `agh_holderPart` says which |
 | `agh_fnc_srvLanding` | `[unit, itemClass, originASL, touchedASL, surfaceNormal, touchedObject, arrival]`; `arrival`, the hook's velocity at contact, is needed to rebuild its flight (ROPE-10, AUTH-03), and a report without it is dropped |
 | `agh_fnc_srvHeight` | `[unit, heightOnRope]`, the height ASL on the part the unit is on |
 | `agh_fnc_srvLeave` | `[unit, "letGo" \| "ground" \| "down" \| "moved"]`; `"ground"` for the rope's foot and for solid ground anywhere else under the feet (CLB-16), `"moved"` for a climber put into a vehicle or moved away (CLB-10) |

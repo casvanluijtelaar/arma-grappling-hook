@@ -11,7 +11,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T21:52:53+01:00 }]
 
 ## What the mod is
 
-arma-grappling-hook is an Arma 3 multiplayer mod for milsim units. It gives players four ways to get a hook onto an edge (ITM-01): a hook thrown by hand, a 40mm grapple round fired from a grenade launcher, a grapple gun that fires a hook further than a hand throws, and a hook placed by hand at an edge the player stands on. Each leaves a rope that any player can climb, slide down and retrieve. The grapple gun attaches the player who fired it to its rope, and its motor takes a player who holds it up and down any rope faster than by hand.
+arma-grappling-hook is an Arma 3 multiplayer mod for milsim units. It gives players four ways to get a hook onto an edge (ITM-01): a hook thrown by hand, a 40mm grapple round fired from a grenade launcher, a grapple gun that fires a hook further than a hand throws, and a hook placed by hand at an edge the player stands on. Each leaves a rope that any player can climb, slide down and retrieve. A shot from the grapple gun ties nobody to its rope (GUN-02), and the gun's motor takes a player who holds it up and down any rope faster than by hand.
 
 The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on load; ropes are visible to the enemy; hooks are quiet but not silent. Every rule is decided by the server (MP-04), and the mod behaves the same in singleplayer, on a player-hosted server and on a dedicated server, Windows or Linux (GEN-01).
 
@@ -29,9 +29,9 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 ## In scope for the first version
 
 - The four items, all but the grapple gun in a short and a long version (ITM-01, ITM-02); the gun fires its own gun hooks, short and long (ITM-04).
-- Ropes that hang from an edge or lie from where a hook stopped, lie over the roofs, balconies, walls and rocks under them (ROPE-10), and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at the top, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
+- Ropes that hang from an edge or lie from where a hook stopped, lie over the roofs, balconies, walls and rocks under them (ROPE-10), and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at every edge they hang over, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
 - Hooks that trail their rope in flight (ROPE-11).
-- The grapple gun, its gun hooks as its ammunition, a rope that holds back and catches the player it attaches, and its motor on any rope (GUN).
+- The grapple gun, its gun hooks as its ammunition, and its motor on any rope (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
 - Rebindable keys, interaction-menu actions and ACE interaction (CTL).
@@ -84,8 +84,7 @@ A requirement is cited by its ID. A decision the spec cannot settle goes into `0
 - **Rope.** What runs from an anchor and can be climbed where it hangs: any rope left by a thrown hook, a 40mm round, the grapple gun, a placed hook, the editor or Zeus.
 - **Loose rope.** The rope tied to a hook that has no rope of its own laid: it trails from a hook in flight or falling, and lies with a missed hook. It cannot be got on or retrieved, and goes when the rope is laid or with its hook.
 - **Part.** A stretch of a rope that hangs or lies steep, high enough to climb, with a top, a bottom and a facing (ROPE-10, CLB-13). Its top is an edge the rope hangs over.
-- **Holder.** The one player on a rope, hanging from it or standing tied to it on solid ground (CLB-16).
-- **On foot.** Attached to a rope while walking on one's own feet, as the grapple gun leaves the player who fired it (GUN-02) and a swing or a climb onto solid ground leaves a climber (CLB-16).
+- **Holder.** The one player on a rope, hanging from it. One whose feet come down on solid ground is off it (CLB-16).
 - **By hand, by motor.** How a player climbs: by motor with the grapple gun in hand (GUN-07), by hand otherwise.
 - **Catch.** The server's decision that a hook holds on an edge. **Rest.** Its decision that a hook with no edge near lies where it stopped, its rope laid from there. **Miss.** Its decision that a hook may leave no rope (THR-03).
 - **Free.** A rope with no holder.

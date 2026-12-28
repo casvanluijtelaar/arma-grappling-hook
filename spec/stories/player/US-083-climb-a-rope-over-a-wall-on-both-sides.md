@@ -19,3 +19,5 @@ As a player, I want a hook thrown over a wall to leave a rope that hangs down bo
 2. On either side I can get on at the foot of the wall, climb up and stop at the wall's edge, hanging, and climb down or slide back to the ground.
 3. When I choose climb over there, I am dropped on top of the wall, off the rope, as at any edge, however thin the wall is, and the rope stays as it lay.
 4. Given the rope is too short to come down my side, then it ends where its length ends, and never hangs from a point in the air beside the wall.
+5. Standing on top of the wall with a part of the rope in reach on each side, I get on the one on the side I face, from the top, and go down that side.
+6. At the foot of the wall I get on the part on my side of it, whichever way I face, and never the one behind the wall.

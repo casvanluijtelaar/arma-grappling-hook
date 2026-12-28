@@ -15,6 +15,6 @@ As a player, I want to be told the rope keys when I get on, so that I do not fal
 
 ## Acceptance criteria
 
-1. When I get on a rope, or my grapple gun attaches me to one, a hint names the keys I have bound for climb up, climb down, slide, let go, climb over, move left, move right and push off.
+1. When I get on a rope, a hint names the keys I have bound for climb up, climb down, slide, let go, climb over, move left, move right and push off.
 2. After I rebind a key, the hint names the new key.
 3. The player documentation lists every key and how to select and throw a hook.

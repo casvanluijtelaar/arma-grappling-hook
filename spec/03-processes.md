@@ -60,9 +60,9 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 
 ## PR-06 Get on a rope
 
-1. [player] Near a part of a rope that can be climbed, chooses "Get on rope" in the interaction menu or ACE interaction (CTL-02). On the top near the anchor, or near another edge the rope hangs over (CLB-13), the same action gets them on from the top.
+1. [player] Near a part of a rope that can be climbed, chooses "Get on rope" in the interaction menu or ACE interaction (CTL-02). On the top near the anchor, or near another edge the rope hangs over (CLB-13), the same action gets them on from the top. With more than one part in reach they get on the one they face, and facing none of them the nearest (CLB-13).
 2. [client] Sends the server the request with the rope.
-3. [server] In one step that nothing else can interrupt (US-036): checks the player is alive and awake; frees a rope it still has them on, since a player who asks is on none (MP-02); and checks they are within reach of such a part, and the rope is free (a null or dead holder counts as free). Refusals: rope taken; out of reach. On success, sets the player as the holder, hanging from that part.
+3. [server] In one step that nothing else can interrupt (US-036): checks the player is alive and awake; frees a rope it still has them on, since a player who asks is on none (MP-02); and checks they are within reach of such a part, and the rope is free (a null or dead holder counts as free). Refusals: rope taken; out of reach. On success, picks the part of those in reach by where it has the player and the way they face (CLB-13), and sets the player as the holder, hanging from that part.
 4. [server] Answers the client. [client] Only then moves the player onto the rope (AUTH-06): HOLDING at the nearest point of the part, or AT_TOP from the top. The weapon in hand stays in hand (CLB-09). The key hint shows (FB-04).
 5. [all] Every player sees who is on the rope (MP-01).
 

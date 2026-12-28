@@ -19,6 +19,6 @@ As a player, I want a rope to lie over a lower roof, a ledge or a balcony under 
 2. The same holds for a balcony, a ledge, a wall, a rock and a step in the face under the rope, for a thrown, fired and placed hook alike, and for throws from the side as from the front.
 3. Every machine, a player who joined in progress included, draws the rope through the same corners, every point within 1 m of the server's rope, and no point is ever at the map origin.
 4. When I climb down to a lower roof the rope lies across, I stand on it, off the rope (CLB-16), and the rope stays where it lies; climbing up from below, I stop at the lower roof's edge and climb over onto it, by the key or the scroll menu, as at the top, refused with the "no room" hint where there is no room.
-5. Standing on that lower roof I can get on the rope from the top at its edge and go on down, or get on at the foot of the part above and go on up.
+5. Standing on that lower roof with both parts in reach, I get on the one I face: facing out over its edge I get on from the top and go on down, and facing the wall I get on at the foot of the part above and go on up. With one part in reach I get on it whichever way I face, and facing none of several I get on the nearest.
 6. A slight kink, or a sill or a step less than 0.6 m deep, which the rope is pulled taut over, I climb and slide past on the rope without stopping.
 7. Below a lip the rope lies over, I swing about that lip, not about the anchor.

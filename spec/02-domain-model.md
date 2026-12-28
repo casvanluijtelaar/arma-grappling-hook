@@ -74,7 +74,7 @@ Rules that hold for every thing above:
 | From | Event | Guard, checked on the server | To | Effect |
 |---|---|---|---|---|
 | none | A hook catches or comes to rest, a hook is placed, an editor rope starts, Zeus places one | An edge (ROPE-03), but for a hook that came to rest; the item is switched on (CFG-02); rope count below the limit (CFG-03) | FREE | Count + 1; the rope's corners and parts worked out (ROPE-10); anchor and rope created at the hook. A placed hook makes its cling (FB-02). |
-| FREE | A player asks to get on | The player is alive and awake, not on another rope, within reach of a part of the rope that can be climbed (`04`, section 1) | HELD | Holder and part set; the player's machine starts moving the player. |
+| FREE | A player asks to get on | The player is alive and awake, not on another rope, within reach of a part of the rope that can be climbed (`04`, section 1) | HELD | Holder set, and the part: of those in reach the one the player faces, or the nearest where they face none (CLB-13); the player's machine starts moving the player. |
 | FREE | A second player asks in the same moment | Holder already set by the first | FREE→HELD stays with the first | The second is refused with the "rope taken" hint (FB-03). |
 | HELD | Anyone else asks to get on | Holder set | HELD | Refused, "rope taken". |
 | HELD | The holder lets go, climbs over, steps off at the ground, or their feet come down on solid ground anywhere else (CLB-16) | Request from the holder's own machine | FREE | Holder cleared; the rope stays where it was. |
@@ -163,13 +163,13 @@ OFF ──get on (granted)──▶ ON_ROPE ────────────
 | PUSHING_OFF | From the push until they are back within the wall reach of the face, moving toward it: swings out with the push-off speed, straight out or to one side, and back onto the face, where the keep-out stops them; the rope above the hip lengthens meanwhile with climb down or slide held (CLB-12). Back on the face, the state the held keys give. | Drains as climbing up while it lasts; refused at zero stamina. | Climb down, slide, climb over onto a top in reach, let go (leaves with the velocity they have). Move left and move right do nothing until they are back on the face. |
 | AT_TOP | Hangs still just below the top of the part they climb: straight below the anchor (CLB-06), or at another edge the rope hangs over (CLB-13). | Recovers as standing still. | Climb over, climb down, slide, let go. |
 | AT_END | Holds on at the bottom end of a rope that ends above the ground, and swings there as in HOLDING (CLB-07). | Recovers as standing still. | Climb up, move left or right, push off, climb over onto a top in reach, let go. Climb down and slide do nothing. |
-| CLIMBING_OVER | Goes over the lip onto the top, at the anchor or onto a top beside the rope (CLB-15), and ends crouched; takes the time of the climb-over movement. | Neither drains nor recovers. | None. |
+| CLIMBING_OVER | Goes over the lip onto the top, at the anchor, at another edge the rope hangs over (CLB-13) or onto a top beside the rope (CLB-15), and ends crouched; takes the time of the climb-over movement. | Neither drains nor recovers. | None. |
 
 | From | Event | Guard | To |
 |---|---|---|---|
 | ON_ROPE, not AT_TOP or CLIMBING_OVER | A swing or a climb puts solid ground under the feet, other than the ground at the rope's foot (section 1 of `04`, "Ground under the feet") | Room above it for at least a crouch | OFF, standing or crouched on it, as at the rope's foot; the rope is FREE and stays where it was (CLB-16). Without room: unchanged. |
-| OFF | Get on at the bottom, or along the rope | Granted by the server | HOLDING, on the part of the rope nearest the player, at its point nearest their hip, at rest, with the length of rope above that point. |
-| OFF | Get on from the top, standing at the anchor or at another edge the rope hangs over (CLB-13) | Granted by the server | AT_TOP of the part below. |
+| OFF | Get on at the bottom, or along the rope | Granted by the server | HOLDING, on the part they face of those in reach, or the nearest where they face none (CLB-13), at its point nearest their hip, at rest, with the length of rope above that point. |
+| OFF | Get on from the top, standing at the anchor or at another edge the rope hangs over (CLB-13) | Granted by the server, the part picked as in the row above | AT_TOP of the part below. |
 | ON_ROPE | Climb up held | Stamina above zero, or the grapple gun in hand | CLIMBING_UP; refused with the "out of stamina" hint otherwise. |
 | ON_ROPE, not AT_TOP or CLIMBING_OVER | Move left or right held | A face within the wall reach (CLB-11); stamina above zero | MOVING_SIDEWAYS, or the vertical state with the wall-walk push added; nothing without a face. |
 | ON_ROPE, not AT_TOP or CLIMBING_OVER | Push off | A face within the wall reach, not moving away from it (CLB-12); stamina above zero | PUSHING_OFF; refused with the "out of stamina" hint at zero; nothing without a face. |
