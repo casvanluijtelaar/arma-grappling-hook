@@ -51,6 +51,6 @@ agh_lay_anchors = [];
 agh_lay_drawn = createHashMap;
 ["agh_lay_up", { _this call agh_fnc_layDraw }] call CBA_fnc_addEventHandler;
 ["agh_lay_clear", {
-    { { deleteVehicle _x } forEach _y } forEach agh_lay_drawn;
+    { deleteVehicle _y } forEach agh_lay_drawn;
     agh_lay_drawn = createHashMap;
 }] call CBA_fnc_addEventHandler;

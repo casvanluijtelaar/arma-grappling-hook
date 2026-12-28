@@ -8,6 +8,6 @@
 
 { private _h = _x getOrDefault ["holder", objNull]; if (!isNull _h) then { deleteVehicle _h } } forEach agh_lay_queue;
 agh_lay_queue = [];
-{ deleteVehicle _x } forEach agh_lay_anchors;
+deleteVehicle agh_lay_anchors;
 agh_lay_anchors = [];
 ["agh_lay_clear", []] call CBA_fnc_globalEvent;

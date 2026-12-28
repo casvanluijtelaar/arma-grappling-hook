@@ -43,7 +43,7 @@ private _held = _hip isNotEqualTo [];
 // _hangObjs is what shows the hanging part now: _restObjs of a rope nobody is on, else the objects made to move.
 if (_held isNotEqualTo (_lastHip isEqualType [] && { _lastHip isNotEqualTo [] })) then {
     { _x hideObject _held } forEach _restObjs;
-    if (!_held) then { { deleteVehicle _x } forEach _hangObjs };
+    if (!_held) then { deleteVehicle _hangObjs };
     _hangObjs = [_restObjs, []] select _held;
 };
 if (_held || { _restObjs isEqualTo [] }) then {

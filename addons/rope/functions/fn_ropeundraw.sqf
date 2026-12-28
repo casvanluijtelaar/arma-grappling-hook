@@ -12,7 +12,7 @@ if (!hasInterface) exitWith {};
     private _key = _x;
     _y params ["_a", "_hangObjs", "_coilObjs", "", "", "", ["_hook", objNull], ["_restObjs", []]];
     if (_a isEqualTo _anchor || {isNull _a}) then {
-        { deleteVehicle _x } forEach (_hangObjs + _coilObjs + (_restObjs - _hangObjs));
+        deleteVehicle (_hangObjs + _coilObjs + (_restObjs - _hangObjs));
         deleteVehicle _hook;
         agh_rope_drawn deleteAt _key;
         if (!isNull _a) then { _a setVariable ["agh_ropeDrawn", nil] };
