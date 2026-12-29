@@ -16,14 +16,14 @@ Each runs in `sp-cba`; those where ACE changes the outcome name `sp-cba-ace` too
 |---|---|---|---|
 | `m00/US-009-US-064-let-go-and-fall-as-the-game-does` | US-009, US-064 | Let go by key and by menu at 2, 3 and 15 m, each fall against the game's own from the same height | |
 | `m01/US-001-US-076-a-throw-catches-and-its-rope-is-up` | US-001, US-076 | Throws at a roof, every drawn frame read: one hook, one rope, the cling once, the rope up within 1 s, the hook gone from the inventory | M17-001, M06-015, M06-005, M01-006 |
-| `m01/US-025-thirty-throws-at-the-kinds-of-edge` | US-025 | 30 real throws spread over the edges of ROPE-03, at most 2 misses | M01-004, M01-005, M01-007, M17-005, M06-017 |
+| `m01/US-025-thirty-throws-at-the-kinds-of-edge` | US-025 | 30 real throws spread over the edges of ROPE-03, four of them behind a balcony's parapet: at most 2 misses, and at most 1 of a kind of edge | M01-004, M01-005, M01-007, M17-005, M06-017 |
 | `m01/US-025-a-hook-with-no-edge-falls-with-its-rope` | US-025 | Hooks at a slope, a person, a tree, a bush, a vehicle and a fence | M01-006 |
 | `m01/THR-01-a-throwable-with-the-launch-speed` | US-001 | The hook in the game's own throwable selection, and its speed | |
 | `m02/US-005-place-a-hook-and-climb-down` | US-005 | Place at a roof's edge, get on, climb down, stand | |
 | `m02/US-006-climb-hold-and-change` | US-006 | Up, hold, down, hold, slide, at any point | |
 | `m02/US-007-US-023-climb-to-the-top-and-over` | US-007, US-023 | To the top and over, with room, without, and into a low opening | M02-008, M06-011 |
 | `m02/US-014-every-rope-key-does-its-move` | US-014 | The eight keys, one bound anew | |
-| `m02/US-020-US-032-shot-at-on-the-rope` | US-020, US-032 | Hit in the leg, the rope shot at, a blast, knocked out | M02-001, M02-010, M02-013 |
+| `m02/US-020-US-032-shot-at-on-the-rope` | US-020, US-032 | Hit in the leg, the rope shot at, a blast; knocked out, p1 comes down within 1 m of below where it hung | M02-001, M02-010, M02-013 |
 | `m02/US-022-out-of-stamina-halfway-up` | US-022 | Out of stamina: no way up, still down and off | |
 | `m02/US-024-the-rope-ends-above-the-ground` | US-024 | Held at the end, let go from there | |
 | `m02/US-027-no-edge-to-place-on` | US-027 | Placing where there is no edge | |

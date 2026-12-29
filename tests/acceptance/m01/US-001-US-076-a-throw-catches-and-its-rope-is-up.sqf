@@ -7,7 +7,9 @@
 // it, and a throw at open ground past the short rope's length. Each is read in every frame p1's
 // machine draws (M17's "oneWatch" and "catchWatch"): one hook shows, never two or none, within 0.3 m of where its
 // rope is drawn to start; it flies in to within 0.5 m of where it touched before the hook on the lip shows; and the loose rope
-// and the laid one are never both there, nor both gone, for more than 0.1 s.
+// and the laid one are never both there, nor both gone, for more than 0.1 s. On open ground the hook lies still where
+// it touches and its rope is laid at once (THR-03, FB-01): the fallen hook by itself shows for some frames before the
+// laid rope's hook, or for none where the rope is up before the hook in flight has come in. Both keep the promise.
 
 private _m14 = call skd_lib_acceptance_m14;
 [["agh_gunhook_short"], ["agh_gun"]] call (_m14 get "begin");
@@ -65,7 +67,7 @@ private _box = [100, 130, _g] call (_m14 get "block");
         ["one hook a frame", ["p1", { call ((call skd_lib_acceptance_m17) get "oneRead") }] call skd_fnc_on] call skd_fnc_evidence;
         ["one rope a frame", ["p1", { call ((call skd_lib_acceptance_m17) get "catchRead") }] call skd_fnc_on] call skd_fnc_evidence;
         [_one get "not1", "==", [], format ["%1: every frame shows one hook", _what]] call skd_fnc_expect;
-        [_one get "kinds", "==", _kinds, format ["%1: the hook is seen in flight, and then as it stays", _what]] call skd_fnc_expect;
+        [(_one get "kinds") in _kinds, "==", true, format ["%1: the hook is seen in flight, and then as it stays: %2, one of %3", _what, _one get "kinds", _kinds]] call skd_fnc_expect;
         [_one get "early", "==", 0, format ["%1: nothing but the hook in flight shows before the touch", _what]] call skd_fnc_expect;
         [_one get "apart", "<=", 0.3, format ["%1: the hook in flight is joined to its rope in every frame", _what]] call skd_fnc_expect;
         [_one get "short", "<=", 0.5, format ["%1: the hook flies in to where it touched", _what]] call skd_fnc_expect;
@@ -74,9 +76,9 @@ private _box = [100, 130, _g] call (_m14 get "block");
         call (_m14 get "clean");
     }, _x] call skd_fnc_step;
 } forEach [
-    ["a throw at a roof's edge", "agh_hook_short", [100, 125.05, _g + 8.9], [], "catch", ["fly", "lip"]],
-    ["a shot at a roof's edge", "agh_gunhook_short", [100, 124.75, _g + 8.7], [100, 114, _g], "catch", ["fly", "lip"]],
-    ["a throw at open ground", "agh_hook_short", [100, 81, _g], [100, 100, _g], "rest", ["fly", "missed", "lip"]]
+    ["a throw at a roof's edge", "agh_hook_short", [100, 125.05, _g + 8.9], [], "catch", [["fly", "lip"]]],
+    ["a shot at a roof's edge", "agh_gunhook_short", [100, 124.75, _g + 8.7], [100, 114, _g], "catch", [["fly", "lip"]]],
+    ["a throw at open ground", "agh_hook_short", [100, 81, _g], [100, 100, _g], "rest", [["fly", "missed", "lip"], ["fly", "lip"]]]
 ];
 
 ["the loose rope's end holds nothing", {

@@ -16,7 +16,7 @@ Where p1 looks as a check starts is not the check's to say, so a throw whose fli
 
 ## Aiming
 
-A script cannot set where the player looks up or down. To hit a point, `arm` turns the hook in the first frame after it leaves onto the low arc to the target at the launch speed setting, `agh_throwSpeed`. In the check's own `Fired` handler would be too soon: the mod's handler runs after it and sets the speed again. The thrower stands 6 m out on a VR block sunk into the ground (`stand`), feet 1 to 1.5 m below the target, because a hook aimed level at a narrow top skims over it. `stand` also stands a player up who is not: a stance key that reaches the game lowers the hand by up to 1.5 m.
+A script cannot set where the player looks up or down. To hit a point, `arm` turns the hook in the first frame after it leaves onto the low arc to the target at the launch speed setting, `agh_throwSpeed`. In the check's own `Fired` handler would be too soon: the mod's handler runs after it and sets the speed again. The thrower stands 6 m out on a VR block sunk into the ground (`stand`), feet 1 to 1.5 m below the target, because a hook aimed level at a narrow top skims over it. A target with a fourth value, `true`, is lobbed at on the high arc: from 6 m it leaves at about 83 degrees and comes down behind a parapet within 0.1 m of its aim. A flat throw at a floor from its own height touches about 0.15 m past its aim. `stand` also stands a player up who is not: a stance key that reaches the game lowers the hand by up to 1.5 m.
 
 ## Finding lips without the mod
 
@@ -24,7 +24,7 @@ The checks never call the mod's edge finder. `lips` is the check's own reading o
 
 Only a throw that touches within 0.6 m of where it was aimed is judged. One that touches further on is the check's aim, not the mod's, and is listed in the evidence. The game names no object for a hook that hits some buildings, so a touch is judged by where it is. A throw's aim and touch barely scatter, so the same throw decides the same way run after run: a repeat does not widen the sample.
 
-The thirty throws hold at most 2 misses, which is ROPE-03's rate read on a sample. The backend holds the whole set of targets.
+The thirty throws hold at most 2 misses, which is ROPE-03's rate read on a sample. Two misses could be the whole of a kind of edge that does not hold, so each kind, seven of them, is judged on its own too: at least 3 throws judged and at most 1 miss. The backend holds the whole set of targets.
 
 ## A modified client
 

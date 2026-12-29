@@ -32,6 +32,7 @@ Hints cannot be read from SQF: each refusal is held by its `agh_refused` reason.
 - "About" in the push off's numbers is within 15 % of the distance and 0.5 s of the time; "about 30 degrees" of the wall walk is within 3 degrees.
 - "My swing carries me into the opening" (US-070): "me" is the unit's origin, straight below the hip. A let go leaves the unit where it is, so the origin decides whether the player lands inside.
 - Stamina is the game's own (CLB-04), and a `setStamina` on the climber's machine holds. The game gives back more or less a second by the soldier's load, so holding on is held to standing still with the same load.
+- "Wherever they fell" (CLB-05) is within 1 m across the ground of where the climber hung, in every frame from the knock out until they wake: the bar of M02-010 and M02-013.
 - A slide pays out rope faster than the climber follows at first, so its speed is read from 1 s after the press.
 
 ## What a check leaves to the user

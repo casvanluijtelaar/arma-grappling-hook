@@ -2,7 +2,7 @@
 
 Every story of a built milestone has a check but US-059 and US-081, which the user looks at in G7. The states are `pass`, `fail`, `not run`, `g7` for a story the user looks at, and `no check`. The checks are listed in [the checks by story](../docs/suite.md), and the past faults with the check that catches each in [regressions](../docs/regressions.md).
 
-These are the results of M14's step 5 on the mod of 4a0cdd1, each check in the smallest setup that shows its promise, and those where ACE matters in `sp-cba-ace` too. A pass over every setup is M14's step 7. A full pass of the 34 checks in `sp-cba` took 1436 s, 24 minutes (`r-20261228-231853-17`).
+These are the results of M14's step 5 on the mod of 4a0cdd1, each check in the smallest setup that shows its promise, and those where ACE matters in `sp-cba-ace` too. US-001, US-020, US-025, US-032 and US-076 have later runs, on the mod of 08d7cc7, named in their files. A pass over every setup is M14's step 7. A full pass of the 34 checks in `sp-cba` took 1436 s, 24 minutes (`r-20261228-231853-17`).
 
 * [M00 Walking skeleton: coverage](m00.md) - The outcome of each story of M00 in M14's step 5, each check run once in the smallest setup that shows its promise, on the mod of 4a0cdd1.
 * [M01 Thrown hook: coverage](m01.md) - The outcome of each story of M01 in M14's step 5, each check run once in the smallest setup that shows its promise, on the mod of 4a0cdd1.

@@ -38,7 +38,8 @@ _m set ["muzzle", {
 // the target at the speed THR-01 gives a throw at every elevation, the launch speed setting
 // agh_throwSpeed (M17-019); in that frame and not in the fired event, as the mod sets the hook's
 // speed in its own fired event, which may run after this one. A check cannot move the player's
-// aim (tests/acceptance/docs/m01-suite.md, "Aiming"). With a number for _target the throw goes at
+// aim (tests/acceptance/docs/m01-suite.md, "Aiming"). A target with a fourth value, true, is
+// lobbed at: the high arc through it, which comes down steeply behind a parapet. With a number for _target the throw goes at
 // that elevation in degrees, the way the player faces, at the speed the hook has in that frame.
 // With _forge, SQF as a String (code does not travel between machines), compiled and run on
 // this machine with [projectile, origin] at the frame the hook passes the top of its flight,
@@ -89,11 +90,11 @@ _m set ["arm", {
                     acc_m01_shot set ["aim", [_el, true, velocity _proj, _p0, _v]];
                 };
                 private _v = agh_throwSpeed;
-                private _d = acc_m01_target vectorDiff _p0;
+                private _d = (acc_m01_target select [0, 3]) vectorDiff _p0;
                 private _dx = sqrt (((_d select 0) ^ 2) + ((_d select 1) ^ 2));
                 private _dz = _d select 2;
                 private _disc = (_v ^ 4) - _g * (_g * (_dx ^ 2) + 2 * _dz * (_v ^ 2));
-                private _th = atan (((_v ^ 2) - sqrt (_disc max 0)) / (_g * (_dx max 0.01)));
+                private _th = atan (((_v ^ 2) + ([-1, 1] select (acc_m01_target param [3, false])) * sqrt (_disc max 0)) / (_g * (_dx max 0.01)));
                 private _az = (_d select 0) atan2 (_d select 1);
                 _proj setVelocity [_v * (cos _th) * (sin _az), _v * (cos _th) * (cos _az), _v * (sin _th)];
                 acc_m01_shot set ["aim", [_th, _disc >= 0, velocity _proj]];
