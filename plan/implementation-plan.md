@@ -9,7 +9,7 @@ verified: [{ by: "human:casvanluijtelaar", at: 2026-11-01T22:19:10+01:00 }]
 
 # Implementation plan
 
-The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, so every requirement of the spec but CMP-03 (DEF-01) and ROPE-09, whose one story US-068 waits on the rope's physics (DEF-03), is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them; DEF-03, a rope that sways, stays deferred by the user's decision of 2026-12-22 (`human:casvanluijtelaar`), and M14, whose rope is laid and not simulated, does not wait on it; DEF-04 is M11, DEF-05 is M03 and DEF-11 is M05. DEF-07, DEF-16 and DEF-17 hold what release 0.1.0 was published without and the findings it ships with; M06 closed with them open (`milestones/m06.md`, "Close"). DEF-15 and DEF-17 are done in M14, and no milestone has DEF-07 and DEF-16 yet.
+The plan is built from `spec/` and the user stories in `spec/stories/`. Each milestone is one `Milestone` concept in `milestones/`, with its goal, its demo, its stories, the requirements those stories name and its exit criteria. Its `requirements` key is exactly the union of its stories' `requirements`, both empty for M18, which improves code and builds no story, so every requirement of the spec but CMP-03 (DEF-01) and ROPE-09, whose one story US-068 waits on the rope's physics (DEF-03), is covered by some milestone. A milestone's detailed body is written when it starts. Deferred work is in `deferred/`; DEF-01 and DEF-02 stay deferred and no milestone takes them; DEF-03, a rope that sways, stays deferred by the user's decision of 2026-12-22 (`human:casvanluijtelaar`), and M14, whose rope is laid and not simulated, does not wait on it; DEF-04 is M11, DEF-05 is M03 and DEF-11 is M05. DEF-07, DEF-16 and DEF-17 hold what release 0.1.0 was published without and the findings it ships with; M06 closed with them open (`milestones/m06.md`, "Close"). DEF-15 and DEF-17 are done in M14, and no milestone has DEF-07 and DEF-16 yet.
 
 ## 1. Phases and releases
 
@@ -18,7 +18,7 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 | Phase | Name | Milestones | Release | What a player gets |
 |---|---|---|---|---|
 | 1 | Up the wall | M00–M05, M17, M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun, which fires its own gun hooks as a throw and whose motor takes its holder up any rope; hooks that trail the game's rope; climbing with the mod's own animations, stepping off onto a balcony; ropes shared by a squad on a Windows dedicated server, with CBA alone. |
-| 2 | Every item, every mission | M14, M07–M09 | 0.2.0 | A rope that lies over the roofs, balconies, walls and rocks under it, and a throw that always leaves one; three hooks in place of six, one of them the grapple gun's of 100 m, and one 40mm grapple round of 100 m, each ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
+| 2 | Every item, every mission | M14, M07, M18, M08, M09 | 0.2.0 | A rope that lies over the roofs, balconies, walls and rocks under it, and a throw that always leaves one; three hooks in place of six, one of them the grapple gun's of 100 m, and one 40mm grapple round of 100 m, each ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
 | 3 | The full first version | M10–M13, M16 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; the player-hosted server and the Linux dedicated server; every story of the spec but US-068, whose swaying rope is deferred (DEF-03). |
 
 ## 2. The order of the milestones
@@ -35,13 +35,14 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 | 7 | [M06 First release on a real server](milestones/m06.md) | 1 | — | Release 0.1.0 runs on a Windows dedicated server with 20 ropes up and two players climbing, at the frame rate of the same mission without ropes. |
 | 8 | [M14 A rope that lies over what is under it](milestones/m14.md) | 2 | SPK-07 | A hook thrown just below a roof's edge hooks on it, its rope lies across the balcony below, and a player climbs it in two parts; a rope thrown over a wall is climbed on both sides. |
 | 9 | [M07 Four hooks, the 40mm grapple round among them](milestones/m07.md) | 2 | — | A player throws a hook, takes it back and places the same one, the grapple gun leaves a rope of 100 m, and a grapple round fired from an MX 3GL puts a rope of the same length on an edge beyond throwing reach. |
-| 10 | [M08 Server admin controls](milestones/m08.md) | 2 | — | An admin switches the thrown hook off and sets the rope limit to 2, and players see both rules hold. |
-| 11 | [M09 Ropes placed in the editor](milestones/m09.md) | 2 | — | A mission maker places ropes in the editor, is warned about one with no edge, and the mission starts with exactly one rope at each good one. |
-| 12 | [M10 ACE3](milestones/m10.md) | 3 | — | With ACE loaded, a player throws a hook with ACE's advanced throw, gets on through ACE interaction, and falls off when ACE knocks them out. |
-| 13 | [M11 Animated Grenade Throwing](milestones/m11.md) | 3 | — | With Animated Grenade Throwing loaded, a hook thrown with its animation catches, with and without the admin's entry. |
-| 14 | [M12 Zeus places and removes ropes](milestones/m12.md) | 3 | — | Zeus puts a rope on a cliff mid-mission and takes another down with a player on it. |
-| 15 | [M13 Enhanced Movement Rework](milestones/m13.md) | 3 | — | With Enhanced Movement Rework loaded, a player climbs a rope and cannot vault onto it. |
-| 16 | [M16 Player-hosted and Linux servers](milestones/m16.md) | 3 | SPK-04, SPK-06 | Two players race for one rope on a player-hosted server and exactly one gets on, and release 1.0.0 runs on a Linux dedicated server as on a Windows one. |
+| 10 | [M18 The external audit judged](milestones/m18.md) | 2 | in its rounds | A player throws, climbs, swings and places as before and sees nothing changed but what the user chose, and the report shows for each finding of the external audit what became of it, with its reading before and after. |
+| 11 | [M08 Server admin controls](milestones/m08.md) | 2 | — | An admin switches the thrown hook off and sets the rope limit to 2, and players see both rules hold. |
+| 12 | [M09 Ropes placed in the editor](milestones/m09.md) | 2 | — | A mission maker places ropes in the editor, is warned about one with no edge, and the mission starts with exactly one rope at each good one. |
+| 13 | [M10 ACE3](milestones/m10.md) | 3 | — | With ACE loaded, a player throws a hook with ACE's advanced throw, gets on through ACE interaction, and falls off when ACE knocks them out. |
+| 14 | [M11 Animated Grenade Throwing](milestones/m11.md) | 3 | — | With Animated Grenade Throwing loaded, a hook thrown with its animation catches, with and without the admin's entry. |
+| 15 | [M12 Zeus places and removes ropes](milestones/m12.md) | 3 | — | Zeus puts a rope on a cliff mid-mission and takes another down with a player on it. |
+| 16 | [M13 Enhanced Movement Rework](milestones/m13.md) | 3 | — | With Enhanced Movement Rework loaded, a player climbs a rope and cannot vault onto it. |
+| 17 | [M16 Player-hosted and Linux servers](milestones/m16.md) | 3 | SPK-04, SPK-06 | Two players race for one rope on a player-hosted server and exactly one gets on, and release 1.0.0 runs on a Linux dedicated server as on a Windows one. |
 
 ## 3. Rules behind the order
 
@@ -59,9 +60,13 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 
 - **ORD-12 The gun's rope and the loose rope before the first release.** The user's decisions of 2026-12-17 and 2026-12-18 (`human:casvanluijtelaar`) put the loose rope and the grapple gun's rope in a milestone of their own before M06, M17, which the user approved on 2026-12-18. It comes after M05, since it needs M05's hook model, rope states and the rope at the hip, and before M06, so the first release ships no grapple gun that works another way than the next ones, and M06's performance run and its documents are made once, with the gun's rope and the loose rope in them. It needed SPK-10, which failed on the rope's physics and passed on the gun's magazines; by the user's decision of 2026-12-18 to take SPK-10's option 1, M17 keeps what needs no physics, and the rope's physics waits on DEF-03. It does not wait on M14, whose held rope over the lips below its anchor no promise of M17 needs.
 
+- **ORD-13 The code improved before more is built on it.** M18, which judges an external audit of the code, comes right after M07, the user's decision of 2026-12-29 (`human:casvanluijtelaar`). M07 rewrites placing, the items and the lengths, so what the audit finds there is settled in M07 and not twice, and M08 and M09 add settings, limits and ropes to the code M18 has put in order.
+
 ## 4. Spikes
 
 A spike is a set of backend Shakedown checks in `tests/backend/spk/`, named and tagged by the spike's ID, and a result in the report of the milestone it comes before, `docs/milestones/mNN.md`. Each polls for its outcome with a ceiling and stops every process it started. SPK-01 to SPK-03 ran before the Shakedown project, as test missions that are in git at `0709033`; their results are in `docs/milestones/m00.md` and `m01.md`, and SPK-03's edge finder run is written as Shakedown checks in M01. SPK-09 runs in the browser and not in the game, and its result is in its entry below.
+
+M18's spikes differ: they settle findings about code that exists, so their code stays on a local branch that is deleted with its round, none of it reaches `tests/backend/spk/`, and only their results are kept, in `docs/milestones/m18.md` (`milestones/m18.md`, "How a finding is settled").
 
 ### SPK-01 A rope held at both ends is drawn alike on every machine
 
