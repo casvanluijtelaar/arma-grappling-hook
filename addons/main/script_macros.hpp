@@ -26,10 +26,18 @@
 #define AGH_TOP_DROP 1.8
 // The rope's line runs this far out from the lip, over the drop.
 #define AGH_LINE_OUT 0.4
-// The drawn rope (C4): the game's own rope segment model, AGH_ROPE_SEG long along its model z axis from its
-// origin, one from each point of the rope to the next, at its own size at every distance (ROPE-05).
-#define AGH_ROPE_MODEL "\A3\Data_F\proxies\Rope\rope.p3d"
+// The points of a rope (C4) are this far apart along it, m: the length of the game's own rope segment, and of one repeat
+// of its texture.
 #define AGH_ROPE_SEG 0.3
+// How many of those one ready-made piece of the coil runs through (tools/model_ropes.py), and how many such pieces there are.
+#define AGH_ROPE_COIL 30
+#define AGH_ROPE_COILS 11
+// The pieces of the coil come after this many straight ones in agh_rope_pieces.
+#define AGH_ROPE_STRAIGHTS 8
+// The one rule for what is a rope or a hook that is only drawn (ROPE-05): whether an object is a piece of a rope, the
+// game's or the mod's, and whether it is that or a bare hook. A ray that looks for a surface looks past them.
+#define AGH_IS_ROPE(OBJ) (((getModelInfo (OBJ)) select 0) in agh_rope_models)
+#define AGH_IS_DRAWN(OBJ) (((getModelInfo (OBJ)) select 0) in agh_drawn_models)
 // Within this of the player's view a held rope is drawn at its climber's hip in every frame it moves (PERF-02).
 #define AGH_ROPE_NEAR 50
 // A climber hangs from the rope by the hip, as from a harness: the rope is tied to them straight above the unit's

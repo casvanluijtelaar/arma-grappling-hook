@@ -37,7 +37,7 @@ if (_lenNew != _len) then {
     private _leaning = _m get "leans";
     private _hit = (lineIntersectsSurfaces [_hang, _to, _unit, objNull, true, 4, "GEOM", "VIEW"]) select {
         private _o = _x select 2;
-        (isNull _o || { !(_o isKindOf "Man") && { !(_o isKindOf "agh_hook_holder") } && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } })
+        (isNull _o || { !(_o isKindOf "Man") && { !(_o isKindOf "agh_hook_holder") } && { !AGH_IS_DRAWN(_o) } })
             && { _up || { !(_m get "ground") } || { abs (((_x select 0) select 2) - _foot) >= 0.3 } }
             // The slope a part lies down is no surface to stop at.
             && { _up || { !_leaning } || { (_x select 1) select 2 >= agh_edgeTopNormal } }

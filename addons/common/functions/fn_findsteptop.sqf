@@ -157,14 +157,14 @@ private _full = false;
                 // down ray that starts inside a hollow object, a container beside the rope, finds its floor
                 // through its wall, and the wall is in the way.
                 private _seen = ((lineIntersectsSurfaces [_f vectorAdd [0, 0, 1.05], _lip vectorAdd [0, 0, 0.25], _unit, attachedTo _unit, true, 2, "GEOM", "VIEW"])
-                    select { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) isEqualTo [];
+                    select { isNull (_x select 2) || { !AGH_IS_ROPE(_x select 2) } }) isEqualTo [];
                 if (_seen && { ([_lip select 0, _lip select 1] distance2D _f) <= 1.0 } && { _dz >= -0.5 } && { _dz <= 1.0 }) then {
                     // Inward is the way onto the top square to its edge: against the face below the lip where a
                     // ray just under it meets one, so that a lip found looking askew, beside a corner, gets
                     // its room checked across the top and not into the corner's other wall; else the look's way.
                     private _fo = _lip vectorAdd [0, 0, -0.1];
                     private _hf = ((lineIntersectsSurfaces [_fo vectorAdd (_u vectorMultiply -0.4), _fo vectorAdd (_u vectorMultiply 0.3), _unit, attachedTo _unit, true, 2, "GEOM", "VIEW"])
-                        select { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) param [0, []];
+                        select { isNull (_x select 2) || { !AGH_IS_ROPE(_x select 2) } }) param [0, []];
                     private _inward = _d;
                     if (_hf isNotEqualTo [] && { abs (((_hf select 1) select 2)) < 0.5 }) then {
                         private _n = _hf select 1;

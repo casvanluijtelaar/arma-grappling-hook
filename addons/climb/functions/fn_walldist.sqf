@@ -17,7 +17,7 @@ private _best = -1;
     // The held rope hangs on this line: the rays start AGH_ROPE_CLEAR toward the face, clear of it.
     {
         _x params ["_pos", "", "_obj"];
-        if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith {
+        if (isNull _obj || { !AGH_IS_ROPE(_obj) }) exitWith {
             private _d = ((_p distance _pos) - AGH_BODY_REACH) max 0;
             if (_best < 0 || { _d < _best }) then { _best = _d };
         };

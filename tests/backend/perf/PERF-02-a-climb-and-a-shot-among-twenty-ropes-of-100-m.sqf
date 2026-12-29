@@ -9,10 +9,10 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // What no other test covers: a climb on more than 18 m of rope, and any hook in flight with a rope longer than 30 m. The
 // other tests of PERF-02 and PERF-05 hang their ropes down a stack of containers 18.5 m high, where the held rope's hanging
-// part is 60 objects; here it is some 330. Two towers of 53 m stand in one another, the upper one 46 m up, so that their
+// part is 18 m; here it is 99. Two towers of 53 m stand in one another, the upper one 46 m up, so that their
 // north faces make one drop of 99 m. The cost of a flight is the length of its frames over that of the frames before it,
 // each frame held 18 ms on top of what is done in it, so that a display's 60 frames a second hide none of it.
-// The bars of PERF-01 and PERF-02 that a rope of 100 m misses are readings here (docs/milestones/m07.md).
+// The readings it was first run for are in docs/milestones/m07.md.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_swing;
@@ -92,15 +92,14 @@ private _frame = {
 };
 
 // [rope] call _takeDown: takes the rope down and returns the longest frame after it, ms. The engine looks through every
-// simple object near one it deletes, so among 20 such ropes that frame takes seconds; the wait after it keeps the frame
-// rate Shakedown watches from falling for longer than that.
+// simple object near one it deletes, so that frame grows with the ropes beside it.
 private _takeDown = {
     params ["_a"];
     bk_long = 0;
     private _eh = addMissionEventHandler ["EachFrame", { bk_long = bk_long max (1000 * diag_deltaTime) }];
     isNil { [_a, "retrieved"] call agh_fnc_ropeRemove };
     private _t = diag_tickTime;
-    waitUntil { diag_tickTime > _t + 2.5 };
+    waitUntil { diag_tickTime > _t + 0.5 };
     removeMissionEventHandler ["EachFrame", _eh];
     round bk_long
 };
@@ -115,12 +114,33 @@ private _ropes = [];
     ["each rope: parts, m of its first", _parts] call skd_fnc_evidence;
     private _objs = ["p1", { (values agh_rope_drawn) apply { count (_x get "laid") } }] call skd_fnc_on;
     ["objects of each rope", _objs] call skd_fnc_evidence;
-    [selectMax _objs, "<=", 335, "objects of a rope that hangs straight (PERF-01)"] call skd_fnc_expect;
+    [selectMax _objs, "<=", 20, "objects of a rope that hangs straight (PERF-01)"] call skd_fnc_expect;
     ["p1", { [agh_rope_drawEh, agh_lay_eh, agh_loose_eh] }, "==", [-1, -1, -1], "no script runs for them (PERF-01)", 10] call skd_fnc_expectOn;
     private _with = ["20 ropes at rest"] call _frame;
     ["20 ropes at rest: ms a frame more than none", _with - _was] call skd_fnc_evidence;
-    ["one of the 20 taken down: the longest frame, ms", [_ropes deleteAt 19] call _takeDown] call skd_fnc_evidence;
+    private _down = [_ropes deleteAt 19] call _takeDown;
+    [_down, "<", 50, "one of the 20 taken down: the longest frame, ms (PERF-01)"] call skd_fnc_expect;
     _ropes pushBack ([_lip vectorAdd [2.35, 0, 0], 0, 100, "agh_gunhook_long", "gun"] call (bk_rope get "put"));
+}] call skd_fnc_step;
+
+["the entries of all 20 come in one frame, as to a player who joins", {
+    isNil { { [_x] call agh_fnc_ropeUndraw } forEach _ropes; agh_rope_list = agh_rope_list - _ropes };
+    ["p1", { count agh_rope_drawn == 0 && { diag_deltaTime < 0.05 } }, "p1 draws none", 20] call skd_fnc_waitUntil;
+    bk_long = 0;
+    bk_most = 0;
+    bk_had = 0;
+    private _eh = addMissionEventHandler ["EachFrame", {
+        bk_long = bk_long max (1000 * diag_deltaTime);
+        bk_most = bk_most max (count agh_rope_drawn - bk_had);
+        bk_had = count agh_rope_drawn;
+    }];
+    isNil { { [_x] call agh_fnc_clRopeAppeared } forEach _ropes };
+    ["p1", { count agh_rope_drawn == 20 }, "p1 draws the 20 ropes again", 20] call skd_fnc_waitUntil;
+    private _f = diag_frameNo;
+    waitUntil { diag_frameNo > _f + 3 };
+    removeMissionEventHandler ["EachFrame", _eh];
+    [bk_most, "==", 1, "ropes drawn in one frame, at most"] call skd_fnc_expect;
+    [bk_long, "<", 50, "the longest frame while they are drawn, ms (PERF-01)"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 private _a = _ropes select 2;
@@ -131,7 +151,7 @@ private _held = {
     private _r = ["p1", {
         params ["_a"];
         private _key = netId _a;
-        private _hang = (agh_rope_drawn get _key) get "moving";
+        private _hang = ((agh_rope_drawn get _key) get "moving") - [objNull];
         private _n = 40;
         private _ms = 0;
         private _swing = 0;
@@ -161,6 +181,8 @@ private _held = {
         };
         [agh_climb_hold get "len", count _hang, _ms, _swing]
     }, [_a], 40] call skd_fnc_on;
+    [_r select 1, ">", 0, _what + ": the held part is drawn"] call skd_fnc_expect;
+    [_r select 2, "<", 1.3, _what + ": ms a drawing of the held rope (PERF-02)"] call skd_fnc_expect;
     [format ["%1: m of rope above the hip, objects of the held part, ms a drawing of it (PERF-02: 1.30), ms a frame of the swing, its keep-out and what the body is in (0.3)", _what], _r] call skd_fnc_evidence;
     _r
 };
@@ -292,7 +314,7 @@ private _shots = {
     };
     [_what + ": each shot: frames in flight, ms a frame more, frames until its rope is up, ms a frame more, [m, segments], ms of the frame that makes the rope", _out] call skd_fnc_evidence;
     private _mean = (_out apply { _x select 1 }) call BIS_fnc_arithmeticMean;
-    [_what + ": ms a frame in flight, on average (PERF-02: 2.0)", _mean] call skd_fnc_evidence;
+    [_mean, "<", 2, _what + ": ms a frame in flight, on average (PERF-02)"] call skd_fnc_expect;
 };
 ["the gun's hook in flight beside the 20 ropes, with 30 m and 100 m of rope", {
     ["30 m of rope, from 12 m", 30, 12, 2] call _shots;
@@ -300,7 +322,9 @@ private _shots = {
     ["100 m of rope, from 55 m", 100, 55, 20] call _shots;
 }] call skd_fnc_step;
 ["the same with no rope up beside it", {
-    ["each of the 20 taken down, one after the other: the longest frame, ms", _ropes apply { [_x] call _takeDown }] call skd_fnc_evidence;
+    private _downs = _ropes apply { [_x] call _takeDown };
+    ["each of the 20 taken down, one after the other: the longest frame, ms", _downs] call skd_fnc_evidence;
+    [selectMax _downs, "<", 50, "the longest frame of any of them, ms (PERF-01)"] call skd_fnc_expect;
     ["p1", { count agh_rope_drawn == 0 }, "p1 draws none", 20] call skd_fnc_waitUntil;
     ["100 m of rope alone, from 55 m", 100, 55, 20] call _shots;
 }] call skd_fnc_step;

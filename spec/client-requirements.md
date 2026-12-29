@@ -80,7 +80,7 @@ These are the user's decisions of 2026-12-17 (human:casvanluijtelaar): the gun's
 - **ROPE-02** Each item's rope has the fixed length of that item (ITM-02), and runs from the hook back. One too short to reach the thrower ends where it ends: they walk to it, or cannot reach it. This is the user's decision of 2026-12-22 (human:casvanluijtelaar).
 - **ROPE-03** A hook catches on building edges such as roofs, balconies, window sills and wall tops, on terrain and rock edges such as cliffs, and on static objects with an edge such as walls, containers and towers. It does not catch on a flat face, open ground or a slope, where it leaves its rope from where it stops (THR-03), and a vehicle, a person, a tree, a bush or a fence holds neither a hook nor a rope: a hook that hits one falls on to the ground.
 - **ROPE-04** Any player, of any side, can use a rope. One player is on a rope at a time.
-- **ROPE-05** Every player near a rope can see it, enemies included. It is as thick as the game's own rope at every distance, so it is not seen from far away (the user's decision of 2026-12-17).
+- **ROPE-05** Every player near a rope can see it, enemies included. It looks as the game's own rope does and is as thick at every distance (the user's decision of 2026-12-17), so from far away it is a line one pixel wide.
 - **ROPE-06** A rope cannot be cut, and gunfire and explosions do not break it.
 - **ROPE-07** If the game breaks or deletes a rope anyway, a player on it falls as if they let go, and nothing about that rope stays blocked.
 - **ROPE-08** No object the mod creates shows up as anything but a rope or a hook. None carries inventory, and none is of a kind other mods act on, such as a static weapon or a vehicle.

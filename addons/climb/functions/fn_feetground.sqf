@@ -16,7 +16,7 @@ params ["_m", "_feet"];
 private _unit = _m get "unit";
 private _notOurs = {
     private _o = _x select 2;
-    isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { ((getModelInfo _o) select 0) isNotEqualTo "rope.p3d" } && { !(((getModelInfo _o) select 0) in ["hook_bare.p3d", "hook_bare_fly.p3d"]) } }
+    isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { !AGH_IS_DRAWN(_o) } }
 };
 private _hits = (lineIntersectsSurfaces [_feet vectorAdd [0, 0, 0.3], _feet vectorAdd [0, 0, -AGH_FEET_GROUND], _unit, objNull, true, 16, "GEOM", "VIEW"]) select _notOurs;
 if (_hits isEqualTo []) exitWith { [false] };

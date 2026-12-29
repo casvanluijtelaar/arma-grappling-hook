@@ -12,9 +12,23 @@ agh_rope_cache = [-1, objNull, objNull, objNull, objNull, objNull];
 // The ropes this machine draws, by the anchor's netId, each a HashMap (agh_fnc_ropeDraw); and the EachFrame handler that
 // keeps the held ones drawn, or -1.
 agh_rope_drawn = createHashMap;
+// The pieces a rope is drawn with (tools/model_ropes.py), as agh_fnc_ropeObject takes them: the straight ones, those that lie
+// back over the piece before them, and the coil's.
+agh_rope_pieces = ["rope_030", "rope_090", "rope_300", "rope_900", "rope_030_end", "rope_090_end", "rope_300_end", "rope_900_end"];
+for "_i" from 0 to (AGH_ROPE_COILS - 1) do { agh_rope_pieces pushBack format ["rope_coil_%1%2", ["", "0"] select (_i < 10), _i] };
+// The models' names that are a piece of a rope, the engine's own rope among them, and those that are that or a bare hook: the
+// one rule for what is only drawn and no surface (AGH_IS_ROPE and AGH_IS_DRAWN in addons/main/script_macros.hpp).
+agh_rope_models = createHashMapFromArray ((["rope"] + agh_rope_pieces) apply { [_x + ".p3d", true] });
+agh_drawn_models = +agh_rope_models;
+{ agh_drawn_models set [_x, true] } forEach ["hook_bare.p3d", "hook_bare_fly.p3d"];
+// 1, 2, 3 and on, to more points than any straight of a rope has (agh_fnc_ropeHeld).
+agh_rope_steps = [];
+for "_i" from 1 to 1000 do { agh_rope_steps pushBack _i };
 // How many drawn objects the engine refused as a feature (agh_fnc_ropeObject).
 agh_rope_nearOnly = 0;
 agh_rope_drawEh = -1;
+// The frame this machine last put a rope up in (agh_fnc_clRopeAppeared).
+agh_rope_upFrame = -1;
 
 ["agh_rope_holder", {
     // The rope this machine draws runs through its new holder's hip, or hangs free, from this frame on (C4).

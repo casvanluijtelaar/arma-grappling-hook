@@ -29,7 +29,7 @@ private _w = agh_roomWidth / 2;
 private _ray = {
     params ["_a", "_b"];
     ((lineIntersectsSurfaces [_a, _b, agh_edge_ignore, attachedTo agh_edge_ignore, true, 8, "GEOM", "VIEW"])
-        findIf { isNull (_x select 2) || { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "rope.p3d" } }) >= 0
+        findIf { isNull (_x select 2) || { !AGH_IS_ROPE(_x select 2) } }) >= 0
 };
 // How much higher the edge is at each of the three places across the box, 0 where it does not slope evenly up to there.
 private _raise = [-_w, 0, _w] apply {

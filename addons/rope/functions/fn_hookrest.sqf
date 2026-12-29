@@ -25,7 +25,7 @@ params ["_holder"];
         select {
             private _o = _x select 2;
             isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") }
-                && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } }
+                && { !AGH_IS_DRAWN(_o) } }
         };
     private _at = [_p vectorAdd [0, 0, -0.06], [0, 0, 1]];
     if (_hit isNotEqualTo []) then { _at = [(_hit select 0) select 0, (_hit select 0) select 1] };

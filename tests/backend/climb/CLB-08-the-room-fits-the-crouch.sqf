@@ -164,8 +164,17 @@ private _p1 = ["p1"] call skd_fnc_player;
         params ["_name", "_pos", "_dir"];
         ["p1", _pos, _dir] call skd_fnc_place;
         ["p1", { [_this select 0] call (call skd_lib_backend_rope get "landed") }, _name + ": p1 stands", 10, [_p1]] call skd_fnc_waitUntil;
-        // The server decides from where it has p1, whom the game may have moved a little off a narrow step.
-        private _own = ["p1", { getPosASL player }] call skd_fnc_on;
+        // The server decides from where it has p1, whom the game slides up to 0.6 m off a narrow step some frames after they
+        // stand on it: where they stand is read once they have not moved for half a second.
+        private _own = ["p1", {
+            private _p = getPosASL player;
+            private _t = time;
+            waitUntil {
+                if (_p distance (getPosASL player) > 0.01) then { _p = getPosASL player; _t = time };
+                time - _t > 0.5
+            };
+            _p
+        }, [], 10] call skd_fnc_on;
         ["server", { (getPosASL (_this select 0)) distance (_this select 1) < 0.1 }, _name + ": the server has p1 where it stands", 10, [_p1, _own]] call skd_fnc_waitUntil;
         private _got = ["p1", { (_this select 0) setStamina 60; _this call (call skd_lib_backend_swing get "getOn") }, [_p1, _a], 20] call skd_fnc_on;
         [_name + ": where p1 stood, refusals", [_pos, (["p1", "agh_refused"] call skd_fnc_events) apply { _x get "args" }]] call skd_fnc_evidence;

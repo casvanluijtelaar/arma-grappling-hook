@@ -4,7 +4,7 @@
 # NO WARRANTY; see the LICENSE file at the root of the repository.
 """Makes the models, textures and inventory pictures of the hooks and the grapple gun (ITM-03, docs/assets.md).
 
-    blender --background --python tools/make_models.py -- [--from-blend | --pictures] [--look <folder>] [hook] [hook_bare] [gun]
+    blender --background --python tools/make_models.py -- [--from-blend | --pictures] [--look <folder>] [hook] [hook_bare] [gun] [rope]
 
 Each model is built in Blender from the parts of model_items.py, with its LODs as the Arma 3 Object Builder
 add-on knows them, and saved as its Blender source, addons/<addon>/source/<model>.blend. The add-on exports it
@@ -13,7 +13,8 @@ to addons/<addon>/data/<model>.p3d, which the build binarizes. Its maps are bake
 --from-blend the script builds nothing, and bakes, exports and renders the .blend as it is, after a person has
 changed it. With --pictures it bakes the .blend as it is and writes its inventory pictures alone, leaving the
 model and its textures as they are. With --look it only builds and bakes, and renders the model from all sides into a folder, to look
-at while working on it: it writes nothing into addons/.
+at while working on it: it writes nothing into addons/. The name rope makes the pieces of model_ropes.py, which wear the
+game's own rope texture, so nothing is baked and no picture is made of them.
 """
 
 import math
@@ -28,6 +29,7 @@ from mathutils import Vector
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import a3_blender as a3  # noqa: E402
 import model_items as items  # noqa: E402
+import model_ropes as ropes  # noqa: E402
 import model_shapes as ms  # noqa: E402
 import model_textures as mt  # noqa: E402
 
@@ -390,6 +392,25 @@ def make(name, from_blend, tmp, pictures_only=False):
     print("tools: made %s, its textures and its pictures" % name)
 
 
+def make_ropes(from_blend, tmp):
+    """Makes the pieces a rope that is up is drawn with, all from one Blender source."""
+    folder = os.path.join(a3.ROOT, "addons", "rope")
+    blend = os.path.join(folder, "source", "rope.blend")
+    if from_blend:
+        bpy.ops.wm.open_mainfile(filepath=blend)
+    else:
+        a3.empty_scene()
+        ropes.build()
+        os.makedirs(os.path.dirname(blend), exist_ok=True)
+        bpy.ops.wm.save_as_mainfile(filepath=blend, compress=True)
+    os.makedirs(os.path.join(folder, "data"), exist_ok=True)
+    ropes.write_material(os.path.join(folder, "data"))
+    ropes.write_stand_in(a3.ROOT, mt.to_paa, tmp)
+    for name in ropes.names():
+        export_p3d(os.path.join(folder, "data", name + ".p3d"), ropes.lods(name))
+    print("tools: made the %d pieces of the rope" % len(ropes.names()))
+
+
 def main():
     a3.check_versions()
     argv = a3.args()
@@ -400,10 +421,15 @@ def main():
         i = argv.index("--look")
         folder = argv[i + 1]
         del argv[i:i + 2]
-    names = [a for a in argv if not a.startswith("--")] or list(MODELS)
+    names = [a for a in argv if not a.startswith("--")] or list(MODELS) + ["rope"]
     for name in names:
-        if name not in MODELS:
-            a3.fail("no model %s; the models are %s." % (name, ", ".join(MODELS)))
+        if name not in MODELS and name != "rope":
+            a3.fail("no model %s; the models are %s and rope." % (name, ", ".join(MODELS)))
+    if "rope" in names:
+        names.remove("rope")
+        if not folder and not pictures_only:
+            with tempfile.TemporaryDirectory() as tmp:
+                make_ropes(from_blend, tmp)
     with tempfile.TemporaryDirectory() as tmp:
         for name in names:
             if folder:

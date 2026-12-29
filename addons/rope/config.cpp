@@ -5,12 +5,19 @@
 // The anchor, the rope's state and the server's rope handlers.
 #include "script_component.hpp"
 
+#define AGH_ROPE_PIECE(var1) class DOUBLES(agh,var1): RopeSegment { \
+        author = "arma-grappling-hook authors"; \
+        scope = 1; \
+        scopeCurator = 0; \
+        model = QPATHTOF(data\var1.p3d); \
+    }
+
 class CfgPatches {
     class ADDON {
         name = "Grappling hooks: rope";
         units[] = {"agh_anchor", "agh_hook_holder", "agh_hook_falling"};
         weapons[] = {};
-        requiredAddons[] = {"agh_common", "agh_items"};
+        requiredAddons[] = {"A3_Data_F_Hook", "agh_common", "agh_items"};
         AGH_PATCH_COMMON;
     };
 };
@@ -55,6 +62,20 @@ class CfgVehicles {
     };
 };
 
+class CfgNonAIVehicles {
+    // The straight pieces of the part of a held rope that moves with its climber (agh_fnc_ropeObject, C4): the game's rope
+    // segment with a model of the mod's own (tools/model_ropes.py).
+    class RopeSegment;
+    AGH_ROPE_PIECE(rope_030);
+    AGH_ROPE_PIECE(rope_090);
+    AGH_ROPE_PIECE(rope_300);
+    AGH_ROPE_PIECE(rope_900);
+    AGH_ROPE_PIECE(rope_030_end);
+    AGH_ROPE_PIECE(rope_090_end);
+    AGH_ROPE_PIECE(rope_300_end);
+    AGH_ROPE_PIECE(rope_900_end);
+};
+
 class CfgFunctions {
     class agh {
         class rope {
@@ -83,7 +104,8 @@ class CfgFunctions {
             AGH_CFGFUNC(ropeNear,ropenear);
             AGH_CFGFUNC(ropeWayOn,ropewayon);
             AGH_CFGFUNC(ropePose,ropepose);
-            AGH_CFGFUNC(ropeSegment,ropesegment);
+            AGH_CFGFUNC(pieceTurn,pieceturn);
+            AGH_CFGFUNC(ropePieces,ropepieces);
             AGH_CFGFUNC(ropeObject,ropeobject);
             AGH_CFGFUNC(ropeHands,ropehands);
             AGH_CFGFUNC(ropeSetHeight,ropesetheight);

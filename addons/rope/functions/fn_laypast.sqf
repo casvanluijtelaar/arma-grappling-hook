@@ -15,7 +15,7 @@ private _found = [];
     private _obj = _x select 2;
     if (!isNull _obj && { !(_obj in _solid) } && { !(_obj in _past) }) then {
         private _host = [_x select 3, _obj] select (isNull (_x select 3));
-        private _holds = !(((getModelInfo _obj) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) && { [_host] call agh_fnc_isEdgeHost };
+        private _holds = !AGH_IS_DRAWN(_obj) && { [_host] call agh_fnc_isEdgeHost };
         if (_holds) then { _solid pushBack _obj } else { _past pushBack _obj };
     };
     if (isNull _obj || { _obj in _solid }) exitWith { _found = _x };

@@ -94,7 +94,7 @@ private _go = {
             private _len = agh_climb_hold get "len";
             (bk_part select 0) pushBack _len;
             (bk_part select 1) pushBackUnique (bk_partA getVariable ["agh_holderPart", -2]);
-            private _hit = (lineIntersectsSurfaces [_hip vectorAdd (bk_partOut vectorMultiply 2), _hip, bk_partU, objNull, true, 8, "GEOM", "VIEW"]) select { isNull (_x select 2) || { !(((getModelInfo (_x select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } };
+            private _hit = (lineIntersectsSurfaces [_hip vectorAdd (bk_partOut vectorMultiply 2), _hip, bk_partU, objNull, true, 8, "GEOM", "VIEW"]) select { isNull (_x select 2) || { !(((getModelInfo (_x select 2)) select 0) in agh_drawn_models) } };
             if (_hit isNotEqualTo []) then { (bk_part select 2) pushBack [_len, (getModelInfo ((_hit select 0) select 2)) select 0, _hip distance ((_hit select 0) select 0)] };
             if (abs (_len - (bk_partStill select 2)) > 0.001) then { bk_partStill set [1, time]; bk_partStill set [2, _len] };
             bk_partStill set [0, (bk_partStill select 0) max (time - (bk_partStill select 1))];

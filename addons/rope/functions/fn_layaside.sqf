@@ -17,7 +17,7 @@ private _holds = {
     private _hits = lineIntersectsSurfaces [_this vectorAdd _up, _this vectorAdd _far, _ign, objNull, true, 16, "GEOM", "VIEW"];
     private _i = _hits findIf {
         private _o = _x select 2;
-        isNull _o || { !(_o isKindOf "agh_hook_holder") && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } }
+        isNull _o || { !(_o isKindOf "agh_hook_holder") && { !AGH_IS_DRAWN(_o) } }
     };
     if (_i < 0) exitWith { true };
     (_hits select _i) params ["", "", "_o", "_parent"];

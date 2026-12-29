@@ -41,7 +41,7 @@ private _rays = [_dir, [(_dx - _dy) * 0.70711, (_dx + _dy) * 0.70711, 0], [(_dx 
         // The held rope hangs on this line: the ray starts AGH_ROPE_CLEAR along itself, clear of it.
         {
             _x params ["_pos", "_n", "_obj"];
-            if (isNull _obj || { ((getModelInfo _obj) select 0) isNotEqualTo "rope.p3d" }) exitWith {
+            if (isNull _obj || { !AGH_IS_ROPE(_obj) }) exitWith {
                 // The surface's normal across the ground; one that faces straight up or down stops along the ray.
                 private _nh = [_n select 0, _n select 1, 0];
                 if (_leans && { _n select 2 > 0.1 } && { _nh vectorDotProduct _out > 0.3 }) exitWith {};

@@ -157,7 +157,7 @@ if ((_len >= _lenMax - 0.001 || { _feet select 2 <= _bottomZ }) && { _m get "gro
         private _p = _x;
         // The held rope and its coil lie on this line: they are skipped.
         private _hit = (lineIntersectsSurfaces [[_p select 0, _p select 1, (_bottomZ + 1) max (_feet select 2) + 0.1], [_p select 0, _p select 1, _bottomZ - 0.6], _unit, objNull, true, 32, "GEOM", "VIEW"])
-            select { isNull (_x select 2) || { !(((getModelInfo (_x select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } };
+            select { isNull (_x select 2) || { !AGH_IS_DRAWN(_x select 2) } };
         if (_hit isNotEqualTo [] && { ((_hit select 0) select 1) select 2 >= agh_edgeTopNormal }) exitWith { _at = (_hit select 0) select 0 };
     } forEach [_feet, _foot vectorDiff (_out vectorMultiply 0.2), _foot vectorDiff (_out vectorMultiply 0.4)];
     if (_at isEqualTo []) exitWith { [_unit, "letGo"] call agh_fnc_holdEnd };

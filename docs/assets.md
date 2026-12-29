@@ -1,7 +1,7 @@
 ---
 type: Documentation
 title: The models and pictures
-description: "Which models, textures and inventory pictures the hooks and the grapple gun have, their parts, surfaces and LODs, how tools/make_models.py makes them in Blender, and how to rebuild them and look at them while working on them."
+description: "Which models, textures and inventory pictures the hooks, the grapple gun and the drawn rope have, their parts, surfaces and LODs, how tools/make_models.py makes them in Blender, and how to rebuild them and look at them while working on them."
 ---
 
 # The models and pictures
@@ -15,6 +15,7 @@ The thrown and placed hooks, the hooks in flight, the missed hook and the grappl
 | `addons/items/data/hook.p3d` | A four-pronged grapnel with its rope in a tied coil round the shank, its end made fast below the eye, about 0.4 m tall, centred on its origin | the thrown hooks `agh_hook_short` and `agh_hook_long`, the gun hooks `agh_gunhook_short` and `agh_gunhook_long` where one lies in the world, the placed hooks `agh_placed_short` and `agh_placed_long`, a hook a player drops, and the config model of the hook in flight `agh_ammo_hook`, which no machine with a player shows |
 | `addons/items/data/hook_bare.p3d` | The bare hook: the hook's own grapnel without the coil, with the rope's end made fast to the eye, from which the drawn rope runs on, 1 kg (ROPE-11, ROPE-05, THR-03) | the missed hook `agh_hook_holder`, which the server lays flat where it comes to rest, and the falling hook `agh_hook_falling` |
 | `addons/items/data/hook_bare_fly.p3d` | The bare hook without its geometry LOD, on the bare hook's textures, so that no projectile meets it | the hook in flight, drawn at the projectile, and the hook on the lip of a thrown or fired hook's rope (`docs/thrown-hook.md`, "The loose rope") |
+| `addons/rope/data/rope_*.p3d`, `rope_piece.rvmat` | The pieces a rope that is up is drawn with (below) | `agh_fnc_ropeObject`, and the classes `agh_rope_*` for a held rope |
 | `addons/gun/data/gun.p3d` | The grapple gun, about 0.41 m long (below) | `agh_gun`, held in the P07's hand pose (`handAnim`), its grip at the P07's |
 | `addons/gun/data/model.cfg` | The gun's one animation: the selection `hook`, the grapnel in the muzzle and the line at its tail, is hidden while the gun is empty (ITM-04) | the build, which binarizes the gun with it |
 | `hook_co.paa`, `hook_nohq.paa`, `hook_smdi.paa`, `hook_as.paa`, `hook.rvmat` in `addons/items/data`, the same of `hook_bare` there, and of `gun` in `addons/gun/data` | Each model's colour, normal, specular and ambient shadow maps and its material: the gun's 2048 × 2048 pixels and the hook's 1024 × 1024, the specular and shadow maps half that | the visual LODs' hard parts |
@@ -35,6 +36,14 @@ The gun has the proportions of a stand-alone, side-opening single-shot 40 mm lau
 - **Sights.** A rail on top carries a folding rear leaf with a square notch and two white dots, and a front post with an orange dot between two wings. The memory point `eye` lies on the line from the notch to the post, so the sights line up when a player aims.
 - **Spool and motor.** Under the barrel a spool with pierced flanges, the line wound on it turn beside turn, between two arms bolted to the frame. On its right side sit the gearbox and the finned motor, with a cable to the housing.
 - **Hook.** The line runs from the spool through a ring under the muzzle to the tail of a grapnel with four prongs swept back round its shank, which stands in the muzzle on a cup with an orange band.
+
+## The rope's pieces
+
+`tools/model_ropes.py` makes them, all from one source, `addons/rope/source/rope.blend`. The straight ones are 9, 3, 0.9 and 0.3 m long, each once more a quarter of a millimetre thinner for the end of a straight, where it lies back inside the piece before it and the two would flicker. The eleven of the coil are each 9 m of the spiral of `agh_fnc_layPose`, whose numbers the script repeats: a change of the spiral there is a change here.
+
+- **They look as the game's rope segment does.** 2.5 cm thick, ten sides, its texture once along 0.3 m and twice round, twisted the same way. They name the game's own colour, normal and specular maps, `a3\data_f\proxies\rope\data\`, and copy none; `rope_piece.rvmat` has the shine of the game's. HEMTT looks for the colour map a model names, and warns when it is not in the project, so `include/a3` holds a plain picture of the same mean colour at that path, made by the script. No release carries it and no game reads it.
+- **They have the same bounds.** Triangles too small to see stand 4.55 m from each piece's middle on every side, so that the engine drops them from sight together.
+- **They keep their origin.** A geometry LOD with no solid carries `autocenter=0`. Without it the engine centres a model on its bounds or not by how it was first loaded, and the coil lay 0.25 m beside its rope.
 
 ## LODs
 
@@ -66,13 +75,14 @@ From the repository root, with HEMTT on the path and Arma 3 Tools installed:
 ```
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- gun
+"C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- rope
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- --from-blend hook_bare
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- --from-blend
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- --look <folder> gun
 "C:\Program Files\Blender Foundation\Blender 4.2\blender.exe" --background --python tools/make_models.py -- --pictures hook_bare
 ```
 
-The first builds every model from its parts, saves its Blender source, exports it, bakes its textures and renders its pictures; the second does so for the model named, `hook`, `hook_bare` or `gun`, and the rope's tile is made with the hook; `hook_bare` writes `hook_bare_fly.p3d` beside `hook_bare.p3d`, and its pictures are the gun hooks', as the bare hook itself is never an item. The third line shows the third form for one model. The third builds nothing: it bakes, exports and renders the `.blend` files as they are, after a person has changed them in Blender; a changed shape is changed in the LODs and in `<model>_surfaces` both. The fourth writes nothing into `addons/`: it builds and bakes the model and renders it from all sides, and each LOD, into the folder, to look at while working on it. The fifth bakes the `.blend` as it is and writes the model's pictures alone, leaving its `.p3d` and textures as they are. The script checks Blender 4.2 and the add-on v2.5.1 and stops on another version.
+The first builds every model from its parts, saves its Blender source, exports it, bakes its textures and renders its pictures; the second does so for the model named, `hook`, `hook_bare` or `gun`, and the rope's tile is made with the hook; `hook_bare` writes `hook_bare_fly.p3d` beside `hook_bare.p3d`, and its pictures are the gun hooks', as the bare hook itself is never an item. The third makes the rope's pieces, which need no bake and have no picture, in seconds. The fourth line shows the fifth for one model. The fifth builds nothing: it bakes, exports and renders the `.blend` files as they are, after a person has changed them in Blender; a changed shape is changed in the LODs and in `<model>_surfaces` both. The sixth writes nothing into `addons/`: it builds and bakes the model and renders it from all sides, and each LOD, into the folder, to look at while working on it. The seventh bakes the `.blend` as it is and writes the model's pictures alone, leaving its `.p3d` and textures as they are. The script checks Blender 4.2 and the add-on v2.5.1 and stops on another version.
 
 Baking takes minutes, about seven for the gun on the project's machine, and uses every core, so it is not run beside a Shakedown session: a game that starts beside it does not reach its start in time.
 

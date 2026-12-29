@@ -14,7 +14,7 @@
 #define EDGE_RAY(FROM,TO) (((lineIntersectsSurfaces [FROM, TO, agh_edge_ignore, attachedTo agh_edge_ignore, true, 16, "GEOM", "VIEW"]) \
     select { !(IS_DRAWN(_x)) }) param [0, []])
 // Whether a hit of a ray is on a piece of a rope or a bare hook, which are no surface.
-#define IS_DRAWN(HIT) (((getModelInfo (HIT select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"])
+#define IS_DRAWN(HIT) AGH_IS_DRAWN(HIT select 2)
 // Whether a hit of a ray is on a person or on a weapon or gear lying about, which nobody steps off onto (CLB-15).
 #define IS_LOOSE(HIT) (((HIT select 2) isKindOf "CAManBase") || { (HIT select 2) isKindOf "WeaponHolder" } || { (HIT select 2) isKindOf "WeaponHolderSimulated" })
 // How long the hint of a refusal shows, s (FB-03): the game keeps a hint for about 30.

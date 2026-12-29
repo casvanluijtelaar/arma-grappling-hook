@@ -86,8 +86,8 @@ bk_rope = createHashMapFromArray [
     // [anchor, reference, held] call drawnProblems, on a machine with a player: "" when this machine draws
     // the rope as MP-01 and C4 ask against the reference points (the server's rope, agh_fnc_ropePose), else
     // what is wrong: within 1 m of the reference, hanging the same way (a coil at the bottom or none, its
-    // centre within 1 m), no point within 100 m of the map origin, one object from each point to the next
-    // and on its point, and, when held, running within 0.35 m of the hip this machine sees.
+    // centre within 1 m), no point within 100 m of the map origin, every point under a piece of the rope,
+    // each straight piece on the line from its start to its end and each piece of the coil at the rope's end, and, when held, running within 0.35 m of the hip this machine sees.
     ["drawnProblems", {
         params ["_a", "_ref", "_held"];
         if (isNull _a) exitWith { "the anchor is not on this machine" };
@@ -107,10 +107,25 @@ bk_rope = createHashMapFromArray [
         if (_origin > 0) then { _problems pushBack format ["%1 points at the map origin", _origin] };
         private _entry = agh_rope_drawn getOrDefault [netId _a, createHashMap];
         private _objs = ((_entry getOrDefault ["laid", []]) select { !isObjectHidden _x }) + (_entry getOrDefault ["moving", []]);
-        if (count _objs != count _pts - 1) then { _problems pushBack format ["%1 objects for %2 points", count _objs, count _pts] };
         private _off = 0;
-        { private _o = getPosWorld _x; _off = _off max selectMin (_pts apply { _o distance _x }) } forEach _objs;
-        if (_off >= 0.05) then { _problems pushBack format ["an object %1 m off its point", _off call _r] };
+        private _coils = 0;
+        private _straights = [];
+        {
+            private _name = (getModelInfo _x) select 0;
+            private _from = getPosWorld _x;
+            _off = _off max ([_from, _pts] call (bk_rope get "distLine"));
+            if (_name select [0, 9] isEqualTo "rope_coil") then { _coils = _coils + 1; continue };
+            private _long = (parseNumber (_name select [5, 3])) / 100;
+            private _to = _from vectorAdd ((vectorUp _x) vectorMultiply _long);
+            // A straight shorter than the shortest piece is drawn with that one, which reaches past its end.
+            if (_long > 0.5) then { _off = _off max ([_to, _pts] call (bk_rope get "distLine")) };
+            _straights pushBack [_from, _to];
+        } forEach _objs;
+        if (_off >= 0.05) then { _problems pushBack format ["a piece %1 m off the rope", _off call _r] };
+        private _coil = count (([_a] call agh_fnc_layPose) select 1);
+        private _bare = { private _p = _x; (_straights findIf { ([_p, _x] call (bk_rope get "distLine")) < 0.05 }) < 0 } count (_pts select [0, count _pts - _coil]);
+        private _loose = { private _p = _x; (_straights findIf { ([_p, _x] call (bk_rope get "distLine")) < 0.05 }) < 0 } count (_pts select [count _pts - _coil + 30 * _coils]);
+        if (_bare + _loose > 0 || { _coils != floor (_coil / 30) }) then { _problems pushBack format ["%1 points under no piece, %2 pieces of a coil of %3 points", _bare + _loose, _coils, _coil] };
         if (_held) then {
             private _hands = [_a] call agh_fnc_ropeHands;
             private _hd = if (_hands isEqualTo []) then { 1e9 } else { [_hands, _pts] call (bk_rope get "distLine") };

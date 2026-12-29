@@ -24,7 +24,7 @@ if (_below findIf { (_p distance2D (getPosASL _x)) < 1.5 } >= 0) then {
         private _q = (_p vectorAdd (_along vectorMultiply (_x select 0))) vectorAdd (_out vectorMultiply (_x select 1));
         if (_below findIf { (_q distance2D (getPosASL _x)) < 1.5 } < 0) exitWith {
             private _g = (lineIntersectsSurfaces [_q, _q vectorAdd [0, 0, -1000], objNull, objNull, true, 8, "GEOM", "VIEW"])
-                select { isNull (_x select 2) || { !((_x select 2) isKindOf "agh_hook_holder") && { !(((getModelInfo (_x select 2)) select 0) in ["rope.p3d", "hook_bare.p3d"]) } } };
+                select { isNull (_x select 2) || { !((_x select 2) isKindOf "agh_hook_holder") && { !AGH_IS_ROPE(_x select 2) && { ((getModelInfo (_x select 2)) select 0) isNotEqualTo "hook_bare.p3d" } } } };
             if (_g isNotEqualTo []) then { _p = ((_g select 0) select 0) vectorAdd [0, 0, 0.05] };
         };
     } forEach [[1.5, 0], [-1.5, 0], [0, 1.2]];

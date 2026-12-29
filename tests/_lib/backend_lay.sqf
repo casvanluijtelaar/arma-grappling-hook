@@ -38,7 +38,7 @@ bk_lay = createHashMapFromArray [
     ["ray", {
         params ["_a", "_b", ["_lod", "GEOM"]];
         private _hit = (lineIntersectsSurfaces [_a, _b, objNull, objNull, true, 1, _lod, "VIEW"]) param [0, []];
-        private _drawn = { !isNull (_this select 2) && { ((getModelInfo (_this select 2)) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"] } };
+        private _drawn = { !isNull (_this select 2) && { ((getModelInfo (_this select 2)) select 0) in agh_drawn_models } };
         if (_hit isNotEqualTo [] && { _hit call _drawn }) then {
             private _all = lineIntersectsSurfaces [_a, _b, objNull, objNull, true, 32, _lod, "VIEW"];
             _hit = _all param [_all findIf { !(_x call _drawn) }, []];

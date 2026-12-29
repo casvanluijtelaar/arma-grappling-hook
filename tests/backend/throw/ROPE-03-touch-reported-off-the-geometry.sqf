@@ -170,7 +170,7 @@ private _results = [];
                     // The drawn ropes and hooks and the thrower are no surface the hook touches.
                     ((lineIntersectsSurfaces [_p vectorAdd (_a vectorMultiply -0.5), _p vectorAdd _a, objNull, objNull, true, 16, "GEOM", "VIEW"]) select {
                         private _o = _x select 2;
-                        isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } }
+                        isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { !(((getModelInfo _o) select 0) in agh_drawn_models) } }
                     }) apply { (_x select 1) select 2 }
                 }, [_rep select 3, _rep select 6]] call skd_fnc_on };
                 _onTarget = _met isNotEqualTo [];

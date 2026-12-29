@@ -3,14 +3,16 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [anchor] call agh_fnc_layPose: how a rope nobody is on is drawn (ROPE-01, ROPE-05, ROPE-10), as [points, coil points,
-// hook, parts]:
+// hook, parts, line, coil's way]:
 // the points, ASL, of the rope from the hook's eye to its end, the next ones of the coil that what is left over lies in,
 // the bare hook as [position, dir, up], and for each part that can be climbed the indexes of its two ends among the points,
-// the hook's first, and its corners as drawn, from the top down, the hook's eye for one the hook covers. Worked out once on
+// the hook's first, its corners as drawn, from the top down, the hook's eye for one the hook covers,
+// and the indexes of its two ends among the points of the line; the line, the rope's corners as drawn; and the dir and up of a
+// ready-made piece of the coil (tools/model_ropes.py), which stands on its head for the spiral to turn as it does here. Worked out once on
 // each machine from the state the server shares, so every machine gets the same (MP-01), and kept on the anchor. The rope runs through its corners AGH_LAY_OFF m off what it
 // lies on or hangs against. On a lip the hook sits over the edge as agh_fnc_lipHook has it; else it lies flat on the
-// surface with its shank the way the rope goes. A piece of rope is as long as its model, so the last one of each straight
-// ends on the corner and lies back over the one before it, and never sticks out through what the corner lies on.
+// surface with its shank the way the rope goes. The points of a straight are AGH_ROPE_SEG apart, the last one that far before
+// the corner.
 #include "..\script_component.hpp"
 
 params ["_anchor"];
@@ -107,8 +109,8 @@ private _ends = (_anchor getVariable ["agh_parts", []]) apply {
     private _drawn = [];
     for "_c" from (_i min _j) to (_i max _j) do { _drawn pushBack (_through select (_at select _c)) };
     if (_i > _j) then { reverse _drawn };
-    [_starts select (_at select (_i min _j)), _starts select (_at select (_i max _j)), _drawn]
+    [_starts select (_at select (_i min _j)), _starts select (_at select (_i max _j)), _drawn, _at select (_i min _j), _at select (_i max _j)]
 };
-_pose = [_pts, _coil, _hook, _ends];
+_pose = [_pts, _coil, _hook, _ends, _through, [_on, _endUp vectorMultiply -1]];
 _anchor setVariable ["agh_rope_laid", _pose];
 _pose

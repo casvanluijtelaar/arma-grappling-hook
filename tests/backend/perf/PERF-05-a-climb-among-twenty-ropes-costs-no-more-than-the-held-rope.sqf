@@ -45,15 +45,16 @@ private _a = _ropes select 2;
     (["p1", {
         params ["_a"];
         private _e = agh_rope_drawn get (netId _a);
-        private _hang = _e get "moving";
-        ((([_a] call agh_fnc_layPose) select 3) select (_a getVariable "agh_holderPart")) params ["_from", "_to"];
-        private _rest = (_e get "laid") select [_from, _to - _from];
+        private _hang = (_e get "moving") - [objNull];
+        ((([_a] call agh_fnc_layPose) select 3) select (_a getVariable "agh_holderPart")) params ["", "", "", "_first", "_last"];
+        private _from = (_e get "starts") select _first;
+        private _rest = (_e get "laid") select [_from, ((_e get "starts") select _last) - _from];
         [{ isSimpleObject _x } count _hang, count _hang, { !isObjectHidden _x } count _rest, count _rest]
     }, [_a]] call skd_fnc_on) params ["_simple", "_hang", "_shown", "_rest"];
     ["simple objects among the objects of the held part, those objects; objects at rest still shown, those objects", [_simple, _hang, _shown, _rest]] call skd_fnc_evidence;
     [_simple, "==", 0, "the held rope's hanging part is drawn with no simple object"] call skd_fnc_expect;
-    [_hang, ">", 40, "it is drawn"] call skd_fnc_expect;
-    [[_shown, _rest > 40], "==", [0, true], "its objects at rest are hidden"] call skd_fnc_expect;
+    [_hang, ">", 2, "it is drawn"] call skd_fnc_expect;
+    [[_shown, _rest > 2], "==", [0, true], "its objects at rest are hidden"] call skd_fnc_expect;
 }] call skd_fnc_step;
 
 ["a drawing of the held rope, all of it moved, takes under 1.30 ms", {
@@ -99,6 +100,6 @@ private _a = _ropes select 2;
     ["p1", {
         params ["_a"];
         private _e = agh_rope_drawn get (netId _a);
-        [(_e get "moving") isEqualTo [], { isObjectHidden _x } count (_e get "laid"), { typeOf _x == "RopeSegment" && { !isNull _x } && { isNull (ropeAttachedTo _x) } } count (nearestObjects [player, ["RopeSegment"], 60])]
+        [(_e get "moving") isEqualTo [], { isObjectHidden _x } count (_e get "laid"), { (typeOf _x) select [0, 9] == "agh_rope_" && { !isNull _x } && { isNull (ropeAttachedTo _x) } } count (nearestObjects [player, ["RopeSegment"], 60])]
     }, "==", [true, 0, 0], "the rope is drawn by its objects at rest alone", 10, [_a]] call skd_fnc_expectOn;
 }] call skd_fnc_step;

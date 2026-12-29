@@ -35,7 +35,7 @@ if (abs (_z - (_at select 2)) > AGH_PASS_AHEAD || { _at distance2D _feet > AGH_P
                 _x params ["_pos", "", "_o", "_parent"];
                 if (!isNull _parent) then { _o = _parent };
                 if (!isNull _o && { !(_o isKindOf "AllVehicles") }
-                    && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) }) then {
+                    && { !AGH_IS_DRAWN(_o) }) then {
                     _ahead pushBack [_pos select 2, _o];
                 };
             } forEach (lineIntersectsSurfaces [_x select 0, _x select 1, _unit, objNull, true, -1, "GEOM", "NONE", false]);
