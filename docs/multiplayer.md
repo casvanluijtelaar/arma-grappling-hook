@@ -44,22 +44,22 @@ When a player leaves or crashes, the server's `HandleDisconnect` frees every rop
 
 ## Every way off a rope
 
-Every way a climber comes off a rope frees it on the server (MP-02). The climber's machine ends the hold, `agh_fnc_holdEnd`, with a reason, and tells the server with `agh_fnc_srvLeave`; the server frees the rope with `agh_fnc_setHolder`. The ways with no test get one from the test developer in M14's step 5 (`plan/milestones/m14.md`).
+Every way a climber comes off a rope frees it on the server (MP-02). The climber's machine ends the hold, `agh_fnc_holdEnd`, with a reason, and tells the server with `agh_fnc_srvLeave`; the server frees the rope with `agh_fnc_setHolder`. A way with no test of the backend's is played by the acceptance check named here (`tests/acceptance/docs/suite.md`).
 
 | How the climber comes off | What frees the rope | Held by |
 |---|---|---|
 | Lets go, by key or menu, swinging or still, and falls | `srvLeave`, `letGo` | `backend/climb/PR-07-get-on-climb-let-go`, `backend/climb/US-009-1-let-go-falls-h2` |
 | Climbs over at the top of a part | the server's own grant, `agh_fnc_srvClimbOver` | `backend/climb/CLB-13-a-climber-goes-up-and-down-each-part-of-a-rope` |
-| Steps off onto a top beside the rope | the same | none until M14's step 5 |
+| Steps off onto a top beside the rope | the same | `acceptance/m02/US-071-step-off-to-the-side` |
 | Climbs or slides down to the ground | `srvLeave`, `ground` | `backend/climb/PR-07-get-on-climb-let-go`, `backend/climb/PR-07-ground-in-a-long-frame` |
-| Their feet come down on solid ground elsewhere | `srvLeave`, `ground` | none until M14's step 5 |
-| Goes unconscious, by the game or by ACE | `srvLeave`, `down`, or the server's look twice a second, whichever is first | none until M14's step 5 |
+| Their feet come down on solid ground elsewhere | `srvLeave`, `ground` | `acceptance/m17/US-080-onto-a-ledge-off-the-rope` |
+| Goes unconscious, by the game or by ACE | `srvLeave`, `down`, or the server's look twice a second, whichever is first | `acceptance/m02/US-020-US-032-shot-at-on-the-rope` |
 | Dies | the same | `backend/rope/MP-02-every-other-way-off-a-rope-frees-it` |
-| Respawns after dying on it | the death; the new unit is on no rope | none until M14's step 5 |
+| Respawns after dying on it | the death; the new unit is on no rope | `acceptance/m03/US-053-rope-actions-after-i-respawn` |
 | Is put into a vehicle | `srvLeave`, `moved`, or the server's look | `backend/rope/MP-02-every-other-way-off-a-rope-frees-it` |
 | Is moved by a mission, an admin or another mod, more than 5 m in a frame (`AGH_MOVED_FAR`) | `srvLeave`, `moved` | the same |
 | Leaves the game or crashes | `HandleDisconnect`, `agh_fnc_onDisconnect` | the same, for the server's part |
-| The rope is removed or breaks | the rope goes with its holder | none until M14's step 5 |
+| The rope is removed or breaks | the rope goes with its holder | `acceptance/m03/US-050-the-rope-breaks` |
 | Any of them, and the server never hears of it | the climber's next request to get on a rope | `backend/rope/MP-02-every-other-way-off-a-rope-frees-it` |
 
 A climber put into a vehicle or moved away stays there: the hold ends in the next frame and puts them nowhere. A move of 5 m or less in one frame is taken back by the hold, which puts the climber on the rope again. A modified client that moves its own climber further in a frame so takes them off the rope, and frees no other (US-073).

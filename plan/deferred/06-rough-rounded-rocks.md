@@ -52,7 +52,7 @@ A hook that finds no edge leaves its rope from where it stops (THR-03, M14), so 
 
 ## Recommendation
 
-Option 4 until M14 is built and players have thrown at rocks with it, since a rope that lies from where the hook stops may be all they need. If it is not: option 1, then option 2 if the profiles bear out the rough-step reading and the cost stays within PERF-06; option 5 alongside, since a terrain cliff still waits for a run on a map with one (ROPE-03). Option 3 only if the profiles show the misses are shoulders no walk can cross.
+Option 4 until players have thrown at rocks with M14's rope, since a rope that lies from where the hook stops may be all they need. If it is not: option 1, then option 2 if the profiles bear out the rough-step reading and the cost stays within PERF-06; option 5 alongside, since a terrain cliff still waits for a run on a map with one (ROPE-03). Option 3 only if the profiles show the misses are shoulders no walk can cross.
 
 ## Acceptance criteria
 

@@ -11,6 +11,7 @@
 [![Steam Workshop subscribers](https://img.shields.io/steam/subscriptions/3123207499?label=Workshop%20subscribers)](https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499) [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](#license-source-and-credits)
 
 - **Three ways up.** Throw a hook, fire one from the grapple gun, or place one at an edge you stand on.
+- **A rope that lies where it falls.** Over roofs, balconies, walls and rocks, and down between them. A hook that finds no edge still leaves its rope.
 - **Move on the rope.** Climb, slide, walk the wall, push off and swing. Climb over at the top, or step off onto a balcony.
 - **Keep fighting.** Aim, fire and reload while you hang.
 - **One rope for everyone.** The server decides every catch and who is on which rope. A player who joins later sees every rope as it is.
@@ -81,7 +82,7 @@ To take your hook back, stand at the rope and choose **Retrieve rope** in the sc
 
 ### On the rope
 
-Walk up to the rope, within about 2 m of it where it hangs, or within 1.5 m of an edge it hangs over, and choose **Get on rope** in the scroll menu. A hint shows your keys for 5 seconds.
+Walk up to the rope, within about 2 m of it where it hangs, from below, beside it or on top of the edge it hangs over, and choose **Get on rope** in the scroll menu. A hint shows your keys for 5 seconds. A railing between you and the rope is no hindrance, a wall is.
 
 Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, Configure Addons, and every action is in the scroll menu while it applies. A key acts only while you are on a rope; otherwise it does what the game does.
 

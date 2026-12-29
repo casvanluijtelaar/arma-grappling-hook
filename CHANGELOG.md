@@ -4,9 +4,25 @@ Every release of Advanced Grappling, the newest first. The entry of a release is
 
 ## [Unreleased]
 
+### Added
+
+- The rope lies over what is under it. It hangs from the hook, lies across a roof, a balcony, a wall or a rock, and hangs on down from there, for every player alike.
+- Every hook you throw or fire leaves a rope. Near an edge it holds on it; with no edge near, it falls or slides until it lies still, and its rope starts there.
+- You climb a rope one stretch at a time. You stop at each edge the rope hangs over, climb over onto it, and get on again on the side you face. A rope over a wall is climbed on both sides.
+
+### Changed
+
+- The rope of a hook you place ends on the first thing below that you can stand on. To go on down from a balcony, place another hook there.
+- You take a rope back from any point along it, not only at its foot or its hook.
+- You get on a rope within 2 m of it from the top of an edge too, and over a railing or a low wall that stands between.
+- You hear one metal cling when a hook hits, wherever it lands.
+- A hint that says why something is refused goes after 4 seconds.
+
 ### Fixed
 
-- A hook that strikes the front edge of a balcony's floor, right under its parapet, holds. Some fell to the ground.
+- Climbing over works at the sloping handrail of a staircase.
+- In singleplayer your feet stay on the wall while you turn fast on the rope.
+- A hook that strikes the front edge of a balcony's floor, right under its parapet, holds on it.
 - A hook holds on an edge up to 5 cm further up than the catch height setting, so a wall a little over 1 m above where it strikes counts. This also goes for a hook you place.
 
 ## [0.1.0] - 2026-12-27

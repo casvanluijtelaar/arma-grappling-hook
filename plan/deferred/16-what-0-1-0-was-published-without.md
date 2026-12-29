@@ -26,7 +26,7 @@ But for the part above, none of this has run on `28a7c76`. What is not run is no
 
 Two readings of `docs/milestones/m06.md`, "Left for the machine that runs two clients", items 2 and 4, wait too: whether a grapple gun's shot still reads no speed after several throws in one session at some 150 frames a second, and what the look for a top and a climb's frame cost there.
 
-The performance run of the next release has no test for four of its readings, whose tests are deleted by the user's decision of 2026-12-28 and are in git at `26bfd9d`: what a hook in flight and a look for a top cost among 20 ropes, what ropes and hooks at rest cost (PERF-01, PERF-02), and that each rope is one join entry (PERF-04). Step 3 of M14 changes what a rope and its drawing are (`plan/milestones/m14.md`), so its own timings are where the first two and the third are read anew, and its dedicated pass is where the fourth is.
+The performance run of the next release has no test for four of its readings, whose tests are deleted by the user's decision of 2026-12-28 and are in git at `26bfd9d`: what a hook in flight and a look for a top cost among 20 ropes, what ropes and hooks at rest cost (PERF-01, PERF-02), and that each rope is one join entry (PERF-04). M14 changed what a rope and its drawing are, and read what making the falling hook, laying a rope, putting it up and drawing it cost (`docs/milestones/m14.md`). `acceptance/m06/US-065-ropes-at-rest-cost-nothing` plays ropes and hooks at rest and a climb among twenty. A hook in flight and a look for a top among 20 ropes, and the join entries, have no reading on M14's rope.
 
 ## The gap
 

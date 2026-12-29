@@ -52,7 +52,7 @@ M14 leaves little to move: only the free part below the climber's hip, on the up
 
 ## Recommendation
 
-Option 1, looked at once M14 is in and the user has climbed its rope, in a spike of its own. It is the cheapest, and it needs no collision, since the part it moves hangs clear.
+Option 1, in a spike of its own, when the user asks for it: M14 is in and they have climbed its rope. It is the cheapest, and it needs no collision, since the part it moves hangs clear.
 
 ## Acceptance criteria
 
