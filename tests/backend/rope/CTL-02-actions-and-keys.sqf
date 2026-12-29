@@ -1,5 +1,5 @@
-// @check CTL-02 Every player's unit has the rope's scroll-menu actions, the eight keys and the climb state OFF
-// @tags backend backend-m00 backend-m02 backend-rope CTL-01 CTL-02 CLB-11 CLB-12 US-014
+// @check CTL-02 Every player's unit has the rope's scroll-menu actions, the eight keys and the climb state OFF, and a hint of a refusal goes after 4 s
+// @tags backend backend-m00 backend-m02 backend-rope CTL-01 CTL-02 CLB-11 CLB-12 FB-03 FB-04 US-014
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-hc-cba-ace
 // @timeout 60
 
@@ -10,7 +10,8 @@
 // The actions of C6 and CTL-02 and the keys of CTL-01 (spec/07-tech-stack.md, 6.3), on every machine with
 // a player; none on the headless client. The keys' defaults: climb up, climb down, move left and move right
 // on the player's own move keys, slide on move back with sprint, let go on Ctrl+X, climb over on Ctrl+C, push
-// off on the player's own jump key, the game's GetOver (CLB-12).
+// off on the player's own jump key, the game's GetOver (CLB-12). The hints of the mod end by one clock, agh_hint_until, as
+// no script can read the screen: a refusal's 4 s after the last one, and never at the end of one shown before it.
 
 call skd_lib_backend_rope;
 private _players = call (bk_rope get "players");
@@ -70,6 +71,33 @@ private _players = call (bk_rope get "players");
         private _k = (_bind select 5) select 0;
         [[findDisplay 46, _k, false, false, false] call (_bind select 3), [findDisplay 46, _k, false, false, false] call (_bind select 4)]
     }, "==", [false, false], "push off on the jump key, off a rope, returns false on press and release: the game steps over with it"] call skd_fnc_expectEach;
+}] call skd_fnc_step;
+
+["a refusal's hint goes 4 s after the last, whatever hint came before it", {
+    {
+        private _r = [_x, {
+        private _until = { missionNamespace getVariable ["agh_hint_until", -1] };
+        // [reasons shown 1.5 s apart] call _shown: the seconds from the last one until the mod takes it away.
+        private _shown = {
+            private _t = 0;
+            {
+                [_x] call agh_fnc_hint;
+                _t = CBA_missionTime;
+                if (_forEachIndex < count _this - 1) then { waitUntil { CBA_missionTime - _t > 1.5 } };
+            } forEach _this;
+            waitUntil { call _until < 0 || { CBA_missionTime - _t > 8 } };
+            round (CBA_missionTime - _t)
+        };
+        private _one = ["noRoom"] call _shown;
+        private _two = ["noRoom", "taken", "noRoom"] call _shown;
+        // The keys' hint, 5 s, and a refusal 2 s into it: the refusal has its own 4 s.
+        [player] call agh_fnc_keyHint;
+        private _t = CBA_missionTime;
+        waitUntil { CBA_missionTime - _t > 2 };
+        [_one, _two, ["noStamina"] call _shown, isNil "agh_hint_until"]
+    }, [], 40] call skd_fnc_on;
+        [_r, "==", [4, 4, 4, false], _x + ": alone, after others, and after the keys' hint, the seconds a refusal's hint shows"] call skd_fnc_expect;
+    } forEach _players;
 }] call skd_fnc_step;
 
 if ((call skd_fnc_setup) get "mode" == "dedicated") then {

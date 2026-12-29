@@ -4,12 +4,12 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, anchor] call agh_fnc_ropeWayOn: the way onto a rope from where the unit stands, [part, from the top, length of
 // rope above the hip it begins with], or [] with no part of it in reach (04-functional-requirements.md, section 1;
-// CLB-13). A part is in reach from its top for a unit on it, within AGH_REACH_TOP across the ground of its edge, the edge
-// no more than AGH_REACH_BELOW below the feet and no higher over them than the room to climb over is high, as a parapet's
-// is, with nothing a rope lies over in the way up over that edge and out to where they hang; and along it within
-// AGH_REACH of the feet, with nothing such between the hip and where it hangs. Of several it is the nearest whose way
-// on lies less than 90 degrees from the way the unit faces: out over the drop from a top, in toward the wall else. A
-// unit that faces none gets the nearest.
+// CLB-13). A part is in reach within AGH_REACH of the feet: from its top for a unit on it, the edge no higher over the
+// feet than the room to climb over is high, as a parapet's is; and along it from anywhere else. Nothing a rope lies over
+// may be in the way across to it, from the top over that edge too, at the height of a standing head, so that one gets on
+// over a railing or a low wall, or at the hip's, as under a low ledge or through a low opening. Of several it is the
+// nearest whose way on lies less than 90 degrees from the way the unit faces: out over the drop from a top, in toward the
+// wall else. A unit that faces none gets the nearest.
 #include "..\script_component.hpp"
 
 params ["_unit", "_anchor"];
@@ -27,38 +27,44 @@ private _clear = {
     };
     _free
 };
+private _head = (_pos select 2) + AGH_HEAD_UP;
+// [where they would hang, height] call _across: whether the way up to that height, across and to there is clear.
+private _across = {
+    params ["_hang", "_z"];
+    [_hip, [_hip select 0, _hip select 1, _z], [_hang select 0, _hang select 1, _z], _hang] call _clear
+};
 private _ways = [];
 {
     private _edge = _x select 0;
     private _i = _forEachIndex;
     private _part = [_anchor, _i] call agh_fnc_ropePart;
     private _out = _part get "out";
-    private _r = _edge vectorDiff _pos;
-    if (_edge distance2D _pos <= AGH_REACH_TOP && { _r vectorDotProduct _out >= -AGH_REACH_PAST } && { _r select 2 >= -AGH_REACH_BELOW } && { _r select 2 <= agh_roomHeight }) then {
-        private _over = (_hip select 2) max ((_edge select 2) + AGH_REACH_OVER);
-        private _hang = [_part, _part get "lenTop"] call agh_fnc_ropeAt;
-        if ([_hip, [_hip select 0, _hip select 1, _over], [_hang select 0, _hang select 1, _over], _hang] call _clear) then {
-            _ways pushBack [parseNumber (_dir vectorDotProduct _out <= 0.01), _edge distance2D _pos, _i, true, _part get "lenTop"];
-            continue;
-        };
-    };
-    // On a top at the edge or just below it, the part hangs down on its other side.
-    if (_r select 2 < agh_roomHeight) then { continue };
     private _corners = _anchor getVariable "agh_corners";
     private _a = (_part get "first") min (_part get "last");
     private _off = [_pos, _corners select [_a, abs ((_part get "first") - (_part get "last")) + 1]] call agh_fnc_ropeOff;
     if (_off > AGH_REACH) then { continue };
+    private _r = _edge vectorDiff _pos;
+    // Out past the edge a unit stands before the part, not on its top.
+    private _behind = _r vectorDotProduct _out >= -AGH_REACH_PAST;
+    if (_behind && { _r select 2 <= agh_roomHeight }) then {
+        private _over = (_edge select 2) + AGH_REACH_OVER;
+        private _hang = [_part, _part get "lenTop"] call agh_fnc_ropeAt;
+        if ([_hang, (_hip select 2) max _over] call _across || { [_hang, _head max _over] call _across }) then {
+            _ways pushBack [parseNumber (_dir vectorDotProduct _out <= 0.01), _edge distance2D _pos, _i, true, _part get "lenTop"];
+        };
+        continue;
+    };
     private _way = _part get "way";
     private _along = _part get "along";
     private _k = _way findIf { _x select 2 <= _hip select 2 };
-    if (_k == 0) then { continue };
-    private _len = _along select -1;
+    private _len = [_along select -1, 0] select (_k == 0);
     if (_k > 0) then {
         private _z = (_way select (_k - 1)) select 2;
         _len = (_along select (_k - 1)) + ((_along select _k) - (_along select (_k - 1))) * (_z - (_hip select 2)) / (0.001 max (_z - ((_way select _k) select 2)));
     };
     _len = _len max (_part get "lenTop") min (_part get "lenMax");
-    if ([_hip, [_part, _len] call agh_fnc_ropeAt] call _clear) then {
+    private _hang = [_part, _len] call agh_fnc_ropeAt;
+    if ([_hip, _hang] call _clear || { [_hang, _head] call _across }) then {
         _ways pushBack [parseNumber (_dir vectorDotProduct _out >= -0.01), _off, _i, false, _len];
     };
 } forEach (_anchor getVariable ["agh_parts", []]);

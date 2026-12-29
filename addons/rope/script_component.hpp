@@ -25,12 +25,13 @@
 #define AGH_LAY_OFF 0.02
 // Within this, m, of a rope a player gets on or retrieves it (spec/04-functional-requirements.md, section 1).
 #define AGH_REACH 2
-// To get on from the top (CLB-13): within this, m, across the ground of the edge; which may lie this far below the feet, and
-// this far behind them, as they stand on the front of a top narrower than they are; and the way out passes this far over it.
-#define AGH_REACH_TOP 1.5
-#define AGH_REACH_BELOW 0.5
+// To get on from the top (CLB-13): the edge may lie this far, m, behind the feet, as they stand on the front of a top
+// narrower than they are; and the way out passes at least this far over it.
 #define AGH_REACH_PAST 0.3
 #define AGH_REACH_OVER 0.7
+// The height over the feet a standing head is at: over what is lower than it, a railing or a low wall, a player gets on
+// a rope (agh_fnc_ropeWayOn, CLB-13). The same for every stance, as eyePos can read a head lower than it is.
+#define AGH_HEAD_UP 1.7
 // For each metre a part goes out as it goes down, its climber's hip hangs this much further out, m: the soles of the feet on
 // the wall are about that far below the hip. And a part that goes out by more than AGH_LEANS, m, from its top leans.
 #define AGH_LEAN_OUT 0.4

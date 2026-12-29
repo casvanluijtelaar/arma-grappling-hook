@@ -1,4 +1,4 @@
-// @check US-069 The user throws, fires and climbs ropes over a house with a balcony, a ledge, a pitched roof, a parapet, a wall and a rock, and tries what the climb lost its checks for
+// @check US-069 The user throws, fires and climbs ropes over a house with a balcony, a ledge, a pitched roof, a parapet, a staircase, a wall, a rock and a hotel, and tries what the climb lost its checks for
 // @tags G7 G7-m14
 // @setups sp-cba sp-altis-cba
 // @timeout 300
@@ -43,6 +43,10 @@ private _ropes = [];
     // What holds no hook, at the end of the street.
     ["B_MRAP_01_F", [_mx - 6, _my - 3, _z], 0] call skd_fnc_create;
     ["Land_New_WiredFence_5m_F", [_mx - 6, _my + 6, _z], 90] call skd_fnc_create;
+    // A building with floors to walk through, on its own behind the headquarters.
+    private _hotel = ["Land_Hotel_01_F", [_mx - 5, _my - 90, _z], 0] call skd_fnc_create;
+    _hotel enableSimulationGlobal false;
+    _hotel setPosASL [_mx - 5, _my - 90, getTerrainHeightASL [_mx - 5, _my - 90]];
     private _crate = ["B_supplyCrate_F", [_mx + 7, _my - 3, _z], 0] call skd_fnc_create;
     clearItemCargoGlobal _crate;
     clearMagazineCargoGlobal _crate;
@@ -93,10 +97,12 @@ private _ropes = [];
 }] call skd_fnc_step;
 
 ["p1", [
-    "You stand in a street. In front of you: a house with a balcony, three containers with a ledge half way up, and a stone house with a pitched roof. Behind you: a headquarters with a parapet, a wall and a rock. To your left: a car and a fence. Ropes already hang on the house, the containers and the wall. The crate beside you holds more hooks.",
+    "You stand in a street. In front of you: a house with a balcony, three containers with a ledge half way up, and a stone house with a pitched roof. Behind you: a headquarters with a parapet and a staircase, a wall and a rock, and behind the headquarters a hotel. To your left: a car and a fence. Ropes already hang on the house, the containers and the wall. The crate beside you holds more hooks.",
     "Containers: get on at the ground and climb. You stop at the ledge. Climb over: you stand on the ledge and are off the rope. Face the wall, get on, climb to the top and climb over. Then go down again: face the drop to get on from an edge, and slide to try that too.",
     "House: do the same from the ground up over the balcony to the roof.",
     "Wall: climb up, climb over, and get on the other side by facing it. Whether you can stand on the thin top is up to the game. Standing at the foot, you never get on the side behind the wall.",
+    "Headquarters: throw a hook over the staircase at its side, climb, and climb over the handrail onto the steps. Get on again from the steps.",
+    "Hotel: walk in and up its floors. Throw a hook onto its roof or a balcony, and get on the rope from the ground and from the balconies it passes: over the railing, not through a wall or a closed window.",
     "Throw a hook at the pitched roof, the parapet, a window sill and the rock, right over the house, and at open ground. Hit a wall just below its edge too. The hook makes one metal sound. Near an edge it holds on. Else it falls and lies there. Its rope then lies over what is under it, and goes through no wall, roof or rock.",
     "Hit the car and the fence: they hold no hook. It falls to the ground.",
     "Fire the grapple gun at a roof edge, get on with it in hand and climb: its motor pulls you up. Switch to the rifle: you climb by hand.",

@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [reason] call agh_fnc_hint: shows the player the hint of a refusal's reason (FB-03), in their language
-// where the mod is translated.
+// where the mod is translated, for AGH_HINT_TIME s from the last refusal.
 #include "..\script_component.hpp"
 
 params [["_reason", "", [""]]];
@@ -19,4 +19,7 @@ private _text = switch (_reason) do {
     case "outOfReach": { localize "STR_agh_common_hint_outOfReach" };
     default { "" };
 };
-if (_text isNotEqualTo "") then { hint _text };
+if (_text isNotEqualTo "") then {
+    hint _text;
+    [AGH_HINT_TIME] call agh_fnc_hintEnd;
+};

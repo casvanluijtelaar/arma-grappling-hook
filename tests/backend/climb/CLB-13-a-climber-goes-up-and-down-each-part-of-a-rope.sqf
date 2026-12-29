@@ -1,4 +1,4 @@
-// @check CLB-13 A climber goes up and down each part of a rope over a ledge, over a wall, down a steep slope and past a slight bend, gets on the part they face or the nearest, never one behind a wall, and climbs over at every edge
+// @check CLB-13 A climber goes up and down each part of a rope over a ledge, over a wall, down a steep slope and past a slight bend, gets on the part they face or the nearest, never one behind a wall, over a balcony's railing too, and climbs over at every edge
 // @tags backend backend-m14 backend-climb CLB-13 CLB-08 CLB-14 CLB-16 PR-06 PR-07 PR-08 ROPE-01 AUTH-06
 // @setups sp-cba dedicated-hc-cba dedicated-two-cba
 // @timeout 600
@@ -13,6 +13,7 @@
 // - over a compound wall, from the ground north of it to the ground south of it: a part on each side;
 // - down a container tilted by 20 degrees, whose face leans out as it goes down: one part that leans;
 // - over a container that stands 0.25 m further out than the one on it: one part with a slight bend on its way.
+// A fifth hangs down the front of a hotel, just outside a balcony's railing, which stands higher than the hip.
 // Every frame of each climb p1's machine reads the state, the part, the length of rope above the hip, and what lies
 // between the hip and a point 2 m out: anything there means the climber is in the wall. In every stop the rope is drawn
 // as the server has it (backend_rope, "expectDrawn"), with the part held through the hip. With a second player in the game,
@@ -182,8 +183,11 @@ private _show = {
     ["from the ledge", 1] call _on;
     ["down to the ground", _ground] call _off;
     // Nobody gets on from the top while facing it from too far, nor from under the ledge's floor.
-    [[_x0, _south + 2, _topZ], 180, "2 m behind the edge"] call _stand;
-    [["server", { _this call agh_fnc_ropeWayOn }, [_p1, bk_a]] call skd_fnc_on, "==", [], "2 m behind the edge no part is in reach"] call skd_fnc_expect;
+    // Where it can be retrieved from the top it can be got on.
+    [[_x0, _south + 1.8, _topZ], 180, "1.8 m behind the edge"] call _stand;
+    [(["server", { _this call agh_fnc_ropeWayOn }, [_p1, bk_a]] call skd_fnc_on) param [0, -1], "==", 0, "1.8 m behind the edge the upper part is in reach"] call skd_fnc_expect;
+    [[_x0, _south + 2.3, _topZ], 180, "2.3 m behind the edge"] call _stand;
+    [["server", { _this call agh_fnc_ropeWayOn }, [_p1, bk_a]] call skd_fnc_on, "==", [], "2.3 m behind the edge no part is in reach"] call skd_fnc_expect;
     ["server", { [bk_a, "retrieved"] call agh_fnc_ropeRemove }] call skd_fnc_on;
 }] call skd_fnc_step;
 
@@ -279,3 +283,23 @@ private _show = {
     ["down a steep slope", 1080, { [_x0, 1038.6, -0.5, -20] call _box; [_x0, 1039.486, 1.934, -20] call _box; }],
     ["past a slight bend", 1120, { [_x0, 1040 - 0.25, 0] call _box; [_x0, 1040, _boxH] call _box; [_x0, 1040, 2 * _boxH] call _box; }]
 ];
+
+["over a balcony's railing: the rope outside it is in reach at the height of the head", {
+    private _at = [1300, 1040, _ground];
+    private _hotel = ["Land_Hotel_01_F", _at, 0] call skd_fnc_create;
+    _hotel enableSimulationGlobal false;
+    _hotel setPosASL _at;
+    { [_x, { (lineIntersectsSurfaces [_this vectorAdd [0, 0, 30], _this, objNull, objNull, true, 1, "GEOM", "VIEW"]) isNotEqualTo [] }, _x + " has the hotel", 30, _at vectorAdd [0, 0, 0.2]] call skd_fnc_waitUntil } forEach (["server"] + _seers);
+    bk_a = [_at vectorAdd [2.5, 8.49, 10.99], 0] call (bk_rope get "put");
+    ["balcony"] call _show;
+    [_at vectorAdd [3.11, 7.59, 3.95], 345, "on the balcony"] call _stand;
+    private _feet = ["p1", { getPosASL player }] call skd_fnc_on;
+    private _over = [0.5, 1, 1.1, 1.2, 1.25, 1.3, 1.7] apply {
+        [_x, ([_feet vectorAdd [0, 0, _x], [((getPosASL bk_a) select 0), ((getPosASL bk_a) select 1) + 0.4, (_feet select 2) + _x]] call (bk_lay get "ray")) isEqualTo []]
+    };
+    ["on the balcony: m over the feet, whether the way to the rope is clear there", _over] call skd_fnc_evidence;
+    [_over select 1 select 1, "==", false, "the railing is higher than the hip"] call skd_fnc_expect;
+    ["on the balcony", 0] call _on;
+    ["down from the balcony", _ground] call _off;
+    ["server", { [bk_a, "retrieved"] call agh_fnc_ropeRemove }] call skd_fnc_on;
+}] call skd_fnc_step;

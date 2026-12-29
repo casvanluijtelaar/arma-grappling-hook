@@ -22,6 +22,7 @@ class CfgFunctions {
             AGH_CFGFUNC(answer,answer);
             AGH_CFGFUNC(clAnswer,clanswer);
             AGH_CFGFUNC(hint,hint);
+            AGH_CFGFUNC(hintEnd,hintend);
             AGH_CFGFUNC(edgeRay,edgeray);
             AGH_CFGFUNC(edgeDown,edgedown);
             AGH_CFGFUNC(isEdgeHost,isedgehost);

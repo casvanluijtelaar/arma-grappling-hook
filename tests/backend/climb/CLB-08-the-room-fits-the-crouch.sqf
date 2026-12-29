@@ -1,7 +1,7 @@
-// @check CLB-08 The room to climb over is sized to the crouch a climb over ends in, on a pitched roof too, and the room to stand up to the standing soldier, with each weapon in hand
+// @check CLB-08 The room to climb over is sized to the crouch a climb over ends in, on a pitched roof and at a staircase's handrail too, and the room to stand up to the standing soldier, with each weapon in hand
 // @tags backend backend-m05 backend-climb CLB-08 CLB-15 CLB-16
 // @setups sp-cba sp-cba-ace
-// @timeout 120
+// @timeout 240
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
@@ -17,7 +17,9 @@
 // at least its reach across (agh_fnc_roomCheck). Standing, measured the same way, AGH_STAND_HEIGHT, the 1.9 m the
 // mod looks for to stand a climber up in (CLB-16), holds the highest top and is no more than 0.15 m above it, so a
 // climber is not made to crouch where they could stand. Last, the room over a pitched roof's eave leans with the roof: clear
-// on the bare roof of a house, and not with a container 1 m over it, nor over a flat top with a step 0.5 m behind its lip.
+// on the bare roof of a house, and not with a container 1 m over it, nor over a flat top with a step 0.5 m behind its lip. At the handrail
+// of the staircase of Land_Cargo_HQ_V1_F, which slopes about 51 degrees across the way over, there is room, and none with a
+// container beside or over the way or a rail that is no slope; p1 climbs over it onto the steps, stays there, and gets on again from them.
 
 call skd_lib_backend_weapons;
 private _p1 = ["p1"] call skd_fnc_player;
@@ -117,4 +119,70 @@ private _p1 = ["p1"] call skd_fnc_player;
     private _step = ["Land_Cargo20_military_green_F", 1030, 1060, 0.5] call _put;
     _step setPosASL [1030, (getPosASL _step select 1) + 0.5, (_flat select 2) - 2.09];
     [([_flat, 0] call agh_fnc_roomCheck) select 0, "==", false, "there is none with a step 0.5 m high 0.5 m behind the lip"] call skd_fnc_expect;
+}] call skd_fnc_step;
+
+["at a staircase's handrail the room goes up with the rail, a climber ends on the steps and gets on again from them", {
+    call skd_lib_backend_rope;
+    call skd_lib_backend_swing;
+    call skd_lib_backend_lay;
+    call (bk_rope get "cleanup");
+    call (bk_swing get "cleanup");
+    ["p1", "agh_refused"] call skd_fnc_record;
+    private _z = getTerrainHeightASL [1060, 1100];
+    private _hq = ["Land_Cargo_HQ_V1_F", [1060, 1100, _z], 0] call skd_fnc_create;
+    _hq enableSimulationGlobal false;
+    _hq setPosASL [1060, 1100, _z];
+    private _lip = [1059.81, 1105.99, _z + 2.53817];
+    ["server", { (([_this vectorAdd [0, -0.03, 1], _this vectorAdd [0, -0.03, -1]] call (call skd_lib_backend_lay get "ray")) param [0, [0, 0, 0]]) distance _this < 0.3 }, "the handrail stands", 20, _lip] call skd_fnc_waitUntil;
+    private _rail = [-0.3, -0.15, 0, 0.15, 0.3] apply {
+        private _p = _lip vectorAdd [_x, -0.03, 0];
+        (((([_p vectorAdd [0, 0, 1], _p vectorAdd [0, 0, -1]] call (bk_lay get "ray")) param [0, [0, 0, -99]]) select 2) - (_lip select 2))
+    };
+    ["the rail's height over the lip, from 0.3 m on one side to 0.3 m on the other", _rail] call skd_fnc_evidence;
+    [abs ((_rail select 0) - (_rail select 4)), ">", 0.5, "the rail slopes across the way over"] call skd_fnc_expect;
+    private _room = [_lip, 180] call agh_fnc_roomCheck;
+    ["the room, and where a climber ends", _room] call skd_fnc_evidence;
+    [_room select 0, "==", true, "there is room over the handrail"] call skd_fnc_expect;
+    // [m to the side, m over the lip its base lies] call _blocked: whether a container there, over the way in, refuses.
+    private _blocked = {
+        params ["_side", "_up"];
+        private _c = ["Land_Cargo20_military_green_F", _lip, 90] call skd_fnc_create;
+        _c enableSimulationGlobal false;
+        _c setPosASL (_lip vectorAdd [_side, -3.2, _up]);
+        private _r = ([_lip, 180] call agh_fnc_roomCheck) select 0;
+        deleteVehicle _c;
+        !_r
+    };
+    // A container lies lengthwise along the way in, from about 0.2 m behind the lip on, and is 2.4 m wide: 1.4 m to a side
+    // its wall stands 0.2 m from the middle.
+    [[[1.4, -0.5], [-1.4, -0.5], [0, 0.8]] apply { _x call _blocked }, "==", [true, true, true], "a wall on either side and a low ceiling refuse there"] call skd_fnc_expect;
+
+    // The steps behind the rail, where p1 gets on again, read before p1 stands on them.
+    private _steps = [0, -0.3, 0.3] apply { private _p = (_room select 1) vectorAdd [_x, 0, 0]; [_x, ([_p vectorAdd [0, 0, 0.6], _p vectorAdd [0, 0, -1]] call (bk_lay get "ray")) select 0] };
+    private _a = [_lip, 0] call (bk_rope get "put");
+    private _on = {
+        params ["_name", "_pos", "_dir"];
+        ["p1", _pos, _dir] call skd_fnc_place;
+        ["p1", { [_this select 0] call (call skd_lib_backend_rope get "landed") }, _name + ": p1 stands", 10, [_p1]] call skd_fnc_waitUntil;
+        private _got = ["p1", { (_this select 0) setStamina 60; _this call (call skd_lib_backend_swing get "getOn") }, [_p1, _a], 20] call skd_fnc_on;
+        [_name + ": where p1 stood, refusals", [_pos, (["p1", "agh_refused"] call skd_fnc_events) apply { _x get "args" }]] call skd_fnc_evidence;
+        [_got, "==", true, _name + ": p1 is on the rope"] call skd_fnc_expect;
+    };
+    ["from the ground", [_lip select 0, (_lip select 1) + 0.8, _z], 180] call _on;
+    ["p1", { [_this select 0, agh_climb_hold get "lenTop"] call (call skd_lib_backend_swing get "toLen") }, [_p1], 60] call skd_fnc_on;
+    ["p1", { [_this select 0] call agh_fnc_climbOver }, [_p1]] call skd_fnc_on;
+    ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "p1 climbs over", 5, [_a]] call skd_fnc_waitUntil;
+    ["p1", { (_this select 0) getVariable ["agh_climbState", ""] isEqualTo "OFF" && { [_this select 0] call (call skd_lib_backend_rope get "landed") } }, "p1 stands", 10, [_p1]] call skd_fnc_waitUntil;
+    private _still = ["p1", { params ["_u"]; private _p = getPosASL _u; [1.5] call (call skd_lib_backend_swing get "waitGame"); [_p, getPosASL _u, damage _u] }, [_p1], 20] call skd_fnc_on;
+    ["over the handrail: feet as the climb over ends, 1.5 s later, damage", _still] call skd_fnc_evidence;
+    [(_still select 0) distance (_room select 1), "<", 0.4, "p1 ends on the step the room check found"] call skd_fnc_expect;
+    [(_still select 0) distance (_still select 1), "<", 0.15, "and stays there"] call skd_fnc_expect;
+    [_still select 2, "==", 0, "unhurt"] call skd_fnc_expect;
+    {
+        _x params ["_aside", "_step"];
+        [format ["from the steps, %1 m aside", _aside], _step, 0] call _on;
+        ["p1", { [_this select 0] call agh_fnc_letGo }, [_p1]] call skd_fnc_on;
+        ["server", { isNull ((_this select 0) getVariable ["agh_holder", objNull]) }, "p1 is off", 5, [_a]] call skd_fnc_waitUntil;
+        ["p1", { [_this select 0] call (call skd_lib_backend_rope get "landed") }, "p1 is down", 10, [_p1]] call skd_fnc_waitUntil;
+    } forEach _steps;
 }] call skd_fnc_step;

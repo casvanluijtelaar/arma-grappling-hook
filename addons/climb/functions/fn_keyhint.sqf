@@ -28,6 +28,4 @@ private _lines = [
 private _text = _lines joinString "\n";
 hintSilent _text;
 agh_climb_keyHint = [_text, time];
-[{
-    if (!isNil "agh_climb_keyHint" && { (agh_climb_keyHint select 1) isEqualTo _this }) then { hintSilent "" };
-}, time, 5] call CBA_fnc_waitAndExecute;
+[5] call agh_fnc_hintEnd;
