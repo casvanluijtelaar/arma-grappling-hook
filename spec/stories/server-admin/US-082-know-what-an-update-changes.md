@@ -17,4 +17,5 @@ As a server admin, I want each update to say what it adds, what it takes away an
 
 1. The Workshop update's note is the release's entry in `CHANGELOG.md`.
 2. The note of release 0.1.0 says that it replaces Advanced Grappling: the old item classes are gone, the 40mm round returns in a later release, and Advanced Urban Rappelling is not required.
-3. The note says what the admin must do on updating, the release's `.bikey` for a server that checks signatures among it.
+3. The note of the release that brings the four hooks names the classes of release 0.1.0 that others took the place of, and what a mission maker puts in their place.
+4. The note says what the admin must do on updating, the release's `.bikey` for a server that checks signatures among it.

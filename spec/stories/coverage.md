@@ -32,14 +32,14 @@ Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 o
 | GEN-02 | US-012 |
 | GEN-03 | US-063, US-081 |
 | GEN-04 | US-063, US-081 |
-| ITM-01 | US-038 |
+| ITM-01 | US-005, US-038 |
 | ITM-02 | US-015 |
 | ITM-03 | US-015, US-038 |
 | ITM-04 | US-028, US-078 |
 | THR-01 | US-001, US-042, US-044 |
 | THR-02 | US-001, US-061 |
 | THR-03 | US-016, US-058 |
-| GL-01 | US-002 |
+| GL-01 | US-002, US-042 |
 | GL-02 | US-002, US-016 |
 | GUN-01 | US-003 |
 | GUN-02 | US-003 |

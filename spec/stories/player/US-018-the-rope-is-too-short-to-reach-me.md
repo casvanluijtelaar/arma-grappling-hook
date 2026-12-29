@@ -17,5 +17,5 @@ As a player, I want a hook that lands further away than its rope is long to hold
 
 1. Given an edge further away in a straight line than my hook's rope is long, when my hook touches it, then it catches, and its rope runs from the hook back toward me for its whole length and ends there.
 2. Where the rope runs out on its way down a face, its end hangs in the air, and I can get on it only where I can reach it; where it runs out on its way up something, it ends at the foot of that.
-3. The long version of the same item, landing in the same place, reaches further back.
-4. The same holds for a hook fired from the grapple gun, the short and the long one.
+3. The hook of 30 m, landing where the hook of 15 m did, reaches further back.
+4. The same holds for a hook fired from the grapple gun further than its rope of 100 m, or than the length the server sets for it.

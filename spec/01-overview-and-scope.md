@@ -28,10 +28,10 @@ The mod is milsim first (GEN-02): climbing is slow, costs stamina and depends on
 
 ## In scope for the first version
 
-- The four items, all but the grapple gun in a short and a long version (ITM-01, ITM-02); the gun fires its own gun hooks, short and long (ITM-04).
+- The grappling hook of 15 m and of 30 m, each thrown or placed, the 40mm grapple round of 100 m, and the grapple gun with its own round of 100 m (ITM-01, ITM-02, ITM-04).
 - Ropes that hang from an edge or lie from where a hook stopped, lie over the roofs, balconies, walls and rocks under them (ROPE-10), and can be climbed, slid down, swung on, walked along sideways, pushed off from, let go of, climbed over at every edge they hang over, stepped off onto a balcony, ledge or sill beside them, and retrieved (ROPE, CLB, RET).
 - Hooks that trail their rope in flight (ROPE-11).
-- The grapple gun, its gun hooks as its ammunition, and its motor on any rope (GUN).
+- The grapple gun, its own round as its ammunition, and its motor on any rope (GUN).
 - Ropes placed in the editor and by Zeus (MSN).
 - Server settings for every tunable value, switches per item and a rope limit (CFG).
 - Rebindable keys, interaction-menu actions and ACE interaction (CTL).
@@ -75,7 +75,9 @@ A requirement is cited by its ID. A decision the spec cannot settle goes into `0
 
 ## Words with a fixed meaning
 
-- **Item.** One of the four things a player carries: the thrown hook, the 40mm grapple round, the grapple gun with its gun hook, the placed hook. The short and long versions of an item are separate classes of the same item.
+- **Item.** One of the things a player carries (ITM-01): the grappling hook of 15 m, the grappling hook of 30 m, the grapple gun's round, the 40mm grapple round, and the grapple gun.
+- **Grappling hook.** The item a player throws or places by hand. **Thrown hook** and **placed hook** say what was done with one and name no other item.
+- **Round.** The item a weapon fires a hook from: the grapple gun's round and the 40mm grapple round.
 - **Hook.** The physical hook of an item, in the inventory, in flight, on an edge or on the ground.
 - **Bare hook.** The hook without the bundle of rope it is carried with, as it looks in flight, on an edge and after a miss.
 - **Edge.** A line where a top surface meets a drop, as `04-functional-requirements.md` defines it under ROPE-03.

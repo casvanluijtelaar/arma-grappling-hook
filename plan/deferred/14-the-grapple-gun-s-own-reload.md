@@ -1,7 +1,7 @@
 ---
 type: Deferred
 title: The grapple gun's own reload
-description: "Making the grapple gun's reload an animation of the mod's own, the player sticking the grappling hook into the gun's barrel (GUN-08), in place of the pistol's magazine reload it plays, and giving the gun hook a look of its own in the world."
+description: "Making the grapple gun's reload an animation of the mod's own, the player sticking the grappling hook into the gun's barrel (GUN-08), in place of the pistol's magazine reload it plays, and giving the gun's round a look of its own in the world."
 id: DEF-14
 state: open
 milestone: null
@@ -12,7 +12,7 @@ generated: { by: "claude-code/backend", at: 2026-12-19T18:00:00+01:00 }
 
 ## Summary
 
-GUN-08 promises that the gun's reload looks like the player sticking the grappling hook into the gun's barrel. It is the user's wish of 2026-12-19 (`human:casvanluijtelaar`), from their look at US-076, where the reload played the pistol's magazine change. It is not built in M17's G7 fix round: it is an animation to make and to show the user, not a fix of what is built. With it goes the gun hook's own look where it lies in the world: by the user's decision of 2026-12-20 (`human:casvanluijtelaar`, ITM-04) a gun hook looks like the thrown hook for now, the coiled `hook.p3d`, and its inventory picture is its own.
+GUN-08 promises that the gun's reload looks like the player sticking the grappling hook into the gun's barrel. It is the user's wish of 2026-12-19 (`human:casvanluijtelaar`), from their look at US-076, where the reload played the pistol's magazine change. It is not built in M17's G7 fix round: it is an animation to make and to show the user, not a fix of what is built. With it goes the round's own look where it lies in the world: by the user's decision of 2026-12-20 (`human:casvanluijtelaar`, ITM-04) the gun's round looks like the thrown hook for now, the coiled `hook.p3d`, and its inventory picture is its own.
 
 ## Current behaviour
 
@@ -29,11 +29,11 @@ No reload of the game's own shows a hand putting something into the front of a p
 
 ## Recommendation
 
-Option 1, as a round of its own after M17, for the gun hooks, the gun's own magazines (ITM-04), with a look of the gun hook's own in the world and in the muzzle, which the user's decision of 2026-12-20 leaves the thrown hook's for now.
+Option 1, as a round of its own after M17, for the gun's round (ITM-04), with a look of the round's own in the world and in the muzzle, which the user's decision of 2026-12-20 leaves the thrown hook's for now.
 
 ## Acceptance criteria
 
-- Loading either gun hook into the gun, by the reload key or by the inventory, plays the mod's own reload gesture on the player's machine and on every machine that sees them, and the gun is loaded at its end, as ITM-04 says.
+- Loading a round into the gun, by the reload key or by the inventory, plays the mod's own reload gesture on the player's machine and on every machine that sees them, and the gun is loaded at its end, as ITM-04 says.
 - The gun loads as any magazine and fires at its speed (ITM-04), and a backend test reads that and the gesture played by a reload of the gun.
 - The user looks at it in G7 and accepts it as sticking the hook into the barrel.
-- A gun hook lying in the world, on the ground or in a box, shows a model of its own that the user tells apart from the thrown hook, and the user accepts it in G7.
+- A round lying in the world, on the ground or in a box, shows a model of its own that the user tells apart from the thrown hook, and the user accepts it in G7.

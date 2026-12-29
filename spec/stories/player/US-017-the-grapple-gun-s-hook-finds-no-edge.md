@@ -18,4 +18,4 @@ As a player, I want a grapple gun shot that finds no edge to leave its hook and 
 1. Given I fire the gun and the hook finds no edge near where it touches, then it falls and slides until it lies still, and its rope is laid from there, as a thrown hook's is.
 2. Given I fire it where there is nothing within its rope's length, the sky included, then the hook flies on as the shot takes it, its rope does not stop it, and it lies where it comes down with all its rope, nothing of it left where I fired from.
 3. I hear the hook's cling where it hits, if I am within about 50 m, and am not moved.
-4. When I retrieve the rope I have the gun hook I fired, the same version, and I can load it into the gun and fire it.
+4. When I retrieve the rope I have the gun's round again, and I can load it into the gun and fire it.

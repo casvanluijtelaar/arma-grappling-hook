@@ -24,14 +24,14 @@ Every request from a client to the server carries the acting player's unit. The 
 ## PR-02 Fire a 40mm grapple round
 
 1. [player] Loads the round into a launcher that takes it (GL-01) and fires at an edge.
-2. [client] The engine fires the round as any 40mm round, with the launcher's sound.
-3. [client] As PR-01 steps 3 to 5, with the muzzle as the origin. Continue at PR-04.
+2. [client] The engine fires the round as any 40mm round, with the launcher's sound. The round leaves every launcher at the 40mm round's launch speed setting (GL-01), which the shooter's machine sets as it leaves.
+3. [client] As PR-01 steps 3 to 5, with the muzzle as the origin. Continue at PR-04, with the round's rope length (GL-02).
 
 ## PR-03 Fire the grapple gun
 
-1. [player] Loads a gun hook, short or long, into the grapple gun with the game's reload, aims at an edge and pulls the trigger. With no hook in the gun nothing launches and it gives the dry click (ITM-04).
+1. [player] Loads the gun's round into the grapple gun with the game's reload, aims at an edge and pulls the trigger. With no round in the gun nothing launches and it gives the dry click (ITM-04).
 2. [client] The engine fires the hook with the gun's shot sound (SIG-01). The gun is empty.
-3. [client] As PR-01 steps 3 to 5, by the same path as a thrown hook, with the hook leaving at the gun's speed where the shooter aims (C9). Continue at PR-04, with the rope length of the hook's version (GUN-06).
+3. [client] As PR-01 steps 3 to 5, by the same path as a thrown hook, with the hook leaving at the gun's speed where the shooter aims (C9). Continue at PR-04, with the round's rope length (GUN-06).
 4. [server] The rope goes up free, as a thrown hook's does, from the edge it catches on or from where it lies still (GUN-04): the shooter is tied to nothing (GUN-02). [player] Walks to it and gets on as on any rope (PR-02, PR-06). With the gun in hand they climb by its motor (GUN-07).
 5. [player] Retrieves the rope (PR-10), or picks the hook up if it was a miss (PR-11), and loads the gun with it.
 
@@ -52,7 +52,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 
 ## PR-05 Place a hook
 
-1. [player] Stands at an edge with a placed hook and chooses "Place hook" (CTL-02).
+1. [player] Stands at an edge with a grappling hook, chosen for a throw or not, and chooses "Place hook" with the length they want: each length they carry is a choice of its own (PLC-01, CTL-02).
 2. [client] Sends the server the request with the item class.
 3. [server] Checks the item is in the player's inventory and switched on, runs the top-side edge check within reach of the player's feet (PLC-01), and checks the rope count. Refusals: no edge here; switched off; rope limit.
 4. [server] Removes the item from the player, plays the hook's cling at the lip (FB-02), works out the rope's corners and parts from the lip down the drop to the first thing a player can stand on (ROPE-10), and creates the anchor on the lip with the rope's state. [all] Every machine with a player draws the rope hanging down the face below (PLC-02, ROPE-01).
@@ -97,7 +97,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 1. [player] Standing within reach of any point of a rope, at its hook, at its end or along it, hanging or lying flat, chooses "Retrieve rope" (CTL-02).
 2. [client] Sends the server the request.
 3. [server] Checks the rope is free (RET-02) and the player is within reach. Refusals: someone is on the rope; out of reach.
-4. [server] Deletes the anchor and rope, lowers the rope count, and puts the item the rope came from into the player's inventory (RET-01): the long placed hook for an editor or Zeus rope, the gun hook of the version fired for a rope the grapple gun put up, nothing for a rope whose item is switched off. If it does not fit, the item goes on the ground at the player's feet as a missed hook does.
+4. [server] Deletes the anchor and rope, lowers the rope count, and puts the item the rope came from into the player's inventory (RET-01): the 30 m hook for an editor or Zeus rope, the hook for a rope it was thrown or placed for, the round for one a round put up, nothing for a rope whose item is switched off. If it does not fit, the item goes on the ground at the player's feet as a missed hook does.
 
 ## PR-11 Pick up a missed hook
 

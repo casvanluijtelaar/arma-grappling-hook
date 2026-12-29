@@ -15,7 +15,7 @@ The words used here are defined in `01-overview-and-scope.md`. The values (speed
 
 | Thing | What it is | Exists on | Written by | Lives until |
 |---|---|---|---|---|
-| Item | One of nine carried classes: thrown hook short and long, 40mm grapple round short and long, placed hook short and long, the grapple gun, and the gun hook short and long, which the gun alone fires. | Any inventory, crate, weapon or ground holder. | The engine, as for any equipment. | Consumed by a throw, a shot or a placement, or deleted with its container. |
+| Item | One of five carried classes: the grappling hook of 15 m and of 30 m, each thrown or placed, the 40mm grapple round, the grapple gun, and the gun's round, which the gun alone fires. | Any inventory, crate, weapon or ground holder. | The engine, as for any equipment. | Consumed by a throw, a shot or a placement, or deleted with its container. |
 | Hook in flight | The projectile of a thrown hook, a 40mm round or a hook the grapple gun fired, shown as the bare hook pointing along its travel. | Simulated on every machine that sees the shot; only the shooter's copy is trusted for where it lands. | The engine. | It lands. |
 | Loose rope | The rope tied to a hook in flight, one that falls or a missed one (ROPE-11), the game's own rope, trailing, falling and lying by the game's physics. | One rope on every machine, made by the thrower's; where its free part lies is each machine's own and may differ. | The machine where the thrower is local makes it and holds its end to the hook in flight; once the hook falls the engine moves it with the hook. | The rope laid from the hook takes its place, or the missed hook is picked up or goes. |
 | Anchor | An invisible object of the mod's own class at a hook, on the lip of an edge or where a hook with no edge came to rest, from which one rope runs. It carries the rope's state. | Every machine. | The server only. | The rope is removed. |
@@ -44,7 +44,7 @@ Rules that hold for every thing above:
 | corners | The points the rope runs through, straight from one to the next, from the hook to the rope's end (ROPE-10). Worked out once by the server. |
 | parts | The parts that can be climbed (CLB-13), each with its top, its bottom and its facing, out from the wall. |
 | spare | The length left over, which lies as a coil at the rope's end. |
-| length | The rope's fixed length in metres, from the item's version (ROPE-02), or the length set for an editor or Zeus rope. |
+| length | The rope's fixed length in metres, its item's (ROPE-02); for an editor or Zeus rope that of the 30 m hook. |
 | bottom | The rope's end, its last corner: on the ground, or in the air where the rope runs out on its way down. |
 | item | The item class a retrieval gives back (RET-01). |
 | source | `thrown`, `40mm`, `gun`, `placed`, `editor` or `zeus`. |
@@ -83,7 +83,7 @@ Rules that hold for every thing above:
 | HELD | The holder is unconscious or dead | Seen on the holder's machine or the server, whichever first | FREE | Holder released at once and falls (CLB-05); holder cleared. |
 | HELD | The holder disconnects | Server's disconnect event | FREE | Holder cleared (MP-02). |
 | HELD | The holder is null or dead when anyone asks | — | treated as FREE | A missed event never blocks a rope. |
-| FREE | A player asks to retrieve | Within reach of any point of the rope | REMOVED | Anchor and rope deleted; count − 1; the item goes to the player (RET-01): an editor or Zeus rope gives the long placed hook, a rope whose item is switched off gives nothing. |
+| FREE | A player asks to retrieve | Within reach of any point of the rope | REMOVED | Anchor and rope deleted; count − 1; the item goes to the player (RET-01): an editor or Zeus rope gives the 30 m hook, a rope whose item is switched off gives nothing. |
 | HELD | A player asks to retrieve | — | HELD | Refused, "someone is on the rope" (RET-02). |
 | FREE, HELD | Zeus removes it | Sender is Zeus | REMOVED | A holder falls as if they let go (MSN-02); count − 1. |
 | FREE, HELD | The engine breaks or deletes the rope or its anchor | — | REMOVED | A holder falls as if they let go; count − 1; nothing stays blocked; the rope stays down and its hook lies at the anchor's foot as a missed hook (ROPE-07). |
@@ -96,7 +96,7 @@ Invariants:
 
 ## 3. The hook
 
-This machine covers every hook: the thrown hook, the gun hook fired from the grapple gun, the 40mm grapple round and the placed hook.
+This machine covers every hook: a grappling hook thrown or placed, the grapple gun's round and the 40mm grapple round.
 
 ```
  IN_INVENTORY ──throw / fire──▶ IN_FLIGHT ──touches, shooter reports──▶ (server decides)
@@ -193,7 +193,7 @@ Weapons (CLB-03, CLB-09): the player keeps the weapon held when getting on. On t
 
 ## 5. The grapple gun
 
-The gun is a weapon of the handgun slot whose magazines are its own gun hooks, short and long, one at a time, and has no state of its own: it is loaded or empty, as the engine keeps any weapon (ITM-04). Firing empties it. A player loads it again by the game's own reload, with a gun hook they carry, one they retrieved with its rope or a missed one they picked up. What becomes of the hook is section 3, and of its rope section 2: the gun's rope is a rope, counted against the rope limit, and goes on without the gun and without the player who fired it.
+The gun is a weapon of the handgun slot whose magazine is its own round, one at a time, and has no state of its own: it is loaded or empty, as the engine keeps any weapon (ITM-04). Firing empties it. A player loads it again by the game's own reload, with a round they carry, one they retrieved with its rope or a missed one they picked up. What becomes of the hook is section 3, and of its rope section 2: the gun's rope is a rope, counted against the rope limit, and goes on without the gun and without the player who fired it.
 
 | The gun | What it does |
 |---|---|
