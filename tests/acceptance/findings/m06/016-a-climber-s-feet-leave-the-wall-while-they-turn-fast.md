@@ -11,7 +11,8 @@ stories: [US-008]
 addressed:
   - { by: "claude-code/backend", at: 2026-12-28T18:25:00+01:00, note: "Holds for singleplayer only. The pose was put at most once in 0.15 s in a turn, and the feet swung with the body between two puts; in a singleplayer game it is put in every frame of a turn (docs/animations.md, 'The turn on the wall'). The named check passes in sp-cba, r-20261228-165959-1, with backend/climb/CLB-03-feet-on-the-wall-in-a-fast-turn, which fails without the change (r-20261228-151416-1). In a multiplayer game the wait stays, and the feet still leave the wall: without it other players see the climber drop 0.6 to 1.3 m for a moment. That is a trade between CLB-03 and MP-06 for the user, with the readings of both sides in plan/deferred/17-the-findings-0-1-0-ships-with.md, 'The trade in multiplayer'." }
   - { by: "claude-code/backend", at: 2026-12-28T19:10:00+01:00, note: "The user decided the multiplayer half on 2026-12-28 (human:casvanluijtelaar), 'keep it as is': the feet follow a turn at most once in 0.15 s there, so other players see a steady climber. No mod code changed for it. Changed spec/04-functional-requirements.md (CLB-03, and the value 'The feet while the climber turns' in section 1), spec/stories/player/US-008-use-my-weapons-on-the-rope.md (criterion 2), plan/deferred/17-the-findings-0-1-0-ships-with.md and docs/milestones/m14.md: in singleplayer the feet stay on the wall in every frame of a turn, in a multiplayer game they may swing off it in a fast one and are on it again within 0.15 s of its end." }
-verified: []
+verified:
+  - { by: "claude-code/tester", at: 2026-12-29T00:46:00+01:00 }
 ---
 
 # M06-016 A climber's feet leave the wall while they turn fast

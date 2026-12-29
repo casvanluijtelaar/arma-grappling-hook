@@ -46,6 +46,17 @@ _m set ["read", {
     ["agh_caught", "agh_corners", "agh_parts", "agh_spare", "agh_rope_hangs", "agh_holder", "agh_holderPart", "agh_item"] apply { _a getVariable [_x, objNull] }
 }];
 
+// (any) Whether two readings are the same, every number within 1 cm: a number loses its last digits between machines.
+_m set ["alike", {
+    params ["_a", "_b"];
+    if (_a isEqualType [] && { _b isEqualType [] }) exitWith {
+        private _f = (call skd_lib_acceptance_m14) get "alike";
+        count _a == count _b && { private _same = true; { if !([_x, _b select _forEachIndex] call _f) exitWith { _same = false } } forEach _a; _same }
+    };
+    if (_a isEqualType 0 && { _b isEqualType 0 }) exitWith { abs (_a - _b) < 0.01 };
+    _a isEqualTo _b
+}];
+
 // (body) The ropes up on the server.
 _m set ["ropes", { ["server", { (allMissionObjects "agh_anchor") select { !isNil { _x getVariable "agh_parts" } } }] call skd_fnc_on }];
 

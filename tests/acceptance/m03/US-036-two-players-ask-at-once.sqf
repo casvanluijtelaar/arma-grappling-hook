@@ -10,7 +10,8 @@
 // agh_holderChanged once (6.6 raises it on every machine with a player); the other's machine raises agh_refused [unit, "taken"], the hint
 // "Someone is on this rope."; and on the other's own machine, every frame from the arming until
 // 3 s after, the other is attached to nothing, has agh_onRope null and climb state OFF, and stays
-// within 0.3 m of where it stood. The winner lets go before the next round.
+// within 0.3 m of where it stood. The two stand either side of the rope: the one who gets on would shove with
+// their body whoever stood under it. The winner lets go before the next round.
 
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
@@ -22,7 +23,7 @@ private _who = ["p1", "p2"];
 for "_round" from 1 to 3 do {
     [format ["round %1: p1 and p2 ask at the same server time", _round], {
         params ["_anchor", "_units", "_who", "_m3"];
-        private _spots = [_m3 get "BESIDE", _m3 get "FOOT"];
+        private _spots = [[101.2, 123.4], [98.8, 123.4]];
         {
             [_x, { call ((call skd_lib_acceptance_m00) get "heal") }] call skd_fnc_on;
             [_x, { call ((call skd_lib_acceptance_m00) get "standing") && { vectorMagnitude velocity player < 0.05 } }, format ["%1 stands still", _x], 15] call skd_fnc_waitUntil;

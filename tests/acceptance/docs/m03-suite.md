@@ -36,3 +36,6 @@ The hints' text (FB-03), how a climber looks to another player, and a crash whil
 - `call` hands the caller's `_this` on, so a helper that takes nothing is called as `[] call`.
 - A unit standing within about 1 m of `p1` while `p1` gets on is shoved by `p1`'s unit, not by the mod.
 - Three game windows share one display, and the one that holds the focus takes the mouse, so p2's unit can turn by itself. `putAt` of M17's helpers sets p2's place and facing on p2's machine and waits for the place alone.
+- A player who joins starves the other game on the same machine to a few frames a second for some seconds, which ends a check `invalid`. A check whose player leaves does not bring it back: the next check's reset does.
+- A number loses its last digits between machines, so two machines' readings of a rope are compared within 1 cm (`alike` of M14's helpers).
+- A missed hook has its loose rope only where it lies near the touch of the hook that flew: a forged landing for a late joiner to find is reported where the thrown hook touches.

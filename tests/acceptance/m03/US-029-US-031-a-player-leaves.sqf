@@ -9,12 +9,13 @@
 // frame it no longer lists p1 among its players (docs/multiplayer.md, "Disconnect": at once),
 // and the rest of its state unchanged (length, bottom, item, source, facing, count); the unit, if
 // it stays behind, is on no rope. Then p2 gets on the rope from the menu, lets go
-// and retrieves it from the menu (US-031 criterion 2).
+// and retrieves it from the menu (US-031 criterion 2). p1 stays away: the next check's reset brings it back, and a
+// join inside this check starves p2's game on one machine.
 
 private _m0 = call skd_lib_acceptance_m00;
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
-private _who = ["p1", "p2"] select ("p2" in (call skd_fnc_machines));
+private _who = "p2";
 private _gone = ["p1"] call skd_fnc_player;
 [] call (_m3 get "getOnFoot");
 ["held at", [3] call (_m0 get "climbTo")] call skd_fnc_evidence;
@@ -50,7 +51,6 @@ private _before = [_anchor] call (_m3 get "srvState");
 
 ["a player gets on the freed rope", {
     params ["_who", "_anchor", "_m3"];
-    if (_who isEqualTo "p1") then { ["p1"] call skd_fnc_join };
     [_who, { !(((_this select 0) getVariable ["agh_ropeDrawn", []]) isEqualTo []) }, format ["%1 draws the rope", _who], 30, [_anchor]] call skd_fnc_waitUntil;
     private _unit = [_who] call skd_fnc_player;
     [_who, [104, 119, getTerrainHeightASL [104, 119]], 0] call skd_fnc_place;
@@ -62,5 +62,4 @@ private _before = [_anchor] call (_m3 get "srvState");
     [_who, { call ((call skd_lib_acceptance_m00) get "landed") }, format ["%1 lands", _who], 15] call skd_fnc_waitUntil;
     [_who, _unit, "Retrieve rope", 10] call skd_fnc_useAction;
     ["server", { allMissionObjects "agh_anchor" }, "==", [], format ["%1 takes the rope down", _who], 10] call skd_fnc_expectOn;
-    if (_who isEqualTo "p2") then { ["p1"] call skd_fnc_join };
 }, [_who, _anchor, _m3]] call skd_fnc_step;

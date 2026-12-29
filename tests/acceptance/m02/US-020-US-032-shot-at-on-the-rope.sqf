@@ -40,7 +40,9 @@ private _stays = {
 ["the rope is shot at and blasted at its middle", {
     params ["_top", "_g", "_anchor", "_stays"];
     ["p1", { call ((call skd_lib_acceptance_m00) get "recStart") }] call skd_fnc_on;
-    // Low on the rope: ACE knocks out a climber near the blast.
+    // Unhurt in this step: ACE knocks out a wounded climber in a blast, who then falls off (CLB-05).
+    [{ player allowDamage true }, [], "p1"] call skd_fnc_cleanup;
+    ["p1", { player allowDamage false; true }] call skd_fnc_on;
     [_g + 1, "slide"] call ((call skd_lib_acceptance_m02) get "holdAt");
     private _p = ["p1", { getPosASL player }] call skd_fnc_on;
     ["server", {
@@ -58,6 +60,7 @@ private _stays = {
     }, [_top]] call skd_fnc_on;
     [2] call ((call skd_lib_acceptance_m03) get "pass");
     ["shot at", _anchor, _p] call _stays;
+    ["p1", { player allowDamage true; true }] call skd_fnc_on;
     ["p1", { ((actionIDs player) apply { toLower ((player actionParams _x) select 0) }) select { "cut" in _x } }, "==", [], "no action cuts the rope", 2] call skd_fnc_expectOn;
 }, [_top, _g, _anchor, _stays]] call skd_fnc_step;
 

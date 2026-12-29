@@ -1,6 +1,6 @@
 // @check US-022 On a rope climbing up, climbing down, walking the wall and a push off drain half a second of stamina a second, holding on gives it back and sliding keeps it; out of stamina, climbing up, walking the wall and push off stop with the "out of stamina" refusal, holding, climbing down, sliding and letting go still work, and climbing up works again as soon as some stamina is back
 // @tags acceptance acceptance-m02 US-022 US-066 US-067 CLB-04 CLB-11 CLB-12 FB-03
-// @setups sp-cba dedicated-hc-cba
+// @setups sp-cba
 // @timeout 300
 //
 // US-022 criteria 1 to 3, US-066 criterion 5, US-067 criterion 6, CLB-04, without ACE advanced

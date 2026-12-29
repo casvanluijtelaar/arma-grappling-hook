@@ -5,7 +5,7 @@
 //
 // Before p2 joins p1 puts a rope up from a top, throws a hook onto open ground, whose rope is laid from where
 // it lies, and leaves a missed hook: a landing the server refuses, reported by p1's machine as a modified client
-// would (US-061). p1 is on the first rope as p2 joins. Then p2 plays every action and key on it.
+// would (US-061), where the thrown hook touches but at a speed no hook has. p1 is on the first rope as p2 joins. Then p2 plays every action and key on it.
 
 private _m3 = call skd_lib_acceptance_m03;
 private _m14 = call skd_lib_acceptance_m14;
@@ -19,8 +19,8 @@ private _m14 = call skd_lib_acceptance_m14;
     ["p1", [130, 100, _g], 180] call skd_fnc_place;
     private _r = ["agh_hook_short", [130, 90, _g]] call (_m14 get "thrown");
     [(_r select 1) select 2, "==", "rest", "the hook on open ground leaves its rope there"] call skd_fnc_expect;
-    ["p1", { acc_m01_forgeArgs = _this; true }, [[136, 100, _g + 0.1]]] call skd_fnc_on;
-    ["p1", "agh_hook_short", [], "params ['_p', '_o']; acc_m01_shot set ['forged', [['agh_hook_short', _o, acc_m01_forgeArgs select 0, [0, 0, 1], objNull, [30, 0, -1]]] call ((call skd_lib_acceptance_m01) get 'forge')]"] call (_m1 get "throw");
+    ["p1", { acc_m01_forgeArgs = _this; true }, [[136, 92, _g]]] call skd_fnc_on;
+    ["p1", "agh_hook_short", [136, 92, _g], "params ['_p', '_o']; acc_m01_shot set ['forged', [['agh_hook_short', _o, acc_m01_forgeArgs select 0, [0, 0, 1], objNull, [30, 0, -1]]] call ((call skd_lib_acceptance_m01) get 'forge')]"] call (_m1 get "throw");
     ["server", { private _h = allMissionObjects "agh_hook_holder"; count _h == 1 && { vectorMagnitude velocity (_h select 0) < 0.05 } }, "==", true, "one missed hook lies there", 20] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 
@@ -34,11 +34,16 @@ private _unit = ["p2"] call skd_fnc_player;
     private _all = ["server", { allMissionObjects "agh_anchor" }] call skd_fnc_on;
     {
         private _was = ["server", { _this call ((call skd_lib_acceptance_m14) get "read") }, [_x]] call skd_fnc_on;
-        ["p2", { _this call ((call skd_lib_acceptance_m14) get "read") }, "==", _was, "p2 has the rope's corners, parts, spare length and climber as the server has them", 5, [_x]] call skd_fnc_expectOn;
+        ["p2", { params ["_a", "_was"]; private _m = call skd_lib_acceptance_m14; [[_a] call (_m get "read"), _was] call (_m get "alike") }, "==", true, format ["p2 has the rope's corners, parts, spare length and climber as the server has them, %1", _was], 5, [_x, _was]] call skd_fnc_expectOn;
         [(([_x, ["p2"]] call (_m3 get "seenAlike")) select 0) select 1, "<", 1, "p2 draws it within 1 m of the server's"] call skd_fnc_expect;
     } forEach _all;
     ["p2", { (_this select 0) getVariable ["agh_holder", objNull] }, "==", ["p1"] call skd_fnc_player, "p2 sees p1 on the first rope", 5, [_anchor]] call skd_fnc_expectOn;
     private _at = ["server", { getPosASL ((allMissionObjects "agh_hook_holder") select 0) }] call skd_fnc_on;
+    {
+        [format ["the missed hook on %1: [each holder's place], [each loose end's place, its ropes, what they join]", _x], [_x, {
+            [(allMissionObjects "agh_hook_holder") apply { getPosASL _x }, (allMissionObjects "agh_loose_end") apply { [getPosASL _x, count (ropes _x), (ropes _x) apply { ropeEndPosition _x }, isObjectHidden _x] }]
+        }] call skd_fnc_on] call skd_fnc_evidence;
+    } forEach ["server", "p1", "p2"];
     ["p2", {
         private _h = allMissionObjects "agh_hook_holder";
         count _h == 1 && { ((getPosASL (_h select 0)) distance (_this select 0)) < 0.3 } && { ((allMissionObjects "agh_loose_end") findIf { (ropes _x) isNotEqualTo [] }) >= 0 }
