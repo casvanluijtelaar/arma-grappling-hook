@@ -24,26 +24,26 @@ Every key is a CBA keybind under **Grappling hooks** in the game's addon control
 
 Your weapon keys, sights, fire, reload and scroll menu are the game's own and work on the rope as below, "Weapons on the rope": your key for the primary weapon (1) and for the sidearm (2) switch to it on the rope as on the ground; looking up and down and turning on the rope is your mouse, as on foot.
 
-On getting on, a hint shows for 5 seconds with the keys you have bound to each of them (FB-04). How to select and throw a hook with the game is in `docs/thrown-hook.md`, "The items": the hooks are throwables, chosen with the game's throwable selection and thrown with its throw.
+On getting on, a hint shows for 5 seconds with the keys you have bound to each of them (FB-04). The hint of a refusal shows for 4 seconds from the last one (FB-03). Both end by one time, kept in `agh_hint_until` by `agh_fnc_hintEnd`, so the end of an older hint takes no newer one away. The game lets no script read what hint is on the screen, so a hint another mod or the mission shows within that time goes with it. How to select and throw a hook with the game is in `docs/thrown-hook.md`, "The items": the hooks are throwables, chosen with the game's throwable selection and thrown with its throw.
 
 ## The parts of a rope
 
 A rope lies over what is under it, and a player climbs one part of it at a time (CLB-13): a run steeper than about 50 degrees and at least 1.5 m high, which the server found as it laid the rope (`agh_parts`). `[anchor, part] call agh_fnc_ropePart` works out once on each machine, from the state alone, the line a climber's hip rests along on that part and the least and the greatest length of rope above the hip.
 
-**Getting on** (`agh_fnc_ropeWayOn`, on the server for the grant and on the player's machine for the menu). A part is in reach:
+**Getting on** (`agh_fnc_ropeWayOn`, on the server for the grant and on the player's machine for the menu). A part is in reach within 2.0 m of the feet, measured to the part itself:
 
-- **along it or at its foot**, within 2.0 m of the feet, with nothing solid between the player and where they would hang;
-- **from its top**, within 1.5 m across the ground of the edge the rope hangs over, that edge no more than 0.5 m below the feet and no higher over them than the room to climb over is, 1.25 m, as a parapet's top is, with nothing solid in the way over it, 0.7 m above it, and out to where they would hang. A player may stand up to 0.3 m past the edge, as one does on the front of a top narrower than they are.
+- **along it or at its foot**, with nothing solid in the way there at the height of a standing head, 1.7 m over the feet: up from the hip, across to the rope, and down to where they would hang. So a player gets on over a railing or a low wall, and not through a full wall, a closed window or a floor. The way straight from the hip counts too, for a place with a low ceiling or a low opening;
+- **from its top**, for a player behind the edge the rope hangs over, that edge no higher over their feet than the room to climb over is, 1.25 m, as a parapet's top is, with nothing solid in the way over it and out to where they would hang, at the head's height or the hip's, and 0.7 m over the edge at least. A player may stand up to 0.3 m past the edge, as one does on the front of a top narrower than they are.
 
 Of the parts in reach the player gets on the nearest they face: one whose way on lies less than 90 degrees from the way their body points, in toward the wall for a part along or below them, out over the drop for one from its top. Facing none, they get on the nearest in reach.
 
-**At an edge** a climb up stops in `AT_TOP`, at the anchor and at every other edge alike (CLB-06). Climb over puts the climber on top, off the rope, where there is room (CLB-08). They get on the next part as anyone does.
+**At an edge** a climb up stops in `AT_TOP`, at the anchor and at every other edge alike (CLB-06). Climb over puts the climber on top, off the rope, where there is room (CLB-08). The room goes up on each side with an edge that slopes across the way, up to 55 degrees and evenly, as the handrail of a staircase does: such an edge is no obstacle to itself, and a post, a wall or a step beside the climber is. They get on the next part as anyone does.
 
 **At a part's foot** a climb down ends standing on what is there, off the rope. Where that is a ledge so narrow that the climber hangs out past it, they are put on the ledge; where nothing there can be stood on, they are off the rope and fall.
 
 **A bend on the way**, from steep to steep, is climbed past without a stop. Above the hip the rope lies over each bend that stands out past the straight line to it (`agh_fnc_ropeOver`), and the climber swings about the last of those. Where that changes while they hang to a side of it, the rope takes up what it is then too long by at 2 m a second and pulls nobody there in a frame. On a part that leans out as it goes down, the face holds the hip out where the part has it, 0.4 m further out for each metre it leans out in a metre down, so the soles lie on the slope.
 
-`backend/climb/CLB-13-a-climber-goes-up-and-down-each-part-of-a-rope` holds this over a ledge, a wall, a steep slope and a slight bend.
+`backend/climb/CLB-13-a-climber-goes-up-and-down-each-part-of-a-rope` holds this over a ledge, a wall, a steep slope, a slight bend and a balcony's railing.
 
 ## The swing
 
