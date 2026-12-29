@@ -1,6 +1,6 @@
 // @check CLB-08 The room to climb over is sized to the crouch a climb over ends in, on a pitched roof and at a staircase's handrail too, and the room to stand up to the standing soldier, with each weapon in hand
 // @tags backend backend-m05 backend-climb CLB-08 CLB-15 CLB-16
-// @setups sp-cba sp-cba-ace
+// @setups sp-cba sp-cba-ace dedicated-hc-cba
 // @timeout 240
 
 // SPDX-License-Identifier: GPL-2.0-or-later
@@ -133,7 +133,7 @@ private _p1 = ["p1"] call skd_fnc_player;
     _hq enableSimulationGlobal false;
     _hq setPosASL [1060, 1100, _z];
     private _lip = [1059.81, 1105.99, _z + 2.53817];
-    ["server", { (([_this vectorAdd [0, -0.03, 1], _this vectorAdd [0, -0.03, -1]] call (call skd_lib_backend_lay get "ray")) param [0, [0, 0, 0]]) distance _this < 0.3 }, "the handrail stands", 20, _lip] call skd_fnc_waitUntil;
+    { [_x, { (([_this vectorAdd [0, -0.03, 1], _this vectorAdd [0, -0.03, -1]] call (call skd_lib_backend_lay get "ray")) param [0, [0, 0, 0]]) distance _this < 0.3 }, _x + " has the handrail", 20, _lip] call skd_fnc_waitUntil } forEach ["server", "p1"];
     private _rail = [-0.3, -0.15, 0, 0.15, 0.3] apply {
         private _p = _lip vectorAdd [_x, -0.03, 0];
         (((([_p vectorAdd [0, 0, 1], _p vectorAdd [0, 0, -1]] call (bk_lay get "ray")) param [0, [0, 0, -99]]) select 2) - (_lip select 2))
@@ -164,6 +164,9 @@ private _p1 = ["p1"] call skd_fnc_player;
         params ["_name", "_pos", "_dir"];
         ["p1", _pos, _dir] call skd_fnc_place;
         ["p1", { [_this select 0] call (call skd_lib_backend_rope get "landed") }, _name + ": p1 stands", 10, [_p1]] call skd_fnc_waitUntil;
+        // The server decides from where it has p1, whom the game may have moved a little off a narrow step.
+        private _own = ["p1", { getPosASL player }] call skd_fnc_on;
+        ["server", { (getPosASL (_this select 0)) distance (_this select 1) < 0.1 }, _name + ": the server has p1 where it stands", 10, [_p1, _own]] call skd_fnc_waitUntil;
         private _got = ["p1", { (_this select 0) setStamina 60; _this call (call skd_lib_backend_swing get "getOn") }, [_p1, _a], 20] call skd_fnc_on;
         [_name + ": where p1 stood, refusals", [_pos, (["p1", "agh_refused"] call skd_fnc_events) apply { _x get "args" }]] call skd_fnc_evidence;
         [_got, "==", true, _name + ": p1 is on the rope"] call skd_fnc_expect;
