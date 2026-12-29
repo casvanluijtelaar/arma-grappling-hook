@@ -59,5 +59,5 @@ Option 1 if the user sees the jump in the G7 hand over of a hitched swing, a sli
 2. `acceptance/m02/US-070-swing-in-through-an-opening` passes 20 of 20 in `dedicated-hc-cba` and `dedicated-hc-cba-ace`.
 3. `backend/climb/US-074-watchers-see-no-jump-in-a-long-frame` passes 20 of 20 in `dedicated-hc-cba` and `dedicated-hc-cba-ace`.
 4. A backend test of a slide in a swing (p1 6 m below the top pushes off and 0.3 s later slides to 14 m) and one of a let go 16 m up in open air, each logging every frame where the server and `hc1` draw p1's feet, the middle of the drawn `leftfoot` and `rightfoot`, find no change of a frame's step over 0.1 m on the frames moving faster than 0.3 m/s, 20 of 20 in both setups.
-5. An even swing and climb are still drawn with a change of a frame's step of at most 0.05 m (`backend/spk/SPK-08-watcher`, `acceptance/m03/US-057-1-2-watchers-see-a-smooth-climb-and-stop`).
+5. An even swing and climb are still drawn with a change of a frame's step of at most 0.05 m (`backend/spk/SPK-08-watcher`, `acceptance/m03/US-057-US-073-watched-by-another-player`).
 6. The climber's own machine moves no more than 0.05 s of the swing in a held frame (US-074 criterion 1).

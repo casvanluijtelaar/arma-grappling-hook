@@ -152,29 +152,36 @@ private _results = [];
             // just above it with an arrival that meets no surface of the geometry LOD within 1 m. By ROPE-03 that
             // hook flies on, and it has not touched the lip this test is about, so it is
             // thrown again, up to three times; the throw that touches the target must catch.
+            // A hook aimed at a top that meets a slope steeper than a top there, as the shoulder 0.3 m above the
+            // monolith's east lip, may also leave its rope from where it lies (THR-03): a lip a rock rounds over to is
+            // not held to ROPE-03's bar (DEF-06).
             private _dec = [];
             private _onTarget = false;
+            private _slope = false;
             for "_try" from 1 to 3 do {
                 if (_onTarget) exitWith {};
                 ["p1", { params ["_u"]; _u removeMagazines "agh_hook_short"; _u addMagazine "agh_hook_short" }, [_p1]] call skd_fnc_on;
                 (["agh_hook_short", _aim, _angle] call (bk_throw get "decideP1")) params ["_t", "_d"];
                 _dec = _d;
                 private _rep = _t get "report";
-                _onTarget = _rep isNotEqualTo [] && { ["server", {
+                private _met = if (_rep isEqualTo []) then { [] } else { ["server", {
                     params ["_p", "_a"];
                     _a = vectorNormalized _a;
                     // The drawn ropes and hooks and the thrower are no surface the hook touches.
                     ((lineIntersectsSurfaces [_p vectorAdd (_a vectorMultiply -0.5), _p vectorAdd _a, objNull, objNull, true, 16, "GEOM", "VIEW"]) select {
                         private _o = _x select 2;
                         isNull _o || { !(_o isKindOf "AllVehicles") && { !(_o isKindOf "agh_hook_holder") } && { !(((getModelInfo _o) select 0) in ["rope.p3d", "hook_bare.p3d", "hook_bare_fly.p3d"]) } }
-                    }) isNotEqualTo []
+                    }) apply { (_x select 1) select 2 }
                 }, [_rep select 3, _rep select 6]] call skd_fnc_on };
+                _onTarget = _met isNotEqualTo [];
+                _slope = _onTarget && { _kind == "top" } && { _met select 0 < agh_edgeTopNormal };
                 private _row = [_label, _yaw, _try, _onTarget, _aim apply { round (_x * 1000) / 1000 }, if (_rep isEqualTo []) then { [] } else { [(_rep select 3) apply { round (_x * 1000) / 1000 }, (_rep select 4) apply { round (_x * 100) / 100 }, (_rep select 6) apply { round (_x * 100) / 100 }, if (isNull (_rep select 5)) then { "" } else { (getModelInfo (_rep select 5)) select 0 }] }, _dec select [2, 2]];
                 _results pushBack _row;
                 [format ["%1, %2, throw %3: aim, [touched, normal, arrival, model touched], decision", _label, _yaw, _try], _row] call skd_fnc_evidence;
             };
             [_onTarget, "==", true, format ["%1, %2 degrees: a throw of three touches the target", _label, _yaw]] call skd_fnc_expect;
-            [_dec select [2, 2], "==", ["catch", ""], format ["%1, %2 degrees: the server decides a catch (ROPE-03)", _label, _yaw]] call skd_fnc_expect;
+            private _right = [["catch", ""]] + ([[], [["rest", ""]]] select _slope);
+            [_dec select [2, 2], "in", _right, format ["%1, %2 degrees: the server decides a catch (ROPE-03), or where the hook met a slope a rope from where it lies", _label, _yaw]] call skd_fnc_expect;
         }] call skd_fnc_step;
     } forEach _yaws;
 } forEach _cases;

@@ -32,6 +32,8 @@ The acceptance throws per rock class on the last two builds: `Land_StoneSharp_sm
 
 The rough lips of the backend test, run `r-20261209-212056-3`, landings and placements decided right: `Land_StoneSharp_small` 6 of 38 and 4 of 6, all its lips; `Land_StoneSharp_wall` 56 of 102 and 8 of 15; `Land_BluntRock_spike` 103 of 225 and 8 of 15; `Land_BluntRock_wallH` 99 of 224 and 6 of 18; `Land_SharpRock_monolith` 54 of 118 and 6 of 12; `Land_SharpRock_spike` 77 of 223 and 8 of 24.
 
+**The laid rope's landing** (M14) shows the same on the east lip of `Land_SharpRock_monolith`, read on 2026-12-29. The rock's shoulder there rises about 0.3 m above the lip, and the game's throw at the lip lands on it. In a strip 0.1 m wide across the shoulder, where the geometry LOD has a slope of about 56° with a top 0.1 m below its foot, a hook does not hold: it falls over the edge and leaves its rope from where it lies. On either side of the strip it holds. Two of nine such throws met the strip (`r-20261229-001310-1` in `sp-cba`, `r-20261229-012928-56` in `dedicated-hc-cba`). ROPE-03 takes a touch within 0.05 m above a top at its foot for a touch on that top, and the slope is higher than that. `backend/throw/ROPE-03-touch-reported-off-the-geometry` therefore takes a catch or a rope from where the hook lies for right where the hook met such a slope.
+
 ## The gap
 
 A hook thrown at a rough rock lip, which a player reads as a lip, misses on about one landing in five of the backend test (the readings above), where US-025 promises a cliff edge catches. The finder's reasons are "no top of the depth" for the most part, then "no lip within reach", "drop too short" and "lip closed"; and a throw at a face sometimes touches an underside, which ROPE-03 calls no edge.

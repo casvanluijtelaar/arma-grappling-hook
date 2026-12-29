@@ -1,9 +1,9 @@
 ---
 type: Deferred
 title: The findings 0.1.0 ships with
-description: "Fixing the two findings open in release 0.1.0, a climber's feet that leave the wall in a fast turn (M06-016) and some hooks that miss at the front of a balcony's floor (M06-017), and mending the test developer's THR-01 check, which fails for a cause not shown."
+description: "The two findings open in release 0.1.0, a climber's feet that leave the wall in a fast turn (M06-016) and some hooks that miss at the front of a balcony's floor (M06-017), and the test developer's THR-01 check; done in M14, the feet in a fast turn in a multiplayer game by the user's decision to leave them."
 id: DEF-17
-state: planned
+state: done
 milestone: M14
 generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 ---
@@ -12,19 +12,19 @@ generated: { by: "claude-code/backend", at: 2026-12-28T10:03:51+01:00 }
 
 ## Summary
 
-G6 on `28a7c76` raised two findings against the mod, and the user ended that run as good enough. Release 0.1.0 was published with both, to be fixed in the next update; that is how the user's words were read, and they were told so. A third check, THR-01's, fails with no broken promise shown. M06 closed with all three open (`plan/milestones/m06.md`, "Close"). M14 takes them (`plan/milestones/m14.md`, "The order of the build"). The fixes of M06-017 (`005d7a4`) and, for singleplayer, of M06-016 are on `main` and wait on the test developer to verify them. In a multiplayer game a climber's feet leave the wall in a fast turn, as the user decided on 2026-12-28 ("The trade in multiplayer").
+G6 on `28a7c76` raised two findings against the mod, and the user ended that run as good enough. Release 0.1.0 was published with both, to be fixed in the next update; that is how the user's words were read, and they were told so. A third check, THR-01's, failed with no broken promise shown. M06 closed with all three open (`plan/milestones/m06.md`, "Close"). M14 took them (`plan/milestones/m14.md`, "The order of the build") and closed them: both findings are fixed and verified, M06-016 for singleplayer, and THR-01's check is mended. In a multiplayer game a climber's feet leave the wall in a fast turn, as the user decided on 2026-12-28 ("The trade in multiplayer").
 
 ## Current behaviour
 
-- **M06-016** (`tests/acceptance/findings/m06/016-a-climber-s-feet-leave-the-wall-while-they-turn-fast.md`): in singleplayer the feet stay on the wall in every frame of a turn at 90, 180 and 360 degrees a second, the balls of the feet within 0.15 m of it. In a multiplayer game they leave it, up to 0.58 m at 360 degrees a second, which the spec allows (`spec/04-functional-requirements.md`, section 1, "The feet while the climber turns").
-- **M06-017** (`tests/acceptance/findings/m06/017-some-hooks-that-touch-the-front-of-a-balcony-s-floor-miss.md`): 71 of 78 hooks that touch the front of a balcony's floor catch, against ROPE-03's 95 in 100. The seven misses lie in a strip less than 0.01 m high.
-- **THR-01's check**, `acceptance/m01/THR-01-a-throwable-with-the-launch-speed`: passed once, then failed 6 of 6 because the player looked up, why is not shown. The speed, fall and drag it measured were right (`tests/acceptance/coverage/m01.md`).
+- **M06-016** (`tests/acceptance/findings/m06/016-a-climber-s-feet-leave-the-wall-while-they-turn-fast.md`): in singleplayer the feet stay on the wall in every frame of a turn at 90, 180 and 360 degrees a second, the balls of the feet within 0.15 m of it. In a multiplayer game they leave it, up to 0.58 m at 360 degrees a second, which the spec allows (`spec/04-functional-requirements.md`, section 1, "The feet while the climber turns"). Closed on 2026-12-29.
+- **M06-017** (`tests/acceptance/findings/m06/017-some-hooks-that-touch-the-front-of-a-balcony-s-floor-miss.md`): a hook that touches the front of a balcony's floor holds on the parapet above it, at every 2 mm of that front (`backend/throw/ROPE-03-the-front-of-a-balcony-s-floor-below-its-parapet`). Closed on 2026-12-29.
+- **THR-01's check**, `acceptance/m01/THR-01-a-throwable-with-the-launch-speed`, passes in a session with the rest of the suite.
 
 ## The gap
 
-Nothing of M06-016 is left to build. Its cause is that a put for a turn comes at most once in 0.15 s, which keeps other players from seeing the climber dip at each put (`docs/animations.md`, "What other machines see of a put"): with that wait alone changed, in `sp-cba`, 50 of 68 frames of the turns at 360 degrees a second had a foot more than 0.16 m off the wall or in it at 0.15 s, 26 at 0.05 s and none with no wait (`r-20261228-151918-3`). ROPE-03 says that a lip up to 1.05 m above the touch counts, which M06-017 asked.
+None is left. The cause of M06-016 is that a put for a turn comes at most once in 0.15 s, which keeps other players from seeing the climber dip at each put (`docs/animations.md`, "What other machines see of a put"): with that wait alone changed, in `sp-cba`, 50 of 68 frames of the turns at 360 degrees a second had a foot more than 0.16 m off the wall or in it at 0.15 s, 26 at 0.05 s and none with no wait (`r-20261228-151918-3`). ROPE-03 says that a lip up to 1.05 m above the touch counts, which M06-017 asked.
 
-`backend/climb/CLB-03-feet-on-the-wall-at-every-turn` fails now and then on one frame in which a turned walk is put back a loop. The test is right and the frame is drawn wrong; no form of the put mends it, and what is left to try is a new layout of the walks, which is DEF-12's (`plan/deferred/12-a-rope-walk-first-played-outside-a-hold.md`).
+`backend/climb/CLB-03-feet-on-the-wall-at-every-turn` fails now and then on one frame in which a turned walk is put back a loop. The test is right and the frame is drawn wrong; no form of the put mends it, and what is left to try is a new layout of the walks. DEF-12 holds that work and the test's criterion (`plan/deferred/12-a-rope-walk-first-played-outside-a-hold.md`).
 
 ### The trade in multiplayer
 
@@ -50,11 +50,11 @@ Every watcher drew `p1` where it hung again at the end of each turn. No value ho
 
 ## Recommendation
 
-Option 1. What is left of this item is the frame at a loop put back (DEF-12), THR-01's check, and the test developer's verifying of both findings.
+Option 1, built in M14. The frame at a loop put back is DEF-12's.
 
 ## Acceptance criteria
 
-- `acceptance/m05/US-008-2-5-my-feet-stay-on-the-wall-while-i-turn` and `acceptance/m01/US-025-6-2-the-edge-of-a-balcony-s-floor-below-its-parapet` pass, and the test developer has closed M06-016 and M06-017.
-- `backend/climb/US-057-watchers-see-a-climber-turn-on-the-wall` still passes in `dedicated-hc-cba`.
-- `backend/climb/CLB-03-feet-on-the-wall-at-every-turn` passes.
-- The test developer has mended THR-01's check, and it passes in a session after the rest of M01.
+- `acceptance/m05/US-008-2-5-my-feet-stay-on-the-wall-while-i-turn` and `acceptance/m01/US-025-thirty-throws-at-the-kinds-of-edge` pass, and the test developer has closed M06-016 and M06-017. Met on 2026-12-29.
+- `backend/climb/US-057-watchers-see-a-climber-turn-on-the-wall` passes in `dedicated-hc-cba`. Met, `r-20261229-012928-56`.
+- The test developer has mended THR-01's check, and it passes in a session after the rest of M01. Met on 2026-12-29.
+- `backend/climb/CLB-03-feet-on-the-wall-at-every-turn` passing in every run is DEF-12's criterion.

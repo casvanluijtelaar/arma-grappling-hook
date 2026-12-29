@@ -1,7 +1,7 @@
 // @check CLB-13 A climber goes up and down each part of a rope over a ledge, over a wall, down a steep slope and past a slight bend, gets on the part they face or the nearest, never one behind a wall, and climbs over at every edge
 // @tags backend backend-m14 backend-climb CLB-13 CLB-08 CLB-14 CLB-16 PR-06 PR-07 PR-08 ROPE-01 AUTH-06
-// @setups sp-cba dedicated-hc-cba
-// @timeout 420
+// @setups sp-cba dedicated-hc-cba dedicated-two-cba
+// @timeout 600
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
@@ -15,7 +15,9 @@
 // - over a container that stands 0.25 m further out than the one on it: one part with a slight bend on its way.
 // Every frame of each climb p1's machine reads the state, the part, the length of rope above the hip, and what lies
 // between the hip and a point 2 m out: anything there means the climber is in the wall. In every stop the rope is drawn
-// as the server has it (backend_rope, "expectDrawn"), with the part held through the hip.
+// as the server has it (backend_rope, "expectDrawn"), with the part held through the hip. With a second player in the game,
+// p2 watches from 14 m off: it draws the rope as the server has it at each stop, shows p1 in a rope state on each part, and
+// shows p1 off the rope where p1 stands after each climb over.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_swing;
@@ -24,6 +26,8 @@ call (bk_rope get "cleanup");
 call (bk_swing get "cleanup");
 private _p1 = ["p1"] call skd_fnc_player;
 ["p1", "agh_refused"] call skd_fnc_record;
+private _seers = call (bk_rope get "players");
+private _others = _seers - ["p1"];
 private _ground = getTerrainHeightASL [1000, 1035];
 private _boxH = 2.59;
 [{ removeMissionEventHandler ["EachFrame", missionNamespace getVariable ["bk_partEh", -1]] }, [], "p1"] call skd_fnc_cleanup;
@@ -67,6 +71,7 @@ private _on = {
     if (!_got) then { [_name + ": what the server answered, where p1 stood", [(["p1", "agh_refused"] call skd_fnc_events) apply { _x get "args" }, ["p1", { [getPosASL player, getDir player, animationState player] }] call skd_fnc_on, ["server", { _this call agh_fnc_ropeWayOn }, [_p1, bk_a]] call skd_fnc_on]] call skd_fnc_evidence };
     [_got, "==", true, _name + ": p1 is on the rope"] call skd_fnc_expect;
     [["agh_holder", "agh_holderPart"] apply { bk_a getVariable _x }, "==", [_p1, _want], _name + ": the server has p1 on that part"] call skd_fnc_expect;
+    { [_x, { params ["_u", "_a", "_part"]; "agh_rope_" in animationState _u && { (_a getVariable ["agh_holderPart", -2]) == _part } && { (_a getVariable ["agh_holder", objNull]) isEqualTo _u } }, format ["%1: %2 shows p1 on that part, in a rope state", _name, _x], 10, [_p1, bk_a, _want]] call skd_fnc_waitUntil } forEach _others;
 };
 // [name, input] call _go: p1 climbs that way until the climb ends or the rope's part does. Returns [state it ended in, frames,
 // lengths it began and ended at, the frames in which something lay before the hip as [length, what, m], the longest time the
@@ -116,7 +121,7 @@ private _up = {
     params ["_name"];
     private _r = [_name, "up"] call _go;
     [_r select 0, "==", "AT_TOP", _name + ": stops at the edge"] call skd_fnc_expect;
-    [bk_a, ["p1"], true] call (bk_rope get "expectDrawn");
+    [bk_a, _seers, true] call (bk_rope get "expectDrawn");
     _r
 };
 // [name, top z] call _over: p1 climbs over and stands on what is there, off the rope.
@@ -127,7 +132,8 @@ private _over = {
     [bk_a getVariable "agh_holderPart", "==", -1, _name + ": no part is held"] call skd_fnc_expect;
     ["p1", { (_this select 0) getVariable ["agh_climbState", ""] isEqualTo "OFF" && { [_this select 0] call (call skd_lib_backend_rope get "landed") } }, _name + ": p1 stands", 10, [_p1]] call skd_fnc_waitUntil;
     if (_z > 0) then { [(["p1", { getPosASL (_this select 0) }, [_p1]] call skd_fnc_on) select 2, "~=", [_z, 0.25], _name + ": on top"] call skd_fnc_expect };
-    [bk_a, ["p1"]] call (bk_rope get "expectDrawn");
+    [bk_a, _seers] call (bk_rope get "expectDrawn");
+    { [_x, { params ["_u", "_at"]; !("agh_rope_" in animationState _u) && { (getPosASLVisual _u) distance _at < 0.6 } }, format ["%1: %2 shows p1 off the rope where p1 stands", _name, _x], 10, [_p1, ["p1", { getPosASL player }] call skd_fnc_on]] call skd_fnc_waitUntil } forEach _others;
 };
 // [name, top z] call _off: down to the bottom of the part, onto their feet at that height.
 private _off = {
@@ -140,7 +146,8 @@ private _off = {
 };
 private _show = {
     params ["_name"];
-    ["p1", { !isNil { (_this select 0) getVariable "agh_ropeDrawn" } }, _name + ": p1 draws it", 10, [bk_a]] call skd_fnc_waitUntil;
+    { [_x, { !isNil { (_this select 0) getVariable "agh_ropeDrawn" } }, format ["%1: %2 draws it", _name, _x], 10, [bk_a]] call skd_fnc_waitUntil } forEach _seers;
+    { [_x, [((getPosASL bk_a) select 0) + 6, 1026, _ground], 0] call skd_fnc_place } forEach _others;
     [_name + ": corners, parts, end in the air", ["agh_corners", "agh_parts", "agh_rope_hangs"] apply { bk_a getVariable _x }] call skd_fnc_evidence;
 };
 
