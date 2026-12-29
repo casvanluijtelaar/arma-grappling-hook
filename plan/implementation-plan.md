@@ -18,7 +18,7 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 | Phase | Name | Milestones | Release | What a player gets |
 |---|---|---|---|---|
 | 1 | Up the wall | M00–M05, M17, M06 | 0.1.0 | The thrown hook, the placed hook and the grapple gun, which fires its own gun hooks as a throw and whose motor takes its holder up any rope; hooks that trail the game's rope; climbing with the mod's own animations, stepping off onto a balcony; ropes shared by a squad on a Windows dedicated server, with CBA alone. |
-| 2 | Every item, every mission | M14, M07–M09 | 0.2.0 | A rope that lies over the roofs, balconies, walls and rocks under it, and a throw that always leaves one; the 40mm grapple round and every item as ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
+| 2 | Every item, every mission | M14, M07–M09 | 0.2.0 | A rope that lies over the roofs, balconies, walls and rocks under it, and a throw that always leaves one; three hooks in place of six, one of them the grapple gun's of 100 m, and one 40mm grapple round, each ordinary equipment; the server admin's settings, switches and rope limit; ropes placed in the editor. |
 | 3 | The full first version | M10–M13, M16 | 1.0.0 | ACE3, Animated Grenade Throwing, Zeus and Enhanced Movement Rework; the player-hosted server and the Linux dedicated server; every story of the spec but US-068, whose swaying rope is deferred (DEF-03). |
 
 ## 2. The order of the milestones
@@ -34,7 +34,7 @@ Each phase ends in a release, made by `hemtt release` once gate G8 passes in the
 | 6 | [M17 Hooks that trail their rope, and the grapple gun's rope](milestones/m17.md) | 1 | SPK-10 | A thrown hook flies as the bare hook with its rope behind it and lies with it on a roof after a miss; a player fires the grapple gun at a roof, walks to its rope and goes up by its motor, swings onto a balcony and stands on it off the rope, and later retrieves the rope and loads the gun with it. |
 | 7 | [M06 First release on a real server](milestones/m06.md) | 1 | — | Release 0.1.0 runs on a Windows dedicated server with 20 ropes up and two players climbing, at the frame rate of the same mission without ropes. |
 | 8 | [M14 A rope that lies over what is under it](milestones/m14.md) | 2 | SPK-07 | A hook thrown just below a roof's edge hooks on it, its rope lies across the balcony below, and a player climbs it in two parts; a rope thrown over a wall is climbed on both sides. |
-| 9 | [M07 Fire a grapple round](milestones/m07.md) | 2 | — | A grapple round fired from an MX 3GL puts a rope on an edge beyond throwing reach. |
+| 9 | [M07 Four hooks, the 40mm grapple round among them](milestones/m07.md) | 2 | — | A player throws a hook, takes it back and places the same one, the grapple gun leaves a rope of 100 m, and a grapple round fired from an MX 3GL puts a rope on an edge beyond throwing reach. |
 | 10 | [M08 Server admin controls](milestones/m08.md) | 2 | — | An admin switches the thrown hook off and sets the rope limit to 2, and players see both rules hold. |
 | 11 | [M09 Ropes placed in the editor](milestones/m09.md) | 2 | — | A mission maker places ropes in the editor, is warned about one with no edge, and the mission starts with exactly one rope at each good one. |
 | 12 | [M10 ACE3](milestones/m10.md) | 3 | — | With ACE loaded, a player throws a hook with ACE's advanced throw, gets on through ACE interaction, and falls off when ACE knocks them out. |
