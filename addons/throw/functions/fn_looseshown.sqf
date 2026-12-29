@@ -3,7 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [loose] call agh_fnc_looseShown: the drawn hook of a hook that touched goes, and what took its place shows on this
-// machine (agh_fnc_looseShow). A holder its taker emptied stays hidden (THR-03).
+// machine (agh_fnc_looseShow). A holder its taker emptied stays hidden (THR-03). Where a laid rope shows, a loose rope another
+// machine made goes from sight here in the same frame: its maker takes it down, which reaches this machine some frames later.
 #include "..\script_component.hpp"
 
 params ["_l"];
@@ -15,6 +16,9 @@ if (!isNull _hook) then {
 };
 private _object = _l get "shows";
 _l set ["shows", objNull];
+if (!isNull (_l get "anchor")) then {
+    { { _x hideObject true } forEach (ropeSegments _x) } forEach (ropes (_l get "far"));
+};
 [_l get "anchor", true] call agh_fnc_ropeShow;
 _l set ["anchor", objNull];
 _l set ["showAt", -1];

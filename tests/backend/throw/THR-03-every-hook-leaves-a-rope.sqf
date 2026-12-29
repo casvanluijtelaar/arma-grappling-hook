@@ -1,7 +1,7 @@
 // @check THR-03 Every hook thrown or fired leaves a rope, from the edge it holds on or from where it lies still, with one cling where it touched, and a forged landing leaves none
 // @tags backend backend-m14 backend-throw THR-03 ROPE-11 FB-01 ROPE-05 RET-01 CFG-03 ROPE-07 THR-02 GUN-04 FB-02 SIG-01 AUTH-03 US-001 US-017 US-025 US-061 ROPE-03 PERF-06
-// @setups sp-cba sp-cba-ace dedicated-hc-cba
-// @timeout 600
+// @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-two-cba
+// @timeout 900
 
 // SPDX-License-Identifier: GPL-2.0-or-later
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
@@ -15,7 +15,8 @@
 // fired, and what making the hook that falls costs apart from the trace. Of each rope it holds the state a check may read
 // (spec/07-tech-stack.md, section 6.4), that p1 draws it as the server poses it, that p1 shows one rope and one hook in
 // every frame from the throw on (ROPE-11), and that a lying hook's rope is counted, retrieved from its hook and its coil
-// and, when its anchor is deleted, leaves its hook where it lay.
+// and, when its anchor is deleted, leaves its hook where it lay. With a second player in the game, p2 stands by: it shows one
+// rope and one hook in every frame too, draws each rope as the server poses it, and takes p1's rope back from its middle.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_throw;
@@ -23,6 +24,8 @@ call skd_lib_backend_gun;
 call skd_lib_backend_lay;
 call (bk_rope get "cleanup");
 private _p1 = ["p1"] call skd_fnc_player;
+private _others = (call (bk_rope get "players")) - ["p1"];
+{ [_x, [1012, 1033, getTerrainHeightASL [1012, 1033]], 270] call skd_fnc_place } forEach _others;
 { ["server", _x] call skd_fnc_record } forEach ["agh_decided", "agh_soundPlayed", "agh_ropeLaid"];
 // Every hook the server lets fall, as it is made: [hook, where, its class].
 bk_fell = [];
@@ -46,7 +49,7 @@ private _landed = {
     params ["_name", "_code", "_args"];
     private _n = ["agh_decided", "agh_soundPlayed", "agh_ropeLaid"] apply { count (["server", _x] call skd_fnc_events) };
     private _f = count bk_fell;
-    ["p1", { call (call skd_lib_backend_lay get "seenStart") }] call skd_fnc_on;
+    { [_x, { [_this select 0] call (call skd_lib_backend_lay get "seenStart"); true }, [_x != "p1"]] call skd_fnc_on } forEach (["p1"] + _others);
     private _t = createHashMapFromArray (["p1", _code, _args, 40] call skd_fnc_on);
     private _laid = ["server", "agh_ropeLaid", 25, _n select 2] call skd_fnc_waitEvent;
     bk_a = _laid select 0;
@@ -55,6 +58,12 @@ private _landed = {
     [_name + ": loose ropes, laid ropes and hooks p1 shows, and for how many frames", _seen] call skd_fnc_evidence;
     [_seen select { ((_x select 0) select 0) + ((_x select 0) select 1) != 1 }, "==", [], _name + ": one rope in every frame, loose or laid"] call skd_fnc_expect;
     [_seen select { ((_x select 0) select 2) != 1 }, "==", [], _name + ": one hook in every frame"] call skd_fnc_expect;
+    {
+        [_x, { !isNil { (_this select 0) getVariable "agh_ropeDrawn" } && { count agh_loose == 0 } }, format ["%1: %2 shows the rope and nothing of the hook in flight", _name, _x], 5, [bk_a]] call skd_fnc_waitUntil;
+        private _far = [_x, { call (call skd_lib_backend_lay get "seenStop") }] call skd_fnc_on;
+        [format ["%1: loose ropes, laid ropes and hooks %2 shows, and for how many frames", _name, _x], _far] call skd_fnc_evidence;
+        [_far isNotEqualTo [] && { (_far findIf { ((_x select 0) select 0) + ((_x select 0) select 1) != 1 || { ((_x select 0) select 2) != 1 } }) < 0 }, "==", true, format ["%1: %2 sees one rope and one hook in every frame", _name, _x]] call skd_fnc_expect;
+    } forEach _others;
     private _new = { params ["_ev", "_from"]; ((["server", _ev] call skd_fnc_events) select [_from]) apply { _x get "args" } };
     [_t, ["agh_decided", _n select 0] call _new, _laid, ["agh_soundPlayed", _n select 1] call _new, bk_fell select [_f],
         ["agh_corners", "agh_spare", "agh_parts", "agh_caught"] apply { bk_a getVariable _x }]
@@ -83,7 +92,7 @@ private _judge = {
     [bk_a getVariable "agh_bottomASL", "==", _c select -1, _name + ": the bottom is the rope's last corner"] call skd_fnc_expect;
     [(getPosASL bk_a) distance (_c select 0), "<", 0.05, _name + ": the anchor is at the hook"] call skd_fnc_expect;
     [(_rope select 2) findIf { _x params ["_top", "_bottom", "_out"]; (_top select 2) - (_bottom select 2) < 1.4 || { !(_out isEqualType 0) } }, "==", -1, _name + ": each part has a top over its bottom and a facing"] call skd_fnc_expect;
-    [bk_a, ["p1"]] call (bk_rope get "expectDrawn");
+    [bk_a, ["p1"] + _others] call (bk_rope get "expectDrawn");
     // The hook at the end the rope leaves, the rope tied at its eye.
     ["p1", {
         params ["_a"];
@@ -142,13 +151,20 @@ private _judge = {
             [_h distance ASLToAGL (_c select 0), "<", 1, "where the rope's hook lay"] call skd_fnc_expect;
             deleteVehicle _h;
         } else {
-            private _pos = if (_where == "its hook") then { (_c select 0) vectorAdd [0, -1.5, 0] } else { (_c select -1) vectorAdd [0, 2.2, 0] };
-            ["p1", { (_this select 0) removeMagazines "agh_hook_long" }, [_p1]] call skd_fnc_on;
-            ["p1", _pos, 0] call skd_fnc_place;
-            ["p1", bk_a] call (bk_rope get "retrieve");
+            private _pos = switch (_where) do {
+                case "its hook": { (_c select 0) vectorAdd [0, -1.5, 0] };
+                case "its coil": { (_c select -1) vectorAdd [0, 2.2, 0] };
+                default { (((_c select 0) vectorAdd (_c select -1)) vectorMultiply 0.5) vectorAdd [1.5, 0, 0] };
+            };
+            private _who = ["p1", _others param [0, "p1"]] select (_where == "its middle");
+            [_who, { player removeMagazines "agh_hook_long"; if (backpack player isEqualTo "") then { player addBackpack "B_AssaultPack_rgr" } }] call skd_fnc_on;
+            [_who, _pos, 0] call skd_fnc_place;
+            [_where + ": m from the middle's player to the rope's two ends", [_pos distance (_c select 0), _pos distance (_c select -1)]] call skd_fnc_evidence;
+            [_who, bk_a] call (bk_rope get "retrieve");
         };
-        ["p1", { count agh_rope_drawn == 0 && { isNull ((agh_rope_list - [objNull]) param [0, objNull]) } }, "p1 draws and lists it no more", 5] call skd_fnc_waitUntil;
-    } forEach ["its hook", "its coil", "broken"];
+        { [_x, { count agh_rope_drawn == 0 && { isNull ((agh_rope_list - [objNull]) param [0, objNull]) } }, _x + " draws and lists it no more", 5] call skd_fnc_waitUntil } forEach (["p1"] + _others);
+    } forEach ["its hook", "its coil", "its middle", "broken"];
+    { [_x, [1012, 1033, _ground], 270] call skd_fnc_place } forEach _others;
 }] call skd_fnc_step;
 
 ["a hook that hits a vehicle, a person, a fence, a tree or a bush goes on to the ground", {
@@ -231,6 +247,7 @@ private _judge = {
 
 ["no hook really thrown or fired is refused, and what the check reads of each", {
     private _rows = [];
+    private _carried = [];
     // [origin, touched, arrival] of each landing the server took, as it is in the queue.
     bk_took = [];
     private _eh = addMissionEventHandler ["EachFrame", {
@@ -254,6 +271,21 @@ private _judge = {
         private _r = [format ["shot %1 m off", _x], { _this call (call skd_lib_backend_gun get "fire") }, [_p1, [1000, 1030 - _x, _ground]]] call _landed;
         [format ["shot %1 m off", _x], _r, agh_gunSpeed] call _read;
     } forEach [4, 20, 60, 95];
+    // Thrown while the thrower is carried along, as from a run or off the back of something that drives: the hook flies
+    // as the game throws it, unsteered. The speed it is taken to have left with is read and not judged.
+    {
+        _x params ["_way", "_vel"];
+        [[1000, 1030, _ground], 180] call (bk_throw get "stand");
+        ["p1", { bk_carry = _this; bk_carryEh = addMissionEventHandler ["EachFrame", { player setVelocity [bk_carry select 0, bk_carry select 1, (velocity player) select 2] }]; true }, _vel] call skd_fnc_on;
+        [{ removeMissionEventHandler ["EachFrame", missionNamespace getVariable ["bk_carryEh", -1]] }, [], "p1"] call skd_fnc_cleanup;
+        private _name = "thrown while carried " + _way;
+        private _r = [_name, { private _t = _this call (call skd_lib_backend_throw get "throw"); removeMissionEventHandler ["EachFrame", bk_carryEh]; bk_carryEh = -1; player setVelocity [0, 0, 0]; _t }, [_p1, "agh_hook_short", [], 45]] call _landed;
+        [_name + ": what it touched", ((_r select 0) get "report") param [3, []]] call skd_fnc_evidence;
+        private _n = count _rows;
+        [_name, _r, agh_throwSpeed] call _read;
+        _carried pushBack (_rows deleteAt _n);
+    } forEach [["ahead at 6 m/s", [0, -6, 0]], ["back at 6 m/s", [0, 6, 0]], ["to the side at 6 m/s", [6, 0, 0]]];
+    ["thrown from a mover: outcome, [how near the claimed flight passes the origin, m, speed there], that speed over the launch speed", _carried] call skd_fnc_evidence;
     // A hook that glances off, or is gone in the air, reads no velocity it came in with: the thrower's machine works the
     // arrival out from the launch (agh_fnc_hookContact), by the way flown across the ground or, near straight up, by the
     // time. No throw here makes the engine raise either event, and it raises none for a hook a script deletes, so the

@@ -30,4 +30,4 @@ if (_best isEqualTo -1) exitWith {};
 private _l = agh_loose get _best;
 [_l, objNull, _anchor] call agh_fnc_looseShow;
 // A machine without a player draws no hook to wait for.
-if ((_l get "state") isNotEqualTo "joining") then { [_best] call agh_fnc_looseRemove };
+if ((_l get "state") isNotEqualTo "joining") then { _l set ["anchor", _anchor]; [_best] call agh_fnc_looseRemove };

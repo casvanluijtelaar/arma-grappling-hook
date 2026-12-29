@@ -40,6 +40,8 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         private _out = agh_climb_hold get "out";
         _u setPosASL ((_top vectorAdd (_out vectorMultiply 6)) vectorAdd [0, 0, -9]);
         _u enableSimulation false;
+        // The hold draws its climber's own rope (agh_fnc_holdFrame), so the client that stopped it draws it itself.
+        agh_climb_eh = addMissionEventHandler ["EachFrame", { [agh_climb_hold get "anchor"] call agh_fnc_ropeDraw }];
         true
     }, [_p1]] call skd_fnc_on;
     ["server", { ((getPosASL (_this select 0)) distance2D (getPosASL (_this select 1))) > 5 }, "the server sees p1 moved", 10, [_p1, _a]] call skd_fnc_waitUntil;
@@ -68,6 +70,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
 ["the hold back on, p1 swings home and slides to the ground", {
     ["p1", {
         (_this select 0) enableSimulation true;
+        removeMissionEventHandler ["EachFrame", agh_climb_eh];
         agh_climb_eh = addMissionEventHandler ["EachFrame", { call agh_fnc_holdFrame }];
         true
     }, [_p1]] call skd_fnc_on;

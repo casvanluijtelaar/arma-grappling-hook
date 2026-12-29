@@ -525,8 +525,11 @@ bk_lay = createHashMapFromArray [
     // [] call seenStart, on a machine with a player: until [] call seenStop, keeps for every frame what this machine shows of
     // the hooks thrown from now on (ROPE-11): [loose ropes, laid ropes, hooks], a hook being one drawn in flight, a falling
     // one or the one of a laid rope. seenStop returns each different reading in turn as [reading, frames], from the first
-    // frame with a loose rope on.
+    // frame with a loose rope on. With [true], on a machine of a player who did not throw, whose loose rope is the thrower's
+    // as the engine brings it, from the first frame with a hook on.
     ["seenStart", {
+        params [["_other", false]];
+        bk_seenOther = _other;
         bk_seen = [];
         bk_seenOld = +agh_rope_list;
         bk_seenEh = addMissionEventHandler ["EachFrame", {
@@ -534,13 +537,15 @@ bk_lay = createHashMapFromArray [
             private _loose = values agh_loose;
             private _shows = { !isNull _x && { !isObjectHidden _x } };
             private _now = [
-                { !isNull (_x get "rope") } count _loose,
+                if (bk_seenOther) then {
+                    { private _r = (ropes _x) param [0, objNull]; !isNull _r && { !isObjectHidden ((ropeSegments _r) param [0, objNull]) } } count (nearestObjects [player, ["agh_loose_end"], 200])
+                } else { { !isNull (_x get "rope") } count _loose },
                 { !isNil { _x getVariable "agh_ropeDrawn" } } count _new,
                 ({ (_x get "hook") call { !isNull _this && { !isObjectHidden _this } } } count _loose)
                     + (_shows count (nearestObjects [player, ["agh_hook_falling"], 200]))
                     + ({ private _h = (agh_rope_drawn getOrDefault [netId _x, createHashMap]) getOrDefault ["hook", objNull]; !isNull _h && { !isObjectHidden _h } } count _new)
             ];
-            if (bk_seen isEqualTo [] && { (_now select 0) == 0 }) exitWith {};
+            if (bk_seen isEqualTo [] && { (_now select ([0, 2] select bk_seenOther)) == 0 }) exitWith {};
             if (bk_seen isNotEqualTo [] && { ((bk_seen select -1) select 0) isEqualTo _now }) then { private _e = bk_seen select -1; _e set [1, (_e select 1) + 1] } else { bk_seen pushBack [_now, 1] };
         }];
     }],
