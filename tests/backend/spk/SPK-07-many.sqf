@@ -85,9 +85,9 @@ private _judged = [];
         ["p1", { count agh_rope_drawn == 0 }, "p1 draws none of them", 10] call skd_fnc_waitUntil;
     }] call skd_fnc_step;
 } forEach [
-    [0.25, 0.45, "one hook alone", [1, 1], 0], [0.25, 0.45, "ten hooks within a second", [0, 10], 0.1], [0.25, 0.45, "ten hooks in one frame", [0, 10], 0],
-    [0.5, 0.45, "one hook alone", [1, 1], 0], [0.5, 0.45, "ten hooks within a second", [0, 10], 0.1], [0.5, 0.45, "ten hooks in one frame", [0, 10], 0],
-    [0.5, 0.25, "one hook alone", [1, 1], 0], [0.5, 0.25, "ten hooks within a second", [0, 10], 0.1], [0.5, 0.25, "ten hooks in one frame", [0, 10], 0]
+    [0.25, 0.9, "one hook alone", [1, 1], 0], [0.25, 0.9, "ten hooks within a second", [0, 10], 0.1], [0.25, 0.9, "ten hooks in one frame", [0, 10], 0],
+    [0.5, 0.9, "one hook alone", [1, 1], 0], [0.5, 0.9, "ten hooks within a second", [0, 10], 0.1], [0.5, 0.9, "ten hooks in one frame", [0, 10], 0],
+    [0.5, 0.45, "one hook alone", [1, 1], 0], [0.5, 0.45, "ten hooks within a second", [0, 10], 0.1], [0.5, 0.45, "ten hooks in one frame", [0, 10], 0]
 ];
 ["the bar of SPK-07: under 1 ms of trace in every frame, each rope within 0.5 s", {
     // A bar the spike misses is a reading, reported with the result (docs/milestones/m14.md).

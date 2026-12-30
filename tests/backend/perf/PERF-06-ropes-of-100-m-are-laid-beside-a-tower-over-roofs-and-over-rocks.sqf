@@ -9,12 +9,13 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // What no other test covers: a rope longer than 30 m. SPK-07-many reads the queue on objects one at a time, 30 m of
 // rope at each; here the flights go up and down a tower of 53 m, 40 m to 90 m over six houses in a row and as far over
-// rocks, as only the grapple gun's hook flies, and each is laid at 30 m and at 100 m. PERF-06 holds the trace to targets
-// and not to limits, so its readings, and FB-01's 1 s for one hook, are evidence beside their targets and no bar here
-// (docs/milestones/m07.md); what is asserted is that every flight leaves its rope and that a rope is drawn with no more
-// objects than PERF-01 allows.
+// rocks, as only the grapple gun's hook flies, and each is laid at 30 m and at 100 m. What is asserted is that every
+// flight leaves its rope, that one hook's rope is up within FB-01's 1 s, and that a rope is drawn with no more objects than
+// PERF-01 allows. What the laying costs the server, its frame rate and its longest frame, and how long the last of ten
+// waits, are read and reported and hold nothing (PERF-06).
 
 call skd_lib_backend_lay;
+private _fps = diag_fps;
 private _u = ["p1"] call skd_fnc_player;
 private _wasLong = agh_ropeLengthLong;
 [{ agh_ropeLengthLong = _this select 0 }, [_wasLong], "server"] call skd_fnc_cleanup;
@@ -63,6 +64,8 @@ private _none = 0;
 private _mostObjs = 0;
 // The most objects of a rope over what PERF-01 allows it.
 private _over = -1e6;
+// The longest wait of one hook, s.
+private _wait = 0;
 private _drawn = { params ["_n"]; ["p1", { count agh_rope_drawn == (_this select 0) }, format ["p1 draws %1 ropes", _n], 20, [_n]] call skd_fnc_waitUntil };
 // What p1 pays to draw each rope anew: [objects of it that are rope, ms working it out, ms drawing].
 private _drawCost = {
@@ -82,6 +85,7 @@ private _drawCost = {
     [format ["each flight alone, %1 m of rope", _length], {
         agh_ropeLengthLong = _length;
         private _busy = [];
+        private _frames = [];
         private _rows = _flights apply {
             _x params ["_name", "_from", "_f"];
             agh_lay_log = [];
@@ -96,7 +100,9 @@ private _drawCost = {
             // A straight has at most four, and one more for each 9 m; the coil one for each 9 m and at most 29; and the hook.
             _over = _over max (_objects - 4 * count (_a getVariable "agh_corners") - 2 * ceil (_length / 9) - 30);
             _busy append ((_log apply { _x select 0 }) select { _x > 0 });
+            _frames append (_log apply { _x select 5 });
             private _still = _l get (["landedAt", "stillAt"] select (_l getOrDefault ["dropped", false]));
+            _wait = _wait max ((_l get "laidAt") - _still);
             private _ms = 0;
             { _ms = _ms + (_x select 0) } forEach _log;
             private _state = _names apply { _a getVariable _x };
@@ -107,7 +113,8 @@ private _drawCost = {
             _row
         };
         ["name, caught, corners, parts, m left over, units, ms of trace in all, most ms in a frame, s from lying still until laid, ms putting it up, characters of its state, objects, ms working out the pose, ms drawing", _rows] call skd_fnc_evidence;
-        ["one hook: longest wait, s (target 1, FB-01), and the frames with trace of 1 ms and over, % (target 5, PERF-06)", [selectMax (_rows select { count _x > 2 } apply { _x select 8 }), 100 * ({ _x >= 1 } count _busy) / (count _busy max 1), count _busy]] call skd_fnc_evidence;
+        ["one hook: longest wait, s; ms of trace in a frame, mean and most", [selectMax (_rows select { count _x > 2 } apply { _x select 8 }), _busy call BIS_fnc_arithmeticMean, selectMax _busy]] call skd_fnc_evidence;
+        ["the server while it lays one: frames a second, longest frame, ms", [1000 / (_frames call BIS_fnc_arithmeticMean), selectMax _frames]] call skd_fnc_evidence;
     }] call skd_fnc_step;
 } forEach [30, 100];
 
@@ -122,7 +129,9 @@ private _drawCost = {
         private _late = _landings apply { (_x getOrDefault ["laidAt", 1e6]) - (_x get (["landedAt", "stillAt"] select (_x getOrDefault ["dropped", false]))) };
         _none = _none + ({ _x > 1e3 } count _late);
         private _trace = _log apply { _x select 0 };
-        ["frames of trace, most ms in one, those of 1 ms and over, longest wait of a rope, s", [count _trace, selectMax _trace, { _x >= 1 } count _trace, selectMax _late]] call skd_fnc_evidence;
+        ["frames of trace, most ms in one, longest wait of a rope, s", [count _trace, selectMax _trace, selectMax _late]] call skd_fnc_evidence;
+        private _frames = _log apply { _x select 5 };
+        ["the server while it lays ten: frames a second, longest frame, ms", [1000 / (_frames call BIS_fnc_arithmeticMean), selectMax _frames]] call skd_fnc_evidence;
         ["ms of making each hook that falls: mean, most", (_log select { _x select 3 } apply { _x select 7 }) call { [_this call BIS_fnc_arithmeticMean, selectMax _this] }] call skd_fnc_evidence;
         ["ms of putting each rope up: mean, most", (_log select { _x select 4 } apply { _x select 8 }) call { [_this call BIS_fnc_arithmeticMean, selectMax _this] }] call skd_fnc_evidence;
         [10] call _drawn;
@@ -138,8 +147,10 @@ private _drawCost = {
     }] call skd_fnc_step;
 } forEach [[30, "ten hooks in one frame", 0], [100, "ten hooks within a second", 0.1], [100, "ten hooks in one frame", 0]];
 
-["every hook left its rope, and none is drawn with more objects than PERF-01 allows", {
+["every hook left its rope, one alone within 1 s, and none is drawn with more objects than PERF-01 allows", {
     [_none, "==", 0, "landings with no rope"] call skd_fnc_expect;
+    [_wait, "<=", 1, "s from lying still to its rope, the longest of one hook alone (FB-01)"] call skd_fnc_expect;
+    ["the server's frames a second before any rope was laid", _fps] call skd_fnc_evidence;
     ["the most objects of one rope", _mostObjs] call skd_fnc_evidence;
     [_over, "<=", 0, "objects of a rope over what its length and corners allow"] call skd_fnc_expect;
 }] call skd_fnc_step;
