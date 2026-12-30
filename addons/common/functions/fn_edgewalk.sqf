@@ -2,11 +2,14 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// [startASL, toward, maxWalk, floorLevel] call agh_fnc_edgeWalk: from a point on a surface, walks
+// [startASL, toward, maxWalk, floorLevel, state, units] call agh_fnc_edgeWalk: from a point on a surface, walks
 // toward the rope's side (horizontal) the way a hook is dragged when the rope is pulled, and judges each place
 // the surface falls away (agh_fnc_edgeJudge), until one is an edge or the walk has gone maxWalk (ROPE-03).
 // floorLevel is whether the start lies on a top as level as the top-normal setting.
 // Returns [found, reason, lipASL, host].
+// With units left out the walk is done in one go. With units, about 0.06 ms each, it stops once they are spent and returns
+// [], and state, an array that was [] at its start, takes it on in a later call (agh_fnc_placeLook). A place to judge, the
+// dearest step, comes first in a call, so that none has it and other steps too.
 //
 // Steps of 0.1 m. Each probe starts the catch height above the surface, so the hook is dragged up and over what
 // rises in its way (a railing, a parapet, a sill), and reaches the drop setting below it. The surface falls
@@ -18,50 +21,49 @@
 // is there.
 #include "..\script_component.hpp"
 
-params ["_t", "_u", "_max", "_floorLevel"];
+params ["_t", "_u", "_max", "_floorLevel", ["_state", []], ["_units", 1e6]];
 // Heights against the catch height are judged to 0.05 m (ROPE-03): a 1 m parapet stands within a few
 // millimetres of 1 m, as the rim of Land_Cargo_HQ_V1_F stands 1.003 m above its roof.
 private _faceH = agh_edgeCatchHeight + 0.05;
 private _drop = agh_edgeDrop;
 private _depth = agh_edgeTopDepth;
 private _topN = agh_edgeTopNormal;
-private _z = _t select 2;
-private _last = 0;
 // The level surface the hook has crossed: the longest run of level steps, and where the last one was. A lip up
 // to 0.6 m beyond a level run the top-depth setting long holds the hook: a rounded shoulder, or a railing,
 // parapet or sill the hook is dragged up onto.
 // A hook on a level top lies on all of it, so the run counts the level top behind it too, up to the top-depth
 // setting: a hook that lands just behind a parapet lies on the floor behind it.
-private _run = [0, 0.1] select _floorLevel;
-if (_floorLevel) then {
+private _run0 = [0, 0.1] select _floorLevel;
+if (_floorLevel && { _state isEqualTo [] }) then {
+    private _z = _t select 2;
     for "_b" from 0.05 to (_depth + 0.01) step 0.05 do {
         private _pb = _t vectorAdd (_u vectorMultiply -_b);
         private _hb = [[_pb select 0, _pb select 1, _z + 0.15], [_pb select 0, _pb select 1, _z - 0.15]] call agh_fnc_edgeRay;
         if (_hb isEqualTo []) then { _hb = [[_pb select 0, _pb select 1, _z + 0.15], [_pb select 0, _pb select 1, _z - 0.15], _u, _z, _hb] call agh_fnc_edgeDown };
         if (_hb isEqualTo [] || { ((_hb select 1) select 2) < _topN }) exitWith {};
-        _run = 0.1 + _b;
+        _run0 = 0.1 + _b;
     };
 };
-private _bestRun = _run;
-private _lastLevel = [-1, 0] select _floorLevel;
 // The level run the last level step ended, its height, and where the walk last judged a fall: a top that rounds
 // over to a lip (ROPE-03 part 1) is that run, the top-depth setting long, within 1.2 m before the lip with no fall
 // judged between, which the walk has already crossed, so the judge need not look for it again.
-private _levelRun = _run;
-private _levelZ = _z;
-private _judgedAt = -1;
-private _res = [false, "no lip within reach", [], objNull];
-private _obst = [];
-private _obstS = -1;
+if (_state isEqualTo []) then {
+    _state append [0.1, _t select 2, 0, _run0, _run0, [-1, 0] select _floorLevel, _run0, _t select 2, -1, [false, "no lip within reach", [], objNull], [], -1, 0];
+};
+_state params ["_from", "_z", "_last", "_run", "_bestRun", "_lastLevel", "_levelRun", "_levelZ", "_judgedAt", "_res", "_obst", "_obstS", "_judged"];
+private _whole = _units >= 1e6;
+private _begun = false;
 private _done = false;
-private _judged = 0;
-for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
+private _paused = false;
+for "_s" from _from to (_max + 0.05) step 0.1 do {
     if (_done) exitWith {};
+    if (_units <= 0) exitWith { _paused = true; _from = _s };
+    _units = _units - 1;
     private _p = _t vectorAdd (_u vectorMultiply _s);
     private _pt = [_p select 0, _p select 1, _z + _faceH];
     private _pd = [_p select 0, _p select 1, _z - _drop];
     private _h = EDGE_RAY(_pt,_pd);
-    if (_h isEqualTo [] || { ((_h select 0) select 2) < _z - 0.3 }) then { _h = [_pt, _pd, _u, _z, _h] call agh_fnc_edgeDown };
+    if (_h isEqualTo [] || { ((_h select 0) select 2) < _z - 0.3 }) then { _h = [_pt, _pd, _u, _z, _h] call agh_fnc_edgeDown; _units = _units - 1 };
     // A probe whose first surface faces down started inside something solid: the hook cannot be dragged there.
     if (_h isNotEqualTo [] && { ((_h select 1) select 2) < 0 }) exitWith {};
     private _hz = if (_h isEqualTo []) then { -1e6 } else { (_h select 0) select 2 };
@@ -91,7 +93,11 @@ for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
     // 60 to 70 degrees falls less than 0.3 m in a step, and less still to a walk that crosses it at a slant,
     // as a hook pulled at 45 degrees across a rock's lip does. The drop is then followed down the face.
     private _turn = !_climbed && { _h isNotEqualTo [] } && { _hz >= _z - 0.3 } && { ((_h select 1) select 2) < _topN } && { _lastLevel >= 0 } && { _judgedAt < _lastLevel } && { _s - _lastLevel <= 0.25 } && { _hz < _levelZ - 0.05 };
-    if (!_climbed && { _hz < _z - 0.3 || _turn } && { _judged < 3 }) then {
+    private _judge = !_climbed && { _hz < _z - 0.3 || _turn } && { _judged < 3 };
+    // Nothing of this step is kept yet, so the next call takes it again.
+    if (_judge && _begun && !_whole) exitWith { _paused = true; _from = _s };
+    _begun = true;
+    if (_judge) then {
         private _l = [];
         if (_obstS >= 0 && { _s - _obstS < 0.15 }) then { _l = +_obst } else {
             // Where the surface ends, between the last probe on it and this one; or where the level top ends,
@@ -114,6 +120,7 @@ for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
             _l set [2, _lz];
         };
         _judged = _judged + 1;
+        _units = _units - 4;
         private _ls = (_l vectorDiff _t) vectorDotProduct _u;
         private _round = _lastLevel >= 0 && { _judgedAt < _lastLevel } && { _levelRun >= _depth } && { _ls - _lastLevel <= 1.25 } && { _levelZ - (_l select 2) <= _faceH } && { _levelZ - (_l select 2) >= -0.15 };
         private _j = [_l, _u, _bestRun >= _depth && { _lastLevel >= 0 } && { _s - _lastLevel <= 0.6 }, _round, _lastLevel < 0] call agh_fnc_edgeJudge;
@@ -133,5 +140,10 @@ for "_s" from 0.1 to (_max + 0.05) step 0.1 do {
         };
     };
     _last = _s;
+};
+if (_paused) exitWith {
+    _state resize 0;
+    _state append [_from, _z, _last, _run, _bestRun, _lastLevel, _levelRun, _levelZ, _judgedAt, _res, _obst, _obstS, _judged];
+    []
 };
 _res

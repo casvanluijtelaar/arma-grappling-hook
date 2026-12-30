@@ -4,7 +4,7 @@
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // Post-init: the server starts the rope count, clears the rope a respawned unit comes with and frees the
 // rope of a player who leaves; a machine with a player adds the player's actions to each unit it controls,
-// and again when a mission has removed them (C6).
+// and again when a mission has removed them (C6), and looks whether the player stands where a hook can be placed (PLC-01).
 #include "script_component.hpp"
 
 if (isServer) then {
@@ -35,4 +35,5 @@ if (hasInterface) then {
     [{
         if (!isNull player) then { [player] call agh_fnc_addActions };
     }, 1] call CBA_fnc_addPerFrameHandler;
+    [{ call agh_fnc_placeLook }, AGH_PLACE_LOOK] call CBA_fnc_addPerFrameHandler;
 };

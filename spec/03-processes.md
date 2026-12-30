@@ -52,7 +52,7 @@ Runs on the server for every reported landing of a thrown hook, a 40mm round or 
 
 ## PR-05 Place a hook
 
-1. [player] Stands at an edge with a grappling hook, chosen for a throw or not, and chooses "Place hook" with the length they want: each length they carry is a choice of its own (PLC-01, CTL-02).
+1. [client] While the player carries a grappling hook on foot, looks for an edge as they move and offers "Place hook" where it finds one (PLC-01, PERF-08). [player] Stands at an edge with the hook, chosen for a throw or not, and chooses "Place hook" with the length they want: each length they carry is a choice of its own (PLC-01, CTL-02).
 2. [client] Sends the server the request with the item class.
 3. [server] Checks the item is in the player's inventory and switched on, runs the top-side edge check within reach of the player's feet (PLC-01), and checks the rope count. Refusals: no edge here; switched off; rope limit.
 4. [server] Removes the item from the player, plays the hook's cling at the lip (FB-02), works out the rope's corners and parts from the lip down the drop to the first thing a player can stand on (ROPE-10), and creates the anchor on the lip with the rope's state. [all] Every machine with a player draws the rope hanging down the face below (PLC-02, ROPE-01).

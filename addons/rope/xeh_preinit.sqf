@@ -50,6 +50,12 @@ agh_rope_upFrame = -1;
     ["agh_ropeDown", _this] call CBA_fnc_localEvent;
 }] call CBA_fnc_addEventHandler;
 
+// Whether the player stands where a hook can be placed (agh_fnc_placeLook): the unit an edge was found for or objNull, the
+// unit, place and direction it last looked for, and the handler of a look under way, or -1.
+agh_place_edge = objNull;
+agh_place_at = [objNull, [0, 0, 0], 0];
+agh_place_eh = -1;
+
 // The laying of a rope (ROPE-10, agh_fnc_layTick): metres between two rays down; and the ms a frame the trace is
 // given while a hook waits for its rope, which brings one of 100 m up within FB-01's 1 s on a dedicated server (PERF-06).
 agh_lay_spacing = 0.5;

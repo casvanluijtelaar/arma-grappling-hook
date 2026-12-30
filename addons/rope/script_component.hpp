@@ -11,6 +11,17 @@
 // The server waits at most this, s, to see a placed hook gone from the unit's inventory before the unit places another
 // (agh_fnc_srvPlace): longer than any connection that holds.
 #define AGH_PLACE_WAIT 60
+// The look for an edge "Place hook" is offered by (agh_fnc_placeLook, PERF-08): this often at most, s, and only once the
+// player has moved this far, m, or turned this far, degrees, since the last.
+#define AGH_PLACE_LOOK 0.5
+#define AGH_PLACE_MOVED 0.1
+#define AGH_PLACE_TURNED 10
+// What a frame does of a look, in the units of agh_fnc_edgeWalk.
+#define AGH_PLACE_UNITS 5
+// Where a look reads the height of the ground first, m from the feet: two rings, the outer as far off as the foot of a face
+// that leans out below a lip can be. And how much lower the ground between them is taken to lie at most, m.
+#define AGH_PLACE_AROUND [[0, 3.6, 0], [2.55, 2.55, 0], [3.6, 0, 0], [2.55, -2.55, 0], [0, -3.6, 0], [-2.55, -2.55, 0], [-3.6, 0, 0], [-2.55, 2.55, 0], [0, 1.8, 0], [1.27, 1.27, 0], [1.8, 0, 0], [1.27, -1.27, 0], [0, -1.8, 0], [-1.27, -1.27, 0], [-1.8, 0, 0], [-1.27, 1.27, 0]]
+#define AGH_PLACE_ROUGH 0.1
 // A reported origin counts within this, m, of where the server has the player, and a claimed flight within it of that origin
 // (AUTH-03, agh_fnc_layDecide); and the hook's speed at the origin may be this many times its most.
 #define AGH_REPORT_NEAR 5

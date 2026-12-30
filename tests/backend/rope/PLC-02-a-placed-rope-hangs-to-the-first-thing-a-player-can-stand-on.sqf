@@ -1,5 +1,5 @@
 // @check PLC-02 A placed rope goes straight down the drop, over what nobody can stand on, and ends at the first thing a player can stand on, at every lip of every target, and is counted, drawn, retrieved from any point, and offered to get on where its part is in reach
-// @tags backend backend-m14 backend-rope PLC-02 ROPE-10 ROPE-01 RET-01 RET-02 CFG-03 PR-05 PR-10 FB-02 PERF-01
+// @tags backend backend-m14 backend-rope PLC-01 PLC-02 PERF-08 US-027 ROPE-10 ROPE-01 RET-01 RET-02 CFG-03 PR-05 PR-10 FB-02 PERF-01
 // @setups sp-cba dedicated-hc-cba
 // @timeout 900
 
@@ -11,7 +11,7 @@
 // SPK-07-ropes and THR-03-every-hook-leaves-a-rope lay ropes from a flight. It reads ropes from every lip the oracle of
 // backend_lay finds on its targets by that oracle's own rays, and plays one placed by p1 above a ledge: its state, the
 // count from the moment it is granted, its drawing, the two actions at its hook, on the ledge, at its coil and out of
-// reach, a retrieve with no room for the item, and what a rope at rest leaves running.
+// reach, a retrieve with no room for the item, what a rope at rest leaves running, and where "Place hook" is offered.
 
 call skd_lib_backend_rope;
 call skd_lib_backend_lay;
@@ -172,13 +172,50 @@ private _p1 = ["p1"] call skd_fnc_player;
     ];
 }] call skd_fnc_step;
 
+["place hook is offered at an edge and nowhere else, within a second of coming to it, and standing still causes no look", {
+    ["p1", { _this call (call skd_lib_backend_rope get "give") }, [_p1, ["agh_hook_long"]]] call skd_fnc_on;
+    private _edge = [_x0, _south + 0.6, _topZ];
+    private _open = [_x0, _south - 12, _ground];
+    {
+        _x params ["_name", "_pos", "_want"];
+        // Seconds from standing there until the menu says so.
+        private _s = ["p1", {
+            params ["_u", "_pos", "_want"];
+            private _offered = call skd_lib_backend_rope get "offered";
+            _u setDir 180;
+            _u setPosASL _pos;
+            private _t = diag_tickTime;
+            waitUntil { ([_u, "Place hook (30 m)"] call _offered) isEqualTo _want || { diag_tickTime - _t > 5 } };
+            diag_tickTime - _t
+        }, [_p1, _pos, _want], 10] call skd_fnc_on;
+        ["s until it is right " + _name, _s] call skd_fnc_evidence;
+        [_s, "<", 1, format ["%1 it is offered: %2", _name, _want]] call skd_fnc_expect;
+    } forEach [["on open ground", _open, false], ["at the edge", _edge, true], ["on open ground again", _open, false], ["back at the edge", _edge, true]];
+    [["p1", { [_this select 0, "Place hook (15 m)"] call (call skd_lib_backend_rope get "offered") }, [_p1]] call skd_fnc_on, "==", false, "at the edge the length p1 does not carry is not offered"] call skd_fnc_expect;
+    // A look writes where it looked from: a mark beside it stays while p1 stands still, over three times the time between
+    // two looks, and goes as p1 turns.
+    [["p1", {
+        params ["_u"];
+        waitUntil { agh_place_eh < 0 && { vectorMagnitude velocity _u < 0.05 } && { (getPosASL _u) distance (agh_place_at select 1) < 0.05 } };
+        agh_place_at = [_u, (getPosASL _u) vectorAdd [0, 0, 0.01], getDir _u];
+        private _mark = +agh_place_at;
+        private _t = diag_tickTime;
+        waitUntil { agh_place_at isNotEqualTo _mark || { diag_tickTime - _t > 1.6 } };
+        private _still = agh_place_at isEqualTo _mark;
+        _u setDir 150;
+        _t = diag_tickTime;
+        waitUntil { agh_place_at isNotEqualTo _mark || { diag_tickTime - _t > 5 } };
+        [_still, agh_place_at isNotEqualTo _mark]
+    }, [_p1], 20] call skd_fnc_on, "==", [true, true], "standing still causes no look, and turning does"] call skd_fnc_expect;
+}] call skd_fnc_step;
+
 ["a hook chosen for the throw is placed from the scroll menu, by its length", {
     ["p1", { _this call (call skd_lib_backend_rope get "give"); (_this select 0) selectThrowable "agh_hook_long" }, [_p1, ["agh_hook_short", "agh_hook_long"]]] call skd_fnc_on;
     ["server", { ["agh_hook_short", "agh_hook_long"] arrayIntersect magazines (_this select 0) isEqualTo ["agh_hook_short", "agh_hook_long"] }, "the server sees p1 carry both", 10, [_p1]] call skd_fnc_waitUntil;
     ["p1", [_x0, _south + 0.6, _topZ], 180] call skd_fnc_place;
     ["server", { (getPosASL (_this select 0)) distance (_this select 1) < 0.3 }, "the server has p1 at the edge", 10, [_p1, [_x0, _south + 0.6, _topZ]]] call skd_fnc_waitUntil;
-    [["p1", { params ["_u"]; [(currentThrowable _u) select 0] + (["Place hook (15 m)", "Place hook (30 m)"] apply { [_u, _x] call (call skd_lib_backend_rope get "offered") }) }, [_p1]] call skd_fnc_on, "==",
-        ["agh_hook_long", true, true], "p1 has the hook of 30 m chosen, and each length is offered"] call skd_fnc_expect;
+    ["p1", { params ["_u"]; [(currentThrowable _u) select 0] + (["Place hook (15 m)", "Place hook (30 m)"] apply { [_u, _x] call (call skd_lib_backend_rope get "offered") }) }, "==",
+        ["agh_hook_long", true, true], "p1 has the hook of 30 m chosen, and each length is offered", 5, [_p1]] call skd_fnc_expectOn;
     ["p1", {
         params ["_u"];
         private _id = (actionIDs _u) select ((actionIDs _u) findIf { ((_u actionParams _x) select 0) isEqualTo "Place hook (30 m)" });
@@ -199,7 +236,8 @@ private _p1 = ["p1"] call skd_fnc_player;
     {
         _x params ["_old", "_item", "_length", "_title"];
         ["p1", { _this call (call skd_lib_backend_rope get "give") }, [_p1, [_old]]] call skd_fnc_on;
-        [["p1", { _this call (call skd_lib_backend_rope get "offered") }, [_p1, _title]] call skd_fnc_on, "==", true, format ["%1 is offered to place", _old]] call skd_fnc_expect;
+        ["p1", [_x0, _south + 0.6, _topZ], 180] call skd_fnc_place;
+        ["p1", { _this call (call skd_lib_backend_rope get "offered") }, "==", true, format ["%1 is offered to place", _old], 5, [_p1, _title]] call skd_fnc_expectOn;
         bk_a = ["p1", _old, [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
         [["agh_item", "agh_length", "agh_source"] apply { bk_a getVariable _x }, "==", [_item, _length, "placed"], format ["%1 leaves the rope of %2", _old, _item]] call skd_fnc_expect;
         ["p1", { !((_this select 1) in items (_this select 0)) }, "it is taken from p1", 10, [_p1, _old]] call skd_fnc_waitUntil;

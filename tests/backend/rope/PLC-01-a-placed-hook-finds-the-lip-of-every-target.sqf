@@ -1,5 +1,5 @@
 // @check PLC-01 A hook placed at a lip finds its edge on each kind of target to the bar of ROPE-03, and none where there is none
-// @tags backend backend-m01 backend-rope PLC-01 ROPE-03 PERF-06 US-027
+// @tags backend backend-m01 backend-rope PLC-01 ROPE-03 PERF-06 PERF-08 US-027
 // @setups sp-cba dedicated-hc-cba
 // @timeout 900
 
@@ -20,7 +20,8 @@
 // of its placements decided right, and no placement where none must be found. The rock cliff is held to the bar at its
 // real lips: a corner, a level top at the lip itself and nothing within 1.5 m below the lip 0.3 m out; the placements at
 // its rough lips are counted apart as "rock cliff, rough lip" and not held to it (ROPE-03;
-// plan/deferred/06-rough-rounded-rocks.md). The mean cost of a placement must be under 5 ms (PERF-06). The landings are
+// plan/deferred/06-rough-rounded-rocks.md). The mean cost of a placement must be under 5 ms (PERF-06), and the same scan in
+// the parts the player's machine runs, one a frame (agh_fnc_placeLook), must answer the same (PERF-08). The landings are
 // SPK-07-ropes's. The evidence holds each kind's rates, and each object's counts and wrong decisions.
 
 private _hit = {
@@ -255,6 +256,8 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
         if (_good) then { _k set [0, (_k select 0) + 1] } else { if (!_exp) then { _false pushBack ([_oi] call _key) } };
     };
     private _msP = 0;
+    private _parts = [];
+    private _apart = [];
     {
         _x params ["_oi", "_f", "_facing", "_exp", "_l", ["_rnd", false]];
         private _r = [];
@@ -264,6 +267,10 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
             private _t = diag_tickTime;
             _r = [_pu] call agh_fnc_findEdgeTop;
             _msP = _msP + (diag_tickTime - _t) * 1000;
+            private _args = [_pu, [], 5];
+            bk_part = [];
+            while { bk_part isEqualTo [] } do { _parts pushBack ((diag_codePerformance [{ bk_part = _this call agh_fnc_findEdgeTop }, _args, 1]) select 0) };
+            if (bk_part isNotEqualTo _r) then { _apart pushBack [[_oi] call _key, _r, bk_part] };
         };
         private _good = (_r select 0) isEqualTo _exp && { !_exp || { ((_r select 1) distance2D _l) < 1.6 } };
         private _e = _res getOrDefault [[_oi, _rnd] call _keyR, [0, 0, []], true];
@@ -292,4 +299,8 @@ private _place = []; // [objIndex, feet, facing, expectFound, lip]
     [_short, "==", [], "every kind of target decides at least 85% of placements right (ROPE-03), [kind, placements right, placements, %]"] call skd_fnc_expect;
     [count _false, "==", 0, "no placement where none must be found finds a lip (ROPE-03)"] call skd_fnc_expect;
     [_meanP, "<", 5, "a placement costs a mean under 5 ms (PERF-06)"] call skd_fnc_expect;
+    _parts sort false;
+    ["the scan in parts: parts, the longest, ms, over 1 ms", [count _parts, _parts select [0, 5], { _x > 1 } count _parts]] call skd_fnc_evidence;
+    [_apart, "==", [], "the scan in parts answers as the whole does"] call skd_fnc_expect;
+    [({ _x > 1 } count _parts) / count _parts, "<", 0.01, "fewer than one part in a hundred takes over 1 ms (PERF-08)"] call skd_fnc_expect;
 }] call skd_fnc_step;

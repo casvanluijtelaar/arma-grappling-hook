@@ -14,6 +14,7 @@ Every release of Advanced Grappling, the newest first. The entry of a release is
 ### Changed
 
 - One grappling hook to throw and to place. The hook of 15 m and the hook of 30 m are each both: throw it as a grenade, or stand at an edge and choose "Place hook" in the scroll menu. There are no hooks to place of their own.
+- "Place hook" is in the scroll menu only while you stand at an edge a hook can be placed on.
 - The grapple gun has one round, with a rope of 100 m. A server can set the length of its rope and the 40 mm round's, with the new setting agh_ropeLengthRound.
 - The hooks weigh less: 1 kg for the hook of 15 m and 2 kg for the hook of 30 m. The grapple gun's round weighs 3 kg.
 - For mission makers: three item classes of 0.1.0 are replaced. Put agh_hook_short in the place of agh_placed_short, agh_hook_long in the place of agh_placed_long, and agh_gunhook_long in the place of agh_gunhook_short. The old classes still work in this release, in crates, loadouts and saved Arsenal kits, but the Arsenal does not list them, and the next release takes them away.

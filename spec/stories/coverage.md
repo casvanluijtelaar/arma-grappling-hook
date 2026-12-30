@@ -124,6 +124,7 @@ Deprecated stories, US-077 and US-079, are counted in none of these tables. 44 o
 | PERF-05 | US-065, US-068 |
 | PERF-06 | US-065 |
 | PERF-07 | US-047 |
+| PERF-08 | US-027 |
 | PLAT-01 | US-046, US-075 |
 | PLAT-02 | US-056 |
 | PLAT-03 | US-056 |

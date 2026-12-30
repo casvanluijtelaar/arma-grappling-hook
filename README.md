@@ -71,7 +71,7 @@ To take your hook back, stand at the rope and choose **Retrieve rope** in the sc
 
 | Item | What it is | How you use it |
 |---|---|---|
-| Grappling Hook (15 m), Grappling Hook (30 m) | A hook you throw or place, with a 15 m or 30 m rope | To throw it, choose it with the game's throwable selection (by default the key that cycles your grenades) and throw it with the game's throw key, as a grenade. To place it, stand on a roof or a ledge at its edge, facing out over the drop, and choose "Place hook (15 m)" or "Place hook (30 m)" in the scroll menu. |
+| Grappling Hook (15 m), Grappling Hook (30 m) | A hook you throw or place, with a 15 m or 30 m rope | To throw it, choose it with the game's throwable selection (by default the key that cycles your grenades) and throw it with the game's throw key, as a grenade. To place it, stand on a roof or a ledge at its edge, facing out over the drop, and choose "Place hook (15 m)" or "Place hook (30 m)" in the scroll menu, which shows them only where there is an edge to place a hook on. |
 | Grapple gun | A handgun that fires a hook with its rope | Load it with a grapple gun round and fire it at the edge you want, as any handgun. |
 | Grapple Gun Round (100 m) | The grapple gun's ammunition, one hook with its 100 m rope | Drag it onto the gun in the inventory, or press your reload key with the gun in hand. |
 | 40 mm Grapple Round (100 m) | One hook with its 100 m rope, for a grenade launcher under a rifle | Load it into the launcher as any 40 mm grenade and fire it at the edge you want. |

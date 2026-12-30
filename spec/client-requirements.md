@@ -71,7 +71,7 @@ These are the user's decisions of 2026-12-17 (human:casvanluijtelaar): the gun's
 
 ## Hook placed by hand
 
-- **PLC-01** A player standing at an edge can place a hook on it, with the same item they throw (ITM-01).
+- **PLC-01** A player standing at an edge can place a hook on it, with the same item they throw (ITM-01), and is offered to only where it can be placed, the user's wish of 2026-12-30 (human:casvanluijtelaar).
 - **PLC-02** The rope of a placed hook hangs straight down the face below the edge and ends at the first thing under it that a player can stand on: "rope placed on an edge just goes straight down until it hits something. if we have already 'player can stand here' logic, we can use that to decide if the rope should stop. if not the rope should just stay there. so yeah some grace for like angled rocks etc that you cant stand on, ut nothing too complext" (human:casvanluijtelaar, 2026-12-28). Players use it to descend, to leave a way up for others, and to prepare an escape route.
 
 ## The rope

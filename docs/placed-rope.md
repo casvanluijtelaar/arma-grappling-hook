@@ -23,7 +23,7 @@ Each machine with a player adds the interaction-menu actions to its player's uni
 
 | Action | Offered while | Calls |
 |---|---|---|
-| Place hook (15 m), Place hook (30 m) | the unit is off any rope and carries that hook, chosen for the throw or not | `agh_fnc_placeHook [unit, itemClass]` |
+| Place hook (15 m), Place hook (30 m) | the unit is off any rope, carries that hook, chosen for the throw or not, and its machine last found an edge at its feet (`agh_place_edge`; "Where it is offered") | `agh_fnc_placeHook [unit, itemClass]` |
 | Get on rope | the unit is off any rope and a rope is in reach, held or free (the server refuses a held one with `taken`) | `agh_fnc_getOn [unit, anchor]` |
 | Retrieve rope | the unit is off any rope and a rope is in reach, held or free | `agh_fnc_retrieve [unit, anchor]` |
 | Let go of the rope | the unit is on a rope | `agh_fnc_letGo [unit]`, as the let go key |
@@ -32,9 +32,34 @@ These are the game's scroll-menu actions (CTL-02); every action of the mod is in
 
 The keys are CBA keybinds under the mod name `Grappling hooks`, listed with their defaults in `docs/climbing.md`. A key acts only while the player is on a rope; otherwise it passes through to the game.
 
+## Where it is offered
+
+"Place hook" shows only where a hook can be placed (PLC-01, CTL-02). `agh_fnc_placeLook` keeps the answer on each machine with a player, in `agh_place_edge`, the unit an edge was found for or `objNull`, and the action's condition reads that alone in the frame.
+
+It runs every 0.5 s, and looks only for a unit that is alive, on foot, off a rope and carries a hook to place, and only once that unit has moved 0.1 m or turned 10° from where it last looked, `agh_place_at`. So a player who stands still causes no look. One look answers for both lengths.
+
+- **First the ground.** A lip has the drop setting free below it and lies at most the catch height over the feet, and nothing stands lower than the ground. So where the ground is nowhere far enough below the feet, read at 16 points up to 3.6 m round them, there is no edge, and the look ends: on level ground, in streets and on ground floors.
+- **Else the server's own placement scan** (below), `agh_fnc_findEdgeTop`, a part of it a frame: five steps of its walk, or one place where the walk judges a lip. What the menu offers and what the server grants so come from one rule. The scan is of where the player was as it began, and takes 13 frames on average where it finds nothing, up to 26, and fewer where the player faces the edge.
+
+The menu follows a player within about half a second. A request sent as they leave the edge, or after the place changed under a player who stands still, is the server's to refuse with `noEdge`.
+
+What it costs, read in `sp-cba` on the machine the checks run on (PERF-08):
+
+| What | Reading |
+|---|---|
+| The condition in the menu, each frame | 0.6 µs |
+| The tick each 0.5 s, player standing still | 0.02 ms |
+| The tick with the ground's heights, which ends the look on open ground and in a street: every one of 500 places | 0.04 ms |
+| A whole scan, on floors, roofs, walls and towers, and on rocks | 4.4 and 4.7 ms |
+| A part of it, one a frame | 0.39 and 0.42 ms; over 1 ms in 5 of 15,708 parts on buildings, the longest 4.6 ms, and in 12 of 5,202 on rocks, the longest 2.0 ms |
+| Walking 8 s along the edge of a deck of containers | 171 of 482 frames with a part, about 0.14 ms a frame over all; the longest frame 18 ms, as with no look |
+| Running 8 s on open ground | 15 ticks with the heights, no scan |
+
+Whole and in parts the scan gives the same answer as one that is not made to pause: at 3,700 places, 391 of them with an edge, none differed, and the ground ruled out none with an edge.
+
 ## Placing
 
-`agh_fnc_placeHook` sends `agh_fnc_srvPlace [unit, itemClass]` to the server. After the request checks, the server checks that the item is a grappling hook or a hidden hook to place, and that the unit carries one, that the unit is alive and on no rope, and looks for an edge in front of the unit's feet with the placement scan, `agh_fnc_findEdgeTop` (PLC-01): it walks from the top under the feet, up to 1.5 m, the way the unit faces and 30° and 60° to each side, as the edge finder drags a thrown hook (`docs/thrown-hook.md`, "The edge finder"), and takes the first lip within the placing reach, from 0.5 m below the feet to 0.5 m or the catch height above them, whichever is higher, so the top of a railing, parapet or sill the unit stands behind counts. A top under the feet whose host is no edge's, such as a vehicle's bed, gives no lip. The rope faces the way that walk went. Without an edge the server refuses with `noEdge`, and the item stays.
+`agh_fnc_placeHook` sends `agh_fnc_srvPlace [unit, itemClass]` to the server. After the request checks, the server checks that the item is a grappling hook or a hidden hook to place, and that the unit carries one, that the unit is alive and on no rope, and looks for an edge in front of the unit's feet with the placement scan, `agh_fnc_findEdgeTop` (PLC-01), whatever the player's machine offered: it walks from the top under the feet, up to 1.5 m, the way the unit faces and 30° and 60° to each side, as the edge finder drags a thrown hook (`docs/thrown-hook.md`, "The edge finder"), and takes the first lip within the placing reach, from 0.5 m below the feet to 0.5 m or the catch height above them, whichever is higher, so the top of a railing, parapet or sill the unit stands behind counts. A top under the feet whose host is no edge's, such as a vehicle's bed, gives no lip. The rope faces the way that walk went. Without an edge the server refuses with `noEdge`, and the item stays.
 
 With an edge, the server takes the item from the unit itself (`removeMagazineGlobal`, and `removeItem` for a hidden class) and lays the rope from the lip by the same trace as a thrown one's (`agh_fnc_layFromLip`, `agh_fnc_layAdvance`; `docs/thrown-hook.md`, "The queue"): straight down the drop to the first thing a player can stand on, where it ends (ROPE-10). The trace looks at what lies out over the drop, as far as the rope is long or to just short of what rises above the lip, and the taut rope ends at the foot of the first drop after which it runs no steeper than a climbed part for 0.6 m; over a sill or a slanted rock it goes on. So the rope is up some frames after the placement is granted. A throwable leaves the server's own copy of another machine's inventory a few frames later, so until the server sees it gone it takes no other placement of that unit (`agh_placing` on the unit, 60 s at most), and a request sent meanwhile is dropped: one hook pays for one rope (AUTH-01). The server then creates the anchor `agh_anchor` on the lip and writes the rope's state on it, the same for every rope:
 

@@ -19,4 +19,5 @@ As a player, I want to place a hook at the edge I stand on and go down its rope,
 2. I can get on the rope from the top and hang at the anchor.
 3. From there I can climb down or slide down to the ground, and I end up standing.
 4. The hook I place is the one I throw: chosen for a throw or not, it can be placed, and one I threw and took back I can place, and the other way round.
-5. Given I carry a hook of 15 m and one of 30 m, then I am offered "Place hook (15 m)" and "Place hook (30 m)", and the one I choose is the one that leaves my inventory, its rope of that length.
+5. Given I carry a hook of 15 m and one of 30 m, then at an edge I am offered "Place hook (15 m)" and "Place hook (30 m)", and the one I choose is the one that leaves my inventory, its rope of that length.
+6. Given I walk up to an edge with a grappling hook, then Place hook is in the scroll menu within about half a second of my getting there, and it goes as I walk away.
