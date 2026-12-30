@@ -1,22 +1,29 @@
 ---
 type: Documentation
 title: The placed rope
-description: "How a placed hook puts a rope up, how every machine draws it, how a player gets on, climbs, lets go and retrieves it, what the server checks, which state and events show it, and what is not built yet."
+description: "How a hook is placed and puts a rope up, how every machine draws it, how a player gets on, climbs, lets go and retrieves it, what the server checks, which state and events show it, and what is not built yet."
 ---
 
 # The placed rope
 
-M00 builds the placed hook and the rope it leaves, through PR-05, PR-06, PR-07, PR-09 and PR-10 of `spec/03-processes.md`, under the server's authority. The rope, its state, who is on it, climbing it and taking it down, read the same on every machine, and every machine with a player draws the rope alike (MP-01, C4).
+A grappling hook is placed at an edge and leaves a rope, through PR-05, PR-06, PR-07, PR-09 and PR-10 of `spec/03-processes.md`, under the server's authority. The rope, its state, who is on it, climbing it and taking it down, read the same on every machine, and every machine with a player draws the rope alike (MP-01, C4).
 
 ## The items and the actions
 
-`agh_placed_short` and `agh_placed_long` are CBA miscellaneous items (`CBA_MiscItem`) with masses 35 and 66, the hook's model, `data/hook.p3d`, and pictures of their own, `data/ui/gear_placed_short_ca.paa` and `gear_placed_long_ca.paa` (`docs/assets.md`), and the version of the rope they leave in their config entry `agh_version` (`short`, `long`). The rope's length is the setting `agh_ropeLengthShort` (15 m) or `agh_ropeLengthLong` (30 m).
+The hook placed is the hook thrown, `agh_hook_short` or `agh_hook_long`, one item (ITM-01; `docs/thrown-hook.md`), chosen for the throw or not. Every hook's class names in its config entries what its rope is: `agh_length`, the setting that holds the rope's length, and `agh_gives`, the item a retrieval or a missed hook gives back. `agh_fnc_hookItem [itemClass]` reads both, for a throw, a shot and a placement alike.
+
+Three classes of release 0.1.0 are none of the items and still work, for the missions, crates and saved kits that name them (`spec/07-tech-stack.md`, section 6.1). They are hidden (`scope` 1, `scopeArsenal` 0, `scopeCurator` 0), so the Arsenal, the editor's crates and Zeus list none of them, and have the name, weight, picture and rope of the item they became. The game's Arsenal loads a saved kit that names one and gives it, and a loadout set by script or a mission does too:
+
+| Class | What the player can do with it | Gives back |
+|---|---|---|
+| `agh_placed_short`, `agh_placed_long` | Place it: an inventory item (`CBA_MiscItem`), so it cannot be thrown. "Place hook" places it before a hook of the same length. | `agh_hook_short`, `agh_hook_long` |
+| `agh_gunhook_short` | Load it into the grapple gun and fire it (`docs/grapple-gun.md`). | `agh_gunhook_long` |
 
 Each machine with a player adds the interaction-menu actions to its player's unit, and again to each new unit it controls, a respawned unit included, and again within a second when a mission removes them (C6, `docs/multiplayer.md`, "Actions"). The engine hands a respawned unit the variables of the unit that died, so the machine marks a unit that has the actions with the unit itself, sets a new unit's climb state to `OFF` unless it holds that unit on a rope, and the server clears the `agh_onRope` a respawned unit comes with (`EntityRespawned`):
 
 | Action | Offered while | Calls |
 |---|---|---|
-| Place hook (15 m), Place hook (30 m) | the unit is off any rope and carries that placed hook | `agh_fnc_placeHook [unit, itemClass]` |
+| Place hook (15 m), Place hook (30 m) | the unit is off any rope and carries that hook, chosen for the throw or not | `agh_fnc_placeHook [unit, itemClass]` |
 | Get on rope | the unit is off any rope and a rope is in reach, held or free (the server refuses a held one with `taken`) | `agh_fnc_getOn [unit, anchor]` |
 | Retrieve rope | the unit is off any rope and a rope is in reach, held or free | `agh_fnc_retrieve [unit, anchor]` |
 | Let go of the rope | the unit is on a rope | `agh_fnc_letGo [unit]`, as the let go key |
@@ -27,14 +34,14 @@ The keys are CBA keybinds under the mod name `Grappling hooks`, listed with thei
 
 ## Placing
 
-`agh_fnc_placeHook` sends `agh_fnc_srvPlace [unit, itemClass]` to the server. After the request checks, the server checks that the item is a placed hook the unit carries, that the unit is alive and on no rope, and looks for an edge in front of the unit's feet with the placement scan, `agh_fnc_findEdgeTop` (PLC-01): it walks from the top under the feet, up to 1.5 m, the way the unit faces and 30° and 60° to each side, as the edge finder drags a thrown hook (`docs/thrown-hook.md`, "The edge finder"), and takes the first lip within the placing reach, from 0.5 m below the feet to 0.5 m or the catch height above them, whichever is higher, so the top of a railing, parapet or sill the unit stands behind counts. A top under the feet whose host is no edge's, such as a vehicle's bed, gives no lip. The rope faces the way that walk went. Without an edge the server refuses with `noEdge`, and the item stays.
+`agh_fnc_placeHook` sends `agh_fnc_srvPlace [unit, itemClass]` to the server. After the request checks, the server checks that the item is a grappling hook or a hidden hook to place, and that the unit carries one, that the unit is alive and on no rope, and looks for an edge in front of the unit's feet with the placement scan, `agh_fnc_findEdgeTop` (PLC-01): it walks from the top under the feet, up to 1.5 m, the way the unit faces and 30° and 60° to each side, as the edge finder drags a thrown hook (`docs/thrown-hook.md`, "The edge finder"), and takes the first lip within the placing reach, from 0.5 m below the feet to 0.5 m or the catch height above them, whichever is higher, so the top of a railing, parapet or sill the unit stands behind counts. A top under the feet whose host is no edge's, such as a vehicle's bed, gives no lip. The rope faces the way that walk went. Without an edge the server refuses with `noEdge`, and the item stays.
 
-With an edge, the server takes the item (the unit's machine removes it on the server's word) and lays the rope from the lip by the same trace as a thrown one's (`agh_fnc_layFromLip`, `agh_fnc_layAdvance`; `docs/thrown-hook.md`, "The queue"): straight down the drop to the first thing a player can stand on, where it ends (ROPE-10). The trace looks at what lies out over the drop, as far as the rope is long or to just short of what rises above the lip, and the taut rope ends at the foot of the first drop after which it runs no steeper than a climbed part for 0.6 m; over a sill or a slanted rock it goes on. So the rope is up some frames after the placement is granted. The server then creates the anchor `agh_anchor` on the lip and writes the rope's state on it, the same for every rope:
+With an edge, the server takes the item from the unit itself (`removeMagazineGlobal`, and `removeItem` for a hidden class) and lays the rope from the lip by the same trace as a thrown one's (`agh_fnc_layFromLip`, `agh_fnc_layAdvance`; `docs/thrown-hook.md`, "The queue"): straight down the drop to the first thing a player can stand on, where it ends (ROPE-10). The trace looks at what lies out over the drop, as far as the rope is long or to just short of what rises above the lip, and the taut rope ends at the foot of the first drop after which it runs no steeper than a climbed part for 0.6 m; over a sill or a slanted rock it goes on. So the rope is up some frames after the placement is granted. A throwable leaves the server's own copy of another machine's inventory a few frames later, so until the server sees it gone it takes no other placement of that unit (`agh_placing` on the unit, 60 s at most), and a request sent meanwhile is dropped: one hook pays for one rope (AUTH-01). The server then creates the anchor `agh_anchor` on the lip and writes the rope's state on it, the same for every rope:
 
 | Variable on the anchor (public) | Value |
 |---|---|
 | `agh_holder` | `objNull` |
-| `agh_length` | the setting of the item's version |
+| `agh_length` | the setting the item names |
 | `agh_bottomASL` | the rope's last corner |
 | `agh_caught` | whether the hook holds on an edge; a placed hook always does |
 | `agh_corners` | the points the rope runs through, ASL, from the hook to its end |
@@ -81,7 +88,7 @@ Freeing the rope writes `agh_holder` and `agh_onRope` to `objNull` and raises `a
 
 ## Retrieving
 
-`agh_fnc_retrieve` sends `agh_fnc_srvRetrieve [unit, anchor]`. The server checks reach, 2.0 m from any point of the rope (`outOfReach`), and that the rope is free (`taken`), then takes the rope down: it lowers `agh_ropeCount`, removes the join entry, raises `agh_ropeDown [anchor, "retrieved"]` on every machine with a player, and deletes the anchor 2 s later, once the event has gone out. The item goes to the unit's inventory if it fits, through the unit's machine; else the server lays it at the unit's feet in a ground weapon holder. A placed hook goes as an item, a thrown hook as a magazine, which is thrown again, and the gun hook the grapple gun put up as a magazine, which the gun loads (US-078).
+`agh_fnc_retrieve` sends `agh_fnc_srvRetrieve [unit, anchor]`. The server checks reach, 2.0 m from any point of the rope (`outOfReach`), and that the rope is free (`taken`), then takes the rope down: it lowers `agh_ropeCount`, removes the join entry, raises `agh_ropeDown [anchor, "retrieved"]` on every machine with a player, and deletes the anchor 2 s later, once the event has gone out. The server puts the item into the first of the unit's uniform, vest and backpack that has room for it, by its own copy of them, and else lays it at the unit's feet in a ground weapon holder, one path for every item. So it is never lost, also where the player's inventory fills up in the same moment. A hook thrown or placed comes back as the hook, to throw or place again, and the gun's as its round, which the gun loads (US-078).
 
 ## Requests and refusals
 

@@ -12,14 +12,21 @@ Every release of Advanced Grappling, the newest first. The entry of a release is
 
 ### Changed
 
+- One grappling hook to throw and to place. The hook of 15 m and the hook of 30 m are each both: throw it as a grenade, or stand at an edge and choose "Place hook" in the scroll menu. There are no hooks to place of their own.
+- The grapple gun has one round, with a rope of 100 m. A server can set the length, with the new setting agh_ropeLengthRound.
+- The hooks weigh less: 1 kg for the hook of 15 m and 2 kg for the hook of 30 m. The grapple gun's round weighs 3 kg.
+- For mission makers: three item classes of 0.1.0 are replaced. Put agh_hook_short in the place of agh_placed_short, agh_hook_long in the place of agh_placed_long, and agh_gunhook_long in the place of agh_gunhook_short. The old classes still work in this release, in crates, loadouts and saved Arsenal kits, but the Arsenal does not list them, and the next release takes them away.
 - The rope of a hook you place ends on the first thing below that you can stand on. To go on down from a balcony, place another hook there.
-- You take a rope back from any point along it, not only at its foot or its hook.
+- You take a rope back from any point along it, not only at its foot or its hook, and get back the hook or round it was made with.
 - You get on a rope within 2 m of it from the top of an edge too, and over a railing or a low wall that stands between.
 - You hear one metal cling when a hook hits, wherever it lands.
 - A hint that says why something is refused goes after 4 seconds.
 
 ### Fixed
 
+- Each rope you place takes one hook from you, on a slow connection too.
+- A hook you take back is never lost when your inventory fills up in the same moment: it goes in or lies at your feet.
+- Other gear that lies with a hook on the ground stays when you take the hook.
 - Climbing over works at the sloping handrail of a staircase.
 - In singleplayer your feet stay on the wall while you turn fast on the rope.
 - A hook that strikes the front edge of a balcony's floor, right under its parapet, holds on it.

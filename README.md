@@ -32,7 +32,7 @@
 ### Play
 
 1. Subscribe to [Advanced Grappling](https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499) and [CBA_A3](https://steamcommunity.com/sharedfiles/filedetails/?id=450814997) on the Steam Workshop, and load both in the Arma 3 launcher.
-2. In the Arsenal, take a **Grappling hook (15 m)** or **(30 m)** from the throwables.
+2. In the Arsenal, take a **Grappling Hook (15 m)** or **(30 m)** from the throwables.
 3. Choose the hook as you choose a grenade, aim at the edge of a roof and throw it with your throw key (G by default). You hear it hit, and its rope hangs down the wall.
 4. Walk up to the rope and choose **Get on rope** in the scroll menu. A hint shows your keys.
 
@@ -71,14 +71,13 @@ To take your hook back, stand at the rope and choose **Retrieve rope** in the sc
 
 | Item | What it is | How you use it |
 |---|---|---|
-| Grappling hook (15 m), Grappling hook (30 m) | A hook you throw, with a 15 m or 30 m rope | A throwable: choose it with the game's throwable selection (by default the key that cycles your grenades) and throw it with the game's throw key, as a grenade. |
-| Grappling hook to place (15 m), Grappling hook to place (30 m) | A hook you set at an edge you stand on | Stand on a roof or a ledge at its edge, facing out over the drop, and choose "Place hook (15 m)" or "Place hook (30 m)" in the scroll menu. |
-| Grapple gun | A handgun that fires a hook with its rope | Load it with a grapple gun hook and fire it at the edge you want, as any handgun. |
-| Grapple gun hook (15 m), Grapple gun hook (30 m) | The grapple gun's ammunition, one hook with its rope | Drag it onto the gun in the inventory, or press your reload key with the gun in hand. |
+| Grappling Hook (15 m), Grappling Hook (30 m) | A hook you throw or place, with a 15 m or 30 m rope | To throw it, choose it with the game's throwable selection (by default the key that cycles your grenades) and throw it with the game's throw key, as a grenade. To place it, stand on a roof or a ledge at its edge, facing out over the drop, and choose "Place hook (15 m)" or "Place hook (30 m)" in the scroll menu. |
+| Grapple gun | A handgun that fires a hook with its rope | Load it with a grapple gun round and fire it at the edge you want, as any handgun. |
+| Grapple Gun Round (100 m) | The grapple gun's ammunition, one hook with its 100 m rope | Drag it onto the gun in the inventory, or press your reload key with the gun in hand. |
 
 - **Its rope.** Every hook leaves a rope. Near an edge the hook holds on it. With no edge near, it falls or slides until it lies still, and its rope starts there. You hear one metal cling where it hits.
 - **Over things.** The rope lies over the roofs, balconies, walls and rocks under the hook's flight and hangs down between them. Vehicles, people, trees, bushes and fences hold no hook. The rope of a hook you place hangs straight down and ends on the first thing you can stand on: to go on from a balcony, place another hook there.
-- **The length.** The rope runs from the hook back toward you, 15 m or 30 m. Throw or fire too far and it ends before it reaches you: walk to it.
+- **The length.** The rope runs from the hook back toward you: 15 m or 30 m for a hook you throw, 100 m for the grapple gun's. Throw too far and it ends before it reaches you: walk to it.
 
 ### On the rope
 
@@ -104,13 +103,13 @@ Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, 
 
 ### The grapple gun
 
-- **Firing.** The gun fires its hook where your crosshair is, a long way: at 45° a hook flies about 100 m, and its rope reaches 15 m or 30 m back from it. Once fired, the gun is empty until you load another hook.
+- **Firing.** The gun fires its hook where your crosshair is, a long way: at 45° a hook flies about 100 m, and its rope reaches 100 m back from it. Once fired, the gun is empty until you load another round.
 - **Its rope** ties nobody: walk to it and get on as on any rope.
 - **Its motor.** With the gun in your hands on any rope, climbing up and down is done by its motor, at a steady speed, whatever you carry and with no stamina. Draw your main weapon and you climb by hand again.
 
 ### Getting your hook back
 
-Stand within about 2 m of the rope anywhere along it, at its hook, its middle or its end, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get the hook it was made with back, the thrown, placed or grapple gun hook alike. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A hook that lies on the ground without a rope you take with the game's "Take".
+Stand within about 2 m of the rope anywhere along it, at its hook, its middle or its end, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get back what it was made with: the hook, to throw or place again, or the grapple gun's round. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A hook that lies on the ground without a rope you take with the game's "Take".
 
 ### What the license lets you do
 
@@ -130,8 +129,9 @@ Every setting is a CBA setting under **Grappling hooks** in Esc, Options, Addon 
 
 | Setting | Variable | Default | Range |
 |---|---|---|---|
-| Rope length, short version (m) | `agh_ropeLengthShort` | 15 | 2 to 100 |
-| Rope length, long version (m) | `agh_ropeLengthLong` | 30 | 2 to 100 |
+| Rope length, the hook of 15 m (m) | `agh_ropeLengthShort` | 15 | 2 to 100 |
+| Rope length, the hook of 30 m (m) | `agh_ropeLengthLong` | 30 | 2 to 100 |
+| Rope length, the grapple gun's round (m) | `agh_ropeLengthRound` | 100 | 2 to 100 |
 | Hand climb-up speed (m/s) | `agh_speedUp` | 0.6 | 0.05 to 2 |
 | Hand climb-down speed (m/s) | `agh_speedDown` | 0.5 | 0.05 to 2 |
 | Slide speed (m/s) | `agh_speedSlide` | 3 | 0.5 to 6 |

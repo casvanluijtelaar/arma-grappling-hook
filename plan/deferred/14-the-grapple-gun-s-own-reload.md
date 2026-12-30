@@ -16,7 +16,7 @@ GUN-08 promises that the gun's reload looks like the player sticking the grappli
 
 ## Current behaviour
 
-`agh_gun` is a child of the P07 pistol and takes its `reloadAction`, `GestureReloadPistol`: the left hand takes a magazine from the belt and pushes it up into the grip. The gun's magazines are the gun hooks, pistol magazines, so the game's own reload loads the next gun hook and plays the weapon's `reloadAction`, as it does for a gun hook dragged onto the gun in the inventory and for `agh_fnc_gunReload`, the reload by script (ITM-04). A gun hook on the ground or in a box shows the thrown hook's coiled model.
+`agh_gun` is a child of the P07 pistol and takes its `reloadAction`, `GestureReloadPistol`: the left hand takes a magazine from the belt and pushes it up into the grip. The gun's magazine is its round, a pistol magazine, so the game's own reload loads the next one and plays the weapon's `reloadAction`, as it does for a round dragged onto the gun in the inventory (ITM-04). A round on the ground or in a box shows the thrown hook's coiled model.
 
 ## The gap
 
