@@ -1,5 +1,5 @@
 // @check US-015 US-038 The Arsenal shows the grapple gun, the hooks of 15 m and 30 m, the gun's round and the 40mm round and no other hook, each with its name, weight, model and picture; p1 takes each from a crate, a saved kit gives them back, and what release 0.1.0 handed out puts up the rope of the item it became and comes back as it
-// @tags acceptance acceptance-m07 US-015 US-038 ITM-01 ITM-02 ITM-03 ITM-04 M06-006
+// @tags acceptance acceptance-m07 US-015 US-038 ITM-01 ITM-02 ITM-03 ITM-04
 // @setups sp-cba
 // @timeout 180
 //

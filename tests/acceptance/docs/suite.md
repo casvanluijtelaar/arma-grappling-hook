@@ -42,7 +42,7 @@ Each runs in `sp-cba`; those where ACE changes the outcome name `sp-cba-ace` too
 | `m06/US-048-nothing-takes-me-off` | US-048 | A sill at the feet, a stutter, every call blocked; a mission's vehicle takes the climber off | |
 | `m06/US-065-ropes-at-rest-cost-nothing` | US-065 | What runs with ropes and hooks at rest, and a climb among twenty | M06-010, M06-012 |
 | `m06/US-063-US-082-what-the-page-says-is-there` | US-063, US-082 | Names and settings as the documents say; what is gone is gone | M06-006 |
-| `m07/US-002-a-round-from-a-grenade-launcher` | US-002 | The 40mm round from every kind of launcher at 45°, at an edge beyond a throw, taken back, and fired again over open ground | |
+| `m07/US-002-a-round-from-a-grenade-launcher` | US-002 | The 40mm round from every kind of launcher at 45°, at an edge beyond a throw, taken back, and fired again over open ground, in `dedicated-hc-cba` too | |
 | `m07/US-015-US-038-four-hooks-in-the-arsenal-and-crates` | US-015, US-038 | The Arsenal's lists; out of a crate, in a saved kit; what release 0.1.0 handed out | |
 | `m14/US-069-over-a-lower-roof-part-by-part` | US-069 | A thrown rope over a roof and a lower one: each part climbed | M17-006 |
 | `m14/US-083-over-a-wall-with-a-part-on-both-sides` | US-083 | Over a thin wall: up one side, down the other | |

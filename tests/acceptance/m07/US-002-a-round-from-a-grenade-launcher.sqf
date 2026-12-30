@@ -1,6 +1,6 @@
 // @check US-002 A 40mm grapple round loads into and fires from every launcher of the game that takes its grenades one at a time, about 50 m far at 45°, catches on an edge beyond a throw with a rope of 100 m that reaches back to p1, comes back as the round, and fired again over open ground lies with its rope laid from it
 // @tags acceptance acceptance-m07 US-002 GL-01 GL-02 ROPE-11
-// @setups sp-cba
+// @setups sp-cba dedicated-hc-cba
 // @timeout 240
 //
 // US-002 criteria 1 to 4. One weapon is fired for each launcher muzzle the game's public weapons have; the others with
