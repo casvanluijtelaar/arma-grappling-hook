@@ -10,8 +10,9 @@
 // What no other test covers: a rope longer than 30 m. SPK-07-many reads the queue on objects one at a time, 30 m of
 // rope at each; here the flights go up and down a tower of 53 m, 40 m to 90 m over six houses in a row and as far over
 // rocks, as only the grapple gun's hook flies, and each is laid at 30 m and at 100 m. PERF-06 holds the trace to targets
-// and not to limits, so its readings are evidence and no bar here; what is asserted is that every flight leaves its rope
-// and that a rope is drawn with no more objects than PERF-01 allows.
+// and not to limits, so its readings, and FB-01's 1 s for one hook, are evidence beside their targets and no bar here
+// (docs/milestones/m07.md); what is asserted is that every flight leaves its rope and that a rope is drawn with no more
+// objects than PERF-01 allows.
 
 call skd_lib_backend_lay;
 private _u = ["p1"] call skd_fnc_player;
@@ -60,6 +61,8 @@ private _flights = [];
 private _names = ["agh_holder", "agh_holderPart", "agh_length", "agh_caught", "agh_corners", "agh_spare", "agh_bottomASL", "agh_parts", "agh_item", "agh_source", "agh_rope_from", "agh_rope_hangs", "agh_facing"];
 private _none = 0;
 private _mostObjs = 0;
+// The most objects of a rope over what PERF-01 allows it.
+private _over = -1e6;
 private _drawn = { params ["_n"]; ["p1", { count agh_rope_drawn == (_this select 0) }, format ["p1 draws %1 ropes", _n], 20, [_n]] call skd_fnc_waitUntil };
 // What p1 pays to draw each rope anew: [objects of it that are rope, ms working it out, ms drawing].
 private _drawCost = {
@@ -78,6 +81,7 @@ private _drawCost = {
     private _length = _x;
     [format ["each flight alone, %1 m of rope", _length], {
         agh_ropeLengthLong = _length;
+        private _busy = [];
         private _rows = _flights apply {
             _x params ["_name", "_from", "_f"];
             agh_lay_log = [];
@@ -89,6 +93,9 @@ private _drawCost = {
             [1] call _drawn;
             (([] call _drawCost) select 0) params ["_objects", "_pose", "_draw"];
             _mostObjs = _mostObjs max _objects;
+            // A straight has at most four, and one more for each 9 m; the coil one for each 9 m and at most 29; and the hook.
+            _over = _over max (_objects - 4 * count (_a getVariable "agh_corners") - 2 * ceil (_length / 9) - 30);
+            _busy append ((_log apply { _x select 0 }) select { _x > 0 });
             private _still = _l get (["landedAt", "stillAt"] select (_l getOrDefault ["dropped", false]));
             private _ms = 0;
             { _ms = _ms + (_x select 0) } forEach _log;
@@ -100,6 +107,7 @@ private _drawCost = {
             _row
         };
         ["name, caught, corners, parts, m left over, units, ms of trace in all, most ms in a frame, s from lying still until laid, ms putting it up, characters of its state, objects, ms working out the pose, ms drawing", _rows] call skd_fnc_evidence;
+        ["one hook: longest wait, s (target 1, FB-01), and the frames with trace of 1 ms and over, % (target 5, PERF-06)", [selectMax (_rows select { count _x > 2 } apply { _x select 8 }), 100 * ({ _x >= 1 } count _busy) / (count _busy max 1), count _busy]] call skd_fnc_evidence;
     }] call skd_fnc_step;
 } forEach [30, 100];
 
@@ -132,7 +140,6 @@ private _drawCost = {
 
 ["every hook left its rope, and none is drawn with more objects than PERF-01 allows", {
     [_none, "==", 0, "landings with no rope"] call skd_fnc_expect;
-    // 334 for 100 m, and one more for each straight between two corners (PERF-01).
     ["the most objects of one rope", _mostObjs] call skd_fnc_evidence;
-    [_mostObjs, "<=", 334 + 60, "objects of one rope"] call skd_fnc_expect;
+    [_over, "<=", 0, "objects of a rope over what its length and corners allow"] call skd_fnc_expect;
 }] call skd_fnc_step;
