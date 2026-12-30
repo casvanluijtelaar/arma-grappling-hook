@@ -10,7 +10,7 @@
 
 [![Steam Workshop subscribers](https://img.shields.io/steam/subscriptions/3123207499?label=Workshop%20subscribers)](https://steamcommunity.com/sharedfiles/filedetails/?id=3123207499) [![License: GPL-2.0-or-later](https://img.shields.io/badge/license-GPL--2.0--or--later-blue)](#license-source-and-credits)
 
-- **Three ways up.** Throw a hook, fire one from the grapple gun, or place one at an edge you stand on.
+- **Four ways up.** Throw a hook, fire one from the grapple gun or from a 40 mm grenade launcher, or place one at an edge you stand on.
 - **A rope that lies where it falls.** Over roofs, balconies, walls and rocks, and down between them. A hook that finds no edge still leaves its rope.
 - **Move on the rope.** Climb, slide, walk the wall, push off and swing. Climb over at the top, or step off onto a balcony.
 - **Keep fighting.** Aim, fire and reload while you hang.
@@ -22,7 +22,7 @@
 
 - [Quickstart](#quickstart)
 - [Gallery](#gallery)
-- [For players](#for-players): the hooks, the keys, the grapple gun
+- [For players](#for-players): the hooks, the keys, the grapple gun, the 40 mm round
 - [For server admins](#for-server-admins): installing, settings, remote execution, BattlEye
 - [Contributing](#contributing)
 - [License, source and credits](#license-source-and-credits)
@@ -74,10 +74,11 @@ To take your hook back, stand at the rope and choose **Retrieve rope** in the sc
 | Grappling Hook (15 m), Grappling Hook (30 m) | A hook you throw or place, with a 15 m or 30 m rope | To throw it, choose it with the game's throwable selection (by default the key that cycles your grenades) and throw it with the game's throw key, as a grenade. To place it, stand on a roof or a ledge at its edge, facing out over the drop, and choose "Place hook (15 m)" or "Place hook (30 m)" in the scroll menu. |
 | Grapple gun | A handgun that fires a hook with its rope | Load it with a grapple gun round and fire it at the edge you want, as any handgun. |
 | Grapple Gun Round (100 m) | The grapple gun's ammunition, one hook with its 100 m rope | Drag it onto the gun in the inventory, or press your reload key with the gun in hand. |
+| 40 mm Grapple Round (100 m) | One hook with its 100 m rope, for a grenade launcher under a rifle | Load it into the launcher as any 40 mm grenade and fire it at the edge you want. |
 
 - **Its rope.** Every hook leaves a rope. Near an edge the hook holds on it. With no edge near, it falls or slides until it lies still, and its rope starts there. You hear one metal cling where it hits.
 - **Over things.** The rope lies over the roofs, balconies, walls and rocks under the hook's flight and hangs down between them. Vehicles, people, trees, bushes and fences hold no hook. The rope of a hook you place hangs straight down and ends on the first thing you can stand on: to go on from a balcony, place another hook there.
-- **The length.** The rope runs from the hook back toward you: 15 m or 30 m for a hook you throw, 100 m for the grapple gun's. Throw too far and it ends before it reaches you: walk to it.
+- **The length.** The rope runs from the hook back toward you: 15 m or 30 m for a hook you throw, 100 m for the grapple gun's and the 40 mm round's. Throw too far and it ends before it reaches you: walk to it.
 
 ### On the rope
 
@@ -107,9 +108,15 @@ Every key is a CBA keybind under **Grappling hooks** in Esc, Options, Controls, 
 - **Its rope** ties nobody: walk to it and get on as on any rope.
 - **Its motor.** With the gun in your hands on any rope, climbing up and down is done by its motor, at a steady speed, whatever you carry and with no stamina. Draw your main weapon and you climb by hand again.
 
+### The 40 mm round
+
+- **Launchers.** It fits every single-shot 40 mm launcher of the game, the MX 3GL's among them, where it loads as one round. It fits no launcher that takes 40 mm rounds by the six, and none of the GP-25 family.
+- **Loading and firing.** Choose the launcher as you do for a grenade, load the round with your reload key or by dragging it onto the launcher in the inventory, and fire. At 45° it lands about 50 m away, and fired straight up it rises about 25 m.
+- **Aim higher than for a grenade.** The launcher's sight is marked for its own grenades, which fly much faster, so the round falls far short of the mark. For a point on the ground 40 m away use the mark of 400 m, for 28 m the mark of 300 m, and for 17 m the mark of 200 m.
+
 ### Getting your hook back
 
-Stand within about 2 m of the rope anywhere along it, at its hook, its middle or its end, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get back what it was made with: the hook, to throw or place again, or the grapple gun's round. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A hook that lies on the ground without a rope you take with the game's "Take".
+Stand within about 2 m of the rope anywhere along it, at its hook, its middle or its end, and choose **Retrieve rope** in the scroll menu: the rope comes down and you get back what it was made with: the hook, to throw or place again, the grapple gun's round, or the 40 mm round. If you carry too much, the hook lies at your feet. Anyone can retrieve any rope nobody is on. A hook that lies on the ground without a rope you take with the game's "Take".
 
 ### What the license lets you do
 
@@ -131,7 +138,7 @@ Every setting is a CBA setting under **Grappling hooks** in Esc, Options, Addon 
 |---|---|---|---|
 | Rope length, the hook of 15 m (m) | `agh_ropeLengthShort` | 15 | 2 to 100 |
 | Rope length, the hook of 30 m (m) | `agh_ropeLengthLong` | 30 | 2 to 100 |
-| Rope length, the grapple gun's round (m) | `agh_ropeLengthRound` | 100 | 2 to 100 |
+| Rope length, the grapple gun's round and the 40 mm round (m) | `agh_ropeLengthRound` | 100 | 2 to 100 |
 | Hand climb-up speed (m/s) | `agh_speedUp` | 0.6 | 0.05 to 2 |
 | Hand climb-down speed (m/s) | `agh_speedDown` | 0.5 | 0.05 to 2 |
 | Slide speed (m/s) | `agh_speedSlide` | 3 | 0.5 to 6 |
@@ -144,6 +151,7 @@ Every setting is a CBA setting under **Grappling hooks** in Esc, Options, Addon 
 | Thrown hook launch speed (m/s) | `agh_throwSpeed` | 14 | 5 to 30 |
 | Grapple gun: launch speed (m/s) | `agh_gunSpeed` | 31.3 | 10 to 100 |
 | Grapple gun: motor speed (m/s) | `agh_speedMotor` | 1.0 | 0.2 to 5 |
+| 40 mm round: launch speed (m/s) | `agh_40mmSpeed` | 22.1 | 10 to 100 |
 | Edge: top normal (z) | `agh_edgeTopNormal` | 0.8 | 0.5 to 1 |
 | Edge: top depth (m) | `agh_edgeTopDepth` | 0.15 | 0.05 to 1 |
 | Edge: drop below the lip (m) | `agh_edgeDrop` | 1.5 | 0.5 to 5 |
