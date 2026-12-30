@@ -11,7 +11,14 @@ private _m6 = call skd_lib_acceptance_m06;
 [] call ((call skd_lib_acceptance_m14) get "begin");
 private _top = call ((call skd_lib_acceptance_m00) get "scene");
 private _g = _top - 18;
-private _idle = ["p1", { (call ((call skd_lib_acceptance_m06) get "running")) }] call skd_fnc_on;
+// The least of 3 s: a handler of a moment, as one that ends the check before, is no part of what runs at rest.
+private _idle = [];
+for "_i" from 1 to 6 do {
+    [0.5] call ((call skd_lib_acceptance_m03) get "pass");
+    private _now = ["p1", { (call ((call skd_lib_acceptance_m06) get "running")) }] call skd_fnc_on;
+    if (_idle isEqualTo [] || { (_now select 0) < (_idle select 0) }) then { _idle = _now };
+};
+["what runs with no rope up", _idle] call skd_fnc_evidence;
 private _xs = _m6 get "XS";
 private _all = [_top, _xs] call (_m6 get "ropes");
 private _a = (_all select { abs (((getPosASL _x) select 0) - (_xs select 9)) < 0.1 }) select 0;

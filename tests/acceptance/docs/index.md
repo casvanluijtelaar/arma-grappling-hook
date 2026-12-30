@@ -9,5 +9,5 @@
 * [The acceptance suite of M04](m04-suite.md) - How the check of the grapple gun's sound reads what AI hear of a shot and of a hook's landing.
 * [The acceptance suite of M05](m05-suite.md) - How the checks use the climber's rifle and sidearm on the rope as the player, and which engine commands stand in for the weapon keys and the mouse.
 * [The acceptance suite of M06](m06-suite.md) - How the checks time a frame and a look, stall a game, block one of the mod's calls to the server, put a climber elsewhere, and which texts the tester reads.
-* [The acceptance suite of M07](m07-suite.md) - How the checks load and fire the 40mm round, read the Arsenal's lists, and hand out equipment.
+* [The acceptance suite of M07](m07-suite.md) - How the checks load and fire the 40mm round and leave the shot as the player gets it, walk up to an edge, read the Arsenal's lists, and hand out equipment.
 * [The acceptance suite of M17](m17-suite.md) - How the checks load and fire the grapple gun as the player, read the hook and its loose rope in flight, and climb by motor.

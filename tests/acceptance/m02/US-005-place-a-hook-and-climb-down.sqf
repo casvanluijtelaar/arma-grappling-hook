@@ -1,9 +1,9 @@
-// @check US-005 A hook placed at a roof's edge leaves a rope straight down the face, past a sill, to the first thing p1 can stand on, a balcony or else the ground, and p1 gets on it at the top and comes down onto its feet there; of two lengths carried p1 places the one it chooses, and a hook it threw and took back it places
+// @check US-005 A hook placed at a roof's edge leaves a rope straight down the face, past a sill, to the first thing p1 can stand on, a balcony or else the ground, and p1 gets on it at the top and comes down onto its feet there; Place hook comes as p1 walks up to the edge and goes as it walks away, of two lengths carried p1 places the one it chooses, and a hook it threw and took back it places
 // @tags acceptance acceptance-m02 acceptance-m07 US-005 PLC-01 PLC-02 ROPE-01 CLB-07
 // @setups sp-cba
 // @timeout 150
 //
-// US-005 criteria 1 to 5. M00's face, 18 m high, with a sill 0.3 m deep at 13 m and at first a balcony 1 m deep
+// US-005 criteria 1 to 6. M00's face, 18 m high, with a sill 0.3 m deep at 13 m and at first a balcony 1 m deep
 // at 9 m. p1 climbs down onto the balcony, then, the balcony gone, slides to the ground.
 
 private _m14 = call skd_lib_acceptance_m14;
@@ -45,6 +45,19 @@ private _balcony = [98, 99, 100, 101, 102] apply { ["Land_VR_Shape_01_cube_1m_F"
     private _m14 = call skd_lib_acceptance_m14;
     private _hooks = { private _c = magazines player; _c sort true; _c };
     ["p1", { { player removeMagazine _x } forEach (magazines player); { player addMagazine _x } forEach ["agh_hook_long", "agh_hook_short"]; true }] call skd_fnc_on;
+    // Up to the edge on its own feet and back: the choice is there within a second of p1 standing at it, and as soon gone.
+    private _titles = ["Place hook (15 m)", "Place hook (30 m)"];
+    [[100, 129.75, _top], 180] call ((call skd_lib_acceptance_m17) get "standAt");
+    [1.2] call ((call skd_lib_acceptance_m03) get "pass");
+    {
+        _x params ["_what", "_dir", "_y", "_first", "_last"];
+        ["p1", { player setDir (_this select 0); true }, [_dir]] call skd_fnc_on;
+        private _rows = [_y, _titles] call (_m07 get "walkTo");
+        private _turn = _rows findIf { (_x select 2) isEqualTo _last };
+        [format ["p1 walks %1: [first row, the row the menu is right for the end, last row], frames", _what], [_rows select 0, _rows param [_turn, []], _rows select (count _rows - 1), count _rows]] call skd_fnc_evidence;
+        [(_rows select 0) select 2, "==", _first, format ["as p1 sets out %1, both lengths offered or not", _what]] call skd_fnc_expect;
+        [(_rows select { (_x select 0) > 1 && { (_x select 2) isNotEqualTo _last } }), "==", [], format ["%1, the menu follows within a second of p1 standing there", _what]] call skd_fnc_expect;
+    } forEach [["up to the edge", 180, 125.8, [false, false], [true, true]], ["away from it", 0, 129.5, [true, true], [false, false]]];
     [[100, 125.6, _top], 180] call ((call skd_lib_acceptance_m17) get "standAt");
     ["p1", { ["Place hook (15 m)", "Place hook (30 m)"] apply { [_x] call ((call skd_lib_acceptance_m00) get "offered") } }, "==", [true, true], "both lengths are offered", 3] call skd_fnc_expectOn;
     private _a = [[100, 125.6, _top], 180, "agh_hook_short"] call (_m14 get "place");

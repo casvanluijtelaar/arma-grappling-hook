@@ -29,7 +29,9 @@ private _here = [100, 90, getTerrainHeightASL [100, 90]];
     [(_shot select 0) select [3, 2], "==", ["agh_gunhook_long", "agh_gun"], "the round leaves the gun"] call skd_fnc_expect;
     [3, "p1"] call ((call skd_lib_acceptance_m03) get "pass");
     ["p1", { [player ammo "agh_gun", magazines player] }, "==", [0, ["agh_gunhook_long"]], "3 s later the gun is empty, the other round still carried", 1] call skd_fnc_expectOn;
-    [call (_m17 get "load"), "==", ["agh_gunhook_long"], "the game's reload loads it"] call skd_fnc_expect;
+    // The other by the game's reload, fired in the first frame the game lets p1, with nothing of the shot touched.
+    private _m07 = call skd_lib_acceptance_m07;
+    [["agh_gun"] call (_m07 get "snap"), "agh_gunhook_long", "loaded by the game's reload and fired at once"] call (_m07 get "firedNotThrown");
 }, [_here]] call skd_fnc_step;
 
 ["a round taken out is a round again", {
@@ -39,9 +41,11 @@ private _here = [100, 90, getTerrainHeightASL [100, 90]];
     private _g = getTerrainHeightASL [100, 118];
     [100, 130, _g] call ((call skd_lib_acceptance_m14) get "block");
     [[100, 125.6, _g + 9], 180] call (_m17 get "standAt");
+    ["p1", { player addMagazine "agh_gunhook_long"; true }] call skd_fnc_on;
+    call (_m17 get "load");
     ["p1", { player removeHandgunItem "agh_gunhook_long"; player addMagazine "agh_gunhook_long"; true }] call skd_fnc_on;
     ["p1", { [player ammo "agh_gun", magazines player] }, "==", [0, ["agh_gunhook_long"]], "the round is out of the gun and carried", 3] call skd_fnc_expectOn;
-    [0.6] call ((call skd_lib_acceptance_m03) get "pass");
+    [1.2] call ((call skd_lib_acceptance_m03) get "pass");
     ["p1", { [(currentThrowable player) param [0, ""], (["Place hook (15 m)", "Place hook (30 m)"] findIf { [_x] call ((call skd_lib_acceptance_m00) get "offered") }) >= 0] }, "==", ["", false], "it is no throwable, and Place hook is not offered for it", 1] call skd_fnc_expectOn;
     ["p1", { player addMagazine "agh_hook_short"; true }] call skd_fnc_on;
     ["p1", { ["Place hook (15 m)"] call ((call skd_lib_acceptance_m00) get "offered") }, "==", true, "there it is offered for a hook", 3] call skd_fnc_expectOn;

@@ -28,6 +28,14 @@ Each row is a fault the mod once had. The finding holds the measurements; the ch
 | M06-015 | A hook that caught vanished short of the lip and showed on it in the next frame | Both of these: one hook shows in every frame |
 | M06-005 | The hidden end of the loose rope had an inventory that took items in | `m01/US-001-US-076-a-throw-catches-and-its-rope-is-up` |
 
+## The shot from a launcher
+
+The user found this fault in their look at M07 of 2026-12-30, and it has no finding: `docs/milestones/m07.md`, "The user's look", and `docs/grapple-round.md`, "Fired and not thrown", hold the measurements.
+
+| Requirement | The fault | The check |
+|---|---|---|
+| GL-01 | The game threw a loaded 40mm round by hand: the weapon key passed over the launcher, p1 played the hand grenade's throw, and a shot right after a load went far off the aim | `m07/US-002-a-round-from-a-grenade-launcher`: from each kind of launcher, fired in the first frame the game allows and with no aim set by the check, no throw is played and the round leaves within 2° of p1's view; loaded, it is none of p1's throwables. `m17/US-028-the-gun-is-empty` holds the same of the grapple gun's round. The press of the weapon key is the user's |
+
 ## The climb
 
 | Finding | The fault | The check |
@@ -59,6 +67,7 @@ A check that has never failed may hold nothing. Each of these failed on a fault 
 
 - **M01-005**: the judge, fed the 30 throws of a run with two of the four behind the parapet turned to misses, fails on that kind, 2 against 1, though the whole has only 2. With one turned it passes.
 - **M02-001, M02-010, M02-013**: the unconscious body, pushed off the wall by a force, comes down 3.4 m from below where it hung, against 1 m. A sound fall reads 0.25 to 0.3 m.
+- **GL-01**, on the mod of 17c8cf4, which has the fault itself: `m07/US-002-a-round-from-a-grenade-launcher` fails on the first launcher, with the hand grenade's throw played, the round 0.72 s after the load and 43° off p1's view. A sound round leaves after 0.2 s, 0.3 to 0.6° off.
 - **M06-015**: at open ground, three frames with no hook, three with two, and a laid rope whose hook never shows each fail.
 
 **M02-014 and M17-006 could not be shown.** The rope lies over a sill (ROPE-10), so the climber hangs 0.7 m out from the sill's front and their body never reaches into it, 0.3 m or 0.5 m deep. A sill beside the rope reaches the body, but with the game's collision with it turned back on in every frame, nothing pushed the climber, so a pass there would show nothing.

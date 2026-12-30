@@ -1,10 +1,11 @@
-// @check US-002 A 40mm grapple round loads into and fires from every launcher of the game that takes its grenades one at a time, about 50 m far at 45°, catches on an edge beyond a throw with a rope of 100 m that reaches back to p1, comes back as the round, and fired again over open ground lies with its rope laid from it
+// @check US-002 A 40mm grapple round loads into and fires from every launcher of the game that takes its grenades one at a time, as soon as it is loaded, with no throw and where p1 looks; it flies about 50 m at 45°, catches on an edge beyond a throw with a rope of 100 m that reaches back to p1, comes back as the round, and fired again over open ground lies with its rope laid from it
 // @tags acceptance acceptance-m07 US-002 GL-01 GL-02 ROPE-11
 // @setups sp-cba dedicated-hc-cba
 // @timeout 240
 //
 // US-002 criteria 1 to 4. One weapon is fired for each launcher muzzle the game's public weapons have; the others with
-// that muzzle take the round by the game's own compatible magazines. In every drawn frame of the two last shots p1 sees
+// that muzzle take the round by the game's own compatible magazines. Those shots are left as the game and the mod make
+// them; the two last are aimed by the check, as no script can raise p1's aim, at the speed the mod gave. In every drawn frame of the two last shots p1 sees
 // one hook, joined to its rope (M17's "oneWatch").
 
 private _m14 = call skd_lib_acceptance_m14;
@@ -33,21 +34,22 @@ _found params ["_launchers", "_lack"];
 [_lack, "==", [], "each launcher that takes the game's single grenade takes the grapple round"] call skd_fnc_expect;
 
 {
-    [format ["fired at 45° from the %1", _x select 1], {
+    [format ["fired from the %1 as soon as it is loaded", _x select 1], {
         params ["_weapon", "_muzzle"];
         private _m07 = call skd_lib_acceptance_m07;
         private _m14 = call skd_lib_acceptance_m14;
         [[100, 92, getTerrainHeightASL [100, 92]], 180] call ((call skd_lib_acceptance_m17) get "standAt");
         [_weapon, _muzzle, ["agh_40mm"]] call (_m07 get "kit");
-        [_muzzle] call (_m07 get "load");
         private _before = call (_m14 get "ropes");
-        private _shot = [_muzzle, 45] call (_m07 get "fire");
-        ["the shot: [fire, contact, aim]", _shot] call skd_fnc_evidence;
-        [abs ((vectorMagnitude ((_shot select 2) select 1)) - 22.1), "<", 0.5, "it leaves at 22.1 m/s"] call skd_fnc_expect;
-        private _far = ((_shot select 1) param [2, [0, 0, 0]]) distance2D ((_shot select 0) select 1);
-        [abs (_far - 50), "<", 4, "it carries about 50 m over flat ground"] call skd_fnc_expect;
+        private _r = [_muzzle] call (_m07 get "snap");
+        [_r, "agh_40mm", format ["from the %1", _muzzle]] call (_m07 get "firedNotThrown");
+        [abs ((_r select 3) - 22.1), "<", 0.5, "it leaves at 22.1 m/s"] call skd_fnc_expect;
         [_before] call (_m14 get "newRope");
         call (_m14 get "clean");
+        // The weapon key passes over a launcher whose magazine the game counts a throwable.
+        [_weapon, _muzzle, ["agh_40mm"]] call (_m07 get "kit");
+        [_muzzle] call (_m07 get "load");
+        ["p1", { ["agh_40mm" in ((flatten throwables player) apply { if (_x isEqualType "") then { toLower _x } else { _x } }), currentThrowable player] }, "==", [false, []], "loaded, it is none of p1's throwables", 1] call skd_fnc_expectOn;
     }, _x] call skd_fnc_step;
 } forEach _launchers;
 
@@ -64,7 +66,7 @@ private _from = [100, 92, getTerrainHeightASL [100, 92]];
         private _before = call (_m14 get "ropes");
         private _seen = count (["server", "agh_decided"] call skd_fnc_events);
         ["p1", { [6] call ((call skd_lib_acceptance_m17) get "oneWatch") }] call skd_fnc_on;
-        [_muzzle, _aim] call (_m07 get "fire");
+        private _shot = [_muzzle, _aim] call (_m07 get "fire");
         private _a = [_before] call (_m14 get "newRope");
         [([_seen] call ((call skd_lib_acceptance_m01) get "decided")) select [1, 2], "==", ["agh_40mm", _decided], format ["%1: the server decides", _what]] call skd_fnc_expect;
         ["server", { ["agh_length", "agh_source", "agh_item"] apply { (_this select 0) getVariable [_x, ""] } }, "==", [100, "40mm", "agh_40mm"], "it leaves a rope of 100 m, the 40mm round's", 3, [_a]] call skd_fnc_expectOn;
@@ -77,6 +79,8 @@ private _from = [100, 92, getTerrainHeightASL [100, 92]];
         if (_decided isEqualTo "rest") then {
             private _hook = ["server", { ((_this select 0) getVariable "agh_corners") select 0 }, [_a]] call skd_fnc_on;
             [_hook distance2D _from, ">", 40, "it lies where the shot took it"] call skd_fnc_expect;
+            private _far = ((_shot select 1) param [2, [0, 0, 0]]) distance2D ((_shot select 0) select 1);
+            [abs (_far - 50), "<", 4, "at 45° it carries about 50 m over flat ground"] call skd_fnc_expect;
         };
         // From where p1 fired: the rope reaches back there.
         [0.6] call ((call skd_lib_acceptance_m03) get "pass");

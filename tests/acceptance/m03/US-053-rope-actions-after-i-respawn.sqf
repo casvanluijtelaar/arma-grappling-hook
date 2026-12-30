@@ -8,8 +8,8 @@
 // before the death, has the rope free within 1 s of the frame it first has p1's unit dead
 // (docs/multiplayer.md: the server's watch frees it within half a second), and every player reads
 // it free. After the respawn: the new unit carries "Get on rope", "Retrieve rope" and "Place hook
-// (15 m)" with the short hook in its inventory, and is offered all three at the rope's foot
-// (criterion 1); it gets on from the menu, climbs up with the climb up key held 4 s, climbs down
+// (15 m)" with the short hook in its inventory, and is offered to place it at the edge above and the
+// other two at the rope's foot (criterion 1); it gets on from the menu, climbs up with the climb up key held 4 s, climbs down
 // with the climb down key held 1 s, and lets go with the let go key (criterion 2); then it
 // retrieves the rope from the menu. As M00's CTL-02-2, the check reads what it holds and asserts
 // last, and has p1 leave first only where the respawned unit is not as promised, so such a unit
@@ -52,10 +52,13 @@ private _carries = ["p1", {
     true
 }] call skd_fnc_on;
 _carries = ["p1", { "agh_hook_short" in magazines player }, "the respawned p1 carries the short hook", 5] call skd_fnc_tryWaitUntil;
+["p1", [100, 125.6, _top], 180] call skd_fnc_place;
+private _place = ["p1", { ["Place hook (15 m)"] call ((call skd_lib_acceptance_m00) get "offered") }, "Place hook (15 m) is offered to the respawned p1 at the edge", 10] call skd_fnc_tryWaitUntil;
 private _f = _m3 get "FOOT";
 ["p1", [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
 private _titles = ["Get on rope", "Retrieve rope", "Place hook (15 m)"];
-private _offered = _titles apply { ["p1", { [_this select 0] call ((call skd_lib_acceptance_m00) get "offered") }, format ["%1 is offered to the respawned p1 at the rope's foot", _x], 10, [_x]] call skd_fnc_tryWaitUntil };
+private _offered = (_titles select [0, 2]) apply { ["p1", { [_this select 0] call ((call skd_lib_acceptance_m00) get "offered") }, format ["%1 is offered to the respawned p1 at the rope's foot", _x], 10, [_x]] call skd_fnc_tryWaitUntil };
+_offered pushBack _place;
 private _gotOn = false; private _up = []; private _down = []; private _letGo = false; private _retrieved = false;
 if (_offered select 0) then {
     ["p1", _unit, "Get on rope", 10] call skd_fnc_useAction;

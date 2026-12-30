@@ -4,11 +4,11 @@
 // @timeout 180
 //
 // US-052 criterion 1 and CTL-03 "when the mission has removed all actions from the player". The
-// rope is up and p1 stands at its foot carrying the short hook. A mission script on p1's
+// rope is up and p1 stands at its top, at the edge, where all three apply, carrying the short hook. A mission script on p1's
 // machine runs removeAllActions player: "Get on rope", "Retrieve rope" and "Place hook (15 m)" are
 // offered again, each title on p1's unit once; docs/multiplayer.md says the machine looks once a
 // second, so each must be back within 3 s. Then it removes "Get on rope" alone (removeAction):
-// back within 3 s, once. p1 gets on from the menu; on the rope the mission removes all actions
+// back within 3 s, once. At the rope's foot p1 gets on from the menu; on the rope the mission removes all actions
 // again: "Let go of the rope" is back within 3 s, once, and lets p1 go. Then p1 retrieves the
 // rope from the menu.
 // Criterion 2: a script hides the commanding menu in every frame and notes any it finds open, and p1
@@ -17,8 +17,7 @@
 private _m3 = call skd_lib_acceptance_m03;
 (call (_m3 get "rope")) params ["_top", "_anchor"];
 private _p1 = ["p1"] call skd_fnc_player;
-private _f = _m3 get "FOOT";
-["p1", [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
+["p1", [100, 125.6, _top], 180] call skd_fnc_place;
 ["p1", { player addMagazine "agh_hook_short"; "agh_hook_short" in magazines player }, "==", true, "p1 carries the short hook", 5] call skd_fnc_expectOn;
 [{ player removeMagazines "agh_hook_short" }, [], "p1"] call skd_fnc_cleanup;
 
@@ -58,7 +57,8 @@ private _count = {
 ];
 
 ["on the rope the mission removes all actions; let go is back and works", {
-    params ["_p1", "_count"];
+    params ["_p1", "_count", "_f"];
+    ["p1", [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
     ["p1", _p1, "Get on rope", 10] call skd_fnc_useAction;
     ["p1", { player getVariable ["agh_climbState", "OFF"] }, "in", ["HOLDING", "AT_END"], "p1 holds the rope", 10] call skd_fnc_expectOn;
     ["p1", { ["Let go of the rope"] call ((call skd_lib_acceptance_m00) get "offered") }, "Let go of the rope is offered on the rope", 10] call skd_fnc_waitUntil;
@@ -72,7 +72,7 @@ private _count = {
     ["p1", _p1, "Let go of the rope", 5] call skd_fnc_useAction;
     ["p1", { player getVariable ["agh_climbState", "OFF"] }, "==", "OFF", "Let go of the rope lets p1 go", 3] call skd_fnc_expectOn;
     ["p1", { call ((call skd_lib_acceptance_m00) get "landed") }, "p1 lands", 15] call skd_fnc_waitUntil;
-}, [_p1, _count]] call skd_fnc_step;
+}, [_p1, _count, _m3 get "FOOT"]] call skd_fnc_step;
 
 ["p1 retrieves the rope from the menu", {
     params ["_p1", "_m3"];
