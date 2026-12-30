@@ -36,7 +36,7 @@ call (bk_rope get "cleanup");
             private _i = _forEachIndex;
             isNil {
                 private _count = agh_ropeCount;
-                private _l = [objNull, "agh_placed_long", _lip, ((_u select 0) atan2 (_u select 1) + 360) mod 360, 30, "placed"] call agh_fnc_layFromLip;
+                private _l = [objNull, "agh_hook_long", _lip, ((_u select 0) atan2 (_u select 1) + 360) mod 360, 30, "placed"] call agh_fnc_layFromLip;
                 agh_lay_queue = agh_lay_queue select { !(_x isEqualRef _l) };
                 agh_ropeCount = _count;
                 private _n = 0;
@@ -111,7 +111,7 @@ private _p1 = ["p1"] call skd_fnc_player;
         if ((bk_counts param [count bk_counts - 1, []]) isNotEqualTo _n) then { bk_counts pushBack _n };
     }];
     [{ removeMissionEventHandler ["EachFrame", bk_countEh] }, [], "server"] call skd_fnc_cleanup;
-    bk_a = ["p1", "agh_placed_long", [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
+    bk_a = ["p1", "agh_hook_long", [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
     ["hooks in the queue, ropes up, the count, as they changed", bk_counts] call skd_fnc_evidence;
     [bk_counts findIf { (_x select 0) + (_x select 1) != (_x select 2) }, "==", -1, "the rope counts from the moment the server takes it (CFG-03)"] call skd_fnc_expect;
     [bk_counts findIf { (_x select 0) == 1 }, ">=", 0, "it was laid through the queue"] call skd_fnc_expect;
@@ -122,7 +122,7 @@ private _p1 = ["p1"] call skd_fnc_player;
     private _parts = bk_a getVariable "agh_parts";
     ["corners, parts, left over", [_c, _parts, bk_a getVariable "agh_spare"]] call skd_fnc_evidence;
     [["agh_holder", "agh_holderPart", "agh_length", "agh_caught", "agh_item", "agh_source"] apply { bk_a getVariable _x }, "==",
-        [objNull, -1, 30, true, "agh_placed_long", "placed"], "holder, its part, length, catch, item and source"] call skd_fnc_expect;
+        [objNull, -1, 30, true, "agh_hook_long", "placed"], "holder, its part, length, catch, item and source"] call skd_fnc_expect;
     [count _parts, "==", 1, "one part to climb"] call skd_fnc_expect;
     [((_parts select 0) select 0) select 2, "~=", [_topZ, 0.1], "from the lip"] call skd_fnc_expect;
     [((_parts select 0) select 1) select 2, "~=", [_ledgeZ, 0.1], "to the ledge"] call skd_fnc_expect;
@@ -144,7 +144,7 @@ private _p1 = ["p1"] call skd_fnc_player;
     {
         _x params ["_name", "_pos", "_in", "_on"];
         if (isNull bk_a || { bk_a getVariable ["agh_rope_removed", false] }) then {
-            bk_a = ["p1", "agh_placed_long", [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
+            bk_a = ["p1", "agh_hook_long", [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
         };
         ["p1", _pos, 0] call skd_fnc_place;
         ["server", { (getPosASL (_this select 0)) distance (_this select 1) < 0.3 }, format ["the server has p1 there, %1", _name], 10, [_p1, _pos]] call skd_fnc_waitUntil;
@@ -172,16 +172,51 @@ private _p1 = ["p1"] call skd_fnc_player;
     ];
 }] call skd_fnc_step;
 
+["a hook chosen for the throw is placed from the scroll menu, by its length", {
+    ["p1", { _this call (call skd_lib_backend_rope get "give"); (_this select 0) selectThrowable "agh_hook_long" }, [_p1, ["agh_hook_short", "agh_hook_long"]]] call skd_fnc_on;
+    ["server", { ["agh_hook_short", "agh_hook_long"] arrayIntersect magazines (_this select 0) isEqualTo ["agh_hook_short", "agh_hook_long"] }, "the server sees p1 carry both", 10, [_p1]] call skd_fnc_waitUntil;
+    ["p1", [_x0, _south + 0.6, _topZ], 180] call skd_fnc_place;
+    ["server", { (getPosASL (_this select 0)) distance (_this select 1) < 0.3 }, "the server has p1 at the edge", 10, [_p1, [_x0, _south + 0.6, _topZ]]] call skd_fnc_waitUntil;
+    [["p1", { params ["_u"]; [(currentThrowable _u) select 0] + (["Place hook (15 m)", "Place hook (30 m)"] apply { [_u, _x] call (call skd_lib_backend_rope get "offered") }) }, [_p1]] call skd_fnc_on, "==",
+        ["agh_hook_long", true, true], "p1 has the hook of 30 m chosen, and each length is offered"] call skd_fnc_expect;
+    ["p1", {
+        params ["_u"];
+        private _id = (actionIDs _u) select ((actionIDs _u) findIf { ((_u actionParams _x) select 0) isEqualTo "Place hook (30 m)" });
+        (_u actionParams _id) params ["", "_code", "_args"];
+        if (_code isEqualType "") then { _code = compile _code };
+        [_u, _u, _id, _args] call _code;
+        true
+    }, [_p1]] call skd_fnc_on;
+    ["server", { count (allMissionObjects "agh_anchor") == 1 }, "its rope is up", 10] call skd_fnc_waitUntil;
+    bk_a = (allMissionObjects "agh_anchor") select 0;
+    [["agh_item", "agh_length"] apply { bk_a getVariable _x }, "==", ["agh_hook_long", 30], "it is the hook of 30 m"] call skd_fnc_expect;
+    ["p1", { params ["_u"]; [magazines _u select { "agh_" in _x }, (throwables _u) select { "agh_" in (_x select 0) } apply { _x select 0 }] }, "==", [["agh_hook_short"], ["agh_hook_short"]],
+        "p1 has the hook of 15 m left, and only that one to throw", 10, [_p1]] call skd_fnc_expectOn;
+    ["p1", bk_a] call (bk_rope get "retrieve");
+}] call skd_fnc_step;
+
+["the hidden classes of release 0.1.0 are placed as the hooks they became and give those back", {
+    {
+        _x params ["_old", "_item", "_length", "_title"];
+        ["p1", { _this call (call skd_lib_backend_rope get "give") }, [_p1, [_old]]] call skd_fnc_on;
+        [["p1", { _this call (call skd_lib_backend_rope get "offered") }, [_p1, _title]] call skd_fnc_on, "==", true, format ["%1 is offered to place", _old]] call skd_fnc_expect;
+        bk_a = ["p1", _old, [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
+        [["agh_item", "agh_length", "agh_source"] apply { bk_a getVariable _x }, "==", [_item, _length, "placed"], format ["%1 leaves the rope of %2", _old, _item]] call skd_fnc_expect;
+        ["p1", { !((_this select 1) in items (_this select 0)) }, "it is taken from p1", 10, [_p1, _old]] call skd_fnc_waitUntil;
+        ["p1", bk_a] call (bk_rope get "retrieve");
+    } forEach [["agh_placed_short", "agh_hook_short", 15, "Place hook (15 m)"], ["agh_placed_long", "agh_hook_long", 30, "Place hook (30 m)"]];
+}] call skd_fnc_step;
+
 ["with no room for it the hook lies at the feet, as a missed hook does", {
-    bk_a = ["p1", "agh_placed_long", [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
+    bk_a = ["p1", "agh_hook_long", [_x0, _south + 0.6, _topZ], 180] call (bk_rope get "place");
     ["p1", { params ["_u"]; removeAllWeapons _u; removeUniform _u; removeVest _u; removeBackpackGlobal _u }, [_p1]] call skd_fnc_on;
-    ["server", { !((_this select 0) canAdd "agh_placed_long") }, "p1 has room for nothing", 10, [_p1]] call skd_fnc_waitUntil;
+    ["server", { !((_this select 0) canAdd "agh_hook_long") }, "p1 has room for nothing", 10, [_p1]] call skd_fnc_waitUntil;
     ["p1", [_x0 + 0.6, _south - 0.7, _ledgeZ], 0] call skd_fnc_place;
     ["server", { (getPosASL (_this select 0)) distance2D (_this select 1) < 0.3 }, "the server has p1 there", 10, [_p1, [_x0 + 0.6, _south - 0.7, _ledgeZ]]] call skd_fnc_waitUntil;
     ["p1", { _this call agh_fnc_retrieve }, [_p1, bk_a]] call skd_fnc_on;
     ["server", { (allMissionObjects "agh_hook_holder") findIf { _x getVariable ["agh_hook_laid", false] } >= 0 }, "the hook lies flat", 15] call skd_fnc_waitUntil;
     private _h = (allMissionObjects "agh_hook_holder") select 0;
-    [itemCargo _h, "==", ["agh_placed_long"], "it is the hook placed"] call skd_fnc_expect;
+    [magazineCargo _h, "==", ["agh_hook_long"], "it is the hook placed"] call skd_fnc_expect;
     [_h distance2D _p1, "<", 2, "at p1's feet"] call skd_fnc_expect;
     [agh_ropeCount, "==", 0, "the rope is down"] call skd_fnc_expect;
 }] call skd_fnc_step;

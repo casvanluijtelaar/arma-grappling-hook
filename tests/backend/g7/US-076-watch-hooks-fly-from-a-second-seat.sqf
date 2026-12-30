@@ -52,7 +52,7 @@ private _p1 = ["p1"] call skd_fnc_player;
                 [_u, "agh_hook_short", _thrownMiss, 45] call (call skd_lib_backend_throw get "throw");
                 10 call _wait;
                 if !(call _holds) exitWith {};
-                [_u, "agh_gunhook_short"] call (call skd_lib_backend_gun get "arm");
+                [_u, "agh_gunhook_long"] call (call skd_lib_backend_gun get "arm");
                 [_u, _gunMiss] call (call skd_lib_backend_gun get "fire");
                 10 call _wait;
             };

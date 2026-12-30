@@ -2,9 +2,12 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// The items. The thrown hook (THR-01) is a throwable of the game's Throw weapon; the gun hook (ITM-04) a magazine
-// of the grapple gun alone; the placed hook (PLC-01) is a CBA miscellaneous item. Both have the mod's own hook model and pictures, which tools/make_models.py makes
-// from their Blender source (docs/assets.md).
+// The items (ITM-01). The grappling hook, of 15 m and of 30 m, is a throwable of the game's Throw weapon (THR-01), and
+// "Place hook" places the same item (PLC-01); the grapple gun's round (ITM-04) is a magazine of the gun alone. Their
+// model and pictures are the mod's own, which tools/make_models.py makes from their Blender source (docs/assets.md).
+// Each names the setting that holds its rope's length, agh_length, and the item its rope or its missed hook gives
+// back, agh_gives (RET-01). agh_placed_short, agh_placed_long and agh_gunhook_short are the classes of release 0.1.0
+// that are none of the items: hidden, and working as the item they became (07-tech-stack.md, section 6.1).
 #include "script_component.hpp"
 
 class CfgPatches {
@@ -58,8 +61,8 @@ class CfgAmmo {
 
 class CfgMagazines {
     class HandGrenade;
-    // The thrown hook, short and long (ITM-02). initSpeed is the default of the launch speed setting agh_throwSpeed;
-    // the thrower's machine sets each throw out at the setting (THR-01, agh_fnc_thrown).
+    // initSpeed is the default of the launch speed setting agh_throwSpeed; the thrower's machine sets each throw out
+    // at the setting (THR-01, agh_fnc_thrown).
     class agh_hook_short: HandGrenade {
         author = "arma-grappling-hook authors";
         scope = 2;
@@ -73,30 +76,31 @@ class CfgMagazines {
         model = QPATHTOF(data\hook.p3d);
         ammo = "agh_ammo_hook";
         initSpeed = 14;
-        mass = 35;
-        // The version of the rope it leaves, "short" or "long" (ITM-02).
-        agh_version = "short";
+        mass = 22;
+        agh_length = "agh_ropeLengthShort";
+        agh_gives = "agh_hook_short";
     };
     class agh_hook_long: agh_hook_short {
         displayName = CSTRING(hookLong);
         displayNameShort = CSTRING(hookLongShort);
         picture = QPATHTOF(data\ui\gear_hook_long_ca.paa);
-        mass = 66;
-        agh_version = "long";
+        mass = 44;
+        agh_length = "agh_ropeLengthLong";
+        agh_gives = "agh_hook_long";
     };
     class 16Rnd_9x21_Mag;
-    // The gun hook, short and long (ITM-04): the grapple gun's own ammunition, a magazine of the gun alone and of no
-    // throw, so the gun fires it as a pistol fires, in the frame of the trigger and with no throw played (GUN-01,
-    // GUN-08). One hook and its rope, the same ammunition as the thrown hook, and the same coiled hook in the world.
-    class agh_gunhook_short: 16Rnd_9x21_Mag {
+    // The grapple gun's round (ITM-04): a magazine of the gun alone and of no throw, so the gun fires it as a pistol
+    // fires, in the frame of the trigger and with no throw played (GUN-01, GUN-08). One hook and its rope, the same
+    // ammunition as the thrown hook, and the same coiled hook in the world.
+    class agh_gunhook_long: 16Rnd_9x21_Mag {
         author = "arma-grappling-hook authors";
         scope = 2;
         scopeArsenal = 2;
         scopeCurator = 2;
-        displayName = CSTRING(gunhookShort);
-        displayNameShort = CSTRING(gunhookShortShort);
-        descriptionShort = CSTRING(gunhookDescription);
-        picture = QPATHTOF(data\ui\gear_gunhook_short_ca.paa);
+        displayName = CSTRING(gunRound);
+        displayNameShort = CSTRING(gunRoundShort);
+        descriptionShort = CSTRING(gunRoundDescription);
+        picture = QPATHTOF(data\ui\gear_gunhook_long_ca.paa);
         model = QPATHTOF(data\hook.p3d);
         modelSpecial = "";
         ammo = "agh_ammo_hook";
@@ -105,15 +109,14 @@ class CfgMagazines {
         initSpeed = AGH_GUN_SPEED;
         tracersEvery = 0;
         lastRoundsTracer = 0;
-        mass = 35;
-        agh_version = "short";
-    };
-    class agh_gunhook_long: agh_gunhook_short {
-        displayName = CSTRING(gunhookLong);
-        displayNameShort = CSTRING(gunhookLongShort);
-        picture = QPATHTOF(data\ui\gear_gunhook_long_ca.paa);
         mass = 66;
-        agh_version = "long";
+        agh_length = "agh_ropeLengthRound";
+        agh_gives = "agh_gunhook_long";
+    };
+    class agh_gunhook_short: agh_gunhook_long {
+        scope = 1;
+        scopeArsenal = 0;
+        scopeCurator = 0;
     };
 };
 
@@ -135,25 +138,26 @@ class CfgWeapons {
 
     class agh_placed_short: CBA_MiscItem {
         author = "arma-grappling-hook authors";
-        scope = 2;
-        scopeArsenal = 2;
-        scopeCurator = 2;
-        displayName = CSTRING(placedShort);
+        scope = 1;
+        scopeArsenal = 0;
+        scopeCurator = 0;
+        displayName = CSTRING(hookShort);
         descriptionShort = CSTRING(placedDescription);
-        picture = QPATHTOF(data\ui\gear_placed_short_ca.paa);
+        picture = QPATHTOF(data\ui\gear_hook_short_ca.paa);
         model = QPATHTOF(data\hook.p3d);
-        // The version of the rope it leaves, "short" or "long" (ITM-02).
-        agh_version = "short";
+        agh_length = "agh_ropeLengthShort";
+        agh_gives = "agh_hook_short";
         class ItemInfo: CBA_MiscItem_ItemInfo {
-            mass = 35;
+            mass = 22;
         };
     };
     class agh_placed_long: agh_placed_short {
-        displayName = CSTRING(placedLong);
-        picture = QPATHTOF(data\ui\gear_placed_long_ca.paa);
-        agh_version = "long";
+        displayName = CSTRING(hookLong);
+        picture = QPATHTOF(data\ui\gear_hook_long_ca.paa);
+        agh_length = "agh_ropeLengthLong";
+        agh_gives = "agh_hook_long";
         class ItemInfo: CBA_MiscItem_ItemInfo {
-            mass = 66;
+            mass = 44;
         };
     };
 };

@@ -21,7 +21,7 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 
 ["a long rope on the stack, p1 at its foot with the MX in hand and the P07, two targets 30 m south", {
-    private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+    private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
     ["p1", { [_this select 0] call (call skd_lib_backend_weapons get "kit") }, [_p1]] call skd_fnc_on;
     ["p1", { [_this select 0, primaryWeapon (_this select 0)] call (call skd_lib_backend_weapons get "take") }, [_p1], 20] call skd_fnc_on;
     ["p1", _scene get "belowA", 0] call skd_fnc_place;

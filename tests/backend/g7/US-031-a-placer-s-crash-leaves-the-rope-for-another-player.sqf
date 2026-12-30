@@ -21,7 +21,7 @@ call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
 private _scene = call (bk_rope get "scene");
 call (bk_rope get "g7NoThrowables");
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
 ["p1 stands on the top by its rope, p2 at the foot of the face; the server watches the rope", {
     ["p2", _scene get "belowA", 0] call skd_fnc_place;

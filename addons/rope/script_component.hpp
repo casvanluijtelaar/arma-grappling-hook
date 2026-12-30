@@ -8,6 +8,9 @@
 // A second request to get on within this, s, of the grant of the first, and before the holder's machine reported a height,
 // was sent before that grant arrived (agh_fnc_srvGetOn).
 #define AGH_ASK_TWICE 5
+// The server waits at most this, s, to see a placed hook gone from the unit's inventory before the unit places another
+// (agh_fnc_srvPlace): longer than any connection that holds.
+#define AGH_PLACE_WAIT 60
 // A reported origin counts within this, m, of where the server has the player, and a claimed flight within it of that origin
 // (AUTH-03, agh_fnc_layDecide); and the hook's speed at the origin may be this many times its most.
 #define AGH_REPORT_NEAR 5

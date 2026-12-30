@@ -197,7 +197,6 @@ Client functions, which the actions and keys call and a check may call on the ma
 | `agh_fnc_retrieve` | `[unit, anchor]` | PR-10 |
 | `agh_fnc_placeHook` | `[unit, itemClass]`, `agh_hook_short` or `agh_hook_long` | PR-05 |
 | `agh_fnc_zeusPlace` | `[unit, positionASL, direction]` | PR-16 |
-| `agh_fnc_gunReload` | `[unit]` | ITM-04: a reload of the empty grapple gun in hand by script, which loads the next round carried with the game's own load action, and leaves a loaded gun and a unit with no round as they are. The game's own reload key reloads the gun as any handgun and does not run it |
 | `agh_fnc_zeusRemove` | `[unit, anchor]` | PR-17 |
 
 Throwing and firing are done with the engine's own commands (`forceWeaponFire`, `fire`), as a player's input would, and the game's reload with its own `reload`.

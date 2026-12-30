@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit] call agh_fnc_addActions, on a machine with a player: adds the interaction-menu actions to the
-// player's unit (CTL-02): "Place hook" while the unit carries a placed hook, and "Get on rope" and
+// player's unit (CTL-02): "Place hook", one for each length, while the unit carries that hook, and "Get on rope" and
 // "Retrieve rope" while a rope is in reach, free or held: the server refuses a held one with taken, so the
 // player sees "Someone is on this rope." (US-019, US-026), and a free one in reach is chosen first. Run for each new player unit and once a second (C6). The
 // mark on the unit, agh_rope_actions, is [unit, action ids]: it names the unit itself, because the engine
@@ -20,12 +20,14 @@ if (_owner isEqualTo _unit) then { { _unit removeAction _x } forEach _ids };
 private _off = "_this isEqualTo _target && {(_target getVariable ['agh_climbState', 'OFF']) isEqualTo 'OFF'}";
 _ids = [];
 {
-    _x params ["_item", "_title"];
+    _x params ["_items", "_title"];
     _ids pushBack (_unit addAction [localize _title, {
-        params ["_target", "", "", "_item"];
-        [_target, _item] call agh_fnc_placeHook;
-    }, _item, 1.4, false, true, "", format ["%1 && {'%2' in items _target}", _off, _item]]);
-} forEach [["agh_placed_short", "STR_agh_rope_actionPlaceShort"], ["agh_placed_long", "STR_agh_rope_actionPlaceLong"]];
+        params ["_target", "", "", "_items"];
+        private _item = (_items arrayIntersect itemsWithMagazines _target) param [0, ""];
+        if (_item isNotEqualTo "") then { [_target, _item] call agh_fnc_placeHook };
+    }, _items, 1.4, false, true, "", format ["%1 && {(%2 arrayIntersect itemsWithMagazines _target) isNotEqualTo []}", _off, _items]]);
+    // A hook of release 0.1.0, which can only be placed, goes first.
+} forEach [[["agh_placed_short", "agh_hook_short"], "STR_agh_rope_actionPlaceShort"], [["agh_placed_long", "agh_hook_long"], "STR_agh_rope_actionPlaceLong"]];
 
 _ids pushBack (_unit addAction [localize "STR_agh_rope_actionGetOn", {
     params ["_target"];

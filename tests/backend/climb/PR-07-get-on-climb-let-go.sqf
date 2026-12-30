@@ -20,7 +20,7 @@ private _dedicated = (call skd_fnc_setup) get "mode" == "dedicated";
 private _cm = ["p1", "p2"] select _dedicated;
 private _scene = call (bk_rope get "scene");
 private _cu = [_cm] call skd_fnc_player;
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
 ["all", "agh_holderChanged"] call skd_fnc_record;
 ["all", "agh_refused"] call skd_fnc_record;
 [_cm, { _this call (call skd_lib_backend_rope get "give") }, [_cu, []]] call skd_fnc_on;

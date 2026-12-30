@@ -35,7 +35,7 @@ bk_rope = createHashMapFromArray [
     // [lipASL, facing, length, item, source] call put, on the server: a rope from that lip, up in this frame, by the mod's
     // own way for a placed hook (agh_fnc_layFromLip) with nobody who placed it. Returns its anchor.
     ["put", {
-        params ["_lip", "_facing", ["_length", 30], ["_item", "agh_placed_long"], ["_source", "placed"]];
+        params ["_lip", "_facing", ["_length", 30], ["_item", "agh_hook_long"], ["_source", "placed"]];
         private _a = objNull;
         isNil {
             private _l = [objNull, _item, _lip, _facing, _length, _source] call agh_fnc_layFromLip;
@@ -62,10 +62,18 @@ bk_rope = createHashMapFromArray [
         _best
     }],
 
-    // [lineA, lineB] call apart: the furthest any point of either line lies from the other.
+    // [lineA, lineB] call apart: the furthest any point of either line lies from the other. Two lines whose points pair
+    // up within 0.05 m are as far apart as their furthest pair: each point against the whole other line takes 2 s in one
+    // frame for the 335 points of a rope of 100 m, which Shakedown reads as a machine that stopped.
     ["apart", {
         params ["_a", "_b"];
         if (_a isEqualTo [] || { _b isEqualTo [] }) exitWith { 1e9 };
+        private _pairs = 1e9;
+        if (count _a == count _b) then {
+            _pairs = 0;
+            { _pairs = _pairs max (_x distance (_b select _forEachIndex)) } forEach _a;
+        };
+        if (_pairs < 0.05) exitWith { _pairs };
         private _dl = bk_rope get "distLine";
         private _m = 0;
         { _m = _m max ([_x, _b] call _dl) } forEach _a;
@@ -134,13 +142,14 @@ bk_rope = createHashMapFromArray [
         _problems joinString "; "
     }],
 
-    // [unit, items] call give, where the unit is local: a backpack, no placed hook but the items given.
+    // [unit, items] call give, where the unit is local: a backpack, no hook to throw or place but the items given.
     ["give", {
         params ["_u", "_items"];
         if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" };
+        { _u removeMagazines _x } forEach ["agh_hook_short", "agh_hook_long"];
         { _u removeItems _x } forEach ["agh_placed_short", "agh_placed_long"];
-        { _u addItem _x } forEach _items;
-        items _u
+        { if (isClass (configFile >> "CfgMagazines" >> _x)) then { _u addMagazine _x } else { _u addItem _x } } forEach _items;
+        itemsWithMagazines _u
     }],
 
     // [unit, input, metres, ceiling, then] call climb, where the unit is local: climbs until the height has
@@ -389,16 +398,16 @@ bk_rope = createHashMapFromArray [
         } forEach _machines;
     }],
 
-    // [machine, item, posASL, dir] call place (body): the machine's player, given only that placed hook,
+    // [machine, item, posASL, dir] call place (body): the machine's player, given only that hook,
     // stands there and places it. Returns the anchor, once the server has it.
     ["place", {
         params ["_m", "_item", "_pos", "_dir"];
         private _u = [_m] call skd_fnc_player;
         [_m, { _this call (call skd_lib_backend_rope get "give") }, [_u, [_item]]] call skd_fnc_on;
-        [_m, { (_this select 0) in items (_this select 1) }, format ["%1 carries %2", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
+        [_m, { (_this select 0) in itemsWithMagazines (_this select 1) }, format ["%1 carries %2", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
         // The server places only for a placer it sees carry the item (agh_fnc_srvPlace), and a change of the inventory
         // just before, as g7NoThrowables makes, can bring it the item a moment after the placer's machine has it.
-        ["server", { (_this select 0) in items (_this select 1) }, format ["the server sees %1 carry %2", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
+        ["server", { (_this select 0) in itemsWithMagazines (_this select 1) }, format ["the server sees %1 carry %2", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
         [_m, _pos, _dir] call skd_fnc_place;
         private _before = allMissionObjects "agh_anchor";
         [_m, { _this call agh_fnc_placeHook; true }, [_u, _item]] call skd_fnc_on;
@@ -437,7 +446,7 @@ bk_rope = createHashMapFromArray [
 
     // [machine, anchor] call retrieve (body): once the server has the machine's player where the player
     // stands, as the server judges the reach (AUTH-02), the player retrieves the rope, which comes down on
-    // every machine and gives the item back, a placed hook as an item and a thrown hook as a magazine.
+    // every machine and gives the item back.
     ["retrieve", {
         params ["_m", "_a"];
         private _u = [_m] call skd_fnc_player;
@@ -445,7 +454,7 @@ bk_rope = createHashMapFromArray [
         private _pos = [_m, { getPosASL (_this select 0) }, [_u]] call skd_fnc_on;
         ["server", { ((getPosASL (_this select 0)) distance (_this select 1)) < 1 }, format ["the server has %1 where %1 stands", _m], 10, [_u, _pos]] call skd_fnc_waitUntil;
         [_m, { _this call agh_fnc_retrieve; true }, [_u, _a]] call skd_fnc_on;
-        [_m, { (_this select 0) in (items (_this select 1) + magazines (_this select 1)) }, format ["%1 has %2 back", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
+        [_m, { (_this select 0) in magazines (_this select 1) }, format ["%1 has %2 back", _m, _item], 10, [_item, _u]] call skd_fnc_waitUntil;
         ["server", { isNull (_this select 0) && { agh_ropeCount == 0 } }, "the rope is gone on the server and the count is 0", 10, [_a]] call skd_fnc_waitUntil;
     }]
 ];

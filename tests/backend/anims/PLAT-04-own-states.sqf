@@ -85,7 +85,7 @@ private _states = bk_weapons get "states";
 
 ["an AI soldier beside a placed rope walks past it in the game's own states", {
     private _scene = call (bk_rope get "scene");
-    private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+    private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
     private _r = ["server", {
         params ["_from"];
         private _g = createGroup [west, true];

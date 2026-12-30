@@ -18,7 +18,7 @@ call (bk_rope get "cleanup");
 call (call skd_lib_backend_swing get "cleanup");
 private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
 ["p1", "agh_refused"] call skd_fnc_record;
 
 ["p1 climbs up 5 s with ACE fatigue on: the game's stamina does not move and ACE's reserves do not fall", {

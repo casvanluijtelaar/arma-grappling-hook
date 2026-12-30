@@ -59,7 +59,7 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
             <English>Grapple gun: launch speed (m/s)</English>
         </Key>
         <Key ID="STR_agh_main_gunSpeedTip">
-            <English>The speed a grapple gun hook leaves the muzzle at. The default, 31.3 m/s, carries a hook fired at 45 degrees about 100 m over flat ground. A hook still catches only within its rope's length.</English>
+            <English>The speed a grapple gun hook leaves the muzzle at. The default, 31.3 m/s, carries a hook fired at 45 degrees about 100 m over flat ground. Its rope reaches its length back from where the hook holds or lies.</English>
         </Key>
         <Key ID="STR_agh_main_loadFloor">
             <English>Load factor floor</English>
@@ -92,16 +92,22 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
             <English>How wide a clear room a climb over needs.</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthLong">
-            <English>Rope length, long version (m)</English>
+            <English>Rope length, the hook of 30 m (m)</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthLongTip">
-            <English>The length of the rope a long hook leaves.</English>
+            <English>The length of the rope the grappling hook of 30 m leaves, thrown or placed.</English>
+        </Key>
+        <Key ID="STR_agh_main_ropeLengthRound">
+            <English>Rope length, the grapple gun's round (m)</English>
+        </Key>
+        <Key ID="STR_agh_main_ropeLengthRoundTip">
+            <English>The length of the rope the grapple gun's round leaves.</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthShort">
-            <English>Rope length, short version (m)</English>
+            <English>Rope length, the hook of 15 m (m)</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthShortTip">
-            <English>The length of the rope a short hook leaves.</English>
+            <English>The length of the rope the grappling hook of 15 m leaves, thrown or placed.</English>
         </Key>
         <Key ID="STR_agh_main_speedDown">
             <English>Hand climb-down speed (m/s)</English>

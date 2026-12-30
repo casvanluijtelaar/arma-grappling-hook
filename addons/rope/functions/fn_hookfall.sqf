@@ -31,14 +31,7 @@ if (_below findIf { (_p distance2D (getPosASL _x)) < 1.5 } >= 0) then {
 };
 private _holder = createVehicle [["agh_hook_holder", "agh_hook_falling"] select (_item isEqualTo ""), ASLToATL _p, [], 0, "CAN_COLLIDE"];
 _holder setPosASL _p;
-// A thrown hook or a round is a magazine; a placed hook, which a broken rope can leave (ROPE-07), an item.
-if (_item isNotEqualTo "") then {
-    if (isClass (configFile >> "CfgMagazines" >> _item)) then {
-        _holder addMagazineCargoGlobal [_item, 1];
-    } else {
-        _holder addItemCargoGlobal [_item, 1];
-    };
-};
+if (_item isNotEqualTo "") then { _holder addMagazineCargoGlobal [_item, 1] };
 // The end of the loose rope tied to it (ROPE-11, agh_fnc_looseTie) goes with it, and the rope with its end, whoever
 // made it and whether or not they are still in the game.
 _holder addEventHandler ["Deleted", {

@@ -22,6 +22,12 @@ private _category = [localize "STR_agh_main_category", localize "STR_agh_main_ca
     _category, [2, 100, 30, 1], 1
 ] call CBA_fnc_addSetting;
 
+[
+    "agh_ropeLengthRound", "SLIDER",
+    [localize "STR_agh_main_ropeLengthRound", localize "STR_agh_main_ropeLengthRoundTip"],
+    _category, [2, 100, 100, 1], 1
+] call CBA_fnc_addSetting;
+
 private _climb = [localize "STR_agh_main_category", localize "STR_agh_main_categoryClimb"];
 
 [

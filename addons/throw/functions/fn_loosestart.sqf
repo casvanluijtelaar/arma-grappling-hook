@@ -7,14 +7,14 @@
 // object of the bare hook, agh_hook_flying, follows it, pointing along its travel; it is no simple object, as the engine
 // moves one at a cost that grows with the ropes drawn near it (PERF-02). The maker, the machine where the thrower is local,
 // called once the hook has its speed and, from the grapple gun, its place before the eyes (agh_fnc_thrown), also makes
-// the loose rope, the game's own rope with its own physics (agh_fnc_looseRope), of the length of the hook's version,
+// the loose rope, the game's own rope with its own physics (agh_fnc_looseRope), as long as the hook's rope,
 // its end held just behind the hook, so it starts behind it; the engine puts that rope on every machine. One EachFrame
 // handler holds the hook and the rope's end to every hook in flight this machine has (agh_fnc_looseFrame).
 #include "..\script_component.hpp"
 
 params ["_projectile", "_magazine", ["_maker", false]];
 if (isNull _projectile || { !hasInterface && { !_maker } }) exitWith {};
-private _len = [agh_ropeLengthShort, agh_ropeLengthLong] select (getText (configFile >> "CfgMagazines" >> _magazine >> "agh_version") == "long");
+private _len = ([_magazine] call agh_fnc_hookItem) select 1;
 private _origin = getPosASLVisual _projectile;
 private _hook = objNull;
 if (hasInterface) then {

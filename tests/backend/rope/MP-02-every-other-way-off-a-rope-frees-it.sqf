@@ -24,10 +24,10 @@ call (bk_rope get "cleanup");
 call (call skd_lib_backend_swing get "cleanup");
 private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
 private _b = ["server", {
     params ["_a"];
-    [(getPosASL _a) vectorAdd [0.5, 0, 0], 180, agh_ropeLengthLong, "agh_placed_long", "placed"] call (call skd_lib_backend_rope get "put")
+    [(getPosASL _a) vectorAdd [0.5, 0, 0], 180, agh_ropeLengthLong, "agh_hook_long", "placed"] call (call skd_lib_backend_rope get "put")
 }, [_a]] call skd_fnc_on;
 ["p1", { (_this select 0) in agh_rope_list }, "p1 lists the second rope", 10, [_b]] call skd_fnc_waitUntil;
 ["p1", "agh_refused"] call skd_fnc_record;

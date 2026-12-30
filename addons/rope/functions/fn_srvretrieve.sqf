@@ -3,9 +3,9 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // [unit, anchor] remoteExecCall ["agh_fnc_srvRetrieve", 2]: the server takes a free rope down and gives the
-// unit the item it came from (PR-10, RET-01): a placed hook, or the thrown hook a throw or the grapple gun put up,
-// which is a magazine (US-078). Refusals: outOfReach, taken (RET-02). An item that does not fit lies at the unit's
-// feet.
+// unit the item it came from (PR-10, RET-01), a magazine of whichever hook it is (US-078). The server puts it into the
+// first of the unit's uniform, vest and backpack with room for it, by its own copy of them, so it is never lost where
+// they fill up meanwhile; one that does not fit lies at the unit's feet. Refusals: outOfReach, taken (RET-02).
 #include "..\script_component.hpp"
 
 if (!isServer) exitWith {};
@@ -22,8 +22,13 @@ if !([_anchor] call agh_fnc_ropeIsFree) exitWith { [_unit, "refused", "taken"] c
 private _item = _anchor getVariable ["agh_item", ""];
 [_anchor, "retrieved"] call agh_fnc_ropeRemove;
 if (_item isEqualTo "") exitWith {};
-if (_unit canAdd _item) then {
-    [_unit, "retrieved", _item] call agh_fnc_answer;
+private _in = [
+    [uniformContainer _unit, _unit canAddItemToUniform _item],
+    [vestContainer _unit, _unit canAddItemToVest _item],
+    [backpackContainer _unit, _unit canAddItemToBackpack _item]
+] select { !isNull (_x select 0) && {_x select 1} };
+if (_unit canAdd _item && {_in isNotEqualTo []}) then {
+    (_in select 0 select 0) addMagazineCargoGlobal [_item, 1];
 } else {
     [_item, getPosASL _unit, [0, 0, 1]] call agh_fnc_missedHook;
 };

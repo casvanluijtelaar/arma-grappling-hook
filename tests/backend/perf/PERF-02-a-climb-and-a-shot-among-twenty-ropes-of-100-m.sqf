@@ -25,10 +25,10 @@ private _p1 = ["p1"] call skd_fnc_player;
 ["server", "agh_decided"] call skd_fnc_record;
 ["server", "agh_soundPlayed"] call skd_fnc_record;
 [{
-    agh_ropeLengthLong = _this select 0;
+    agh_ropeLengthRound = _this select 0;
     if (!isNil "bk_flyEh") then { removeMissionEventHandler ["EachFrame", bk_flyEh]; bk_flyEh = nil };
-}, [agh_ropeLengthLong], "p1"] call skd_fnc_cleanup;
-agh_ropeLengthLong = 100;
+}, [agh_ropeLengthRound], "p1"] call skd_fnc_cleanup;
+agh_ropeLengthRound = 100;
 
 private _lip = [];
 private _ground = 0;
@@ -293,7 +293,7 @@ private _go = {
 // them, m and segments of its loose rope].
 private _shots = {
     params ["_what", "_length", "_back", "_up"];
-    agh_ropeLengthLong = _length;
+    agh_ropeLengthRound = _length;
     ["p1", [1203, 2617.2 + _back, _ground], 180] call skd_fnc_place;
     ["p1", { [player] call (call skd_lib_backend_rope get "landed") }, "p1 stands", 20] call skd_fnc_waitUntil;
     private _out = [];

@@ -52,8 +52,7 @@ private _ropes = [];
     clearMagazineCargoGlobal _crate;
     clearWeaponCargoGlobal _crate;
     clearBackpackCargoGlobal _crate;
-    { _crate addMagazineCargoGlobal [_x, 8] } forEach ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"];
-    { _crate addItemCargoGlobal [_x, 4] } forEach ["agh_placed_short", "agh_placed_long"];
+    { _crate addMagazineCargoGlobal [_x, 8] } forEach ["agh_hook_short", "agh_hook_long", "agh_gunhook_long"];
     ["where each stands", (_north + _south) apply { [_x select 2, getPosASL (_x select 0)] }] call skd_fnc_evidence;
 
     // Three hooks thrown from the street: onto the roof's lip above the house's balcony, which is left of its middle, onto the top of the
@@ -87,11 +86,11 @@ private _ropes = [];
         private _armed = [_u, "agh_gunhook_long"] call (call skd_lib_backend_gun get "arm");
         // Room for the ropes the user takes back, and a load that slows the climb by hand little (CLB-04).
         for "_i" from 1 to 5 do { _u removeMagazine "30Rnd_65x39_caseless_mag" };
-        { _u addMagazines _x } forEach [["agh_gunhook_long", 1], ["agh_gunhook_short", 1], ["agh_hook_long", 2], ["agh_hook_short", 1]];
+        { _u addMagazines _x } forEach [["agh_gunhook_long", 1], ["agh_hook_long", 2], ["agh_hook_short", 1]];
         (backpackContainer _u) addWeaponCargoGlobal ["hgun_P07_F", 1];
         _armed
     }, [_p1], 40] call skd_fnc_on;
-    ["p1", { ["agh_gunhook_long", "agh_gunhook_short", "agh_hook_long", "agh_hook_short"] apply { private _m = _x; { (_x select 0) == _m } count magazinesAmmoFull (_this select 0) } }, "==", [2, 1, 2, 1], "p1 carries the hooks the text promises, one of them in the gun", 10, [_p1]] call skd_fnc_expectOn;
+    ["p1", { ["agh_gunhook_long", "agh_hook_long", "agh_hook_short"] apply { private _m = _x; { (_x select 0) == _m } count magazinesAmmoFull (_this select 0) } }, "==", [2, 2, 1], "p1 carries the hooks the text promises, one of them in the gun", 10, [_p1]] call skd_fnc_expectOn;
     ["p1", { [handgunWeapon (_this select 0), primaryWeapon (_this select 0), "hgun_P07_F" in (getWeaponCargo backpackContainer (_this select 0) select 0), (handgunMagazine (_this select 0)) param [0, ""], load (_this select 0) < 0.9] }, "==", ["agh_gun", "arifle_MX_ACO_pointer_F", true, "agh_gunhook_long", true], "the gun loaded, the rifle, the pistol in the backpack", 10, [_p1]] call skd_fnc_expectOn;
     ["p1", [_mx + 7, _my - 6, _z], 0] call skd_fnc_place;
 }] call skd_fnc_step;
@@ -105,6 +104,6 @@ private _ropes = [];
     "Throw a hook at the pitched roof, the parapet, a window sill and the rock, right over the house, and at open ground. Hit a wall just below its edge too. The hook makes one metal sound. Near an edge it holds on. Else it falls and lies there. Its rope then lies over what is under it, and goes through no wall, roof or rock. Hit the car and the fence: they hold no hook. It falls to the ground.",
     "Fire the grapple gun at a roof edge, get on with it in hand and climb: its motor pulls you up. Switch to the rifle: you climb by hand.",
     "On a rope push off, walk the wall both ways and let go of the key: you swing back and come to rest. Put a rope on the roof edge to the right of the balcony, and walk or swing from it onto the balcony: you stand on it, off the rope. Aim, fire and reload the rifle on the rope. For the pistol, swap it with the grapple gun from your backpack and try the same.",
-    "Take the placed hooks from the crate. Place one with the scroll menu from the edge above the balcony: its rope hangs straight down and ends on the balcony, not over it. Place one on the rock: it goes on down over what you cannot stand on. Take ropes back with the scroll menu too, from the hook, the middle and the end.",
+    "Take more hooks from the crate. The same hook is thrown and placed: place one with the scroll menu from the edge above the balcony: its rope hangs straight down and ends on the balcony, not over it. Place one on the rock: it goes on down over what you cannot stand on. Take ropes back with the scroll menu too, from the hook, the middle and the end.",
     "Say what looks or feels wrong, and where: a rope in a wall, a jump, a stop where there is no edge, a wait for a rope that is too long."
 ]] call skd_fnc_handOver;

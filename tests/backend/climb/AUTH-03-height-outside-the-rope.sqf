@@ -17,7 +17,7 @@ call (bk_rope get "cleanup");
 call (call skd_lib_backend_swing get "cleanup");
 private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
 ["p1 gets on from the foot of the face and climbs to 6 m of rope above the hip", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;

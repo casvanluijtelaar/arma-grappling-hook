@@ -27,7 +27,7 @@ private _p1 = ["p1"] call skd_fnc_player;
 // The middle of the 6 m wide face: a walk of 1.8 s at the sideways speed, 1.2 m/s, ends on the face to both sides.
 private _top = (_scene get "onTopA") vectorAdd [2, 0, 0];
 private _foot = (_scene get "belowA") vectorAdd [2, 0, 0];
-private _a = ["p1", "agh_placed_long", _top, 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _top, 180] call (bk_rope get "place");
 private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get "kit") }, [_p1]] call skd_fnc_on;
 
 ["p1 gets on with the MX in hand and hangs at rest with 10 m of rope above its hip", {

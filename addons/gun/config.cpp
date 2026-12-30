@@ -2,7 +2,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// The grapple gun (GUN-01, ITM-04, C9): an ordinary weapon whose magazines are the gun hooks, and its shot's
+// The grapple gun (GUN-01, ITM-04, C9): an ordinary weapon whose magazine is its round, and its shot's
 // sound. A hook it fires is the thrown hook's projectile, found, followed and decided by the code of the thrown
 // hook (agh_fnc_thrown), and its rope is a rope. Its motor is the climb's (GUN-07, agh_fnc_holdFrame).
 #include "script_component.hpp"
@@ -14,14 +14,6 @@ class CfgPatches {
         weapons[] = {"agh_gun"};
         requiredAddons[] = {"agh_common", "agh_items", "agh_rope", "agh_climb", "agh_throw", "A3_Weapons_F", "A3_Sounds_F"};
         AGH_PATCH_COMMON;
-    };
-};
-
-class CfgFunctions {
-    class agh {
-        class gun {
-            AGH_CFGFUNC(gunReload,gunreload);
-        };
     };
 };
 
@@ -55,8 +47,8 @@ class CfgWeapons {
         class WeaponSlotsInfo;
     };
     // The grapple gun (GUN-01): one weapon in the handgun slot, with the mod's own model and picture, which
-    // tools/make_models.py makes from its Blender source (docs/assets.md), held in the P07's grip. Its magazines
-    // are the gun hooks, its own ammunition (ITM-04, C9): the player loads one as any magazine, by the game's reload
+    // tools/make_models.py makes from its Blender source (docs/assets.md), held in the P07's grip. Its magazine
+    // is its own round, and release 0.1.0's hidden one (ITM-04, C9): the player loads one as any magazine, by the game's reload
     // key or by dragging it onto the gun in the inventory, and the mod never loads it by itself. An empty gun clicks dry.
     class agh_gun: hgun_P07_F {
         author = "arma-grappling-hook authors";
@@ -68,9 +60,9 @@ class CfgWeapons {
         model = QPATHTOF(data\gun.p3d);
         // Named as the game names a weapon's picture, ending in _x_ca, which the game's weapon info looks for.
         picture = QPATHTOF(data\ui\gear_gun_x_ca.paa);
-        magazines[] = {"agh_gunhook_short", "agh_gunhook_long"};
+        magazines[] = {"agh_gunhook_long", "agh_gunhook_short"};
         magazineWell[] = {};
-        // The speed the gun fires a hook at, whichever hook (C9); agh_fnc_thrown sets it on the hook too.
+        // The speed the gun fires its round at (C9); agh_fnc_thrown sets it on the hook too.
         initSpeed = AGH_GUN_SPEED;
         autoReload = 0;
         modes[] = {"agh_single"};

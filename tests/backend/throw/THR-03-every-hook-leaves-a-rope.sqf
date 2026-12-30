@@ -86,9 +86,8 @@ private _judge = {
     [_fell apply { _x select 2 }, "==", _fell apply { "agh_hook_falling" }, _name + ": the falling hook is no ground holder to take from"] call skd_fnc_expect;
     ["server", { (_this findIf { !isNull (_x select 0) }) < 0 }, _name + ": the falling hook goes", 5, _fell] call skd_fnc_waitUntil;
     private _c = _rope select 0;
-    private _long = getText (configFile >> "CfgMagazines" >> _item >> "agh_version") == "long";
     [["agh_holder", "agh_holderPart", "agh_length", "agh_item", "agh_source"] apply { bk_a getVariable _x }, "==",
-        [objNull, -1, [15, 30] select _long, _item, ["thrown", "gun"] select ("gunhook" in _item)], _name + ": holder, its part, length, item and source"] call skd_fnc_expect;
+        [objNull, -1, createHashMapFromArray [["agh_hook_short", 15], ["agh_hook_long", 30], ["agh_gunhook_long", 100]] get _item, _item, ["thrown", "gun"] select ("gunhook" in _item)], _name + ": holder, its part, length, item and source"] call skd_fnc_expect;
     [bk_a getVariable "agh_bottomASL", "==", _c select -1, _name + ": the bottom is the rope's last corner"] call skd_fnc_expect;
     [(getPosASL bk_a) distance (_c select 0), "<", 0.05, _name + ": the anchor is at the hook"] call skd_fnc_expect;
     [(_rope select 2) findIf { _x params ["_top", "_bottom", "_out"]; (_top select 2) - (_bottom select 2) < 1.4 || { !(_out isEqualType 0) } }, "==", -1, _name + ": each part has a top over its bottom and a facing"] call skd_fnc_expect;
@@ -127,7 +126,8 @@ private _judge = {
     // The rope runs back toward the thrower.
     [((_c select -1) select 1) > ((_c select 0) select 1), "==", true, "open ground: the rope runs back toward the thrower"] call skd_fnc_expect;
     [[1000, 1030, _ground], 0] call (bk_throw get "stand");
-    ["p1", { [_this select 0, "agh_gunhook_long"] call (call skd_lib_backend_gun get "arm") }, [_p1]] call skd_fnc_on;
+    // The gun's hidden round of release 0.1.0 is the gun's round (spec/07-tech-stack.md, section 6.1).
+    ["p1", { [_this select 0, "agh_gunhook_short"] call (call skd_lib_backend_gun get "arm") }, [_p1]] call skd_fnc_on;
     _r = ["shot at the bare face", { _this call (call skd_lib_backend_gun get "fire") }, [_p1, [1000, _southY, _ground + 2.6]]] call _landed;
     _c = ["shot at the bare face", "agh_gunhook_long", _r, "rest"] call _judge;
     [abs (((_c select 0) select 2) - _ground), "<", 0.3, "shot at the bare face: the rope starts on the ground"] call skd_fnc_expect;

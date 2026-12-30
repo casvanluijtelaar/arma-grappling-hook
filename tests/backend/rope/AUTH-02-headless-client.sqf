@@ -17,8 +17,8 @@ call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
 private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
-["p1", { _this call (call skd_lib_backend_rope get "give") }, [_p1, ["agh_placed_long"]]] call skd_fnc_on;
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
+["p1", { _this call (call skd_lib_backend_rope get "give") }, [_p1, ["agh_hook_long"]]] call skd_fnc_on;
 ["p1", _scene get "onTopB", 180] call skd_fnc_place;
 
 ["the headless client calls the client functions for p1's unit", {
@@ -26,7 +26,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
         params ["_a", "_u"];
         [_u, _a] call agh_fnc_getOn;
         [_u, _a] call agh_fnc_retrieve;
-        [_u, "agh_placed_long"] call agh_fnc_placeHook;
+        [_u, "agh_hook_long"] call agh_fnc_placeHook;
         [hasInterface, count agh_rope_list, isNil "agh_climb_hold"]
     }, [_a, _p1]] call skd_fnc_on;
     [_hc, "==", [false, 0, true], "the headless client has no interface, lists no rope and holds no one"] call skd_fnc_expect;
@@ -39,7 +39,7 @@ private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope g
             || { count (allMissionObjects "agh_anchor") != 1 } || { !isNull (_u getVariable ["agh_onRope", objNull]) }
     }, "a call changed the rope", 5, [_a, _p1]] call skd_fnc_tryWaitUntil;
     [_changed, "==", false, "no call changed the rope, its holder or the count"] call skd_fnc_expect;
-    ["p1", { ["agh_placed_long" in items (_this select 0), (_this select 0) getVariable ["agh_climbState", ""]] }, "==", [true, "OFF"],
+    ["p1", { ["agh_hook_long" in magazines (_this select 0), (_this select 0) getVariable ["agh_climbState", ""]] }, "==", [true, "OFF"],
         "p1 keeps its hook and is on no rope", 10, [_p1]] call skd_fnc_expectOn;
 }] call skd_fnc_step;
 

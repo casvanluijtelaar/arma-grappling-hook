@@ -8,6 +8,6 @@
 #include "..\script_component.hpp"
 
 params ["_unit", "_item", "_origin", "_touched", "_normal", "_arrival", ["_object", objNull], ["_source", "thrown"]];
-private _length = [agh_ropeLengthShort, agh_ropeLengthLong] select (getText (configFile >> "CfgMagazines" >> _item >> "agh_version") == "long");
+private _length = ([_item] call agh_fnc_hookItem) select 1;
 private _l = [_origin, _touched, _normal, _arrival, _object, [agh_lay_spacing, _length] call agh_fnc_layOptions, _unit] call agh_fnc_layLanding;
 [_l, _unit, _item, _source] call agh_fnc_layAdd

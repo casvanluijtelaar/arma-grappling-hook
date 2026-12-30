@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // CBA's fired handler of every man, on every machine (05-integrations.md, section 4): finds the mod's own
-// hook in flight, a thrown hook from the hand or a gun hook fired by the grapple gun (C9). The server notes each throw it sees, when, where the thrower
+// hook in flight, thrown from the hand or fired by the grapple gun (C9). The server notes each throw it sees, when, where the thrower
 // stood, which item, whether the gun fired it and how fast the thrower moved: a landing report
 // counts only for a throw noted here that no report has answered yet (AUTH-03, agh_fnc_srvLanding).
 // The thrower's machine alone records where the hook left the hand, gives the throw the launch speed setting
@@ -30,7 +30,7 @@ if (_weapon isEqualTo "Throw") then {
     private _dir = vectorNormalized (velocity _projectile);
     _projectile setVelocity (_dir vectorMultiply agh_throwSpeed);
 } else {
-    // The grapple gun fires every gun hook at its launch speed setting (GUN-06), where its shooter aims, from 0.8 m before the eyes along
+    // The grapple gun fires its round at its launch speed setting (GUN-06), where its shooter aims, from 0.8 m before the eyes along
     // it (C9), so the hook goes where the crosshair is, whatever way the gun's model points in the frame of the shot,
     // and never touches the shooter as it leaves. A player aims where their view looks, the crosshair at its centre;
     // another unit where its eyes look.
@@ -39,8 +39,6 @@ if (_weapon isEqualTo "Throw") then {
     } else { eyeDirection _unit });
     _projectile setPosASL ((eyePos _unit) vectorAdd (_dir vectorMultiply 0.8));
     _projectile setVelocity (_dir vectorMultiply agh_gunSpeed);
-    // The game's reload of the gun takes the version it last fired first (agh_fnc_gunReload).
-    _unit setVariable ["agh_gunLast", _magazine];
 };
 _projectile setVariable ["agh_throw", [_unit, _magazine, getPosASL _projectile, velocity _projectile, time]];
 _projectile addEventHandler ["HitPart", {

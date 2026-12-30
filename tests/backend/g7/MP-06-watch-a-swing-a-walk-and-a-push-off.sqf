@@ -22,7 +22,7 @@ call (call skd_lib_backend_swing get "cleanup");
 private _scene = call (bk_rope get "scene");
 call (bk_rope get "g7NoThrowables");
 private _p1 = ["p1"] call skd_fnc_player;
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
 
 ["p1 gets on and hangs 10 m below the top; p2 stands 12 m out from the face; p1 starts its loop", {
     ["p1", _scene get "belowA", 0] call skd_fnc_place;

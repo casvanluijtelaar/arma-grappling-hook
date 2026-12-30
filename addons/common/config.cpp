@@ -32,6 +32,7 @@ class CfgFunctions {
             AGH_CFGFUNC(findStepTop,findsteptop);
             AGH_CFGFUNC(roomCheck,roomcheck);
             AGH_CFGFUNC(playSound,playsound);
+            AGH_CFGFUNC(hookItem,hookitem);
         };
     };
 };

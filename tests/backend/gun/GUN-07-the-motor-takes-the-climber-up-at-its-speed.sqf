@@ -7,7 +7,7 @@
 // arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
-// GUN-07 and US-003 (docs/grapple-gun.md, "The motor"). p1 fires the long gun hook at lip A from 8 m out; the rope
+// GUN-07 and US-003 (docs/grapple-gun.md, "The motor"). p1 fires the gun's round at lip A from 8 m out; the rope
 // hangs free (GUN-02). At the face's foot p1 gets on it, the gun in hand, and stamina set low enough to be tired:
 // climbing up for 2 s shortens the rope above the hip by agh_speedMotor a second, within 15%, in the motor's own pose
 // (agh_rope_motor) and in no hand climb, and stamina does not fall; climbing down for 2 s lengthens it by the same.

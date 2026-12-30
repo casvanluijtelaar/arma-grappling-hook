@@ -23,7 +23,7 @@ call skd_lib_backend_rope;
 call (bk_rope get "cleanup");
 private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
-private _a = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
 private _srvU = (createGroup west) createUnit ["B_Soldier_F", ASLToAGL ((_scene get "belowA") vectorAdd [2, -2, 0]), [], 0, "CAN_COLLIDE"];
 [{ deleteVehicle (_this select 0) }, [_srvU], "server"] call skd_fnc_cleanup;
 // The headless client hands back the soldier's net id: the soldier reaches the server a moment after
@@ -51,7 +51,7 @@ private _hcU = objectFromNetId _hcId;
         [player, _a] remoteExecCall ["agh_fnc_srvRetrieve", 2];
         // Units of other machines (US-034 2, AUTH-02).
         { [_x, _a] remoteExecCall ["agh_fnc_srvGetOn", 2]; [_x, _a] remoteExecCall ["agh_fnc_srvRetrieve", 2] } forEach [_srvU, _hcU];
-        { [_x, "agh_placed_long"] remoteExecCall ["agh_fnc_srvPlace", 2]; [_x, "letGo"] remoteExecCall ["agh_fnc_srvLeave", 2]; [_x, 3] remoteExecCall ["agh_fnc_srvHeight", 2] } forEach [_srvU, _hcU];
+        { [_x, "agh_hook_long"] remoteExecCall ["agh_fnc_srvPlace", 2]; [_x, "letGo"] remoteExecCall ["agh_fnc_srvLeave", 2]; [_x, 3] remoteExecCall ["agh_fnc_srvHeight", 2] } forEach [_srvU, _hcU];
         // Wrong or missing arguments (US-034 3, AUTH-03).
         [] remoteExecCall ["agh_fnc_srvGetOn", 2];
         5 remoteExecCall ["agh_fnc_srvGetOn", 2];

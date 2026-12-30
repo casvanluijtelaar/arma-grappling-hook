@@ -24,7 +24,7 @@ private _scene = call (bk_rope get "scene");
 private _p1 = ["p1"] call skd_fnc_player;
 private _top = (_scene get "onTopA") vectorAdd [2, 0, 0];
 private _foot = (_scene get "belowA") vectorAdd [2, 0, 0];
-private _a = ["p1", "agh_placed_long", _top, 180] call (bk_rope get "place");
+private _a = ["p1", "agh_hook_long", _top, 180] call (bk_rope get "place");
 private _kit = ["p1", { [_this select 0] call (call skd_lib_backend_weapons get "kit") }, [_p1]] call skd_fnc_on;
 [{ if (!isNil "bk_turnEh") then { removeMissionEventHandler ["Draw3D", bk_turnEh]; bk_turnEh = nil } }, [], "p1"] call skd_fnc_cleanup;
 

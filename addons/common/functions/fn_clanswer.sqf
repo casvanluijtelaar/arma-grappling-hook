@@ -24,11 +24,4 @@ switch (_kind) do {
         _data params [["_lip", [], [[]]], ["_end", [], [[]]], ["_inward", 0, [0]]];
         [_unit, _lip, _end, _inward] call agh_fnc_climbOverMove;
     };
-    case "placed": {
-        _unit removeItem _data;
-    };
-    case "retrieved": {
-        // A thrown hook is a magazine, a placed hook an item (US-078, RET-01).
-        if (isClass (configFile >> "CfgMagazines" >> _data)) then { _unit addMagazine _data } else { _unit addItem _data };
-    };
 };

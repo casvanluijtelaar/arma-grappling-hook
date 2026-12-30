@@ -299,22 +299,18 @@ def pictures(name, pngs, rope_pngs, tmp):
     if name == "gun":
         shots = [("gear_gun_x_ca", (1.0, -0.12, 0.10), 0.47, (0, 0.104, -0.018), [])]
     elif name == "hook_bare":
-        # The gun hooks (ITM-04): the bare hook with a tail of rope from its eye, short or long, seen from the side, so
-        # they show apart from the thrown hooks' coils.
-        tails = []
-        for long in (False, True):
-            m = ms.Model(["rope"])
-            items.gun_hook_tail(m, long)
-            tails.append(shown("rope", pngs, rope_pngs, parts=m.mesh(m.rope, "tail_%d" % long)))
-        side = (0.2, -1.0, 0.25)
-        shots = [("gear_gunhook_short_ca", side, 0.47, (0, 0, 0), [tails[0]]), ("gear_gunhook_long_ca", side, 0.47, (0, 0, 0), [tails[1]])]
+        # The grapple gun's round (ITM-04): the bare hook with a tail of rope from its eye, seen from the side, so it
+        # shows apart from the thrown hooks' coils.
+        m = ms.Model(["rope"])
+        items.gun_hook_tail(m)
+        tail = shown("rope", pngs, rope_pngs, parts=m.mesh(m.rope, "tail"))
+        shots = [("gear_gunhook_long_ca", (0.2, -1.0, 0.25), 0.47, (0, 0, 0), [tail])]
     else:
         m = ms.Model(["rope"])
         items.hook_rope(m, 1, extra=1)
         more = shown("rope", pngs, rope_pngs, parts=m.mesh(m.rope, "long_rope"))
-        top, side = (0.55, -0.9, 0.45), (0.9, -0.6, -0.2)
-        shots = [("gear_hook_short_ca", top, 0.47, (0, 0, 0), []), ("gear_hook_long_ca", top, 0.47, (0, 0, 0), [more]),
-                 ("gear_placed_short_ca", side, 0.47, (0, 0, 0), []), ("gear_placed_long_ca", side, 0.47, (0, 0, 0), [more])]
+        top = (0.55, -0.9, 0.45)
+        shots = [("gear_hook_short_ca", top, 0.47, (0, 0, 0), []), ("gear_hook_long_ca", top, 0.47, (0, 0, 0), [more])]
     out = []
     for pic, view, scale, at, extra in shots:
         png = os.path.join(tmp, pic + ".png")
@@ -386,7 +382,7 @@ def make(name, from_blend, tmp, pictures_only=False):
         mt.put_textures(rope_pngs, data, "rope")
         mt.write_rvmat(os.path.join(data, "rope.rvmat"), 0.3, 15, "1.3,0.1", ROPE_FOLDER + "rope_nohq.paa", ROPE_FOLDER + "rope_smdi.paa")
     os.makedirs(ui, exist_ok=True)
-    # The bare hook is never an item; its pictures are the gun hooks', the bare hook with a tail of rope.
+    # The bare hook is never an item; its picture is that of the gun's round, the bare hook with a tail of rope.
     for pic, png in pictures(name, pngs, rope_pngs, tmp):
         a3.hemtt_paa(png, os.path.join(ui, pic + ".paa"))
     print("tools: made %s, its textures and its pictures" % name)

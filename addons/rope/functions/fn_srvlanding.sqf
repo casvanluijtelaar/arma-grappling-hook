@@ -23,5 +23,5 @@ if (!(_item in ["agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gun
 
 [_unit, _item, {
     params ["_unit", "_item", "_origin", "_touched", "_normal", "_arrival", "_object", "_at", "_source", "_moving"];
-    [_unit, _item, _origin, _touched, _normal, _arrival, _at, _object, _source, _moving] call agh_fnc_layDecide;
+    [_unit, ([_item] call agh_fnc_hookItem) select 0, _origin, _touched, _normal, _arrival, _at, _object, _source, _moving] call agh_fnc_layDecide;
 }, [_unit, _item, _origin, _touched, _normal, _arrival, _object], "agh_fnc_srvLanding"] call agh_fnc_claimShot;

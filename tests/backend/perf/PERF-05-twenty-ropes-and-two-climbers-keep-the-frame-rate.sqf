@@ -82,8 +82,8 @@ private _pfhBase = 0;
 
 private _ropes = [];
 ["20 ropes go up: p1's and p2's placed ropes and 18 along the lips, the grapple gun's among them", {
-    private _a1 = ["p1", "agh_placed_long", _scene get "onTopA", 180] call (bk_rope get "place");
-    private _a2 = ["p2", "agh_placed_long", _scene get "onTopB", 180] call (bk_rope get "place");
+    private _a1 = ["p1", "agh_hook_long", _scene get "onTopA", 180] call (bk_rope get "place");
+    private _a2 = ["p2", "agh_hook_long", _scene get "onTopB", 180] call (bk_rope get "place");
     _ropes = [_a1, _a2];
     private _more = ["server", {
         params ["_x0", "_lipY", "_topZ", "_lenX"];
@@ -92,7 +92,7 @@ private _ropes = [];
             private _cx = _x0 + _x * (_lenX + 0.05);
             for "_i" from 0 to 8 do {
                 private _gun = _out isEqualTo [];
-                _out pushBack ([[_cx - 2.4 + _i * 0.6, _lipY, _topZ], 180, agh_ropeLengthLong, ["agh_placed_long", "agh_gunhook_long"] select _gun, ["placed", "gun"] select _gun] call (call skd_lib_backend_rope get "put"));
+                _out pushBack ([[_cx - 2.4 + _i * 0.6, _lipY, _topZ], 180, agh_ropeLengthLong, ["agh_hook_long", "agh_gunhook_long"] select _gun, ["placed", "gun"] select _gun] call (call skd_lib_backend_rope get "put"));
             };
         } forEach [-1, 1];
         _out
