@@ -48,10 +48,10 @@ private _unit = ["p1"] call skd_fnc_player;
 // The respawned unit's kit may leave no room for the hook, so room is made as M00's kit does.
 private _carries = ["p1", {
     { player removeMagazines _x } forEach ["30Rnd_65x39_caseless_mag", "HandGrenade", "SmokeShell", "SmokeShellGreen"];
-    if !("agh_placed_short" in items player) then { player addItem "agh_placed_short" };
+    if !("agh_hook_short" in magazines player) then { player addMagazine "agh_hook_short" };
     true
 }] call skd_fnc_on;
-_carries = ["p1", { "agh_placed_short" in items player }, "the respawned p1 carries the short placed hook", 5] call skd_fnc_tryWaitUntil;
+_carries = ["p1", { "agh_hook_short" in magazines player }, "the respawned p1 carries the short hook", 5] call skd_fnc_tryWaitUntil;
 private _f = _m3 get "FOOT";
 ["p1", [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
 private _titles = ["Get on rope", "Retrieve rope", "Place hook (15 m)"];
@@ -77,18 +77,18 @@ if (_offered select 1) then {
 };
 private _upOk = _up isNotEqualTo [] && { "CLIMBING_UP" in (_up select 0) } && { (((_up select 2) select 2) - ((_up select 1) select 2)) > 0.4 };
 private _downOk = _down isNotEqualTo [] && { "CLIMBING_DOWN" in (_down select 0) } && { (((_down select 2) select 2) - ((_down select 1) select 2)) < -0.2 };
-private _kit = ["p1", { [items player, player getVariable ["agh_climbState", "OFF"], (actionIDs player) apply { (player actionParams _x) select 0 }] }] call skd_fnc_on;
-["the death and the free on the server's clock; per player free; respawned; carries the hook; offered [get on, retrieve, place]; got on; climb up and down readings; let go; retrieved; p1's [items, climb state, action titles] at the end", [_deathTimes, _seenFree, _back, _carries, _offered, _gotOn, _up, _down, _letGo, _retrieved, _kit]] call skd_fnc_evidence;
+private _kit = ["p1", { [magazines player, player getVariable ["agh_climbState", "OFF"], (actionIDs player) apply { (player actionParams _x) select 0 }] }] call skd_fnc_on;
+["the death and the free on the server's clock; per player free; respawned; carries the hook; offered [get on, retrieve, place]; got on; climb up and down readings; let go; retrieved; p1's [magazines, climb state, action titles] at the end", [_deathTimes, _seenFree, _back, _carries, _offered, _gotOn, _up, _down, _letGo, _retrieved, _kit]] call skd_fnc_evidence;
 
 private _held = [_freed, _back, _carries, _gotOn, _upOk, _downOk, _letGo, _retrieved] + _offered + _seenFree;
-["p1", { player removeItems "agh_placed_short"; true }] call skd_fnc_on;
+["p1", { player removeMagazines "agh_hook_short"; true }] call skd_fnc_on;
 if ((_held findIf { !_x }) >= 0) then { ["p1"] call skd_fnc_leave };
 
 [_freed, "==", true, "the server has p1 dead and the rope free"] call skd_fnc_expect;
 [(_deathTimes select 1) - (_deathTimes select 0), "<=", 1, "the server frees the rope within 1 s of p1's death"] call skd_fnc_expect;
 { [_seenFree select _forEachIndex, "==", true, format ["%1 reads the rope free", _x]] call skd_fnc_expect } forEach _players;
 [_back, "==", true, "p1 is alive again in a new unit"] call skd_fnc_expect;
-[_carries, "==", true, "the respawned p1 carries the short placed hook"] call skd_fnc_expect;
+[_carries, "==", true, "the respawned p1 carries the short hook"] call skd_fnc_expect;
 { [_offered select _forEachIndex, "==", true, format ["%1 is offered to the respawned p1 where it applies", _x]] call skd_fnc_expect } forEach _titles;
 [_gotOn, "==", true, "the respawned p1 gets on from the menu"] call skd_fnc_expect;
 [_upOk, "==", true, "the climb up key climbs the respawned p1 up"] call skd_fnc_expect;

@@ -4,7 +4,7 @@
 // @timeout 180
 //
 // US-052 criterion 1 and CTL-03 "when the mission has removed all actions from the player". The
-// rope is up and p1 stands at its foot carrying the short placed hook. A mission script on p1's
+// rope is up and p1 stands at its foot carrying the short hook. A mission script on p1's
 // machine runs removeAllActions player: "Get on rope", "Retrieve rope" and "Place hook (15 m)" are
 // offered again, each title on p1's unit once; docs/multiplayer.md says the machine looks once a
 // second, so each must be back within 3 s. Then it removes "Get on rope" alone (removeAction):
@@ -19,8 +19,8 @@ private _m3 = call skd_lib_acceptance_m03;
 private _p1 = ["p1"] call skd_fnc_player;
 private _f = _m3 get "FOOT";
 ["p1", [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
-["p1", { player addItem "agh_placed_short"; "agh_placed_short" in items player }, "==", true, "p1 carries the short placed hook", 5] call skd_fnc_expectOn;
-[{ player removeItems "agh_placed_short" }, [], "p1"] call skd_fnc_cleanup;
+["p1", { player addMagazine "agh_hook_short"; "agh_hook_short" in magazines player }, "==", true, "p1 carries the short hook", 5] call skd_fnc_expectOn;
+[{ player removeMagazines "agh_hook_short" }, [], "p1"] call skd_fnc_cleanup;
 
 // (p1) How many of p1's actions carry each title, and since when the code ran.
 private _count = {
@@ -80,7 +80,7 @@ private _count = {
     ["p1", [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
     ["p1", _p1, "Retrieve rope", 10] call skd_fnc_useAction;
     ["server", { allMissionObjects "agh_anchor" }, "==", [], "the server takes the rope down", 10] call skd_fnc_expectOn;
-    ["p1", { "agh_placed_long" in items player }, "==", true, "p1 gets the long hook back", 10] call skd_fnc_expectOn;
+    ["p1", { "agh_hook_long" in magazines player }, "==", true, "p1 gets the long hook back", 10] call skd_fnc_expectOn;
 }, [_p1, _m3]] call skd_fnc_step;
 
 ["every action and key with the commanding menu hidden", {

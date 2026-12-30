@@ -60,6 +60,8 @@ _m set ["clear", {
 _m set ["ropes", {
     params ["_top", ["_xs", (call skd_lib_acceptance_m06) get "XS"]];
     {
+        // A placed hook leaves the inventory some frames after its rope is asked for (docs/placed-rope.md, "Placing").
+        ["p1", { !("agh_hook_long" in magazines player) }, "the hook of the rope before has left p1's inventory", 3] call skd_fnc_tryWaitUntil;
         private _n = ["server", { count (allMissionObjects "agh_anchor") }] call skd_fnc_on;
         ["p1", {
             params ["_x", "_top"];
@@ -68,8 +70,8 @@ _m set ["ropes", {
             player setPosASL [_x, 125.6, _top];
             call ((call skd_lib_acceptance_m00) get "kit")
         }, [_x, _top]] call skd_fnc_on;
-        ["server", { params ["_u", "_x", "_top"]; ((getPosASL _u) distance [_x, 125.6, _top]) < 0.3 && { "agh_placed_long" in items _u } }, "the server has p1 at the lip with the hook", 5, [["p1"] call skd_fnc_player, _x, _top]] call skd_fnc_waitUntil;
-        ["p1", { [player, "agh_placed_long"] call agh_fnc_placeHook; true }] call skd_fnc_on;
+        ["server", { params ["_u", "_x", "_top"]; ((getPosASL _u) distance [_x, 125.6, _top]) < 0.3 && { "agh_hook_long" in magazines _u } }, "the server has p1 at the lip with the hook", 5, [["p1"] call skd_fnc_player, _x, _top]] call skd_fnc_waitUntil;
+        ["p1", { [player, "agh_hook_long"] call agh_fnc_placeHook; true }] call skd_fnc_on;
         ["server", { count (allMissionObjects "agh_anchor") > (_this select 0) }, format ["the rope at x %1 is up", _x], 5, [_n]] call skd_fnc_waitUntil;
     } forEach _xs;
     ["p1", { (allMissionObjects "agh_anchor") findIf { (_x getVariable ["agh_ropeDrawn", []]) isEqualTo [] } < 0 }, "p1 draws every rope", 15] call skd_fnc_waitUntil;

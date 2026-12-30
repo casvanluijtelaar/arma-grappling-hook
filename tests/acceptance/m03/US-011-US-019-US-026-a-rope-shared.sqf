@@ -62,9 +62,9 @@ private _p1 = ["p1"] call skd_fnc_player;
     params ["_other", "_m3"];
     private _f = _m3 get "FOOT";
     ["p2", [_f select 0, _f select 1, getTerrainHeightASL _f], 0] call skd_fnc_place;
-    ["p2", { player removeItems "agh_placed_long"; true }] call skd_fnc_on;
+    ["p2", { player removeMagazines "agh_hook_long"; true }] call skd_fnc_on;
     ["p2", _other, "Retrieve rope", 10] call skd_fnc_useAction;
     ["server", { allMissionObjects "agh_anchor" }, "==", [], "the rope is down", 10] call skd_fnc_expectOn;
     // With no room for it the hook lies at p2's feet (RET-01).
-    ["p2", { "agh_placed_long" in items player || { ((nearestObjects [player, ["agh_hook_holder", "WeaponHolder", "GroundWeaponHolder", "WeaponHolderSimulated"], 2]) findIf { "agh_placed_long" in ((itemCargo _x) + (magazineCargo _x)) }) >= 0 } }, "==", true, "p2 has the hook, or it lies at its feet", 10] call skd_fnc_expectOn;
+    ["p2", { "agh_hook_long" in magazines player || { ((nearestObjects [player, ["agh_hook_holder", "WeaponHolder", "GroundWeaponHolder", "WeaponHolderSimulated"], 2]) findIf { "agh_hook_long" in ((itemCargo _x) + (magazineCargo _x)) }) >= 0 } }, "==", true, "p2 has the hook, or it lies at its feet", 10] call skd_fnc_expectOn;
 }, [_other, _m3]] call skd_fnc_step;

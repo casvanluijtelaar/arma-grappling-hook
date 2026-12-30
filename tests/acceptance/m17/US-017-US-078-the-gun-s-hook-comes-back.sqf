@@ -1,13 +1,13 @@
-// @check US-017 A gun hook that finds no edge falls and lies with its rope laid from it, near or at the end of a long flight; p1 retrieves the rope, has the gun hook it fired, loads it and fires it onto an edge, climbs over, and gets the hook back again from there
-// @tags acceptance acceptance-m17 US-017 US-078 US-025 THR-03 GUN-02 GUN-05 ROPE-04 ROPE-05 FB-01 SIG-01
+// @check US-017 A gun's round that finds no edge falls and lies with its rope laid from it, near or at the end of a long flight; p1 retrieves the rope, has the round it fired, loads it and fires it onto an edge, climbs over, and gets the round back again from there
+// @tags acceptance acceptance-m17 acceptance-m07 US-017 US-078 US-025 THR-03 GUN-02 GUN-05 ROPE-04 ROPE-05 FB-01 SIG-01
 // @setups sp-cba
 // @timeout 240
 //
-// US-017 criteria 1, 2 and 4 and US-078 criteria 1 to 4.
+// US-017 criteria 1, 2 and 4 and US-078 criteria 1 to 4. The long flight is past the 30 m the server sets for the round's rope in that step.
 
 private _m14 = call skd_lib_acceptance_m14;
 private _m17 = call skd_lib_acceptance_m17;
-[["agh_gunhook_short"], ["agh_gun"]] call (_m14 get "begin");
+[["agh_gunhook_long"], ["agh_gun"]] call (_m14 get "begin");
 private _g = getTerrainHeightASL [100, 118];
 [100, 130, _g] call (_m14 get "block");
 
@@ -19,14 +19,15 @@ private _back = {
     [0.6] call ((call skd_lib_acceptance_m03) get "pass");
     ["p1", ["p1"] call skd_fnc_player, "Retrieve rope", 10] call skd_fnc_useAction;
     ["server", { [isNull (_this select 0), missionNamespace getVariable ["agh_ropeCount", 0]] }, "==", [true, _n - 1], "the rope is gone, and the count one lower", 5, [_a]] call skd_fnc_expectOn;
-    ["p1", { { _x isEqualTo "agh_gunhook_short" } count (magazines player) }, "==", 1, "p1 has the gun hook it fired", 5] call skd_fnc_expectOn;
+    ["p1", { { _x isEqualTo "agh_gunhook_long" } count (magazines player) }, "==", 1, "p1 has the round it fired", 5] call skd_fnc_expectOn;
 };
 
 {
     [format ["fired %1", _x select 0], {
-        params ["_what", "_aim", "_far", "_g", "_back"];
+        params ["_what", "_aim", "_far", "_length", "_g", "_back"];
         private _m14 = call skd_lib_acceptance_m14;
         private _m17 = call skd_lib_acceptance_m17;
+        ["agh_ropeLengthRound", _length] call ((call skd_lib_acceptance_m02) get "setting");
         [[100, 112, _g]] call (_m17 get "standAt");
         call (_m17 get "load");
         private _before = call (_m14 get "ropes");
@@ -41,14 +42,15 @@ private _back = {
         ["p1", { [(getPosASL player) distance2D [100, 112] < 0.3, isNull (player getVariable ["agh_onRope", objNull])] }, "==", [true, true], "p1 is not moved, and tied to nothing", 1] call skd_fnc_expectOn;
         [_a, [_hook select 0, (_hook select 1) - 0.5, getTerrainHeightASL _hook]] call _back;
     }, _x + [_g, _back]] call skd_fnc_step;
-} forEach [["at a bare wall", [100, 124.75, _g + 4], 5], ["away over open ground, past its rope's length", [60, 82, _g + 2], 25]];
+} forEach [["at a bare wall", [100, 124.75, _g + 4], 5, 100], ["away over open ground, past its rope's length", [190, 112, _g + 0.5], 80, 30]];
 
 ["loaded and fired again, onto an edge, and back from the top", {
     params ["_g", "_back"];
+    ["agh_ropeLengthRound", 100] call ((call skd_lib_acceptance_m02) get "setting");
     private _m14 = call skd_lib_acceptance_m14;
     private _m17 = call skd_lib_acceptance_m17;
     [[100, 112, _g]] call (_m17 get "standAt");
-    [call (_m17 get "load"), "==", ["agh_gunhook_short"], "p1 loads the hook it took back"] call skd_fnc_expect;
+    [call (_m17 get "load"), "==", ["agh_gunhook_long"], "p1 loads the round it took back"] call skd_fnc_expect;
     private _before = call (_m14 get "ropes");
     [[100, 125.05, _g + 8.9]] call (_m17 get "fire");
     private _a = [_before] call (_m14 get "newRope");

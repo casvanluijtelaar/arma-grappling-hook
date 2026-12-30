@@ -178,17 +178,17 @@ _m set ["freeHang", {
     private _top = _g + 18;
     call ((call skd_lib_acceptance_m00) get "cleanup");
     [[130, 130.4, _g]] call (_acc get "cleanupAt");
-    private _anchor = [[130, 132.6, _top], 180, "agh_placed_long", "Place hook (30 m)"] call (_acc get "putUpAt");
+    private _anchor = [[130, 132.6, _top], 180, "agh_hook_long", "Place hook (30 m)"] call (_acc get "putUpAt");
     [[130, 132.6, _top], 180] call (_acc get "getOnAt");
     [_top, _anchor, _g]
 }];
 
-// (body) p1, at _pos ASL facing _dir with the placed hook _item, chooses the place action
+// (body) p1, at _pos ASL facing _dir with the hook _item, chooses the place action
 // _title. Returns the anchor once p1 has the rope's state.
 _m set ["putUpAt", {
     params ["_pos", "_dir", "_item", "_title"];
     private _unit = ["p1"] call skd_fnc_player;
-    ["p1", { call ((call skd_lib_acceptance_m00) get "kit"); player removeItems "agh_placed_long"; player removeItems "agh_placed_short"; player addItem (_this select 0); (_this select 0) in items player }, "==", true, format ["p1 carries %1", _item], 10, [_item]] call skd_fnc_expectOn;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "kit"); player removeMagazines "agh_hook_long"; player removeMagazines "agh_hook_short"; player addMagazine (_this select 0); (_this select 0) in magazines player }, "==", true, format ["p1 carries %1", _item], 10, [_item]] call skd_fnc_expectOn;
     private _n = ["server", { count (allMissionObjects "agh_anchor") }] call skd_fnc_on;
     ["p1", _pos, _dir] call skd_fnc_place;
     ["p1", _unit, _title, 10] call skd_fnc_useAction;
@@ -417,7 +417,7 @@ _m set ["opening", {
     call ((call skd_lib_acceptance_m00) get "cleanup");
     [[160, 133.9, _g]] call (_acc get "cleanupAt");
     private _top = _g + 20.5;
-    [[160, 135.6, _top], 180, "agh_placed_long", "Place hook (30 m)"] call (_acc get "putUpAt");
+    [[160, 135.6, _top], 180, "agh_hook_long", "Place hook (30 m)"] call (_acc get "putUpAt");
     [_g, _top, 134.75]
 }];
 

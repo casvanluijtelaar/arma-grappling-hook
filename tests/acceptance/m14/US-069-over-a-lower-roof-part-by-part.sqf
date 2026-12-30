@@ -4,7 +4,7 @@
 // @timeout 200
 //
 // US-069 criteria 1, 3, 4 and 5. A VR block stands on another, its face 3 m back, so a lower roof
-// 9 m up and 3 m deep sticks out below the upper roof 18 m up. p1 fires the long gun hook from the
+// 9 m up and 3 m deep sticks out below the upper roof 18 m up. p1 fires the gun's round from the
 // ground. Then p1 goes all the way up by hand, a part at a time, and all the way down again.
 
 private _m14 = call skd_lib_acceptance_m14;

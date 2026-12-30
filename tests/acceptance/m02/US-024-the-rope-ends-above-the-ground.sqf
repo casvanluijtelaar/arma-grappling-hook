@@ -17,7 +17,7 @@ private _top = call (_m0 get "scene");
 ["the short rope", {
     params ["_top"];
     private _unit = ["p1"] call skd_fnc_player;
-    ["p1", { call ((call skd_lib_acceptance_m00) get "kit"); player removeItems "agh_placed_long"; player addItem "agh_placed_short"; "agh_placed_short" in items player }, "==", true, "p1 carries the short placed hook", 10] call skd_fnc_expectOn;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "kit"); player removeMagazines "agh_hook_long"; player addMagazine "agh_hook_short"; "agh_hook_short" in magazines player }, "==", true, "p1 carries the short hook", 10] call skd_fnc_expectOn;
     ["p1", [100, 125.6, _top], 180] call skd_fnc_place;
     ["p1", _unit, "Place hook (15 m)", 10] call skd_fnc_useAction;
     ["server", { count (allMissionObjects "agh_anchor") == 1 && { !isNil {(allMissionObjects "agh_anchor" select 0) getVariable "agh_bottomASL"} } }, "the server has the rope up", 10] call skd_fnc_waitUntil;

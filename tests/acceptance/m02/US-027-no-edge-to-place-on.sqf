@@ -6,7 +6,7 @@
 // US-027 criteria 1 and 2: on open ground, on a roof 5 m back from its edge, and at a step 1 m high.
 
 private _m14 = call skd_lib_acceptance_m14;
-[["agh_placed_short"]] call (_m14 get "begin");
+[["agh_hook_short"]] call (_m14 get "begin");
 private _g = getTerrainHeightASL [130, 110];
 [130, 130, _g] call (_m14 get "block");
 [130, 115, _g - 8] call (_m14 get "block");
@@ -20,7 +20,7 @@ private _g = getTerrainHeightASL [130, 110];
         ["p1", _pos, 180] call skd_fnc_place;
         ["p1", _unit, "Place hook (15 m)", 10] call skd_fnc_useAction;
         ["p1", { acc_m02_refused apply { _x select 1 } }, "==", [[_unit, "noEdge"]], format ["p1 is told there is no edge %1", _what], 5] call skd_fnc_expectOn;
-        ["p1", { "agh_placed_short" in items player }, "==", true, "p1 keeps the hook", 2] call skd_fnc_expectOn;
+        ["p1", { "agh_hook_short" in magazines player }, "==", true, "p1 keeps the hook", 2] call skd_fnc_expectOn;
         ["server", { allMissionObjects "agh_anchor" }, "==", [], "no rope goes up", 2] call skd_fnc_expectOn;
     }, _x] call skd_fnc_step;
 } forEach [

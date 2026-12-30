@@ -8,7 +8,7 @@
 // block's top 0.19 m behind its lip, the place where chance once decided on a dedicated server (M06-002).
 
 private _m14 = call skd_lib_acceptance_m14;
-[["agh_gunhook_short"], ["agh_gun"]] call (_m14 get "begin");
+[["agh_gunhook_long"], ["agh_gun"]] call (_m14 get "begin");
 private _g = getTerrainHeightASL [100, 118];
 [100, 130, _g] call (_m14 get "block");
 ["p2", [118, 108], 315] call ((call skd_lib_acceptance_m17) get "putAt");
@@ -24,11 +24,11 @@ private _g = getTerrainHeightASL [100, 118];
         private _m17 = call skd_lib_acceptance_m17;
         private _block = objNull;
         if (_stand isEqualTo []) then { _block = (["p1", _aim, 180, 6, 1.5] call ((call skd_lib_acceptance_m01) get "stand")) select 1 } else { [_stand] call (_m17 get "standAt") };
-        if (_item isEqualTo "agh_gunhook_short") then { call (_m17 get "load") };
+        if (_item isEqualTo "agh_gunhook_long") then { call (_m17 get "load") };
         private _seen = count (["server", "agh_decided"] call skd_fnc_events);
         private _before = call (_m14 get "ropes");
         ["p2", { [25] call ((call skd_lib_acceptance_m17) get "looseWatch"); [_this select 0, 25] call ((call skd_lib_acceptance_m17) get "catchWatch") }, [_aim]] call skd_fnc_on;
-        if (_item isEqualTo "agh_gunhook_short") then { [_aim] call (_m17 get "fire") } else { [_item, _aim] call (_m14 get "thrown") };
+        if (_item isEqualTo "agh_gunhook_long") then { [_aim] call (_m17 get "fire") } else { [_item, _aim] call (_m14 get "thrown") };
         private _dec = [_seen, 25] call ((call skd_lib_acceptance_m01) get "decided");
         [_dec select 2, "==", _decision, format ["%1: the server decides %2", _what, _decision]] call skd_fnc_expect;
         private _a = [_before] call (_m14 get "newRope");
@@ -54,7 +54,7 @@ private _g = getTerrainHeightASL [100, 118];
     }, _x] call skd_fnc_step;
 } forEach [
     ["a throw at a roof's edge", "agh_hook_short", [100, 125.05, _g + 8.9], [], "catch"],
-    ["a shot at a roof's edge", "agh_gunhook_short", [100, 124.75, _g + 8.7], [100, 114, _g], "catch"],
+    ["a shot at a roof's edge", "agh_gunhook_long", [100, 124.75, _g + 8.7], [100, 114, _g], "catch"],
     ["a throw at open ground", "agh_hook_short", [100, 85, _g], [100, 100, _g], "rest"]
 ];
 

@@ -28,7 +28,7 @@ private _top = call ((call skd_lib_acceptance_m00) get "scene");
         [3] call ((call skd_lib_acceptance_m03) get "pass");
         private _h = ["server", { private _h = (allMissionObjects "agh_hook_holder") select 0; [getPosASL _h, (itemCargo _h) + (magazineCargo _h), count (allMissionObjects "agh_anchor")] }] call skd_fnc_on;
         ["the hook: [place, what is in it, ropes up]", _h] call skd_fnc_evidence;
-        [_h select 1, "==", ["agh_placed_long"], "it is the hook p1 placed, there to take"] call skd_fnc_expect;
+        [_h select 1, "==", ["agh_hook_long"], "it is the hook p1 placed, there to take"] call skd_fnc_expect;
         [(_h select 0) select 1, "<", 124.75, "it lies out from the wall, in reach"] call skd_fnc_expect;
         [(_h select 0) distance [100, 124.35, _g], "<", 2, "it lies at the anchor's foot"] call skd_fnc_expect;
         [_h select 2, "==", 0, "the rope stays down"] call skd_fnc_expect;

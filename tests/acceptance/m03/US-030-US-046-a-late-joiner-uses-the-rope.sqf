@@ -92,7 +92,7 @@ private _hold = {
     ["p2", { player getVariable ["agh_climbState", "OFF"] }, "==", "AT_TOP", "p2 holds the rope at its top", 10] call skd_fnc_expectOn;
     ["p2", "Grappling hooks", "agh_climbOver"] call skd_fnc_pressKey;
     ["p2", { (player getVariable ["agh_climbState", "OFF"]) isEqualTo "OFF" && { ((getPosASL player) select 2) > (_this select 0) - 0.5 } }, "p2 climbs over onto the top", 20, [_top]] call skd_fnc_waitUntil;
-    ["p2", { call ((call skd_lib_acceptance_m00) get "kit"); player removeItems "agh_placed_long"; true }] call skd_fnc_on;
+    ["p2", { call ((call skd_lib_acceptance_m00) get "kit"); player removeMagazines "agh_hook_long"; true }] call skd_fnc_on;
     ["p2", [100, 125.6, _top], 180] call skd_fnc_place;
     ["p2", _unit, "Retrieve rope", 10] call skd_fnc_useAction;
     ["server", { isNull (_this select 0) }, "==", true, "p2 takes the rope down", 10, [_anchor]] call skd_fnc_expectOn;

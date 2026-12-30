@@ -12,7 +12,7 @@
 // laid rope's hook, or for none where the rope is up before the hook in flight has come in. Both keep the promise.
 
 private _m14 = call skd_lib_acceptance_m14;
-[["agh_gunhook_short"], ["agh_gun"]] call (_m14 get "begin");
+[["agh_gunhook_long"], ["agh_gun"]] call (_m14 get "begin");
 { ["server", _x] call skd_fnc_record } forEach ["agh_soundPlayed", "agh_ropeLaid"];
 private _g = getTerrainHeightASL [100, 118];
 private _box = [100, 130, _g] call (_m14 get "block");
@@ -24,14 +24,14 @@ private _box = [100, 130, _g] call (_m14 get "block");
         private _m17 = call skd_lib_acceptance_m17;
         private _block = objNull;
         if (_stand isEqualTo []) then { _block = (["p1", _aim, 180, 6, 1.5] call ((call skd_lib_acceptance_m01) get "stand")) select 1 } else { [_stand] call (_m17 get "standAt") };
-        if (_item isEqualTo "agh_gunhook_short") then { call (_m17 get "load") };
+        if (_item isEqualTo "agh_gunhook_long") then { call (_m17 get "load") };
         private _count = ["server", { missionNamespace getVariable ["agh_ropeCount", 0] }] call skd_fnc_on;
         private _clings = count (["server", "agh_soundPlayed"] call skd_fnc_events);
         private _laid = count (["server", "agh_ropeLaid"] call skd_fnc_events);
         private _seen = count (["server", "agh_decided"] call skd_fnc_events);
         private _before = call (_m14 get "ropes");
         ["p1", { [12] call ((call skd_lib_acceptance_m17) get "oneWatch"); [_this select 0, 14] call ((call skd_lib_acceptance_m17) get "catchWatch") }, [_aim]] call skd_fnc_on;
-        private _shot = if (_item isEqualTo "agh_gunhook_short") then { [_aim] call (_m17 get "fire") } else { ([_item, _aim] call (_m14 get "thrown")) select 0 };
+        private _shot = if (_item isEqualTo "agh_gunhook_long") then { [_aim] call (_m17 get "fire") } else { ([_item, _aim] call (_m14 get "thrown")) select 0 };
         private _dec = [_seen, 25] call ((call skd_lib_acceptance_m01) get "decided");
         private _a = [_before] call (_m14 get "newRope");
         if (!isNull _block) then { deleteVehicle _block };
@@ -77,7 +77,7 @@ private _box = [100, 130, _g] call (_m14 get "block");
     }, _x] call skd_fnc_step;
 } forEach [
     ["a throw at a roof's edge", "agh_hook_short", [100, 125.05, _g + 8.9], [], "catch", [["fly", "lip"]]],
-    ["a shot at a roof's edge", "agh_gunhook_short", [100, 124.75, _g + 8.7], [100, 114, _g], "catch", [["fly", "lip"]]],
+    ["a shot at a roof's edge", "agh_gunhook_long", [100, 124.75, _g + 8.7], [100, 114, _g], "catch", [["fly", "lip"]]],
     ["a throw at open ground", "agh_hook_short", [100, 81, _g], [100, 100, _g], "rest", [["fly", "missed", "lip"], ["fly", "lip"]]]
 ];
 

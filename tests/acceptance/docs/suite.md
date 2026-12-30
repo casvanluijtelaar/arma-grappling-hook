@@ -1,7 +1,7 @@
 ---
 type: Documentation
 title: The checks by story
-description: "The 47 checks of the acceptance suite, one for each story or course of play, with the past faults each catches, and the stories no check holds and why."
+description: "The 49 checks of the acceptance suite, one for each story or course of play, with the past faults each catches, and the stories no check holds and why."
 ---
 
 # The checks by story
@@ -19,7 +19,7 @@ Each runs in `sp-cba`; those where ACE changes the outcome name `sp-cba-ace` too
 | `m01/US-025-thirty-throws-at-the-kinds-of-edge` | US-025 | 30 real throws spread over the edges of ROPE-03, four of them behind a balcony's parapet: at most 2 misses, and at most 1 of a kind of edge | M01-004, M01-005, M01-007, M17-005, M06-017 |
 | `m01/US-025-a-hook-with-no-edge-falls-with-its-rope` | US-025 | Hooks at a slope, a person, a tree, a bush, a vehicle and a fence | M01-006 |
 | `m01/THR-01-a-throwable-with-the-launch-speed` | US-001 | The hook in the game's own throwable selection, and its speed | |
-| `m02/US-005-place-a-hook-and-climb-down` | US-005 | Place at a roof's edge, get on, climb down, stand | |
+| `m02/US-005-place-a-hook-and-climb-down` | US-005 | Place at a roof's edge, get on, climb down, stand; the length p1 chooses of two, and a hook thrown, taken back and placed | |
 | `m02/US-006-climb-hold-and-change` | US-006 | Up, hold, down, hold, slide, at any point | |
 | `m02/US-007-US-023-climb-to-the-top-and-over` | US-007, US-023 | To the top and over, with room, without, and into a low opening | M02-008, M06-011 |
 | `m02/US-014-every-rope-key-does-its-move` | US-014 | The eight keys, one bound anew | |
@@ -36,17 +36,19 @@ Each runs in `sp-cba`; those where ACE changes the outcome name `sp-cba-ace` too
 | `m03/US-050-the-rope-breaks` | US-050 | The anchor destroyed, and deleted | M03-001 |
 | `m03/US-052-the-mission-removes-the-actions` | US-052 | Actions removed, the menu hidden: the keys work | |
 | `m04/US-013-the-shot-and-who-hears-it` | US-013 | The shot's reach to the AI, the landing's silence | |
-| `m04/US-018-the-rope-is-too-short` | US-018 | An edge beyond the short rope, thrown and fired, and the long one there | |
+| `m04/US-018-the-rope-is-too-short` | US-018, US-015 | An edge 19 m off, with the hook of 15 m and the hook of 30 m; the gun with its rope set to 15 m, and at 100 m | |
 | `m05/US-008-use-my-weapons-on-the-rope` | US-008 | Switch, turn, aim, fire, reload, holding still and climbing | M05-003 |
 | `m05/US-008-2-5-my-feet-stay-on-the-wall-while-i-turn` | US-008 | Turns at three speeds, in `dedicated-hc-cba` too | M06-016 |
 | `m06/US-048-nothing-takes-me-off` | US-048 | A sill at the feet, a stutter, every call blocked; a mission's vehicle takes the climber off | |
 | `m06/US-065-ropes-at-rest-cost-nothing` | US-065 | What runs with ropes and hooks at rest, and a climb among twenty | M06-010, M06-012 |
-| `m06/US-063-US-082-what-the-page-says-is-there` | US-063, US-082 | Names, settings and items as the documents say; what is gone is gone | M06-006 |
+| `m06/US-063-US-082-what-the-page-says-is-there` | US-063, US-082 | Names and settings as the documents say; what is gone is gone | M06-006 |
+| `m07/US-002-a-round-from-a-grenade-launcher` | US-002 | The 40mm round from every kind of launcher at 45°, at an edge beyond a throw, taken back, and fired again over open ground | |
+| `m07/US-015-US-038-four-hooks-in-the-arsenal-and-crates` | US-015, US-038 | The Arsenal's lists; out of a crate, in a saved kit; what release 0.1.0 handed out | |
 | `m14/US-069-over-a-lower-roof-part-by-part` | US-069 | A thrown rope over a roof and a lower one: each part climbed | M17-006 |
 | `m14/US-083-over-a-wall-with-a-part-on-both-sides` | US-083 | Over a thin wall: up one side, down the other | |
 | `m17/US-003-up-by-motor` | US-003 | The gun in hand and put away halfway | M17-011 |
-| `m17/US-017-US-078-the-gun-s-hook-comes-back` | US-017, US-078 | A shot with no edge, the hook with its rope, picked up and fired again | |
-| `m17/US-028-the-gun-is-empty` | US-028 | Empty, loaded, fired, empty | |
+| `m17/US-017-US-078-the-gun-s-hook-comes-back` | US-017, US-078 | A shot with no edge and one past its rope's length, the round taken back and fired again | |
+| `m17/US-028-the-gun-is-empty` | US-028 | Empty, loaded, fired, empty; what the gun does not take; its round taken out | |
 | `m17/US-080-onto-a-ledge-off-the-rope` | US-080 | Down onto a ledge under the rope: standing, off, the rope free | M02-014 |
 
 ## For more than one machine

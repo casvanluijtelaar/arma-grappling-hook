@@ -84,7 +84,7 @@ private _held = {
         params ["_a"];
         [player, _a] call agh_fnc_retrieve;
         [player, _a] remoteExecCall ["agh_fnc_srvRetrieve", 2];
-        [player, "agh_placed_long"] remoteExecCall ["agh_fnc_srvPlace", 2];
+        [player, "agh_hook_long"] remoteExecCall ["agh_fnc_srvPlace", 2];
         true
     }, [_anchor]] call skd_fnc_on;
     [2] call ((call skd_lib_acceptance_m03) get "pass");

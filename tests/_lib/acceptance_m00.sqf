@@ -19,11 +19,11 @@ _m set ["scene", {
     _g + 18
 }];
 
-// (p1) Makes room in p1's inventory and gives it the long placed hook.
+// (p1) Makes room in p1's inventory and gives it the long hook.
 _m set ["kit", {
     { player removeMagazines _x } forEach ["30Rnd_65x39_caseless_mag", "HandGrenade", "SmokeShell", "SmokeShellGreen"];
-    if !("agh_placed_long" in items player) then { player addItem "agh_placed_long" };
-    "agh_placed_long" in items player
+    if !("agh_hook_long" in magazines player) then { player addMagazine "agh_hook_long" };
+    "agh_hook_long" in magazines player
 }];
 
 // (body) The rope up: p1 on the top, facing out over the drop, places the long hook from the
@@ -31,7 +31,7 @@ _m set ["kit", {
 _m set ["putUp", {
     params ["_top"];
     private _unit = ["p1"] call skd_fnc_player;
-    ["p1", { call ((call skd_lib_acceptance_m00) get "kit") }, "==", true, "p1 carries the long placed hook", 10] call skd_fnc_expectOn;
+    ["p1", { call ((call skd_lib_acceptance_m00) get "kit") }, "==", true, "p1 carries the long hook", 10] call skd_fnc_expectOn;
     ["p1", [100, 125.6, _top], 180] call skd_fnc_place;
     ["p1", _unit, "Place hook (30 m)", 10] call skd_fnc_useAction;
     ["server", { count (allMissionObjects "agh_anchor") == 1 && { !isNil {(allMissionObjects "agh_anchor" select 0) getVariable "agh_length"} } }, "the server has the rope up", 10] call skd_fnc_waitUntil;

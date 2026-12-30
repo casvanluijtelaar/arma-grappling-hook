@@ -13,7 +13,7 @@ What the checks are and what each holds is in `suite.md`. This is how M17's help
 - **The wall** (`wall`): a VR block at [100, 130], its top 9 m above the ground, its face at y 124.75. A shot from the ground in front of it at a point 0.3 m under its top catches (`catch`).
 - **M00's face** (`placed`): the two 18 m blocks with the long rope placed from the top and p1 on it from the top, the gun in hand.
 
-p1 carries the gun, the gun hooks a check names and, where a check needs it, the MX with a spare magazine (`kit`).
+p1 carries the gun, the rounds a check names and, where a check needs it, the MX with a spare magazine (`kit`).
 
 ## The player's keys and the mouse
 
@@ -21,11 +21,13 @@ p1 carries the gun, the gun hooks a check names and, where a check needs it, the
 |---|---|---|
 | trigger of the gun | `forceWeaponFire ["agh_gun", "agh_single"]`, asked again until a round leaves | the round leaves the muzzle as a trigger pull fires it |
 | the aim | the round's velocity set in the first frame after it leaves, along a low arc at the target | the mod's own fired handler runs after the check's, so the check sets the heading one frame later, at the speed the mod gave |
-| dragging a hook onto the gun | the game's `LoadMagazine` action with the hook the unit carries (`drag`) | it is the action the inventory's drag runs |
-| the reload key with the gun in hand | the engine's `reload`, asked again until the gun holds a hook (`load`) | `spec/07-tech-stack.md`, section 6.5, names it; every other weapon of the kit is full. `scriptLoad` is `agh_fnc_gunReload`, the reload by script |
+| dragging a round onto the gun | the game's `LoadMagazine` action with the round the unit carries (`drag`) | it is the action the inventory's drag runs |
+| the reload key with the gun in hand | the engine's `reload`, asked again until the gun holds a round (`load`) | `spec/07-tech-stack.md`, section 6.5, names it; every other weapon of the kit is full. |
 | the primary-weapon and sidearm keys on the rope | `agh_fnc_weaponKey` | as in `m05-suite.md` |
 
-"A gun hook is no throwable" is read by `currentThrowable`: with gun hooks alone carried it is none.
+"A round is no throwable" is read by `currentThrowable`: with rounds alone carried it is none.
+
+The game's `LoadMagazine` action asked for by script with a magazine that does not fit can take that magazine out of the inventory, a vanilla pistol's as well. The inventory screen offers no such drag, so a check gives the unit its magazines anew after it.
 
 ## The hook and its rope in the air
 

@@ -1,9 +1,9 @@
-// @check US-005 A hook placed at a roof's edge leaves a rope straight down the face, past a sill, to the first thing p1 can stand on, a balcony or else the ground, and p1 gets on it at the top and comes down onto its feet there
-// @tags acceptance acceptance-m02 US-005 PLC-01 PLC-02 ROPE-01 CLB-07
+// @check US-005 A hook placed at a roof's edge leaves a rope straight down the face, past a sill, to the first thing p1 can stand on, a balcony or else the ground, and p1 gets on it at the top and comes down onto its feet there; of two lengths carried p1 places the one it chooses, and a hook it threw and took back it places
+// @tags acceptance acceptance-m02 acceptance-m07 US-005 PLC-01 PLC-02 ROPE-01 CLB-07
 // @setups sp-cba
 // @timeout 150
 //
-// US-005 criteria 1 to 3. M00's face, 18 m high, with a sill 0.3 m deep at 13 m and at first a balcony 1 m deep
+// US-005 criteria 1 to 5. M00's face, 18 m high, with a sill 0.3 m deep at 13 m and at first a balcony 1 m deep
 // at 9 m. p1 climbs down onto the balcony, then, the balcony gone, slides to the ground.
 
 private _m14 = call skd_lib_acceptance_m14;
@@ -20,7 +20,7 @@ private _balcony = [98, 99, 100, 101, 102] apply { ["Land_VR_Shape_01_cube_1m_F"
         private _m14 = call skd_lib_acceptance_m14;
         private _a = [[100, 125.6, _top], 180] call (_m14 get "place");
         private _was = ["server", { _this call ((call skd_lib_acceptance_m14) get "read") }, [_a]] call skd_fnc_on;
-        ["p1", { "agh_placed_long" in items player }, "==", false, "the hook has left p1's inventory", 3] call skd_fnc_expectOn;
+        ["p1", { "agh_hook_long" in magazines player }, "==", false, "the hook has left p1's inventory", 3] call skd_fnc_expectOn;
         [(_was select 2) apply { [round (((_x select 0) select 2) - _g), round (((_x select 1) select 2) - _g)] }, "==", [[18, _h]], format ["the rope hangs from the edge past the sill to the %1", _what]] call skd_fnc_expect;
         [_was select 3, ">", 5, "its spare length lies there"] call skd_fnc_expect;
         private _s = [_a, [100, 125.6, _top], 180] call (_m14 get "getOn");
@@ -38,3 +38,31 @@ private _balcony = [98, 99, 100, 101, 102] apply { ["Land_VR_Shape_01_cube_1m_F"
         ["p1", { (nearestObjects [ASLToAGL (_this select 0), ["Land_VR_Shape_01_cube_1m_F"], 1.5]) isEqualTo [] }, "the balcony is gone", 10, [[100, 124.25, _g + 8.5]]] call skd_fnc_waitUntil;
     };
 } forEach [["balcony", 9, "agh_climbDown"], ["ground", 0, "agh_slide"]];
+
+["the hook of the length p1 chooses, and one it threw", {
+    params ["_top", "_g"];
+    private _m07 = call skd_lib_acceptance_m07;
+    private _m14 = call skd_lib_acceptance_m14;
+    private _hooks = { private _c = magazines player; _c sort true; _c };
+    ["p1", { { player removeMagazine _x } forEach (magazines player); { player addMagazine _x } forEach ["agh_hook_long", "agh_hook_short"]; true }] call skd_fnc_on;
+    [[100, 125.6, _top], 180] call ((call skd_lib_acceptance_m17) get "standAt");
+    ["p1", { ["Place hook (15 m)", "Place hook (30 m)"] apply { [_x] call ((call skd_lib_acceptance_m00) get "offered") } }, "==", [true, true], "both lengths are offered", 3] call skd_fnc_expectOn;
+    private _a = [[100, 125.6, _top], 180, "agh_hook_short"] call (_m14 get "place");
+    ["p1", _hooks, "==", ["agh_hook_long"], "the hook of 15 m has left p1, and the hook of 30 m has not", 3] call skd_fnc_expectOn;
+    ["server", { (_this select 0) getVariable ["agh_length", 0] }, "==", 15, "its rope is 15 m long", 3, [_a]] call skd_fnc_expectOn;
+    [_a, "agh_hook_short"] call (_m07 get "back");
+
+    // Thrown on the ground, and taken back.
+    ["p1", { player removeMagazine "agh_hook_long"; true }] call skd_fnc_on;
+    [[100, 105, _g], 180] call ((call skd_lib_acceptance_m17) get "standAt");
+    private _before = call (_m14 get "ropes");
+    ["agh_hook_short", [100, 95, _g]] call (_m14 get "thrown");
+    _a = [_before] call (_m14 get "newRope");
+    ["p1", _hooks, "==", [], "the thrown hook has left p1", 3] call skd_fnc_expectOn;
+    private _hook = ["server", { ((_this select 0) getVariable "agh_corners") select 0 }, [_a]] call skd_fnc_on;
+    [[_hook select 0, (_hook select 1) + 0.6, _g], 180] call ((call skd_lib_acceptance_m17) get "standAt");
+    [0.6] call ((call skd_lib_acceptance_m03) get "pass");
+    [_a, "agh_hook_short"] call (_m07 get "back");
+    _a = [[100, 125.6, _top], 180, "agh_hook_short"] call (_m14 get "place");
+    ["server", { ["agh_source", "agh_length"] apply { (_this select 0) getVariable [_x, ""] } }, "==", ["placed", 15], "the hook p1 threw is placed", 3, [_a]] call skd_fnc_expectOn;
+}, [_top, _g]] call skd_fnc_step;

@@ -75,14 +75,23 @@ _m set ["newRope", {
     _a
 }];
 
-// (body) p1 at _pos ASL facing _dir places the hook _item from the scroll menu. Returns the anchor.
+// (body) p1 at _pos ASL facing _dir places the hook _item from the scroll menu, a hidden class of 0.1.0 as well,
+// and it leaves the inventory. Returns the anchor.
 _m set ["place", {
-    params ["_pos", "_dir", ["_item", "agh_placed_long"]];
+    params ["_pos", "_dir", ["_item", "agh_hook_long"]];
     private _before = ["server", { allMissionObjects "agh_anchor" }] call skd_fnc_on;
-    ["p1", { params ["_i"]; if !(_i in items player) then { player addItem _i }; _i in items player }, "==", true, format ["p1 carries %1", _item], 5, [_item]] call skd_fnc_expectOn;
+    ["p1", {
+        params ["_i"];
+        if !(_i in (magazines player + items player)) then { if (isClass (configFile >> "CfgMagazines" >> _i)) then { player addMagazine _i } else { player addItem _i } };
+        _i in (magazines player + items player)
+    }, "==", true, format ["p1 carries %1", _item], 5, [_item]] call skd_fnc_expectOn;
+    private _count = { params ["_i"]; { _x isEqualTo _i } count (magazines player + items player) };
+    private _n = ["p1", _count, [_item]] call skd_fnc_on;
     ["p1", _pos, _dir] call skd_fnc_place;
-    ["p1", ["p1"] call skd_fnc_player, ["Place hook (30 m)", "Place hook (15 m)"] select (_item isEqualTo "agh_placed_short"), 10] call skd_fnc_useAction;
-    [_before] call ((call skd_lib_acceptance_m14) get "newRope")
+    ["p1", ["p1"] call skd_fnc_player, ["Place hook (30 m)", "Place hook (15 m)"] select ("short" in _item), 10] call skd_fnc_useAction;
+    private _a = [_before] call ((call skd_lib_acceptance_m14) get "newRope");
+    ["p1", _count, "==", _n - 1, format ["%1 leaves p1's inventory", _item], 5, [_item]] call skd_fnc_expectOn;
+    _a
 }];
 
 // (body) p1 holds the rope key _key until its climb state is one of _states, and lets the key go.

@@ -34,8 +34,8 @@ _m set ["kit", {
 }];
 
 // (body) p1 loads the gun as the game's reload key does with it in hand: the engine's own
-// `reload` (spec/07-tech-stack.md, section 6.5: "the game's own reload key reloads the gun as any
-// handgun, with the gun hook the game picks"; the game's reload a check gives with `reload`).
+// `reload` (spec/07-tech-stack.md, section 6.5: "the game's
+// reload with its own `reload`").
 // Every other weapon in a kit of "kit" is full, so `reload` reloads the gun alone. Asked again
 // each second as a player presses the key again while the game passes over it, at most five
 // times, until the gun holds a hook. With _expect false the check expects nothing and only tries.
@@ -51,25 +51,6 @@ _m set ["load", {
         };
     };
     if (_expect) then { [_ok, "==", true, "p1 loads the gun with the game's reload"] call skd_fnc_expect };
-    ["p1", { ((toLower gestureState player) find "reload") < 0 }, "the reload has played out", 5] call skd_fnc_waitUntil;
-    ["p1", { handgunMagazine player }] call skd_fnc_on
-}];
-
-// (body) p1 loads the gun by the mod's reload by script, agh_fnc_gunReload [unit]
-// (spec/07-tech-stack.md, section 6.5; docs/grapple-gun.md, "Loading"), asked again each second
-// while the game passes over it, at most five times, until the gun holds a hook. With _expect
-// false the check expects nothing and only tries. Returns the hook it holds.
-_m set ["scriptLoad", {
-    // Called bare (call X) it sees its caller's _this, so only a boolean first is taken as _expect.
-    private _expect = !(_this isEqualType [] && { _this isNotEqualTo [] } && { (_this select 0) isEqualTo false });
-    private _ok = false;
-    for "_i" from 1 to 5 do {
-        if (!_ok) then {
-            ["p1", { if ((currentWeapon player) isNotEqualTo "agh_gun") then { player selectWeapon "agh_gun" }; [player] call agh_fnc_gunReload; true }] call skd_fnc_on;
-            _ok = ["p1", { (player ammo "agh_gun") == 1 }, "the gun holds a hook", 1.5] call skd_fnc_tryWaitUntil;
-        };
-    };
-    if (_expect) then { [_ok, "==", true, "p1 loads the gun with agh_fnc_gunReload"] call skd_fnc_expect };
     ["p1", { ((toLower gestureState player) find "reload") < 0 }, "the reload has played out", 5] call skd_fnc_waitUntil;
     ["p1", { handgunMagazine player }] call skd_fnc_on
 }];
@@ -126,7 +107,7 @@ _m set ["ropeStart", {
     getPosASLVisual (_s select 0)
 }];
 
-// (p1) Arms the next hook p1 fires or throws: a one-shot Fired handler for agh_ammo_hook keeps,
+// (p1) Arms the next hook p1 fires or throws: a one-shot Fired handler for a hook keeps,
 // in acc_m17_shot, "fire" [tick, the hook's position ASL as it leaves, its velocity, magazine,
 // weapon, p1's feet ASL], "rows" each drawn frame of its flight [tick, hook ASL, velocity, the loose
 // rope this machine has on the hook (agh_looseRope) as [its two ends ASL, its length, where this
@@ -135,10 +116,11 @@ _m set ["ropeStart", {
 // its eye ASL, vectorDir, vectorUp] of the nearest "bareHooks" within 50 m,
 // whether the projectile is hidden], and "contact" its first touch [tick, kind, position ASL,
 // normal, object, velocity] by its own HitPart, Deflected or Deleted event.
-// With _target, a hook fired from the gun is aimed at it in the first frame after the shot,
+// With _target, a hook fired from the gun or a grenade launcher is aimed at it in the first frame after the shot,
 // the low arc through the target at the hook's own speed: the mod sets a gun's hook out along
 // the player's view in the frame of the shot (docs/grapple-gun.md, "Firing"), which a check
-// cannot turn, so it stands in for the mouse (tests/acceptance/docs/m17-suite.md, "Aiming").
+// cannot turn, so it stands in for the mouse (tests/acceptance/docs/m17-suite.md, "The player's keys and the mouse").
+// A number for _target is an elevation in degrees, the way p1 faces.
 _m set ["arm", {
     params [["_target", []]];
     acc_m17_target = _target;
@@ -146,13 +128,13 @@ _m set ["arm", {
     if (!isNil "acc_m17_firedEh") then { player removeEventHandler ["Fired", acc_m17_firedEh] };
     acc_m17_firedEh = player addEventHandler ["Fired", {
         params ["", "_weapon", "", "", "_ammo", "_mag", "_proj"];
-        if !(_ammo isEqualTo "agh_ammo_hook") exitWith {};
+        if !(_ammo in ["agh_ammo_hook", "agh_ammo_40mm"]) exitWith {};
         player removeEventHandler ["Fired", _thisEventHandler];
         acc_m17_firedEh = nil;
         acc_m17_shot set ["fire", [diag_tickTime, getPosASL _proj, velocity _proj, _mag, _weapon, getPosASL player]];
         acc_m17_shot set ["proj", _proj];
         acc_m17_shot set ["rows", []];
-        acc_m17_shot set ["aimed", acc_m17_target isEqualTo [] || { _weapon isNotEqualTo "agh_gun" }];
+        acc_m17_shot set ["aimed", acc_m17_target isEqualTo [] || { _weapon isEqualTo "Throw" }];
         _proj addEventHandler ["HitPart", {
             params ["", "_hit", "", "_pos", "_vel", "_normal"];
             if (isNil { acc_m17_shot get "contact" }) then { acc_m17_shot set ["contact", [diag_tickTime, "hit", _pos, _normal, _hit, _vel]] };
@@ -174,11 +156,14 @@ _m set ["arm", {
                 private _g = 9.81;
                 private _p0 = getPosASL _p;
                 private _v = (vectorMagnitude velocity _p) max 1;
-                private _d = acc_m17_target vectorDiff _p0;
+                private _t = acc_m17_target;
+                if (_t isEqualType 0) then { _t = _p0 vectorAdd [sin getDir player, cos getDir player, 0] };
+                private _d = _t vectorDiff _p0;
                 private _dx = sqrt (((_d select 0) ^ 2) + ((_d select 1) ^ 2));
                 private _dz = _d select 2;
                 private _disc = (_v ^ 4) - _g * (_g * (_dx ^ 2) + 2 * _dz * (_v ^ 2));
                 private _th = if (_disc < 0) then { _dz atan2 (_dx max 0.01) } else { atan (((_v ^ 2) - sqrt _disc) / (_g * (_dx max 0.01))) };
+                if (acc_m17_target isEqualType 0) then { _th = acc_m17_target };
                 private _az = (_d select 0) atan2 (_d select 1);
                 _p setVelocity [_v * (cos _th) * (sin _az), _v * (cos _th) * (cos _az), _v * (sin _th)];
                 acc_m17_shot set ["aim", [_p0, velocity _p]];
@@ -379,7 +364,7 @@ _m set ["oneWatch", {
     if (!isNil "acc_m17_oneFiredEh") then { player removeEventHandler ["Fired", acc_m17_oneFiredEh] };
     acc_m17_oneFiredEh = player addEventHandler ["Fired", {
         params ["", "", "", "", "_ammo", "", "_proj"];
-        if !(_ammo isEqualTo "agh_ammo_hook") exitWith {};
+        if !(_ammo in ["agh_ammo_hook", "agh_ammo_40mm"]) exitWith {};
         player removeEventHandler ["Fired", _thisEventHandler];
         acc_m17_oneFiredEh = nil;
         acc_m17_oneProj = _proj;

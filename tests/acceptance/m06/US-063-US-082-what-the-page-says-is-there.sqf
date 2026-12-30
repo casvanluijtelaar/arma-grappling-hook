@@ -1,5 +1,5 @@
-// @check US-063 US-082 The mod has the settings the README lists, the items the change note names with models and pictures of its own, none of the old items, no 40mm round, no need of Advanced Urban Rappelling, and no name or text with the release's name
-// @tags acceptance acceptance-m06 US-063 US-082 DOC-01 DOC-04 CFG-01 GEN-04 ITM-03 M06-006
+// @check US-063 US-082 The mod has the settings the README lists, none of the items of the mod it replaces, no need of Advanced Urban Rappelling, and no name or text with the release's name
+// @tags acceptance acceptance-m06 US-063 US-082 DOC-01 DOC-04 CFG-01 GEN-04 M06-006
 // @setups sp-cba
 // @timeout 60
 //
@@ -13,12 +13,13 @@
 // 1. The mod has these settings and no other.
 // 2. Each has the README's title, default and range, within 0.0001, for the engine's own rounding.
 // 3. Each is global and in the category "Grappling hooks".
-// The items and the names, from CHANGELOG.md's 0.1.0 and GEN-04: see each step. The gun's text does not
+// The items themselves are in US-015's check. The names, from CHANGELOG.md's 0.1.0 and GEN-04: see each step. The gun's text does not
 // say its rope ties the shooter (M06-006). The texts themselves are read by hand.
 
 private _want = [
-    ["agh_ropelengthshort", "Rope length, short version (m)", 15, 2, 100],
-    ["agh_ropelengthlong", "Rope length, long version (m)", 30, 2, 100],
+    ["agh_ropelengthshort", "Rope length, the hook of 15 m (m)", 15, 2, 100],
+    ["agh_ropelengthlong", "Rope length, the hook of 30 m (m)", 30, 2, 100],
+    ["agh_ropelengthround", "Rope length, the grapple gun's round and the 40 mm round (m)", 100, 2, 100],
     ["agh_speedup", "Hand climb-up speed (m/s)", 0.6, 0.05, 2],
     ["agh_speeddown", "Hand climb-down speed (m/s)", 0.5, 0.05, 2],
     ["agh_speedslide", "Slide speed (m/s)", 3, 0.5, 6],
@@ -31,6 +32,7 @@ private _want = [
     ["agh_throwspeed", "Thrown hook launch speed (m/s)", 14, 5, 30],
     ["agh_gunspeed", "Grapple gun: launch speed (m/s)", 31.3, 10, 100],
     ["agh_speedmotor", "Grapple gun: motor speed (m/s)", 1, 0.2, 5],
+    ["agh_40mmspeed", "40 mm round: launch speed (m/s)", 22.1, 10, 100],
     ["agh_edgetopnormal", "Edge: top normal (z)", 0.8, 0.5, 1],
     ["agh_edgetopdepth", "Edge: top depth (m)", 0.15, 0.05, 1],
     ["agh_edgedrop", "Edge: drop below the lip (m)", 1.5, 0.5, 5],
@@ -64,24 +66,6 @@ private _off = [];
 } forEach _want;
 [_off, "==", [], "each has the README's title, default and range, and is global under Grappling hooks"] call skd_fnc_expect;
 
-["the items the change note names are there, with the mod's own models and pictures", {
-    private _rows = ["p1", {
-        private _own = {
-            params ["_path", "_ext"];
-            private _p = toLower _path;
-            if ((_p select [0, 1]) isEqualTo "\") then { _p = _p select [1] };
-            if !((_p select [count _p - 4]) isEqualTo _ext) then { _p = _p + _ext };
-            ((_p select [0, 13]) isEqualTo "z\agh\addons\") && { fileExists _p }
-        };
-        [["CfgMagazines", "agh_hook_short"], ["CfgMagazines", "agh_hook_long"], ["CfgMagazines", "agh_gunhook_short"], ["CfgMagazines", "agh_gunhook_long"], ["CfgWeapons", "agh_placed_short"], ["CfgWeapons", "agh_placed_long"], ["CfgWeapons", "agh_gun"]] apply {
-            _x params ["_cfg", "_class"];
-            private _c = configFile >> _cfg >> _class;
-            [_class, getNumber (_c >> "scope"), [getText (_c >> "model"), ".p3d"] call _own, [getText (_c >> "picture"), ".paa"] call _own]
-        }
-    }] call skd_fnc_on;
-    { [_x select [1, 3], "==", [2, true, true], format ["%1 is public, with a model and a picture of the mod's own that the game finds", _x select 0]] call skd_fnc_expect } forEach _rows;
-}] call skd_fnc_step;
-
 ["what the update takes away is gone", {
     private _r = ["p1", {
         private _all = [];
@@ -93,12 +77,12 @@ private _off = [];
         {
             if (getNumber (_x >> "skipWhenMissingDependencies") != 1) then { { _needs pushBackUnique toLower _x } forEach getArray (_x >> "requiredAddons") };
         } forEach ("(toLower configName _x) find 'agh_' == 0" configClasses (configFile >> "CfgPatches"));
-        [count _all, _all select { "grappling_hook" in _x || { "agh_40mm" in _x } }, _needs]
+        [count _all, _all select { "grappling_hook" in _x }, _needs]
     }] call skd_fnc_on;
     _r params ["_read", "_old", "_needs"];
-    ["[classes read, old items and 40mm rounds, addons the mod requires]", _r] call skd_fnc_evidence;
+    ["[classes read, old items, addons the mod requires]", _r] call skd_fnc_evidence;
     [_read, ">", 5000, "the game's classes are read"] call skd_fnc_expect;
-    [_old, "==", [], "no old item and no 40mm round is there"] call skd_fnc_expect;
+    [_old, "==", [], "no old item is there"] call skd_fnc_expect;
     [count _needs, ">", 0, "the addons the mod requires are read"] call skd_fnc_expect;
     [_needs select { !((_x find "a3" == 0) || { _x find "cba_" == 0 } || { _x find "extended_eventhandlers" == 0 } || { _x find "agh_" == 0 }) }, "==", [], "the mod requires the game, CBA and itself alone"] call skd_fnc_expect;
 }] call skd_fnc_step;

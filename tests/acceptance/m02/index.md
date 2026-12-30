@@ -1,6 +1,6 @@
 # The checks of M02
 
-* [US-005 Place a hook and climb down](US-005-place-a-hook-and-climb-down.sqf) - A hook placed at a roof's edge leaves a rope straight down the face, past a sill, to the first thing p1 can stand on, a balcony or else the ground, and p1 gets on it at the top and comes down onto its feet there.
+* [US-005 Place a hook and climb down](US-005-place-a-hook-and-climb-down.sqf) - A hook placed at a roof's edge leaves a rope straight down the face, past a sill, to the first thing p1 can stand on, a balcony or else the ground, and p1 gets on it at the top and comes down onto its feet there; of two lengths carried p1 places the one it chooses, and a hook it threw and took back it places.
 * [US-006 Climb hold and change](US-006-climb-hold-and-change.sqf) - On a rope p1 climbs up, climbs down and slides while it holds the key, hangs still when it lets go, and changes between them at any point without leaving the rope.
 * [US-007 US-023 Climb to the top and over](US-007-US-023-climb-to-the-top-and-over.sqf) - At the top p1 hangs until it chooses climb over, is told when there is no room, and with room ends crouched on the top with the weapon it held; the same at a window too low to stand in, and at a low top beside the rope's foot.
 * [US-014 Every rope key does its move](US-014-every-rope-key-does-its-move.sqf) - The eight rope keys are keybinds of the mod with their defaults, each does its move on a rope and nothing off one, push off is kept from the game only on a rope, and a key bound anew works at once.
