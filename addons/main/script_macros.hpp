@@ -55,7 +55,8 @@
 // shooter's machine sets it out at (agh_fnc_thrown), and what the server judges its landing by (agh_fnc_layDecide).
 #define AGH_LAUNCH_SPEED(var1) ([agh_throwSpeed, agh_gunSpeed, agh_40mmSpeed] select ((["thrown", "gun", "40mm"] find var1) max 0))
 // The grapple gun's launch speed in its config, m/s: the default of the setting agh_gunSpeed, which the shooter's machine
-// gives each shot (C9, GUN-06).
+// gives each shot (C9, GUN-06). 30 m/s or more, always: a magazine of less the game throws by hand and does not fire
+// (docs/grapple-round.md, "Fired and not thrown").
 #define AGH_GUN_SPEED 31.3
 // The model of the bare hook: the hook's own parts without the coil (ROPE-11, ROPE-05, THR-03).
 #define AGH_BARE_HOOK_MODEL "\z\agh\addons\items\data\hook_bare.p3d"

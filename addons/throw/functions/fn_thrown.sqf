@@ -22,16 +22,18 @@ if (isServer) then {
     _unit setVariable ["agh_throw_seen", _seen];
 };
 if (isNull _projectile) exitWith {};
+// A throw and a 40mm round leave where the game sends them, from the hand or the launcher's muzzle, at their launch speed
+// setting (THR-01, GL-01).
+private _setOut = { _projectile setVelocity ((vectorNormalized velocity _projectile) vectorMultiply AGH_LAUNCH_SPEED(_source)) };
 // Every machine with a player that sees the hook leave draws the bare hook at it, and the thrower's machine makes its
 // loose rope, once the hook has its speed and place below (ROPE-11, C18).
-if (!local _unit) exitWith { [_projectile, _magazine, false] call agh_fnc_looseStart };
+// Its own copy of a 40mm round is set out here too, since the round's initSpeed is not its launch speed.
+if (!local _unit) exitWith {
+    if (_source isEqualTo "40mm") then _setOut;
+    [_projectile, _magazine, false] call agh_fnc_looseStart
+};
 
-// A throw and a 40mm round leave where the game sends them, from the hand or the launcher's muzzle, at their launch speed
-// setting (THR-01, GL-01); the grapple gun fires its hook at its own (C9, GUN-06).
-if (_source isNotEqualTo "gun") then {
-    private _dir = vectorNormalized (velocity _projectile);
-    _projectile setVelocity (_dir vectorMultiply AGH_LAUNCH_SPEED(_source));
-} else {
+if (_source isNotEqualTo "gun") then _setOut else {
     // The grapple gun fires its round at its launch speed setting (GUN-06), where its shooter aims, from 0.8 m before the eyes along
     // it (C9), so the hook goes where the crosshair is, whatever way the gun's model points in the frame of the shot,
     // and never touches the shooter as it leaves. A player aims where their view looks, the crosshair at its centre;

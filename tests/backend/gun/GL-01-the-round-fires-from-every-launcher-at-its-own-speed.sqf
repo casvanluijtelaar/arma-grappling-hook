@@ -79,6 +79,42 @@ private _shoot = {
     [_t, _a]
 };
 
+["the game fires it as its own grenade, with no throw, and as soon as it can be fired after a load it goes where the player aims", {
+    {
+        _x params ["_name", "_launcher"];
+        [_m, [1000, 960, getTerrainHeightASL [1000, 960]], 180] call skd_fnc_place;
+        // Another player's machine has a copy of the round of its own: its speed in each of its first frames there.
+        {
+            [_x, {
+                bk_copy = [];
+                bk_copyU = _this select 0;
+                bk_copyEh = bk_copyU addEventHandler ["FiredMan", {
+                    params ["", "", "", "", "", "", "_p"];
+                    [{
+                        (_this select 0) params ["_p"];
+                        if (isNull _p || { count bk_copy >= 20 }) exitWith { [_this select 1] call CBA_fnc_removePerFrameHandler };
+                        bk_copy pushBack vectorMagnitude velocity _p;
+                    }, 0, [_p]] call CBA_fnc_addPerFrameHandler;
+                }];
+                true
+            }, [_u]] call skd_fnc_on;
+        } forEach (_players - [_m]);
+        private _t = createHashMapFromArray ([_m, { _this call (call skd_lib_backend_gun get "snap") }, [_u, _launcher], 40] call skd_fnc_on);
+        [_name + ": the shot taken as soon as the load allows it", _t apply { [_x, _y] }] call skd_fnc_evidence;
+        [_t get "fired", "==", true, _name + ": it fires"] call skd_fnc_expect;
+        [_t get "thrown", "==", false, _name + ": the loaded round is none of the throwables, which the weapon key passes over"] call skd_fnc_expect;
+        [(_t get "gestures") select { "throw" in _x }, "==", [], _name + ": no throw plays"] call skd_fnc_expect;
+        [acos (((_t get "shot") vectorDotProduct (_t get "view")) min 1), "<", 1, _name + ": it leaves within 1 degree of where the player looks"] call skd_fnc_expect;
+        {
+            private _v = [_x, { bk_copyU removeEventHandler ["FiredMan", bk_copyEh]; bk_copy }] call skd_fnc_on;
+            [format ["%1: the speed of %2's copy in its first frames", _name, _x], _v] call skd_fnc_evidence;
+            [_v isNotEqualTo [] && { selectMax _v < 24 }, "==", true, format ["%1: %2 sees it leave at its launch speed and not at the grenade's", _name, _x]] call skd_fnc_expect;
+        } forEach (_players - [_m]);
+        ["server", { agh_lay_queue isEqualTo [] }, _name + ": its landing is decided", 25] call skd_fnc_waitUntil;
+        call (bk_lay get "clear");
+    } forEach [["EGLM", _egl], ["MX 3GL", _mx]];
+}] call skd_fnc_step;
+
 ["both launchers send it off at 22.1 m/s from the muzzle, 50 m far at 45 degrees and 25 m up", {
     [["server", { agh_40mmSpeed }] call skd_fnc_on, "~=", [22.1, 0.01], "the setting is 22.1 m/s"] call skd_fnc_expect;
     {

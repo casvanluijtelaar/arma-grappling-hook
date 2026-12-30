@@ -24,7 +24,7 @@ Every request from a client to the server carries the acting player's unit. The 
 ## PR-02 Fire a 40mm grapple round
 
 1. [player] Loads the round into a launcher that takes it (GL-01) and fires at an edge.
-2. [client] The engine fires the round as any 40mm round, with the launcher's sound. The round leaves every launcher at the 40mm round's launch speed setting (GL-01), which the shooter's machine sets as it leaves.
+2. [client] The engine fires the round as any 40mm round, with the launcher's sound and no throw. The round leaves every launcher where the player aims, at the 40mm round's launch speed setting (GL-01), which every machine sets on the round it has as it leaves.
 3. [client] As PR-01 steps 3 to 5, with the muzzle as the origin. Continue at PR-04, with the round's rope length (GL-02).
 
 ## PR-03 Fire the grapple gun

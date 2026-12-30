@@ -127,8 +127,9 @@ class CfgMagazines {
     };
     class 1Rnd_HE_Grenade_shell;
     // The 40mm grapple round (GL-01): one round, which every launcher of its wells loads and fires with its own sound.
-    // initSpeed is the default of the launch speed setting agh_40mmSpeed; the shooter's machine sets each round out at
-    // the setting, whatever the launcher's config says (agh_fnc_thrown).
+    // Its initSpeed is its parent's, 80 m/s, and never the launch speed: a round of less than 30 m/s the game throws by hand
+    // and does not fire (docs/grapple-round.md, "Fired and not thrown"). Every machine sets the round out at the setting
+    // agh_40mmSpeed as it leaves (agh_fnc_thrown).
     class agh_40mm: 1Rnd_HE_Grenade_shell {
         author = "arma-grappling-hook authors";
         scope = 2;
@@ -141,7 +142,6 @@ class CfgMagazines {
         model = QPATHTOF(data\round.p3d);
         ammo = "agh_ammo_40mm";
         count = 1;
-        initSpeed = 22.1;
         mass = 66;
         agh_length = "agh_ropeLengthRound";
         agh_gives = "agh_40mm";

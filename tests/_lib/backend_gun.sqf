@@ -72,6 +72,53 @@ bk_gun = createHashMapFromArray [
         (_u ammo _muzzle) > 0
     }],
 
+    // [unit, launcher, magazine] call snap, scheduled where the unit is local: the launcher, [weapon, muzzle, fire mode], in
+    // hand and empty, the magazine loaded as the player loads it, and the trigger pulled in every frame from the load on, so
+    // the shot leaves as soon as the game allows one, whatever the load's gesture still does. Returns the pairs of a HashMap,
+    // read in the shot's own event: fired, thrown (whether the game lists the loaded round among the throwables), loadS (from the load until the round is
+    // in), shotS and frames (from there until the shot), gestures (each the unit played from the load on), view, barrel
+    // and shot (where the player looks, the launcher points and the round goes), speed.
+    ["snap", {
+        params ["_u", "_launcher", ["_mag", "agh_40mm"]];
+        _launcher params ["_weapon", "_muzzle", "_mode"];
+        if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" };
+        if (primaryWeapon _u isNotEqualTo _weapon) then { _u addWeapon _weapon };
+        { _u removePrimaryWeaponItem _x } forEach (primaryWeaponMagazine _u select { _x isEqualTo _mag });
+        _u removeMagazines _mag;
+        _u selectWeapon _muzzle;
+        private _t = diag_tickTime;
+        waitUntil { (currentMuzzle _u isEqualTo _muzzle && { (toLowerANSI animationState _u) find "wrfl" >= 0 } && { gestureState _u find "eload" < 0 }) || { diag_tickTime - _t > 6 } };
+        _u addMagazine _mag;
+        bk_snap = createHashMapFromArray [["fired", false], ["thrown", false], ["loadS", -1], ["shotS", -1], ["frames", 0], ["gestures", []], ["muzzle", _muzzle]];
+        private _eh = _u addEventHandler ["FiredMan", {
+            params ["_u", "", "_m", "", "", "", "_p"];
+            if (_m != (bk_snap get "muzzle") || { bk_snap get "fired" }) exitWith {};
+            bk_snap set ["fired", true];
+            bk_snap set ["view", vectorNormalized ((AGLToASL (positionCameraToWorld [0, 0, 1])) vectorDiff (AGLToASL (positionCameraToWorld [0, 0, 0])))];
+            bk_snap set ["barrel", _u weaponDirection _m];
+            bk_snap set ["shot", vectorNormalized velocity _p];
+            bk_snap set ["speed", vectorMagnitude velocity _p];
+        }];
+        private _from = diag_tickTime;
+        [_u, _mag, _weapon, _muzzle] call (call skd_lib_backend_gun get "load");
+        private _in = -1;
+        waitUntil {
+            private _g = toLowerANSI gestureState _u;
+            (bk_snap get "gestures") pushBackUnique _g;
+            if (_in < 0 && { (_u ammo _muzzle) > 0 }) then {
+                _in = diag_tickTime;
+                bk_snap set ["loadS", _in - _from];
+                bk_snap set ["thrown", ((throwables _u) findIf { (_x select 0) == _mag }) >= 0];
+            };
+            if (_in >= 0) then { bk_snap set ["frames", (bk_snap get "frames") + 1] };
+            _u forceWeaponFire [_muzzle, _mode];
+            (bk_snap get "fired") || { diag_tickTime - _from > 12 }
+        };
+        if (_in >= 0) then { bk_snap set ["shotS", diag_tickTime - _in] };
+        _u removeEventHandler ["FiredMan", _eh];
+        bk_snap apply { [_x, _y] }
+    }],
+
     // [unit, targetASL, launcher] call fire, scheduled where the unit is local: pulls the gun's trigger with the engine's own
     // fire (forceWeaponFire), up to four tries a second apart while nothing leaves. A script cannot aim, so a frame
     // after the hook leaves the muzzle it is turned, where it is, onto the low arc to the target at the speed it left with; with targetASL []
