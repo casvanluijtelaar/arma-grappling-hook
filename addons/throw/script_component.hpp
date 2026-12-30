@@ -35,6 +35,8 @@
 // A missed hook is at rest once slower than this, m/s, for AGH_HOOK_REST_TIME s.
 #define AGH_HOOK_REST 0.05
 #define AGH_HOOK_REST_TIME 0.5
+// Whether a holder has nothing at all in it.
+#define AGH_HOLDER_EMPTY(var1) (magazineCargo var1 isEqualTo [] && {itemCargo var1 isEqualTo []} && {weaponCargo var1 isEqualTo []} && {backpackCargo var1 isEqualTo []})
 // The server hides a missed hook's holder its taker reports emptied (agh_fnc_srvTaken) only within this of the taker, m,
 // as the game's Take reaches a few metres, and waits at most this, s, for its own copy of the holder to be empty.
 #define AGH_TAKEN_REACH 6

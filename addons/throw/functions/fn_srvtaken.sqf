@@ -8,7 +8,7 @@
 // game, so a server that whitelists remote execution or filters it with BattlEye lets this through (MP-05, AUTH-07).
 // The request checks run first (AUTH-02, AUTH-03); the server hides only a holder of the mod's within reach of the
 // unit, once the server's own copy of it is empty: the game empties it on the server as its own message arrives, so
-// the server waits for that, at most AGH_TAKEN_WAIT, and hides nothing that still holds its hook.
+// the server waits for that, at most AGH_TAKEN_WAIT, and hides nothing that still holds its hook or other gear.
 #include "..\script_component.hpp"
 
 if (!isServer) exitWith {};
@@ -18,7 +18,7 @@ if (isNull _holder || { !(_holder isKindOf "agh_hook_holder") } || { (_unit dist
     diag_log text format ["AGH|refused|agh_fnc_srvTaken|%1", [remoteExecutedOwner, "local"] select !isRemoteExecuted];
 };
 [
-    { isNull (_this select 0) || { magazineCargo (_this select 0) isEqualTo [] } },
+    { isNull (_this select 0) || { AGH_HOLDER_EMPTY((_this select 0)) } },
     { if (!isNull (_this select 0)) then { (_this select 0) hideObjectGlobal true } },
     [_holder],
     AGH_TAKEN_WAIT

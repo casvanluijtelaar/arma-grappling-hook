@@ -55,3 +55,21 @@ private _p1 = ["p1"] call skd_fnc_player;
     [_tilt, "<", 30, "every frame it is seen the hook lies flat, never upright"] call skd_fnc_expect;
     [(_empty findIf { !(_x select 2) || { (_x select 3) > 0 } }), "==", -1, "in every frame the holder is empty it is hidden and its loose rope is gone"] call skd_fnc_expect;
 }] call skd_fnc_step;
+
+["with other gear in the holder, the hook taken is gone from it and the gear stays to take", {
+    private _g = getTerrainHeightASL [1100, 1104];
+    [[1100, 1102, getTerrainHeightASL [1100, 1102]], 0] call (bk_throw get "stand");
+    {
+        _x params ["_what", "_gear"];
+        ["p1", { (_this select 0) removeMagazines "agh_hook_short" }, [_p1]] call skd_fnc_on;
+        private _h = ["agh_hook_short", [1100, 1104, _g], [0, 0, 1]] call agh_fnc_missedHook;
+        if (isClass (configFile >> "CfgMagazines" >> _gear)) then { _h addMagazineCargoGlobal [_gear, 1] } else { _h addItemCargoGlobal [_gear, 1] };
+        ["server", { !isNil { (_this select 0) getVariable "agh_hook_laid" } }, "the server lays the hook", 20, [_h]] call skd_fnc_waitUntil;
+        ["p1", { !isObjectHidden (_this select 0) && { (_this select 1) in (itemCargo (_this select 0) + magazineCargo (_this select 0)) } }, "p1 has the holder with the " + _what, 10, [_h, _gear]] call skd_fnc_waitUntil;
+        ["p1", { params ["_u", "_h"]; _u action ["TakeMagazine", _h, "agh_hook_short"]; true }, [_p1, _h]] call skd_fnc_on;
+        ["p1", { params ["_u", "_h"]; "agh_hook_short" in magazines _u && { _h getVariable ["agh_taken", false] } }, "p1 has the hook, and the holder counts as without it", 10, [_p1, _h]] call skd_fnc_waitUntil;
+        private _gone = ["p1", { isNull (_this select 0) || { isObjectHidden (_this select 0) } }, "the holder is hidden", 3, [_h]] call skd_fnc_tryWaitUntil;
+        [_gone, "==", false, "the " + _what + " stays in sight"] call skd_fnc_expect;
+        deleteVehicle _h;
+    } forEach [["first aid kit", "FirstAidKit"], ["magazine", "30Rnd_65x39_caseless_mag"]];
+}] call skd_fnc_step;

@@ -29,13 +29,16 @@
 
 // The game's Take empties the holder and stands it upright in the same frame, and deletes it a frame or more later:
 // hidden at once, here and through the server on every machine (agh_fnc_srvTaken), so the hook goes into the inventory
-// from where it lies and is never seen upright (THR-03); its loose rope goes with it from every machine.
+// from where it lies and is never seen upright (THR-03); its loose rope goes with it from every machine. A holder still has
+// its hook while a hook is among what is in it, and one with other gear in it stays, so that the gear can be taken.
 ["CAManBase", "Take", {
     params ["_unit", "_container"];
-    if (!local _unit || { isNull _container } || { !(_container isKindOf "agh_hook_holder") } || { magazineCargo _container isNotEqualTo [] }) exitWith {};
+    if (!local _unit || { isNull _container } || { !(_container isKindOf "agh_hook_holder") } || { (magazineCargo _container) findIf { (([_x] call agh_fnc_hookItem) select 0) isNotEqualTo "" } >= 0 }) exitWith {};
     _container setVariable ["agh_taken", true];
-    _container hideObject true;
-    [_unit, _container] remoteExecCall ["agh_fnc_srvTaken", 2];
+    if (AGH_HOLDER_EMPTY(_container)) then {
+        _container hideObject true;
+        [_unit, _container] remoteExecCall ["agh_fnc_srvTaken", 2];
+    };
     [_container getVariable ["agh_loose_key", -1]] call agh_fnc_looseRemove;
     private _rope = _container getVariable ["agh_looseRope", objNull];
     if (!isNull _rope) then { ropeDestroy _rope };
