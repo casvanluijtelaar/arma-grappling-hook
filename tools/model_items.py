@@ -315,6 +315,13 @@ def _hook(m):
     """The grapnel in the muzzle: a driving cup in the bore, a shank and four prongs swept back round it. Its own
     selection, which the model hides while the hook is out."""
     m.group = "hook"
+    _folded_hook(m, ((6, 293), (17, 292), (29, 285), (37, 272), (40.5, 256), (41.5, 242), (44.5, 226)))
+    m.group = None
+
+
+def _folded_hook(m, prong):
+    """A grapnel folded to be fired along y: its cup, its shank with the line's eye, and its prongs through the points
+    given, (from the middle, along y)."""
     m.lathe((0, 0, BORE), (0, 1, 0), [(0, 180), (19.2, 180), (19.2, 210), (17.6, 212.5), (11, 213.5), (10, 216), (0, 216)], 28, "polymer")
     m.lathe((0, 0, BORE), (0, 1, 0), [(19.0, 206.2), (19.6, 206.4), (19.6, 209.2), (19.0, 209.4), (17, 209.4), (17, 206.2), (19.0, 206.2)], 28, "orange")
     m.lathe((0, 0, BORE), (0, 1, 0), [(0, 212), (9.5, 212), (9.5, 224), (7.6, 226), (7.6, 276), (11.5, 282), (13.5, 286), (13.5, 296), (10, 302), (5, TIP - 0.8), (0, TIP)], 20, "titan")
@@ -323,14 +330,13 @@ def _hook(m):
         a = math.pi / 4 + k * math.pi / 2
         d = Vector((math.cos(a), 0, math.sin(a)))
         c = Vector((0, 0, BORE))
-        pts = [c + d * r + Vector((0, y, 0)) for r, y in ((6, 293), (17, 292), (29, 285), (37, 272), (40.5, 256), (41.5, 242), (44.5, 226))]
+        pts = [c + d * r + Vector((0, y, 0)) for r, y in prong]
         m.sweep(pts, [(-2.6, -4.2), (2.6, -4.2), (3.8, -2.6), (3.8, 2.6), (2.6, 4.2), (-2.6, 4.2), (-3.8, 2.6), (-3.8, -2.6)], d, "titan", [1.1, 1.1, 1.05, 1.0, 0.92, 0.72, 0.12], steps=3)
         # The lug each prong turns on.
         s = Vector((-d.z, 0, d.x))
         p = c + d * 13.5 + Vector((0, 291.5, 0))
         for off in (-5.2, 5.2):
             m.lathe(p + s * off, s * math.copysign(1, off), [(0, -1.5), (4.6, -1.5), (4.6, 1.2), (3.8, 1.8), (0, 1.8)], 12, "titan")
-    m.group = None
 
 
 def gun_rope(m, lod):
@@ -364,6 +370,38 @@ def gun_shadow():
             ms._lathe((0, 0, BORE), (0, 1, 0), [(0, 150), (21, 150), (21, 203), (0, 203)], 8),
             ms._lathe((0, 0, BORE), (0, 1, 0), [(0, 200), (7, 200), (10, 300), (0, 300)], 5)]
 
+
+# --- The 40mm round --------------------------------------------------------------------------------------------
+
+CASE = 134.0
+
+
+def round_hard(m):
+    """The 40mm grapple round (GL-01): a single-shot launcher's low-pressure case, 40 mm wide and 46 mm long with its rim
+    and primer, and in it the gun's grapnel with its prongs folded in to the bore."""
+    m.lathe((0, 0, BORE), (0, 1, 0), [(0, CASE), (5, CASE), (5, CASE + 0.6), (21.2, CASE + 0.6), (22, CASE + 1.4), (22, CASE + 3.2), (21.2, CASE + 4), (19.4, CASE + 4),
+                                     (19.4, CASE + 6.5), (20.2, CASE + 7.3), (20.2, CASE + 45.2), (19.8, CASE + 46), (0, CASE + 46)], 32, "bare")
+    m.lathe((0, CASE + 0.3, BORE), (0, -1, 0), [(0, -0.6), (4.2, -0.6), (4.2, 0.1), (3.4, 0.5), (0, 0.5)], 18, "steel")
+    m.lathe((0, 0, BORE), (0, 1, 0), [(20.0, CASE + 30), (20.6, CASE + 30.3), (20.6, CASE + 37.7), (20.0, CASE + 38), (17, CASE + 38), (17, CASE + 30), (20.0, CASE + 30)], 32, "orange")
+    _folded_hook(m, ((6, 293), (11, 292), (15, 287.5), (16.6, 278), (16.8, 258), (16.8, 242), (18.6, 230)))
+
+
+def round_rope(m, lod):
+    """Its line: wound on the shank between the cup and the prongs' lugs, its end made fast to the eye at the tail."""
+    sides = (7, 5, 4, 4)[lod - 1]
+    m.rope_turns((0, 248, BORE), (0, 1, 0), 9.7, 2.0, -20, 24, (18, 10, 8, 6)[lod - 1], sides)
+    if lod <= 2:
+        steps = 4 if lod == 1 else 2
+        m.rope_path(ms.smooth_path([(0, 229, BORE - 9.7), (0, 224, BORE - 12.5), (0, 219, BORE - 17.6), (0, 215.5, BORE - 13.5)], steps), 2.0, sides, (1, 0, 0))
+
+
+def round_shadow():
+    return [ms._lathe((0, 0, BORE), (0, 1, 0), [(0, CASE + 1), (20, CASE + 1), (20, 210), (0, 210)], 8),
+            ms._lathe((0, 0, BORE), (0, 1, 0), [(0, 226), (17, 226), (13, 292), (0, 302)], 8)]
+
+
+# Where the round stands in its game model: along y, its middle at the origin.
+ROUND_PLACE = Matrix.Translation((0, -(CASE + TIP) / 2000, -BORE / 1000))
 
 # Where the gun stands in its game model. The game holds a hand weapon by its model's axes: its barrel runs
 # along -x, 21.5 mm left of the middle, and the aiming eye is 0.43 m behind, as the memory points of the game's

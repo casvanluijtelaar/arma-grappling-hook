@@ -6,7 +6,7 @@
 // fired hook to the throw or shot it belongs to (AUTH-03): the oldest throw or
 // shot of that item by that unit in the last 60 s that no report has answered yet
 // (spec/04-functional-requirements.md, section 1). The report answers it, so it is decided once: the code runs
-// with args plus where the server had the unit at that throw or shot, its source, "thrown" or "gun", and how fast it had
+// with args plus where the server had the unit at that throw or shot, its source, "thrown", "gun" or "40mm", and how fast it had
 // the unit moving then. A report with no such throw waits up to
 // 2 s for it, in case the throw's own message is still on its way, and is then dropped and logged once,
 // AGH|refused|<functionName>|<sender>: a forged or repeated report leaves nothing.

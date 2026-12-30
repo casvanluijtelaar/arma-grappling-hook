@@ -3,8 +3,8 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 // The items (ITM-01). The grappling hook, of 15 m and of 30 m, is a throwable of the game's Throw weapon (THR-01), and
-// "Place hook" places the same item (PLC-01); the grapple gun's round (ITM-04) is a magazine of the gun alone. Their
-// model and pictures are the mod's own, which tools/make_models.py makes from their Blender source (docs/assets.md).
+// "Place hook" places the same item (PLC-01); the grapple gun's round (ITM-04) is a magazine of the gun alone; and the
+// 40mm grapple round (GL-01) is a magazine of every single-shot 40mm launcher, by its magazine wells. Their models and pictures are the mod's own, which tools/make_models.py makes from their Blender source (docs/assets.md).
 // Each names the setting that holds its rope's length, agh_length, and the item its rope or its missed hook gives
 // back, agh_gives (RET-01). agh_placed_short, agh_placed_long and agh_gunhook_short are the classes of release 0.1.0
 // that are none of the items: hidden, and working as the item they became (07-tech-stack.md, section 6.1).
@@ -15,8 +15,8 @@ class CfgPatches {
         name = "Grappling hooks: items";
         units[] = {};
         weapons[] = {"agh_placed_short", "agh_placed_long"};
-        magazines[] = {"agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long"};
-        ammo[] = {"agh_ammo_hook"};
+        magazines[] = {"agh_hook_short", "agh_hook_long", "agh_gunhook_short", "agh_gunhook_long", "agh_40mm"};
+        ammo[] = {"agh_ammo_hook", "agh_ammo_40mm"};
         requiredAddons[] = {"agh_common", "cba_common", "A3_Weapons_F"};
         AGH_PATCH_COMMON;
     };
@@ -56,6 +56,13 @@ class CfgAmmo {
         class CamShakeHit { power = 0; duration = 0; frequency = 20; distance = 0; };
         class CamShakeFire { power = 0; duration = 0; frequency = 20; distance = 0; };
         class CamShakePlayerFire { power = 0; duration = 0; frequency = 20; distance = 0; };
+    };
+    // The 40mm round's hook in flight (GL-01): the thrown hook's, which AI hear and see leave as the grenade it is fired
+    // like, since the launcher's shot is the launcher's own.
+    class agh_ammo_40mm: agh_ammo_hook {
+        audibleFire = 30;
+        visibleFire = 1;
+        visibleFireTime = 3;
     };
 };
 
@@ -117,6 +124,37 @@ class CfgMagazines {
         scope = 1;
         scopeArsenal = 0;
         scopeCurator = 0;
+    };
+    class 1Rnd_HE_Grenade_shell;
+    // The 40mm grapple round (GL-01): one round, which every launcher of its wells loads and fires with its own sound.
+    // initSpeed is the default of the launch speed setting agh_40mmSpeed; the shooter's machine sets each round out at
+    // the setting, whatever the launcher's config says (agh_fnc_thrown).
+    class agh_40mm: 1Rnd_HE_Grenade_shell {
+        author = "arma-grappling-hook authors";
+        scope = 2;
+        scopeArsenal = 2;
+        scopeCurator = 2;
+        displayName = CSTRING(round40mm);
+        displayNameShort = CSTRING(round40mmShort);
+        descriptionShort = CSTRING(round40mmDescription);
+        picture = QPATHTOF(data\ui\gear_40mm_ca.paa);
+        model = QPATHTOF(data\round.p3d);
+        ammo = "agh_ammo_40mm";
+        count = 1;
+        initSpeed = 22.1;
+        mass = 66;
+        agh_length = "agh_ropeLengthRound";
+        agh_gives = "agh_40mm";
+    };
+};
+
+// The wells of the single-shot 40x46mm launchers, CBA's and the game's (GL-01). No launcher is changed.
+class CfgMagazineWells {
+    class CBA_40mm_M203 {
+        agh_rounds[] = {"agh_40mm"};
+    };
+    class UGL_40x36 {
+        agh_rounds[] = {"agh_40mm"};
     };
 };
 

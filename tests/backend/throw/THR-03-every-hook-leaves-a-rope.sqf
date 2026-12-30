@@ -1,5 +1,5 @@
 // @check THR-03 Every hook thrown or fired leaves a rope, from the edge it holds on or from where it lies still, with one cling where it touched, and a forged landing leaves none
-// @tags backend backend-m14 backend-throw THR-03 ROPE-11 FB-01 ROPE-05 RET-01 CFG-03 ROPE-07 THR-02 GUN-04 FB-02 SIG-01 AUTH-03 US-001 US-017 US-025 US-061 ROPE-03 PERF-06
+// @tags backend backend-m14 backend-throw THR-03 ROPE-11 FB-01 ROPE-05 RET-01 CFG-03 ROPE-07 THR-02 GUN-04 GL-01 GL-02 FB-02 SIG-01 AUTH-03 US-001 US-017 US-025 US-061 ROPE-03 PERF-06
 // @setups sp-cba sp-cba-ace dedicated-hc-cba dedicated-two-cba
 // @timeout 900
 
@@ -87,7 +87,7 @@ private _judge = {
     ["server", { (_this findIf { !isNull (_x select 0) }) < 0 }, _name + ": the falling hook goes", 5, _fell] call skd_fnc_waitUntil;
     private _c = _rope select 0;
     [["agh_holder", "agh_holderPart", "agh_length", "agh_item", "agh_source"] apply { bk_a getVariable _x }, "==",
-        [objNull, -1, createHashMapFromArray [["agh_hook_short", 15], ["agh_hook_long", 30], ["agh_gunhook_long", 100]] get _item, _item, ["thrown", "gun"] select ("gunhook" in _item)], _name + ": holder, its part, length, item and source"] call skd_fnc_expect;
+        [objNull, -1, createHashMapFromArray [["agh_hook_short", 15], ["agh_hook_long", 30], ["agh_gunhook_long", 100], ["agh_40mm", 100]] get _item, _item, ["thrown", "gun", "40mm"] select ((["agh_gunhook_long", "agh_40mm"] find _item) + 1)], _name + ": holder, its part, length, item and source"] call skd_fnc_expect;
     [bk_a getVariable "agh_bottomASL", "==", _c select -1, _name + ": the bottom is the rope's last corner"] call skd_fnc_expect;
     [(getPosASL bk_a) distance (_c select 0), "<", 0.05, _name + ": the anchor is at the hook"] call skd_fnc_expect;
     [(_rope select 2) findIf { _x params ["_top", "_bottom", "_out"]; (_top select 2) - (_bottom select 2) < 1.4 || { !(_out isEqualType 0) } }, "==", -1, _name + ": each part has a top over its bottom and a facing"] call skd_fnc_expect;
@@ -101,6 +101,14 @@ private _judge = {
     [_eye, "<", 0.35, _name + ": the rope leaves the hook at its eye"] call skd_fnc_expect;
     if (_want == "catch") then { [_up, "<", -0.9, _name + ": its shank hangs down the face"] call skd_fnc_expect } else { [abs _up, "<", 0.5, _name + ": it lies along the ground"] call skd_fnc_expect };
     _rope select 0
+};
+
+// A 40mm grapple round loaded and fired from the MX 3GL, on p1.
+private _fire40 = {
+    params ["_u", "_target"];
+    private _mx = ["arifle_MX_GL_F", "GL_3GL_F", "Single"];
+    [_u, _mx select 0, _mx select 1] call (call skd_lib_backend_gun get "armLauncher");
+    [_u, _target, _mx] call (call skd_lib_backend_gun get "fire")
 };
 
 ["a hook onto a top and one below a lip hold on the edge", {
@@ -133,6 +141,13 @@ private _judge = {
     [abs (((_c select 0) select 2) - _ground), "<", 0.3, "shot at the bare face: the rope starts on the ground"] call skd_fnc_expect;
     // The seam between the stack's two containers, 2.6 m up: a hook in it falls in front of them and not inside one.
     [((_c select 0) select 1) < _southY, "==", true, "shot at the seam: the rope starts in front of the face"] call skd_fnc_expect;
+    // The 40mm round takes the same way from its contact on (GL-02).
+    [[1000, 1030, _ground], 0] call (bk_throw get "stand");
+    _r = ["40mm round at the lip", _fire40, [_p1, [1001, _southY - 0.05, _topZ - 0.3]]] call _landed;
+    _c = ["40mm round at the lip", "agh_40mm", _r, "catch"] call _judge;
+    [(_c select 0) distance [1001, _southY, _topZ], "<", 0.5, "40mm round at the lip: the rope starts at the lip"] call skd_fnc_expect;
+    _r = ["40mm round at the bare face", _fire40, [_p1, [1000, _southY, _ground + 2.6]]] call _landed;
+    ["40mm round at the bare face", "agh_40mm", _r, "rest"] call _judge;
 }] call skd_fnc_step;
 
 ["a lying hook's rope is counted, retrieved from its hook and from its coil, and broken leaves its hook where it lay", {
@@ -238,6 +253,25 @@ private _judge = {
         ["on the lip, come in from behind it", [998, _southY + 0.5, _topZ], [0, 0, 0], [0, -8, -6]],
         ["an origin 6 m off", [1006, _southY + 0.5, _topZ], [6, 0, 0], [0, 6, -6]]
     ];
+    // A 40mm round is judged by its own speed: the landing of a shot from the gun is no landing of the round's (AUTH-03).
+    private _o = [{ ["p1", {
+        params ["_u", "_touched"];
+        bk_forge = [_u, "FiredMan", {
+            params ["_u", "", "", "", "_ammo", "", "_p"];
+            if (_ammo != "agh_ammo_40mm") exitWith {};
+            _u removeEventHandler ["FiredMan", _thisID];
+            [_u, "agh_40mm", getPosASL _p, _thisArgs, [0, 0, 1], objNull, [0, -22, -22.4]] remoteExecCall ["agh_fnc_srvLanding", 2];
+        }, _touched] call CBA_fnc_addBISEventHandler;
+        private _mx = ["arifle_MX_GL_F", "GL_3GL_F", "Single"];
+        [_u, _mx select 0, _mx select 1] call (call skd_lib_backend_gun get "armLauncher");
+        [_u, [], _mx] call (call skd_lib_backend_gun get "fire")
+    }, _this, 40] call skd_fnc_on }, [_p1, [1000, 1030 - 98, _ground]]] call (bk_throw get "outcome");
+    _o params ["", "_dec", "_anchors", "_holders"];
+    [_dec, "==", [[_p1, "agh_40mm", "miss", "outOfReach"]], "40mm round 98 m off: a miss, out of reach"] call skd_fnc_expect;
+    [[count _anchors, _holders apply { magazineCargo _x }], "==", [0, [["agh_40mm"]]], "40mm round 98 m off: no rope, and the missed hook holds the round"] call skd_fnc_expect;
+    { deleteVehicle _x } forEach _holders;
+    ["p1", { count agh_loose == 0 }, "40mm round 98 m off: its own hook and loose rope go from p1", 20] call skd_fnc_waitUntil;
+    [[1000, 1030, _ground], 225] call (bk_throw get "stand");
     private _n = count (["server", "agh_decided"] call skd_fnc_events);
     private _r = ["no arrival, then the hook's own", { _this call (call skd_lib_backend_throw get "throw") },
         [_p1, "agh_hook_short", [], 45, ["agh_hook_short", [998, _southY + 0.5, _topZ]]]] call _landed;
@@ -271,6 +305,11 @@ private _judge = {
         private _r = [format ["shot %1 m off", _x], { _this call (call skd_lib_backend_gun get "fire") }, [_p1, [1000, 1030 - _x, _ground]]] call _landed;
         [format ["shot %1 m off", _x], _r, agh_gunSpeed] call _read;
     } forEach [4, 20, 60, 95];
+    {
+        [[1000, 1030, _ground], 180] call (bk_throw get "stand");
+        private _r = [format ["40mm round %1 m off", _x], _fire40, [_p1, [1000, 1030 - _x, _ground]]] call _landed;
+        [format ["40mm round %1 m off", _x], _r, agh_40mmSpeed] call _read;
+    } forEach [4, 45];
     // Thrown while the thrower is carried along, as from a run or off the back of something that drives: the hook flies
     // as the game throws it, unsteered. The speed it is taken to have left with is read and not judged.
     {
@@ -316,5 +355,5 @@ private _judge = {
     { if (_x select 3 && { _forEachIndex + 1 < count agh_lay_log }) then { _after pushBack ((agh_lay_log select (_forEachIndex + 1)) select 5) } } forEach agh_lay_log;
     ["ms of making each hook that falls; mean, most", [_made, _made call BIS_fnc_arithmeticMean, selectMax _made]] call skd_fnc_evidence;
     ["ms of the frame that made each", _after] call skd_fnc_evidence;
-    [count _made, "==", count bk_fell - 4, "each hook that fell for a rope was timed, the three misses and the broken rope's hook apart"] call skd_fnc_expect;
+    [count _made, "==", count bk_fell - 5, "each hook that fell for a rope was timed, the four misses and the broken rope's hook apart"] call skd_fnc_expect;
 }] call skd_fnc_step;

@@ -34,5 +34,14 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
         <Key ID="STR_agh_items_placedDescription">
             <English>A hook and rope to place at the edge you stand on.</English>
         </Key>
+        <Key ID="STR_agh_items_round40mm">
+            <English>40 mm Grapple Round (100 m)</English>
+        </Key>
+        <Key ID="STR_agh_items_round40mmDescription">
+            <English>A hook and rope to fire from a 40 mm grenade launcher onto an edge.</English>
+        </Key>
+        <Key ID="STR_agh_items_round40mmShort">
+            <English>40 mm Grapple</English>
+        </Key>
     </Package>
 </Project>

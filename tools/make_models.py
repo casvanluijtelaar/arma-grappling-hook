@@ -2,9 +2,9 @@
 # arma-grappling-hook. This program is free software: you can redistribute it and/or modify it under the
 # terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 # NO WARRANTY; see the LICENSE file at the root of the repository.
-"""Makes the models, textures and inventory pictures of the hooks and the grapple gun (ITM-03, docs/assets.md).
+"""Makes the models, textures and inventory pictures of the hooks, the 40mm round and the grapple gun (ITM-03, docs/assets.md).
 
-    blender --background --python tools/make_models.py -- [--from-blend | --pictures] [--look <folder>] [hook] [hook_bare] [gun] [rope]
+    blender --background --python tools/make_models.py -- [--from-blend | --pictures] [--look <folder>] [hook] [hook_bare] [round] [gun] [rope]
 
 Each model is built in Blender from the parts of model_items.py, with its LODs as the Arma 3 Object Builder
 add-on knows them, and saved as its Blender source, addons/<addon>/source/<model>.blend. The add-on exports it
@@ -44,11 +44,13 @@ MODELS = {
     "hook": ("items", 1024, 1.6, items.hook_hard, items.hook_rope, items.hook_shadow, ((-40, -40, -40), (40, 40, 40)), None),
     # The bare hook: the hook in flight, on the lip and after a miss, its own parts without the coil (ROPE-11).
     "hook_bare": ("items", 1024, 1.0, items.hook_hard, items.hook_bare_rope, items.hook_bare_shadow, ((-40, -40, -40), (40, 40, 40)), None),
+    # The 40mm grapple round (GL-01), its box the case and the grapnel.
+    "round": ("items", 1024, 3.0, items.round_hard, items.round_rope, items.round_shadow, ((-20, 136, 2), (20, 304, 42)), None),
     "gun": ("gun", 2048, 5.0, items.gun_hard, items.gun_rope, items.gun_shadow, ((-31, -96, -127), (74, 306, 90)), items.GUN_POINTS),
 }
 
 # Where a model stands in its game model, when that is not where its parts are laid out.
-PLACES = {"gun": items.GUN_PLACE}
+PLACES = {"gun": items.GUN_PLACE, "round": items.ROUND_PLACE}
 
 ROPE_FOLDER = "z\\agh\\addons\\items\\data\\"
 
@@ -298,6 +300,8 @@ def pictures(name, pngs, rope_pngs, tmp):
     obj = shown(name, pngs, rope_pngs)
     if name == "gun":
         shots = [("gear_gun_x_ca", (1.0, -0.12, 0.10), 0.47, (0, 0.104, -0.018), [])]
+    elif name == "round":
+        shots = [("gear_40mm_ca", (1.0, -0.45, 0.4), 0.2, (0, 0.22, 0.022), [])]
     elif name == "hook_bare":
         # The grapple gun's round (ITM-04): the bare hook with a tail of rope from its eye, seen from the side, so it
         # shows apart from the thrown hooks' coils.
@@ -323,12 +327,12 @@ def look(name, pngs, rope_pngs, folder):
     """Renders a model from all sides and each LOD of it, for the eye of who works on it."""
     obj = shown(name, pngs, rope_pngs)
     size = (1400, 1000)
-    at = (0.01, 0.104, -0.02) if name == "gun" else (0, 0, 0)
+    at = {"gun": (0.01, 0.104, -0.02), "round": (0, 0.22, 0.022)}.get(name, (0, 0, 0))
     for tag, view, scale, centre in (
             ("right", (1, 0, 0), 0.5, at), ("left", (-1, 0, 0), 0.5, at), ("rear_left", (-0.7, -1, 0.5), 0.46, at), ("front_right", (0.9, 1, 0.35), 0.46, at),
             ("top", (0.02, 0, 1), 0.5, at), ("below", (-0.5, 0.5, -0.9), 0.46, at),
-            ("near_left", (-0.9, -0.5, 0.35), 0.2, (0, 0.03, 0) if name == "gun" else (0, 0, -0.03)),
-            ("near_spool", (-0.9, 0.6, -0.2), 0.2, (0, 0.13, -0.03) if name == "gun" else (0, 0, 0.1))):
+            ("near_left", (-0.9, -0.5, 0.35), 0.2, {"gun": (0, 0.03, 0), "round": at}.get(name, (0, 0, -0.03))),
+            ("near_spool", (-0.9, 0.6, -0.2), 0.2, {"gun": (0, 0.13, -0.03), "round": at}.get(name, (0, 0, 0.1)))):
         render([obj], os.path.join(folder, "%s_%s.png" % (name, tag)), view, scale, centre, size)
     for level in (2, 3, 4):
         render([shown(name, pngs, rope_pngs, level)], os.path.join(folder, "%s_lod%d.png" % (name, level)), (-0.7, -1, 0.5), 0.46, at, (700, 500))

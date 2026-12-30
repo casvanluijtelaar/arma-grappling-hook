@@ -7,8 +7,17 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
 -->
 <Project name="agh">
     <Package name="main">
+        <Key ID="STR_agh_main_40mmSpeed">
+            <English>40 mm round: launch speed (m/s)</English>
+        </Key>
+        <Key ID="STR_agh_main_40mmSpeedTip">
+            <English>The speed a 40 mm grapple round leaves every launcher at. The default, 22.1 m/s, carries a round fired at 45 degrees about 50 m over flat ground. Its rope reaches its length back from where the hook holds or lies.</English>
+        </Key>
         <Key ID="STR_agh_main_category">
             <English>Grappling hooks</English>
+        </Key>
+        <Key ID="STR_agh_main_category40mm">
+            <English>40 mm round</English>
         </Key>
         <Key ID="STR_agh_main_categoryClimb">
             <English>Climbing</English>
@@ -98,10 +107,10 @@ NO WARRANTY; see the LICENSE file at the root of the repository.
             <English>The length of the rope the grappling hook of 30 m leaves, thrown or placed.</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthRound">
-            <English>Rope length, the grapple gun's round (m)</English>
+            <English>Rope length, the grapple gun's round and the 40 mm round (m)</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthRoundTip">
-            <English>The length of the rope the grapple gun's round leaves.</English>
+            <English>The length of the rope the grapple gun's round and the 40 mm grapple round leave.</English>
         </Key>
         <Key ID="STR_agh_main_ropeLengthShort">
             <English>Rope length, the hook of 15 m (m)</English>

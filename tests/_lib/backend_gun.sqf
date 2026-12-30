@@ -3,7 +3,7 @@
 // terms of the GNU General Public License, version 2 or (at your option) any later version. It comes with
 // NO WARRANTY; see the LICENSE file at the root of the repository.
 //
-// The backend's helpers for the grapple gun (docs/testing.md, "The backend's checks"). Compiled on every
+// The backend's helpers for the grapple gun and the 40mm launchers (docs/testing.md, "The backend's checks"). Compiled on every
 // machine as skd_lib_backend_gun; `call skd_lib_backend_gun` defines bk_gun on the machine that calls it and
 // returns it, a HashMap of code. The helpers marked "body" call skd_fnc_* functions and run only in a check's
 // body; every other helper runs on any machine, inside code sent there.
@@ -11,16 +11,16 @@
 bk_gun = createHashMapFromArray [
     // --- on any machine -----------------------------------------------------------------------------
 
-    // [unit, magazine] call load, where the unit is local: loads the first hook of that version in the unit's
-    // inventory into the grapple gun with the game's own loadMagazine action, the one the inventory's drag onto
-    // the gun runs (ITM-04). Returns whether there was one to load.
+    // [unit, magazine, weapon, muzzle] call load, where the unit is local: loads the first hook of that version in the
+    // unit's inventory into the grapple gun, or the weapon's muzzle given, with the game's own loadMagazine action, the one
+    // the inventory's drag onto the weapon runs (ITM-04). Returns whether there was one to load.
     ["load", {
-        params ["_u", "_mag"];
+        params ["_u", "_mag", ["_weapon", "agh_gun"], ["_muzzle", "agh_gun"]];
         private _name = getText (configFile >> "CfgMagazines" >> _mag >> "displayName");
         private _d = (magazinesDetail _u) select { (_x find _name) == 0 };
         if (_d isEqualTo []) exitWith { false };
         private _ids = ((_d select 0) select [((_d select 0) find "id/cr:") + 6]) splitString "/]";
-        _u action ["loadMagazine", _u, _u, parseNumber (_ids select 1), parseNumber (_ids select 0), "agh_gun", "agh_gun"];
+        _u action ["loadMagazine", _u, _u, parseNumber (_ids select 1), parseNumber (_ids select 0), _weapon, _muzzle];
         true
     }],
 
@@ -49,20 +49,45 @@ bk_gun = createHashMapFromArray [
         (_u ammo "agh_gun") > 0
     }],
 
-    // [unit, targetASL] call fire, scheduled where the unit is local: pulls the gun's trigger with the engine's own
+    // [unit, weapon, muzzle] call armLauncher, scheduled where the unit is local: the rifle with a 40mm launcher in hand,
+    // its launcher chosen, and one 40mm grapple round loaded into it from the inventory (GL-01). Returns whether it is loaded.
+    ["armLauncher", {
+        params ["_u", "_weapon", "_muzzle"];
+        if (backpack _u isEqualTo "") then { _u addBackpack "B_AssaultPack_rgr" };
+        _u removeMagazines "agh_40mm";
+        if (primaryWeapon _u isNotEqualTo _weapon) then { _u addWeapon _weapon };
+        _u selectWeapon _muzzle;
+        private _t = diag_tickTime;
+        waitUntil { currentMuzzle _u isEqualTo _muzzle && { (toLowerANSI animationState _u) find "wrfl" >= 0 } || { diag_tickTime - _t > 5 } };
+        if ((_u ammo _muzzle) > 0) exitWith { true };
+        _u addMagazine "agh_40mm";
+        private _n = 0;
+        waitUntil {
+            _n = _n + 1;
+            [_u, "agh_40mm", _weapon, _muzzle] call (call skd_lib_backend_gun get "load");
+            _t = diag_tickTime;
+            waitUntil { (_u ammo _muzzle) > 0 || { diag_tickTime - _t > 5 } };
+            (_u ammo _muzzle) > 0 || { _n >= 3 }
+        };
+        (_u ammo _muzzle) > 0
+    }],
+
+    // [unit, targetASL, launcher] call fire, scheduled where the unit is local: pulls the gun's trigger with the engine's own
     // fire (forceWeaponFire), up to four tries a second apart while nothing leaves. A script cannot aim, so a frame
     // after the hook leaves the muzzle it is turned, where it is, onto the low arc to the target at the speed it left with; with targetASL []
-    // it flies as fired. A fired hook can read no velocity in the frames after the shot; its speed is then its travel since
+    // it flies as fired, and with a number in its place it flies at that elevation, degrees, the way it was fired. With
+    // launcher, [weapon, muzzle, fire mode], that one fires its 40mm round in place of the gun. A fired hook can read no velocity in the frames after the shot; its speed is then its travel since
     // the shot over the time, as agh_fnc_looseFrame takes it, so a turned hook is never stopped by a reading of 0. Returns the pairs of a HashMap: fired, tries, origin (as the mod recorded it), speed (a
     // frame after the shot), looseAtShot (whether this machine drew a loose rope at the hook in flight), goneS
     // (seconds from the shot until the hook is gone), last (its last position), ammo (rounds left in the gun), hit (its
 // first HitPart: where, what, its model, or []).
     ["fire", {
-        params ["_u", ["_target", []]];
-        bk_gunState = createHashMapFromArray [["proj", objNull], ["aim", _target], ["speed", 0], ["loose", false]];
+        params ["_u", ["_target", []], ["_launcher", ["agh_gun", "agh_gun", "agh_single"]]];
+        _launcher params ["_weapon", "_muzzle", "_mode"];
+        bk_gunState = createHashMapFromArray [["muzzle", _muzzle], ["proj", objNull], ["aim", _target], ["speed", 0], ["loose", false]];
         private _eh = _u addEventHandler ["FiredMan", {
-            params ["_u", "_w", "", "", "_ammo", "", "_p"];
-            if (_w != "agh_gun") exitWith {};
+            params ["_u", "", "_m", "", "_ammo", "", "_p"];
+            if (_m != (bk_gunState get "muzzle")) exitWith {};
             bk_gunState set ["proj", _p];
             _p addEventHandler ["HitPart", {
                 if ((bk_gunState getOrDefault ["hit", []]) isEqualTo []) then {
@@ -84,6 +109,11 @@ bk_gun = createHashMapFromArray [
                 // Turned where it is: put back to where it left, it would sweep through its own loose rope. It is
                 // aimed on the low arc that reaches the target at the speed it left with, as the hook falls on its
                 // way (GUN-06); a target that speed cannot reach is aimed at straight.
+                if (_target isEqualType 0) exitWith {
+                    private _v = vectorNormalized [(velocity _p) select 0, (velocity _p) select 1, 0];
+                    if (_v isEqualTo [0, 0, 0]) then { _v = [0, -1, 0] };
+                    _p setVelocity [(_v select 0) * _speed * cos _target, (_v select 1) * _speed * cos _target, _speed * sin _target];
+                };
                 if (_target isNotEqualTo [] && { _rec isNotEqualTo [] }) then {
                     private _d = _target vectorDiff (getPosASL _p);
                     private _dx = vectorMagnitude [_d select 0, _d select 1, 0];
@@ -100,34 +130,36 @@ bk_gun = createHashMapFromArray [
                 };
             }, [_p, getPosASL _p, time], 1] call CBA_fnc_waitUntilAndExecute;
         }];
-        _u selectWeapon "agh_gun";
+        _u selectWeapon _muzzle;
         // The engine fires the way the gun points, which the load's gesture raises for a while: up to 5 s for it to
         // come down near level.
         private _t0 = diag_tickTime;
-        waitUntil { abs ((_u weaponDirection "agh_gun") select 2) < 0.3 || { diag_tickTime - _t0 > 5 } };
+        waitUntil { abs ((_u weaponDirection _weapon) select 2) < 0.3 || { diag_tickTime - _t0 > 5 } };
         private _n = 0;
         waitUntil {
             _n = _n + 1;
-            _u forceWeaponFire ["agh_gun", "agh_single"];
+            _u forceWeaponFire [_muzzle, _mode];
             private _t = diag_tickTime;
             waitUntil { !isNull (bk_gunState get "proj") || { diag_tickTime - _t > 1 } };
             !isNull (bk_gunState get "proj") || { _n >= 4 }
         };
         _u removeEventHandler ["FiredMan", _eh];
-        private _out = createHashMapFromArray [["fired", false], ["tries", _n], ["origin", []], ["speed", 0], ["looseAtShot", false], ["goneS", -1], ["last", []], ["ammo", _u ammo "agh_gun"]];
+        private _out = createHashMapFromArray [["fired", false], ["tries", _n], ["origin", []], ["speed", 0], ["looseAtShot", false], ["goneS", -1], ["last", []], ["top", 0], ["ammo", _u ammo _muzzle]];
         private _p = bk_gunState get "proj";
         if (isNull _p) exitWith { _out apply { [_x, _y] } };
         private _origin = (_p getVariable ["agh_throw", []]) param [2, []];
         private _t0 = diag_tickTime;
         private _last = getPosASL _p;
-        waitUntil { if (!isNull _p) then { _last = getPosASL _p }; isNull _p || { diag_tickTime - _t0 > 10 } };
+        private _top = _last select 2;
+        waitUntil { if (!isNull _p) then { _last = getPosASL _p; _top = _top max (_last select 2) }; isNull _p || { diag_tickTime - _t0 > 10 } };
         _out set ["fired", true];
         _out set ["origin", _origin];
         _out set ["speed", bk_gunState get "speed"];
         _out set ["looseAtShot", bk_gunState get "loose"];
         _out set ["goneS", diag_tickTime - _t0];
         _out set ["last", _last];
-        _out set ["ammo", _u ammo "agh_gun"];
+        _out set ["top", _top];
+        _out set ["ammo", _u ammo _muzzle];
         _out set ["hit", bk_gunState getOrDefault ["hit", []]];
         _out apply { [_x, _y] }
     }],

@@ -582,18 +582,18 @@ bk_lay = createHashMapFromArray [
         _objs
     }],
 
-    // [landings, seconds between them] call land: hands computed flights, [origin, flight], to the server's own decision
-    // (agh_fnc_layDecide), as reports of p1's throws, and waits until each has its rope.
+    // [landings, seconds between them, unit, item] call land: hands computed flights, [origin, flight], to the server's own
+    // decision (agh_fnc_layDecide), as reports of p1's throws of the hook of 30 m or the item given, and waits until each has its rope.
     // Returns the landings.
     ["land", {
-        params ["_flights", "_every", "_u"];
+        params ["_flights", "_every", "_u", ["_item", "agh_hook_long"]];
         bk_layLast = [];
         private _all = [];
         {
             _x params ["_o", "_f"];
             _f params ["_at", "_n", "_v", "_obj", "_speed"];
             private _next = time + _every;
-            isNil { _all pushBack ([_u, "agh_hook_long", _o, _at, _n, _v, _o, _obj, ["thrown", "gun"] select (_speed > agh_throwSpeed)] call agh_fnc_layDecide) };
+            isNil { _all pushBack ([_u, _item, _o, _at, _n, _v, _o, _obj, ["thrown", "gun"] select (_speed > agh_throwSpeed)] call agh_fnc_layDecide) };
             if (_every > 0) then { waitUntil { time >= _next } };
         } forEach _flights;
         private _end = time + 25;

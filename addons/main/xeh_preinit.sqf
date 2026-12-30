@@ -111,6 +111,13 @@ private _gun = [localize "STR_agh_main_category", localize "STR_agh_main_categor
     _gun, [0.2, 5, 1.0, 2], 1
 ] call CBA_fnc_addSetting;
 
+// The 40mm round's launch speed, the same from every launcher (GL-01).
+[
+    "agh_40mmSpeed", "SLIDER",
+    [localize "STR_agh_main_40mmSpeed", localize "STR_agh_main_40mmSpeedTip"],
+    [localize "STR_agh_main_category", localize "STR_agh_main_category40mm"], [10, 100, 22.1, 1], 1
+] call CBA_fnc_addSetting;
+
 // The edge values of ROPE-03, which the server's edge finder reads (spec/04-functional-requirements.md, section 1).
 private _edge = [localize "STR_agh_main_category", localize "STR_agh_main_categoryEdge"];
 

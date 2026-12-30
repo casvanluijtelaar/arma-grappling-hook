@@ -5,7 +5,7 @@
 // [unit, itemClass, originASL, touchedASL, surfaceNormal, arrival, throwPosASL, touchedObject, source, throwSpeed] call
 // agh_fnc_layDecide, on the server, for a landing report agh_fnc_srvLanding has tied to a throw or shot (PR-04).
 // throwPosASL is where the server had the thrower at that throw; touchedObject is the object the report names, objNull for
-// terrain; source is "thrown" or "gun", as the server saw the hook leave (agh_fnc_thrown). A hook never misses for want
+// terrain; source is "thrown", "gun" or "40mm", as the server saw the hook leave (agh_fnc_thrown). A hook never misses for want
 // of an edge. Plays the hook's one cling at the touched point (FB-02) and checks whether
 // it may leave a rope:
 //   1. The item is switched on. Every item is on until M08.
@@ -25,7 +25,7 @@ private _may = call {
     if ((_at distance _origin) > AGH_REPORT_NEAR && { ((getPosASL _unit) distance _origin) > AGH_REPORT_NEAR }) exitWith { false };
     if (_arrival isEqualTo []) exitWith { false };
     _moving = _moving max vectorMagnitude velocity vehicle _unit;
-    private _most = AGH_FLIGHT_OVER * (([agh_throwSpeed, agh_gunSpeed] select (_source isEqualTo "gun")) + _moving);
+    private _most = AGH_FLIGHT_OVER * (AGH_LAUNCH_SPEED(_source) + _moving);
     ([_origin, _touched, _arrival, _most] call agh_fnc_flightBack) params ["_gap", "_speed"];
     _gap <= AGH_REPORT_NEAR && { _speed <= _most }
 };
